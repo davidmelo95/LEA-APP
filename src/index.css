@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --lea-font-display: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+    --lea-font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+    --lea-radius-card: 28px;
+    --lea-radius-btn: 22px;
+    --lea-shadow-soft: 0 8px 24px rgba(24, 42, 76, 0.14), 0 4px 0 rgba(24, 42, 76, 0.12);
+    --lea-shadow-press: 0 2px 6px rgba(24, 42, 76, 0.16), 0 1px 0 rgba(24, 42, 76, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    font-family: var(--lea-font-display);
+    color: #1e2c4a;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 4px solid #f59e0b;
+    outline-offset: 2px;
+  }
+}
+
+/* Tactile 2.5D storybook buttons & cards */
+.lea-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: var(--lea-radius-card);
+  box-shadow: var(--lea-shadow-soft);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.lea-btn-tactile {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+  box-shadow: 0 6px 0 rgba(20, 36, 70, 0.18), 0 10px 20px rgba(20, 36, 70, 0.12);
+}
+
+.lea-btn-tactile:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.015);
+}
+
+.lea-btn-tactile:active:not(:disabled) {
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 2px 0 rgba(20, 36, 70, 0.18), 0 4px 10px rgba(20, 36, 70, 0.1);
+}
+
+/* Gentle storybook animations */
+@keyframes lea-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes lea-float-slow {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-12px) translateX(6px); }
+}
+
+@keyframes lea-rise {
+  0% { transform: translateY(20px) scale(0.85); opacity: 0; }
+  20% { opacity: 0.72; }
+  80% { opacity: 0.65; }
+  100% { transform: translateY(-130px) scale(1.1); opacity: 0; }
+}
+
+@keyframes lea-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes lea-pop-in {
+  0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes lea-gentle-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+@keyframes lea-celebrate-bounce {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.14) rotate(-2deg); }
+  65% { transform: scale(0.96) rotate(2deg); }
+}
+
+@keyframes lea-confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0.2; }
+}
+
+@keyframes lea-pulse-hint {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+}
+
+.animate-lea-float { animation: lea-float 3.4s ease-in-out infinite; }
+.animate-lea-float-slow { animation: lea-float-slow 5.6s ease-in-out infinite; }
+.animate-lea-rise { animation: lea-rise 6.5s ease-in-out infinite; }
+.animate-lea-twinkle { animation: lea-twinkle 2.8s ease-in-out infinite; }
+.animate-lea-pop { animation: lea-pop-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-lea-shake { animation: lea-gentle-shake 380ms ease; }
+.animate-lea-celebrate { animation: lea-celebrate-bounce 560ms ease; }
+.animate-lea-hint { animation: lea-pulse-hint 1.4s ease-in-out infinite; }
+
+/* 3D card flip for Memorama */
+.lea-flip-scene { perspective: 900px; }
+.lea-flip-card {
+  transform-style: preserve-3d;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lea-flip-card.is-flipped { transform: rotateY(180deg); }
+.lea-flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lea-flip-back { transform: rotateY(180deg); }
+
+/* Reduced motion compliance (OS preference OR child/parent toggle) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-lea-float,
+  .animate-lea-float-slow,
+  .animate-lea-rise,
+  .animate-lea-twinkle,
+  .animate-lea-hint {
+    animation: none !important;
+  }
+}
+
+.lea-reduced-motion .animate-lea-float,
+.lea-reduced-motion .animate-lea-float-slow,
+.lea-reduced-motion .animate-lea-rise,
+.lea-reduced-motion .animate-lea-twinkle,
+.lea-reduced-motion .animate-lea-hint,
+.lea-reduced-motion .lea-confetti-piece {
+  animation: none !important;
+}

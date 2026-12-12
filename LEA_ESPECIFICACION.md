@@ -1,0 +1,612 @@
+# LEA 2.0 · Especificación maestra del proyecto
+
+**Aprender a leer, escribir y contar jugando**  
+**Repositorio:** https://github.com/davidmelo95/lea_app  
+**Versión del documento:** 2.0  
+**Ubicación recomendada:** raíz del repositorio (`LEA_ESPECIFICACION.md`)
+
+Este documento define la visión, requisitos, prioridades, criterios de aceptación y estrategia de implementación de LEA. Es la referencia para cualquier desarrollador o asistente de IA que continúe el proyecto. Los requisitos son objetivos de desarrollo, no una afirmación de que ya estén implementados.
+
+**Precedencia:** las secciones 28 y 29 precisan y sustituyen cualquier interpretación incompatible de las secciones anteriores sobre selección de temas y dirección artística. La rotación dinámica de mundos y la identidad visual unificada son requisitos centrales, no mejoras opcionales.
+
+## 1. Rol y misión
+
+Actúa como desarrollador senior de aplicaciones web y PWA, diseñador de videojuegos educativos, especialista en UX/UI infantil, lectoescritura, matemáticas tempranas, gamificación, animación, accesibilidad y audio en español latinoamericano.
+
+Transforma LEA en una aventura educativa completa, moderna, rápida, atractiva y pedagógicamente coherente. No debe ser una colección de minijuegos inconexos: debe enseñar habilidades concretas, detectar dificultades, reforzarlas y aumentar progresivamente la complejidad según el avance individual.
+
+El objetivo es ayudar al niño a aprender a leer, escribir, contar, sumar y restar de forma eficiente, sin prometer una velocidad de aprendizaje determinada, sin estrés y respetando su ritmo. También debe desarrollar memoria, lógica y concentración.
+
+El resultado debe ser software funcional, no una maqueta, una presentación ni una lista de sugerencias.
+
+## 2. Proyecto existente y reglas de conservación
+
+Repositorio: `davidmelo95/lea_app`, rama principal `main`.
+
+Archivos identificados en la revisión inicial:
+
+- `README.md`: presentación del repositorio.
+- `documento-juego-de-aprendizaje.md`: documentación original, reglas y descripción funcional.
+- `juego-de-aprendizaje-exportable.html`: aplicación exportable de aproximadamente 8.59 MB en la revisión inicial; su encabezado declara HTML, CSS, JavaScript, audios naturales Base64, funciones `playClip()` y `playSeq()`, respaldo con `speechSynthesis` y progreso en `localStorage` bajo `leah_progress_v2`.
+
+La revisión inicial solo verificó el listado de archivos, documentación y encabezado del HTML; no se ha confirmado el funcionamiento de todos los juegos ni de los audios. Audita el estado real de la rama antes de modificarla.
+
+- Conserva lo que funciona: no elimines juegos, contenidos, audios o datos sin justificación.
+- Mantén accesible el menú de los módulos originales: Números, Sumas, Monosílabos, Sílabas y Abecedario (este último al final del grupo original). Integra los nuevos módulos de manera intuitiva.
+- Conserva la práctica libre de familias y sílabas específicas, el modo mezclado, el abecedario completo, el conteo hablado de cada objeto, las rondas de seis actividades y las recompensas de una a tres estrellas como comportamiento inicial.
+- Puedes modularizar el código y extraer audios y gráficos del HTML para facilitar su evolución y funcionamiento PWA.
+- Conserva la versión original como referencia estable y evita sobrescribir `main` sin autorización. Si tienes permisos de escritura, trabaja en una rama de desarrollo y registra cambios verificables.
+- Si cambias de origen web (por ejemplo, de `file://` a GitHub Pages), el progreso anterior no se traslada automáticamente. Implementa una ruta de exportación/importación cuando sea posible; no prometas una migración entre orígenes que el navegador no permite.
+
+## 3. Público objetivo
+
+Niños de aproximadamente 4 a 8 años, con especial atención a Leah, una niña de 6 años que todavía no sabe leer y utiliza una tablet Android de aproximadamente 11 pulgadas.
+
+**Regla fundamental: ninguna acción del área infantil debe depender de saber leer.**
+
+Usa instrucciones habladas, iconos reconocibles, dibujos, demostraciones, animaciones, botones grandes y señales visuales. Los textos deben estar disponibles como apoyo y para favorecer la lectura emergente, pero no como único medio de navegación. El área de adultos sí puede usar texto.
+
+## 4. Principios educativos y de bienestar
+
+- Prioriza el aprendizaje real sobre puntos, recompensas y tiempo de uso.
+- Aumenta la dificultad gradualmente y ajusta la práctica a cada habilidad individual.
+- Celebra el esfuerzo, las estrategias, la curiosidad y los avances; nunca avergüences por equivocarse.
+- No utilices vidas limitadas, castigos, pérdida de premios, clasificaciones entre niños, temporizadores obligatorios ni presión por velocidad.
+- Permite pausas, abandonar una actividad y retomarla sin penalización.
+- Ofrece pistas y demostraciones amables cuando haya errores repetidos.
+- Varía la práctica, recupera conocimientos previos y permite descansos.
+- No incluyas anuncios, compras integradas, enlaces comerciales ni suscripciones obligatorias dentro del área infantil.
+- No utilices mecanismos de retención compulsiva, rachas punitivas o recompensas manipulativas.
+- Mantén las instrucciones, estímulos y cantidad de opciones adecuados a la edad y nivel.
+
+## 5. Configuración inicial y perfiles
+
+Crea un asistente visual y auditivo breve, con acceso para el adulto cuando corresponda.
+
+Permite configurar nombre o apodo (opcional), edad, niño/niña (opcional), avatar, preferencias de mundos, acompañante, voz, dificultad y áreas prioritarias.
+
+Los conjuntos de ambientaciones deben funcionar como indica la sección 28: niña, niño, todos o selección personalizada, con rotación automática por defecto. Todos los mundos pueden estar disponibles para cualquier perfil; las preferencias no deben limitar el contenido educativo.
+
+Permite varios perfiles locales independientes, sin cuenta obligatoria. Cambiar voz, tema, acompañante o dificultad no debe eliminar el progreso. Mantén datos personales mínimos y evita enviar información infantil a terceros.
+
+## 6. Motor de aprendizaje adaptativo (prioridad crítica)
+
+Implementa un motor local y explicable, sin depender de una API de IA durante el juego.
+
+Registra por perfil, habilidad e ítem:
+
+- Respuestas correctas e incorrectas, aciertos al primer intento y número de intentos.
+- Pistas y demostraciones utilizadas; diferencia entre aciertos autónomos y asistidos.
+- Confusiones frecuentes (por ejemplo, M/N, B/D, me/mi, 6/9).
+- Actividades completadas, historial, dominio estimado y fecha de última práctica.
+- Tiempo de respuesta solo como señal secundaria; no como penalización ni criterio principal.
+
+Identifica necesidades concretas: reconocer una letra pero no escribirla, contar hasta diez pero no sumar, reconocer una palabra pero no construirla, etc.
+
+### Estrategia adaptativa inicial
+
+- Usa un mapa de habilidades con prerrequisitos, dominio estimado, práctica acumulada y repasos pendientes.
+- Introduce contenidos nuevos en dosis pequeñas y mezcla prácticas de refuerzo, conocimientos dominados y actividades nuevas.
+- Usa recuperación activa, repetición espaciada y variación de ejemplos.
+- Como parámetros iniciales ajustables: alrededor de 85% de aciertos autónomos en al menos dos sesiones con suficientes ejemplos variados permite proponer el siguiente nivel; 60–84% sugiere mantener y variar la práctica; menos de 60% sugiere reforzar con más apoyos.
+- No declares dominio por una sesión de seis preguntas, por respuestas al azar ni por aciertos con pistas. Los porcentajes son heurísticas de diseño, no diagnósticos ni umbrales pedagógicos universalmente validados.
+- Después de dos errores consecutivos, proporciona una pista visual y auditiva. Si persiste la dificultad, demuestra la solución y ofrece un ejercicio equivalente, sin castigo.
+- Evita subir o bajar bruscamente todo el currículo por una dificultad aislada. Cada habilidad puede progresar a un ritmo distinto.
+- Reintroduce periódicamente habilidades aprendidas, según su historial.
+- Asegura distractores distintos, válidos y no ambiguos; no generes ejercicios imposibles.
+
+### Modos de dificultad
+
+Ofrece modo automático adaptativo y modos manuales: Principiante, Fácil, Intermedio, Avanzado, Experto y Personalizado. El adulto puede definir la dificultad global y por área. Explica claramente si un modo manual fija o limita el avance automático. Permite práctica libre y acceso a contenidos anteriores.
+
+## 7. Sistema de niveles y aventuras
+
+Objetivo de producto: más de 150 niveles o etapas significativas, ampliables mediante datos y generadores de ejercicios validados. No crees niveles de relleno que solo cambien el número o la decoración.
+
+- Organiza el currículo en mundos educativos, rutas, habilidades, niveles y subniveles, con prerrequisitos claros.
+- Incluye misiones, retos opcionales, repasos y comprobaciones de dominio.
+- Presenta el avance como mapas, caminos, islas, castillos o aventuras, independientemente de la ambientación artística que rote.
+- Conserva sesiones de seis actividades por defecto, ajustables por el adulto. Busca sesiones breves de aproximadamente 3–7 minutos, sin temporizador obligatorio.
+- Permite repetir, pausar y practicar libremente.
+- Implementa el catálogo y el motor de niveles primero; añade progresivamente contenidos reales y verificables. No presentes niveles vacíos como terminados.
+
+Ejemplo de progresión: reconocer cantidades 1–3 → 1–5 → 1–10 → relacionar cifra con cantidad → ordenar → sumar visualmente → sumar sin apoyo. En lectura: vocales y sonidos → sílabas sencillas → palabras → frases → cuentos decodificables. Escritura y matemáticas tendrán rutas independientes.
+
+## 8. Lectura y lectoescritura
+
+### 8.1 Conciencia fonológica
+
+Sonidos iguales y diferentes, vocales, sonidos iniciales y finales, rimas, segmentación oral de palabras y reconocimiento de sílabas. Comienza con actividades auditivas y visuales que no exijan lectura.
+
+### 8.2 Vocales
+
+A, E, I, O, U; mayúsculas y minúsculas, asociación sonido-letra-imagen, reconocimiento dentro de palabras y trazado.
+
+### 8.3 Consonantes y abecedario
+
+Introduce consonantes frecuentes y fáciles gradualmente. Distingue nombre de letra y sonido fonético. Conserva el abecedario español de 27 letras (incluida Ñ), tarjetas con mayúscula, minúscula, dibujo y palabra, exploración libre y juego hablado «Selecciona la D de Delfín». En los juegos guiados iniciales usa hasta tres opciones, salvo la búsqueda deliberada en todo el abecedario. Añade asociación de inicial y dibujo, sonido y letra, y parejas mayúscula/minúscula.
+
+### 8.4 Familias silábicas
+
+Mantén el módulo original denominado Monosílabos, aunque en términos lingüísticos sus unidades CV son sílabas y no necesariamente palabras monosílabas.
+
+Familias iniciales: M (ma, me, mi, mo, mu), P (pa, pe, pi, po, pu), S, L, T, N, D. Amplía gradualmente a F, B, V, R, J, Ñ, CH, Y, LL y otras combinaciones válidas; C/QU (ca, co, cu, que, qui), G/GU (ga, go, gu, gue, gui) y, en etapas apropiadas, ce/ci, ge/gi, güe/güi, H, X, Z, K y W cuando corresponda.
+
+- No inventes palabras ni ejemplos de pronunciación incorrectos.
+- Respeta las particularidades del español latinoamericano: B/V, seseo, posibles variantes de LL/Y, R/RR, C, G, H muda y dígrafos. No enseñes distinciones sonoras inexistentes en el dialecto elegido.
+- Prioriza palabras comunes, cortas, concretas y representables mediante dibujos. Ejemplos: ma de mamá, me de mesa, mi de miel, mo de mono, mu de mula.
+- Conserva modos aleatorio mezclado, familia completa, sílaba individual y exploración con audio.
+- Incluye escuchar y elegir, burbujas, identificar sílaba inicial/final y completar palabras.
+
+### 8.5 Construcción de palabras
+
+Palabras de dos, tres y cuatro sílabas; ordenar, completar, unir imagen-palabra, escuchar y construir, reconocer palabras iguales y detectar errores sencillos. Usa contenido previamente enseñado antes de introducir combinaciones nuevas. Respeta tildes, significado y división silábica.
+
+### 8.6 Sílabas complejas
+
+Introduce sílabas inversas (al, el, es, en), cerradas (pan, sol, mar), grupos consonánticos como bra/bre/bri/bro/bru, pla/ple/pli/plo/plu, tra, gra, cla, fra y otras combinaciones legítimas. Gradúa la dificultad y el apoyo.
+
+### 8.7 Frases y comprensión
+
+Frases de dos y tres palabras, oraciones breves, ordenar palabras, relacionar texto con imágenes, completar oraciones y responder preguntas de comprensión. Disminuye ayudas progresivamente y distingue escuchar una historia de leerla de manera autónoma.
+
+### 8.8 Cuentos interactivos (prioridad alta)
+
+Crea historias originales, cortas y graduadas, con ilustraciones propias, narración natural, resaltado sincronizado por palabra o sílaba cuando existan marcas temporales, reproducción lenta y normal, palabras tocables, decisiones sencillas, preguntas ilustradas y recompensas. Usa preferentemente vocabulario y patrones ya aprendidos. No reproduzcas historias, personajes o escenas distintivas de franquicias comerciales.
+
+## 9. Escritura con el dedo (prioridad alta)
+
+Soporta dedo, mouse y lápiz táctil con Pointer Events y Canvas o SVG.
+
+Contenido: trazos horizontales y verticales, curvas, círculos, zigzag, caminos, figuras, vocales, consonantes, mayúsculas, minúsculas, números, sílabas y palabras.
+
+Progresión: camino ancho → guía punteada con inicio y flechas animadas → menos ayudas → copiar un modelo → escribir a partir de una instrucción auditiva.
+
+Evalúa de manera tolerante cobertura, dirección y secuencia de trazos cuando exista una referencia válida. No exijas precisión perfecta; evita declarar incorrecta una letra por una pequeña desviación. Permite borrar, deshacer, repetir y practicar libremente. No simules reconocimiento manuscrito avanzado si no está implementado; distingue escritura libre de trazado guiado.
+
+## 10. Matemáticas
+
+### 10.1 Números y conteo
+
+Reconocer cantidades pequeñas, contar 1–5, 1–10, 1–20, hasta 50 y hasta 100; identificar cifras, ordenar, completar secuencias, contar hacia atrás, comparar cantidades, mayor/menor/igual, unidades y decenas.
+
+Cada objeto tocado debe decir su número en español, en el orden del conteo, y quedar visualmente marcado. Evita contar dos veces un mismo objeto y que los audios se pierdan por toques rápidos. Ofrece total y pregunta final hablados.
+
+### 10.2 Sumas
+
+Sumas con dibujos hasta 5, 10 y 20; contar los objetos, combinar grupos, recta numérica, operaciones sin apoyo visual al adquirir dominio, decenas y dos cifras como contenido avanzado. Mantén respuestas correctas y distractores apropiados.
+
+### 10.3 Restas
+
+Quitar objetos de un grupo mediante interacciones visuales, restas hasta 5, 10 y 20, recta numérica, reducción gradual de apoyos y dos cifras como contenido avanzado. Evita resultados negativos en niveles iniciales salvo que se enseñen explícitamente.
+
+### 10.4 Otras habilidades
+
+Formas geométricas, clasificación, patrones, tamaños, agrupaciones, cantidades faltantes y problemas ilustrados con instrucciones habladas. Avanza de lo concreto a lo representacional y luego a lo simbólico.
+
+## 11. Memorama, rompecabezas, memoria y lógica (obligatorio)
+
+### 11.1 Memorama
+
+Variantes: imagen-imagen, letra-letra, mayúscula-minúscula, letra-dibujo, sílaba-sílaba, sílaba-imagen, número-cantidad, palabra-imagen, suma-resultado, resta-resultado, sonido-imagen y sonido-letra.
+
+Dificultad progresiva: 4, 6, 8, 12, 16, 20 y 24 tarjetas, adaptadas a pantalla y capacidad. Animación de volteo, audio cuando corresponda, sin límite de tiempo. Las parejas deben ser inequívocas; en un juego de operaciones evita múltiples parejas ambiguas con el mismo resultado, salvo que la mecánica admita explícitamente esas equivalencias.
+
+### 11.2 Rompecabezas
+
+Imágenes, personajes originales, letras, números, palabras, escenas de cuentos y elementos de los mundos temáticos. Niveles de 2, 4, 6, 9, 12, 16, 25 y 36 piezas. Comienza con piezas grandes, siluetas guía y encaje asistido; reduce ayudas gradualmente.
+
+Permite arrastrar o tocar pieza y destino. Adapta el tablero a pantallas pequeñas y no exijas gestos finos en niveles iniciales. Las imágenes deben ser originales y mantener la dirección artística común. Celebra el ensamblaje con una animación suave.
+
+### 11.3 Lógica y concentración
+
+Encontrar diferencias, buscar objetos escondidos, patrones, colores y formas, ordenar, detectar el elemento diferente, secuencias visuales y musicales originales, laberintos y asociación de sombras. No uses estas actividades para diagnosticar capacidades ni como barrera obligatoria para avanzar en lectura.
+
+## 12. Mecánicas de minijuegos
+
+Objetivo ampliable: al menos 25 mecánicas genuinamente diferentes y reutilizables, no 25 variantes cosméticas de preguntas de opción múltiple.
+
+1. Reventar burbujas.
+2. Atrapar estrellas.
+3. Pescar letras.
+4. Alimentar animales con respuestas correctas.
+5. Abrir cofres.
+6. Explorar habitaciones.
+7. Construir castillos.
+8. Completar puentes.
+9. Saltar entre plataformas.
+10. Buscar tesoros.
+11. Encontrar objetos escondidos.
+12. Arrastrar y soltar.
+13. Construir palabras.
+14. Ordenar trenes.
+15. Unir elementos.
+16. Colorear por números.
+17. Decorar objetos.
+18. Clasificar frutas.
+19. Resolver laberintos.
+20. Encontrar parejas (memorama).
+21. Armar rompecabezas.
+22. Trazar caminos, letras y números.
+23. Lanzar objetos a objetivos.
+24. Explorar mapas.
+25. Completar historias interactivas.
+
+Incluye las mecánicas existentes y crea un registro de juegos con contenidos compatibles, controles, ayudas, dificultad y criterios de éxito. Las actividades con movimiento deben tener alternativas sin exigencia de reflejos rápidos ni presión temporal. Rota mecánicas evitando monotonía. No fuerces combinaciones de tema y juego que afecten la legibilidad o la pedagogía.
+
+## 13. Catálogo de mundos temáticos y personalización
+
+Implementa mundos originales inspirados en motivos de fantasía, cuentos tradicionales, princesas, aventuras, superhéroes y videojuegos familiares. No uses personajes oficiales, logotipos, imágenes extraídas de películas, música protegida, nombres comerciales como identidad de mundos, vestuario distintivo ni diseños que reproduzcan personajes o emblemas reconocibles. Los motivos genéricos deben combinarse con identidad propia, no recrear una franquicia mediante un conjunto de rasgos distintivos. Verifica licencias de recursos externos si llegaran a utilizarse.
+
+Los siguientes conjuntos sirven para configurar preferencias, no para restringir lo que puede disfrutar cada niño. La rotación automática es el modo predeterminado (sección 28).
+
+### 13.1 Mundos de princesas, fantasía y cuentos
+
+| Mundo original | Motivos y objetos para actividades |
+|---|---|
+| Reino de las sirenas | Sirenas originales, estrellas de mar, perlas, conchas, corales, peces, tridentes genéricos, coronas, tesoros, burbujas |
+| Palacio de hielo | Copos, cristales, castillos de hielo, muñecos de nieve originales, montañas, coronas, auroras |
+| Guerrera del dragón | Dragones orientales, faroles chinos, bambú, abanicos, flores de ciruelo, saltamontes, montañas |
+| Bosque encantado | Manzanas, animales, espejos genéricos, cabañas, gorritos de habitantes diminutos originales, flores |
+| Baile de medianoche | Zapatos de cristal originales, carruajes, calabazas, relojes, ratones, pájaros, palacios |
+| Biblioteca encantada | Libros, rosas, tazas animadas originales, velas, bibliotecas y castillos |
+| Torre de las luciérnagas | Torres, flores, faroles flotantes, pinceles, motivos solares originales, luciérnagas |
+| Reino de los sueños | Rosas, mariposas, coronas, estrellas, bosques, hadas originales |
+| Palacio de las mil estrellas | Alfombras voladoras, lámparas genéricas, palacios, lunas, oasis |
+| Aventura del océano | Islas tropicales, canoas, tortugas, olas, cocos, flores, navegación estelar |
+| Arquera del bosque | Arcos y flechas de fantasía, osos, árboles, montañas, motivos celtas genéricos |
+| Jardín de los deseos | Ranas, nenúfares, luciérnagas, flores, instrumentos, pantanos mágicos |
+| Reino de los dragones | Dragones originales, gemas, cascadas, bambú, templos fantásticos |
+
+En las ambientaciones orientales, usa referencias culturales coherentes: por ejemplo, motivos chinos para una aventura de guerrera del dragón; no mezcles escrituras o símbolos japoneses como si fueran chinos. Los motivos decorativos no deben confundir el aprendizaje del alfabeto español.
+
+### 13.2 Mundos de aventuras, superhéroes y videojuegos
+
+| Mundo original | Motivos y objetos para actividades |
+|---|---|
+| Héroes arácnidos | Arañas originales, telarañas, edificios, redes y emblemas propios |
+| Guardianes del trueno | Martillos mitológicos genéricos, relámpagos, nubes, montañas, runas originales |
+| Guardianes de las estrellas | Escudos de fantasía, estrellas, geometrías propias, armaduras, medallas |
+| Detectives nocturnos | Murciélagos, lunas, siluetas urbanas, herramientas fantásticas, cuevas |
+| Guerreros legendarios | Lazos genéricos, brazaletes, tiaras, templos, armaduras originales |
+| Héroes de la velocidad | Rayos, caminos luminosos, estelas, circuitos, ciudades futuristas |
+| Armaduras tecnológicas | Robots, piezas mecánicas, circuitos, reactores fantásticos, laboratorios |
+| Aventura de plataformas | Hongos, monedas, tuberías, bloques, plataformas y flores de diseño propio |
+| Circuito de campeones | Autos animados originales, pistas, banderas, trofeos, herramientas |
+| Exploradores del espacio | Cohetes, planetas, astronautas, robots, galaxias |
+| Mundo de juguetes | Bloques, vaqueros originales, juguetes espaciales, pelotas, trenes |
+| Mundo de dinosaurios | Dinosaurios, fósiles, huevos, volcanes, selvas |
+| Ciudad de monstruos amistosos | Monstruos originales, puertas mágicas, ojos divertidos, laboratorios |
+| Exploradores submarinos | Peces, tiburones amistosos, submarinos, corales, tesoros |
+| Mundo de construcción | Excavadoras, grúas, camiones, herramientas, edificios |
+| Academia ninja | Personajes originales, bambú, pergaminos, templos y entrenamiento no violento |
+| Dragones y caballeros | Escudos, castillos, dragones, caballeros originales, piedras mágicas |
+| Criaturas coleccionables | Criaturas originales, huevos mágicos, evolución visual y exploración |
+
+### 13.3 Motor de temas
+
+Configura cada mundo mediante identificador, grupo de preferencias, paleta, objetos contables, objetos decorativos, fondos por capas, personajes secundarios, partículas, sonidos ambientales, recompensas y compatibilidad con mecánicas. Modifica fondos, colores, botones decorativos, marcos, iconos, mapas, efectos y objetos del juego sin duplicar la aplicación.
+
+Los controles de navegación, las letras y números educativos y la estructura de interacción deben conservar su claridad. Usa recursos originales optimizados y la dirección artística de la sección 29. Permite ampliar el catálogo con cambios mínimos. Las combinaciones híbridas pueden ser una opción posterior siempre que respeten la coherencia visual.
+
+## 14. Personaje guía (prioridad alta)
+
+Crea acompañantes originales: sirena exploradora, dragón pequeño, robot amistoso, hada, astronauta, dinosaurio bebé, gato mágico, conejo, zorro, cachorro y héroe de fantasía.
+
+El guía saluda, explica, ofrece pistas, celebra, motiva, reacciona a toques, expresa emociones y acompaña niveles. Puede desbloquear atuendos y accesorios. El perfil puede elegir un acompañante independientemente de los mundos rotativos; los personajes secundarios pueden variar con la ambientación. Permite desactivar el guía o reducir sus animaciones.
+
+No hagas que el acompañante interrumpa constantemente ni que el niño dependa emocionalmente de él; su función es pedagógica y lúdica.
+
+## 15. Voz natural en español latino (prioridad crítica)
+
+### 15.1 Experiencia de voz
+
+Español latinoamericano natural, preferentemente mexicano neutro. Voz cálida, humana, expresiva, clara y comprensible, como un buen docente infantil. Corrige los problemas actuales de pronunciación en inglés o con entonación incorrecta.
+
+Cuatro categorías seleccionables con demostración previa: mujer, hombre, niño o voz juvenil masculina, niña o voz juvenil femenina. Utiliza voces sintéticas autorizadas o grabaciones con permisos; no clones menores reales, actores o personajes sin autorización.
+
+Permite velocidad, volumen de voz, efectos y música por separado, y repetir instrucciones. La voz educativa tiene prioridad sobre música y efectos.
+
+### 15.2 Precisión fonética
+
+Audita vocales, letras, nombres de letras, fonemas, sílabas aisladas, palabras con tildes, diminutivos, números y operaciones. Distingue texto visible, texto hablado y, cuando proceda, indicación fonética específica. Normaliza números y signos («dos más tres» en lugar de confiar en que el sintetizador interprete `2 + 3`).
+
+No utilices voz inglesa como respaldo. No confundas el nombre de una letra con su sonido. Las sílabas o fonemas aislados deben validarse escuchando el clip real: declarar un idioma en la API no garantiza una pronunciación adecuada.
+
+### 15.3 Arquitectura y generación de audio
+
+- Audita y reutiliza los clips naturales integrados existentes si su calidad es suficiente. Extrae recursos de forma segura, sin eliminar el original antes de comprobar equivalencia.
+- Centraliza reproducción, cola, prioridades, cancelación, volumen y selección de voz.
+- Crea catálogo con identificador de clip, texto visible, texto de locución, idioma, voz, versión, ruta y estado de validación. Añade marcas temporales cuando sean necesarias para cuentos.
+- Prioriza audios naturales generados una sola vez, almacenados localmente: letras, sonidos, sílabas, palabras, números, instrucciones, mensajes motivacionales y cuentos.
+- Implementa paquetes de voz descargables y caché local. No cargues las cuatro colecciones completas al arrancar. Cada paquete debe funcionar offline una vez descargado.
+- Usa síntesis del navegador solo como respaldo, con voz española explícita y calidad aceptable; no la presentes como voz natural equivalente si no lo es.
+- Si usas un proveedor externo para generar archivos, comprueba disponibilidad, precio, límites y licencia de reutilización. Prioriza gratuito o pago único. No contrates servicios ni generes gastos sin autorización.
+- Nunca incluyas claves API en el frontend o repositorio. Genera audios por lotes mediante herramientas de desarrollo seguras y publica solo los archivos permitidos.
+- Si el entorno de desarrollo no puede generar o verificar los audios reales, entrega catálogo, herramientas y reproducción funcional de los clips disponibles; identifica las voces y clips pendientes y no simules que existen.
+
+### 15.4 Comportamiento obligatorio
+
+Toda pantalla infantil debe explicar oralmente qué hacer, con botón grande de repetir en ubicación estable. Al tocar número, letra, sílaba o elemento educativo, debe sonar el audio correspondiente. En conteo, cada objeto marcado debe pronunciar el número en secuencia; al navegar, cancela audio obsoleto. No superpongas instrucciones, efectos y respuestas caóticamente. Gestiona desbloqueo de audio tras el primer gesto en navegadores móviles. Evita silencios largos y da feedback breve inmediato.
+
+## 16. Frases motivacionales originales
+
+Objetivo ampliable: catálogo de al menos 250 frases originales, clasificadas por contexto y compatibles con el catálogo de voces. Empieza con un conjunto pequeño realmente grabado y probado; amplía por lotes sin declarar audios inexistentes.
+
+Contextos: acierto, primer acierto, varios aciertos, final de nivel, dominio, avance personal, esfuerzo, paciencia, error, reintento, pista, regreso y descubrimiento de premio. Algunas frases pueden adaptarse al mundo y habilidad; evita depender de síntesis en línea para personalizar nombres.
+
+Ejemplos de aciertos: «¡Tus ideas brillan como estrellas!», «¡Acabas de despertar la magia de las letras!», «¡Misión cumplida, peque explorador!», «¡Cada día lees un poquito mejor!».
+
+Ejemplos de error: «Estamos descubriendo cómo hacerlo. Probemos otra vez», «¿Qué tal si buscamos una pista juntos?», «No salió esta vez, pero ya sabemos un poquito más», «Vamos a probar de otra manera», «Te enseño un pequeño truco».
+
+Celebra estrategias y esfuerzo sin elogios desproporcionados ni comparaciones. Evita repetir siempre la misma frase y no interrumpas el ritmo con mensajes largos después de cada respuesta. Alterna sonidos breves, frases cortas y celebraciones especiales.
+
+## 17. Recompensas y coleccionables
+
+Mantén estrellas de 1 a 3 al completar una sesión, nunca cero por completar el esfuerzo. No retires recompensas por errores o ausencias.
+
+Premios vinculados al mundo activo: perlas, conchas, estrellas de mar, coronas submarinas; cristales y copos de hielo; manzanas, faroles y flores; escudos originales, capas, herramientas fantásticas, medallas; monedas originales, gemas, hongos y cofres de fantasía; fósiles, planetas, vehículos y otras colecciones propias.
+
+Incluye álbum, vitrina de trofeos, accesorios del guía, decoración de un espacio propio, insignias por habilidades dominadas, recompensas por esfuerzo y desbloqueos visuales. La rotación de mundos no debe eliminar premios de colecciones anteriores.
+
+Condiciones claras, sin apuestas, cajas de botín aleatorias, compras, presión por rachas ni pérdidas por dejar de jugar. El premio debe complementar el aprendizaje y no reemplazarlo.
+
+## 18. Interfaz y experiencia infantil
+
+La interfaz debe sentirse como un videojuego educativo infantil premium, no una web administrativa ni una presentación escolar.
+
+Usa ilustraciones originales, botones amplios y redondeados, composición clara, contraste suficiente, profundidad, sombras suaves, tipografía legible, tarjetas interactivas, personajes expresivos y transiciones fluidas. Mantén una acción principal por pantalla, pocas opciones en niveles iniciales, apoyo visual y auditivo.
+
+Los iconos de inicio, repetir audio, ayuda, pausa y volver mantienen lugar, aspecto básico y comportamiento entre mundos. La decoración no debe tapar contenido educativo ni dificultar contar, leer o escribir. No uses color como única señal de respuesta. Evita saturación, controles pequeños y menús textuales largos.
+
+Aplica obligatoriamente el sistema artístico de la sección 29.
+
+## 19. Efectos especiales y microinteracciones
+
+Partículas, destellos suaves, ondas, estrellas, burbujas, rebotes, escala, brillo, confeti, corazones, cristales, hojas y copos. Vibración opcional cuando exista soporte, sin depender de ella. Sonidos originales breves y control de volumen.
+
+Ejemplos: concha que se abre y libera burbujas, estrella que brilla, cristal que destella, flor que se abre, animal que saluda, cofre que se abre, cartas del memorama que giran, piezas que encajan satisfactoriamente, imagen del rompecabezas que cobra vida, letras y números que reaccionan al toque.
+
+Distingue interacción pedagógica de decoración. Evita destellos intensos y rápidos, movimiento excesivo, efectos que sugieran respuestas involuntariamente y animaciones que bloqueen controles. Ofrece reducir movimiento (`prefers-reduced-motion` y ajuste propio), desactivar vibración y disminuir estímulos. Usa animaciones eficientes y limita partículas según capacidad del dispositivo.
+
+## 20. Diseño responsive y PWA (prioridad crítica)
+
+Soporta móviles pequeños y grandes, tablets, PC, pantallas táctiles y orientaciones vertical/horizontal. La tablet Android de 11 pulgadas es objetivo principal, pero no exclusivo.
+
+- Usa CSS Grid/Flexbox, medidas fluidas, puntos de adaptación por ancho y alto, áreas seguras, Pointer Events, controles táctiles grandes y layouts que realmente se reorganizan.
+- No reduzcas toda la interfaz como una imagen ni generes scroll horizontal accidental. Adapta memorama, trazado y rompecabezas al área útil. Mantén alternativas de toque para arrastrar.
+- PWA real: manifest, iconos propios, `start_url` y `scope` correctos, service worker, pantalla de inicio, caché versionada, instalación y actualizaciones controladas.
+- Prepara alojamiento estático HTTPS, como GitHub Pages. Usa rutas compatibles con el subdirectorio `/lea_app/` y evita rutas absolutas que fallen al desplegar. No asumas que abrir `file://` proporciona instalación PWA o service worker.
+- Cachea la aplicación base y recursos necesarios; descarga paquetes grandes bajo demanda. Empaqueta tipografías autorizadas o usa alternativas locales. No dependas de CDN, fuentes externas ni API online durante las actividades offline.
+- Tras la primera carga/descarga completa, verifica arranque offline, navegación, juegos y voces descargadas. Si faltan recursos, muestra instrucciones claras al adulto en vez de dejar al niño bloqueado.
+- Las actualizaciones deben preservar datos y no interrumpir una ronda en curso. Separa la versión de caché de la versión de datos del usuario.
+- Solicita almacenamiento persistente cuando sea compatible, sin prometer que nunca será eliminado. Gestiona falta de espacio y errores de caché de forma segura.
+
+## 21. Guardado y recuperación del progreso
+
+La sincronización entre dispositivos no es prioridad inmediata, pero el guardado local fiable sí debe existir desde la base.
+
+Usa preferentemente IndexedDB para perfiles, historial, habilidades, niveles, sesiones, recompensas y datos estructurados; localStorage para preferencias simples cuando sea apropiado. Audita y migra la clave existente `leah_progress_v2` dentro del mismo origen web, con datos versionados, migraciones idempotentes y copia previa cuando sea viable.
+
+- Guarda automáticamente avances, niveles, dominio, historial, preferencias, voz, acompañante, temas favoritos y coleccionables.
+- No borres datos al cambiar de tema, dificultad, actualizar la PWA o recargar.
+- Gestiona errores de escritura y almacenamiento; no muestres «guardado» si falló.
+- Implementa exportación/importación JSON, validación de versión y esquema, confirmación de restauración y respaldo previo a operaciones destructivas. Puede completarse después de la base, pero conviene adelantar una exportación sencilla para proteger progreso real.
+- En una fase posterior, transferencia entre dispositivos, copias manuales y sincronización opcional económica o gratuita, sin cuenta obligatoria.
+- Considera que el navegador puede borrar almacenamiento, que los perfiles de navegador y orígenes son independientes y que desinstalar puede perder datos. No prometas persistencia absoluta; ofrece respaldo real.
+- No almacenes datos infantiles innecesarios ni envíes progreso a terceros por defecto.
+
+## 22. Panel para padres (prioridad alta)
+
+Área separada, con acceso mediante gesto de adulto (por ejemplo, pulsación prolongada y confirmación), evitando aperturas accidentales. No afirmes que esto es autenticación fuerte.
+
+Muestra niveles, dominio estimado por habilidad, letras, sílabas, palabras, escritura, números, sumas, restas, memoria, rompecabezas, errores frecuentes, historial, tiempo aproximado y sugerencias de práctica. Distingue resultados asistidos de autónomos y muestra «datos insuficientes» cuando corresponda. No emitas diagnósticos de aprendizaje.
+
+Permite gestionar perfiles, dificultad por área, duración de sesiones, voz, audio, temas permitidos/favoritos, rotación, guía, efectos, accesibilidad, descargas offline y respaldos. Incluye explicaciones simples para el adulto y confirmación de acciones destructivas.
+
+## 23. Arquitectura modular, optimización y alcance
+
+El proyecto debe ser robusto y fácil de continuar sin convertirse en un desarrollo interminable. Reutiliza componentes y evita servicios recurrentes, dependencias y complejidad innecesarios.
+
+Separa al menos:
+
+- Contenido educativo validado y catálogo de habilidades/prerrequisitos.
+- Motor adaptativo y generador de ejercicios.
+- Motor de niveles/sesiones y registro de minijuegos.
+- Motor de audio y manifiestos de voces.
+- Motor de temas, rotación y biblioteca gráfica original.
+- Motor de recompensas.
+- Perfiles, almacenamiento, migraciones y respaldo.
+- Interfaz, accesibilidad, PWA y pruebas.
+
+**Modelo de composición:** contenido educativo (qué aprende) × mecánica (cómo aprende) × mundo temático (dónde juega) × recompensa (qué consigue). Estos sistemas deben ser independientes y declarar compatibilidad. No programes cientos de juegos individuales: genera combinaciones válidas a partir de datos y componentes.
+
+Puedes conservar JavaScript modular sin framework o elegir un stack ligero si lo justificas por la estructura actual. No migres por moda. La aplicación debe poder desplegarse como sitio estático; documenta los comandos de desarrollo, pruebas y build si existen.
+
+Optimiza carga, memoria, imágenes, audios, animaciones, batería y caché. Usa carga diferida, recursos gráficos reutilizables, SVG optimizados, WebP cuando corresponda y animaciones CSS/Canvas eficientes. No incrustes todos los nuevos paquetes de voz en un único HTML enorme si hay una solución modular más mantenible.
+
+No instales servicios de pago, contrates APIs ni expongas claves sin autorización. Mantén un inventario de licencias de recursos y dependencias. Elige soluciones gratuitas o de pago único.
+
+## 24. Orden de implementación y prioridades
+
+Implementa de forma autónoma dentro de tus capacidades y permisos reales. Cada fase debe terminar con una versión funcional y comprobable. No preguntes por cada decisión menor; registra supuestos, riesgos y bloqueos. No hagas un rediseño gigante sin pruebas intermedias.
+
+### Fase 1. Base educativa sólida
+
+Auditar y proteger el código original, modularizar de forma incremental, implementar catálogo de habilidades, motor adaptativo, niveles, dificultad configurable, audio central, guardado local, responsive y PWA base. Preservar y probar juegos existentes. Definir desde el principio tokens visuales y contratos de temas para no rehacer la interfaz. Validar voz en español latino con clips reales disponibles.
+
+### Fase 2. Contenido educativo funcional
+
+Lectura, escritura, números, sumas, restas, memorama y rompecabezas. Introducir contenidos y minijuegos gradualmente con dificultad real, ayudas y pruebas. No sacrificar los módulos solicitados por dedicar tiempo a decoración.
+
+### Fase 3. Experiencia visual
+
+Motor de temas, rotación automática, mundos representativos, biblioteca original consistente, acompañante, mapas, microinteracciones, animaciones, recompensas y colecciones. Ampliar catálogo aprovechando componentes. Aplicar secciones 28–29.
+
+### Fase 4. Experiencia avanzada
+
+Cuentos interactivos, panel para padres, estadísticas, cuatro paquetes de voz de calidad comprobable, catálogo ampliado de mensajes, respaldo/restauración, mejoras de accesibilidad y expansión de niveles y temas. La calidad del audio disponible debe trabajarse desde fase 1, no posponerse hasta aquí.
+
+### Fase 5. Pruebas y optimización
+
+Pruebas de regresión, accesibilidad, dispositivos, audio, motor adaptativo, datos, instalación, offline y rendimiento. Corregir errores, eliminar funciones ficticias y documentar pendientes reales.
+
+### Prioridades de producto
+
+| Prioridad | Requisitos |
+|---|---|
+| Crítica | Audio natural latino, navegación sin lectura, aprendizaje adaptativo, dificultad y niveles progresivos, lectura/escritura, responsive y PWA |
+| Muy alta | Números, sumas/restas, memorama, rompecabezas, rotación temática, arte unificado, variedad de juegos |
+| Alta | Guía, cuentos, efectos, recompensas, panel de padres y ampliación curricular |
+| Media | Respaldo avanzado y transferencia entre dispositivos (guardado local básico desde fase 1) |
+| Posterior | Sincronización opcional entre dispositivos |
+
+Metas de expansión (150+ niveles, 25+ mecánicas, 250+ frases y catálogo de mundos) no deben impedir entregar una primera versión útil. Construye una base extensible y completa los objetivos mediante iteraciones. No marques una meta como lograda si solo hay datos de ejemplo o botones sin implementación.
+
+## 25. Criterios de aceptación y pruebas
+
+Una funcionalidad no está terminada hasta que se compruebe que:
+
+- Un niño que no lee puede entender y utilizar la actividad con audio, iconos y demostraciones.
+- Las instrucciones se escuchan, pueden repetirse y no interfieren con otros audios. Las voces disponibles están en español latino; la pronunciación de letras, sonidos y sílabas se ha validado cuando sea posible.
+- Los botones, gestos, ayudas, pausas y navegación funcionan. No hay pantallas ficticias ni botones decorativos presentados como funcionales.
+- El conteo dice cada número y no cuenta objetos dos veces. Las sumas, restas, distractores y parejas son correctos.
+- El motor adaptativo modifica ejercicios según el desempeño, respeta prerrequisitos, no confunde ayuda con dominio y conserva progreso por habilidad.
+- Los niveles son significativos y el error no genera castigo. La dificultad manual y automática funcionan según lo documentado.
+- Memorama y rompecabezas son jugables a distintas dificultades, con controles adaptados y alternativas accesibles.
+- La rotación cambia ambientaciones entre actividades, respeta filtros y favoritos, no se repite excesivamente ni modifica dificultad o progreso. Los escenarios comparten estilo original consistente.
+- Los efectos son agradables, desactivables, no tapan respuestas y no degradan el rendimiento de forma importante.
+- Funciona en pantallas pequeñas, tablet y escritorio, vertical y horizontal, sin controles fuera de pantalla ni desbordamientos accidentales.
+- Se puede instalar como PWA en entornos compatibles; tras la descarga, funciona offline. Actualizar y recargar conserva progreso y recompensas.
+- El almacenamiento maneja errores y, cuando esté implementado, exportar/importar restaura los datos correctos.
+- Las funcionalidades anteriores no se rompen. Los recursos gráficos y sonoros tienen procedencia y licencia permitidas.
+
+Pruebas sugeridas: unitarias de generadores de ejercicios, adaptación, rotación, migraciones y recompensas; integración de audio y almacenamiento; recorridos de interfaz con navegador automatizado cuando esté disponible. Prueba anchos representativos (p. ej. 360, 390, 768, 800, 1024 y 1366 CSS px), ambos sentidos de orientación, offline y actualización. No confundas emulación con prueba física: documenta lo que falte validar en la tablet de Leah, especialmente pronunciación, ergonomía y fluidez.
+
+## 26. Entrega y documentación continua
+
+Al terminar cada fase, entrega código funcional, resumen de cambios, archivos modificados, instrucciones de ejecución e instalación, pruebas realizadas y resultados, errores corregidos, pendientes, limitaciones, decisiones y costos externos si existieran.
+
+Actualiza README y mantén un archivo de seguimiento, por ejemplo `LEA_DESARROLLO.md`, con estado real de cada requisito, decisiones de arquitectura, pasos de la siguiente fase y referencias a pruebas. Conserva `LEA_ESPECIFICACION.md` como fuente de requisitos; no reduzcas objetivos ni reescribas la visión del propietario sin justificar y pedir autorización cuando cambie el alcance.
+
+Si tienes acceso de escritura, usa una rama de desarrollo y commits pequeños por cambios coherentes. No publiques, despliegues, fusiones a `main` ni realices gastos sin autorización correspondiente. Si no dispones de acceso a los archivos, informa exactamente qué necesitas; no simules cambios, commits, pruebas o generación de recursos.
+
+## 27. Instrucción de ejecución
+
+No te limites a producir otro plan. Lee los archivos del repositorio y este documento completo, audita el estado real y comienza a implementar la primera fase funcional. Elabora solo el plan mínimo necesario para trabajar, realiza cambios verificables, ejecuta pruebas disponibles y continúa según capacidad y permisos.
+
+La meta final es una aventura educativa atractiva, eficiente, amable y adaptable a cada niño. La calidad del aprendizaje, voz natural y ausencia de frustración prevalecen sobre el número de funciones, el brillo visual o una fecha artificial de entrega. No prometas resultados educativos garantizados.
+
+## 28. Ambientación temática dinámica (requisito obligatorio y prevalente)
+
+### 28.1 Preferencias y rotación
+
+No quiero que la aplicación permanezca siempre en un mundo elegido. Debe sorprender al niño con cambios de ambientación a lo largo de sus actividades.
+
+Configuración: Temáticas de niña, Temáticas de niño, Todas las temáticas o Selección personalizada. El conjunto predeterminado se puede sugerir a partir del perfil y el adulto puede cambiarlo. Todos los mundos estarán disponibles para cualquier perfil. La categoría elegida filtra la selección artística, no el contenido pedagógico.
+
+Por defecto, rota automáticamente entre mundos compatibles al cambiar de juego, actividad, sesión, nivel o aventura. Favorece cambios perceptibles entre actividades; mantén el escenario estable durante una ronda y evita modificarlo mientras hay una instrucción o interacción en curso. Si varias rondas forman una actividad coherente (por ejemplo, un rompecabezas), conserva el mundo hasta que termine. Usa transiciones suaves.
+
+Motor de selección: distribuye temas equilibradamente, evita repetir los últimos mundos cuando haya alternativas, permite favoritos, exclusiones, pequeñas variaciones de escenario y selección fija opcional. Si solo queda un tema, úsalo sin fallar. Conserva la elección durante la actividad y registra el historial de rotación por perfil. El conjunto de temas no modifica niveles, dominio, ejercicios ni premios previamente obtenidos.
+
+### 28.2 Integración real con las mecánicas
+
+No quiero un fondo distinto con exactamente los mismos objetos. Los mundos cambian los objetos contables, piezas, cartas, decoración, personajes secundarios, botones ornamentales, partículas, ambiente sonoro y recompensas, según la mecánica.
+
+Ejemplos para el conjunto de niña:
+
+- Contar perlas y conchas en el reino submarino.
+- Sumar cristales en el palacio de hielo.
+- Construir palabras en el bosque encantado.
+- Restar manzanas en una aldea mágica.
+- Trazar letras sobre un pergamino oriental.
+- Jugar memorama con objetos de cuentos y princesas originales.
+- Armar el rompecabezas de un castillo mágico.
+- Atrapar sílabas entre faroles flotantes.
+
+Ejemplos para el conjunto de niño:
+
+- Contar monedas en una aventura de plataformas.
+- Sumar herramientas de héroes.
+- Restar meteoritos en el espacio.
+- Formar palabras en una ciudad arácnida.
+- Trazar números en una academia de héroes.
+- Jugar memorama con vehículos y objetos fantásticos.
+- Armar rompecabezas de dinosaurios.
+- Atrapar letras en una tormenta de relámpagos.
+
+Los ejemplos no son combinaciones exclusivas. Un mismo juego debe admitir muchos mundos compatibles sin reprogramarse. El motor debe comprobar que los objetos se distingan y que no alteren la respuesta correcta. Los controles fundamentales y los símbolos educativos mantienen posición y legibilidad.
+
+### 28.3 Recompensas y continuidad
+
+Las recompensas se corresponden con el mundo que se juega y se almacenan en colecciones independientes. El mapa de avance representa habilidades y puede cambiar de decoración, pero nunca cambia la ruta educativa al cambiar de ambientación. El guía elegido puede mantenerse como figura familiar entre mundos.
+
+## 29. Dirección artística unificada, moderna y animada (requisito obligatorio)
+
+### 29.1 Identidad visual
+
+Todos los mundos, personajes, objetos, cartas, rompecabezas, recompensas, iconos y fondos deben parecer creados por un mismo estudio de arte. LEA debe sentirse como un videojuego infantil premium con identidad original, no una colección de páginas web con fondos encontrados en internet.
+
+Estilo: cartoon 2D contemporáneo con volumen suave (apariencia 2.5D cuando convenga), formas orgánicas redondeadas, personajes adorables y expresivos, colores pastel y suaves, acentos vivos equilibrados, sombras delicadas, iluminación difusa, degradados moderados, profundidad por capas, texturas sutiles y acabados limpios. Usa tipografía clara para lectoescritura, contraste suficiente y jerarquía visual consistente.
+
+Evita diseños anticuados, clipart mezclado, fotografías, imágenes genéricas de internet, fondos estáticos desconectados de la mecánica, contornos negros gruesos, neón excesivo, sombras agresivas, estética escolar o administrativa, plantillas genéricas, botones cuadrados aburridos, recursos de baja resolución, pantallas saturadas y copias de personajes comerciales. Los emojis son apoyo ocasional o respaldo, no la identidad artística principal.
+
+### 29.2 Sistema de diseño reutilizable
+
+Define antes de ampliar el catálogo:
+
+- Paleta general y paletas secundarias de cada mundo.
+- Proporciones de personajes, ojos, expresiones, siluetas y contornos.
+- Iluminación, sombras, volumen, texturas y acabados.
+- Iconos, botones, marcos, tipografías, tamaños y espaciados.
+- Animaciones, partículas, transiciones y celebración.
+- Apariencia y escalas de objetos, tarjetas, premios y piezas.
+- Reglas de contraste, estados interactivos y reducción de movimiento.
+
+Centraliza tokens de diseño, componentes y biblioteca original. Cada mundo cambia motivos y paleta sin cambiar el lenguaje artístico. Mantén la lectura de letras y números como prioridad. Usa ilustraciones de autoría propia, vectores y recursos permitidos; no simules una biblioteca artística terminada con enlaces a imágenes aleatorias.
+
+### 29.3 Escenarios vivos por capas
+
+Construye escenarios a partir de fondo base, planos intermedios, decoración ambiental, objetos animados e interactivos, zona pedagógica y partículas, según convenga. Evita usar una única imagen estática como toda la ambientación.
+
+- Reino submarino: peces nadando lentamente, burbujas ascendentes, corales suaves, rayos de luz, conchas que se abren, perlas brillantes.
+- Palacio de hielo: copos suaves, cristales que brillan, muñecos de nieve originales que reaccionan, auroras y destellos.
+- Bosque encantado: mariposas, hojas móviles, animales que se asoman, luciérnagas y flores interactivas.
+- Ciudad de héroes: nubes, luces ambientales, herramientas animadas, energía suave, redes decorativas.
+- Aventura de plataformas: hongos originales, monedas giratorias, plataformas, nubes, flores mágicas y estrellas.
+
+Usa SVG, CSS, Canvas, WebP y componentes reutilizables donde sean apropiados. No generes cientos de fondos gigantes. Durante instrucciones o tareas de concentración, disminuye las animaciones ambientales. La ambientación debe funcionar también con movimiento reducido.
+
+### 29.4 Microinteracciones integradas
+
+Los personajes saludan, los objetos reaccionan al toque, los botones tienen pequeñas respuestas elásticas, las tarjetas giran, las piezas encajan y los elementos educativos cobran vida. Aplica las reglas de audio, accesibilidad y rendimiento de las secciones 15, 18, 19 y 20.
+
+### 29.5 Verificación artística
+
+Compara pantallas reales de varios mundos, no solo la portada. Verifica que paletas, proporciones, sombras, iconos, objetos, recompensas, animaciones y personajes mantengan coherencia, que el cambio de mundo sea claramente visible y que la actividad sea fácil de entender. Empieza con un conjunto representativo bien realizado (por ejemplo, sirenas, hielo, bosque, héroes, plataformas y espacio) y amplía de manera consistente. No declares el resto de mundos terminados hasta que tengan sus recursos e integración real.
+
+**Resultado esperado:** un universo de aventuras dinámicas, tierno, moderno, con magia, alegría y descubrimiento, que mantenga una navegación familiar y haga del aprendizaje la prioridad.
+
+---
+
+## Anexo A. Contratos de datos sugeridos
+
+Estos campos son una guía técnica ampliable, no una obligación de adoptar un framework o formato particular.
+
+| Entidad | Campos mínimos sugeridos |
+|---|---|
+| Habilidad | id, área, nivel, prerrequisitos, objetivos, ejemplos, reglas de dominio |
+| Contenido | id, habilidad, texto visible, texto hablado, referencia de audio, ilustración, dificultad, respuestas válidas |
+| Mecánica | id, tipos de contenido compatibles, controles, ayudas, dificultad, criterios de éxito |
+| Mundo | id, grupo de preferencias, tokens de estilo, objetos, capas, efectos, recompensas, compatibilidad |
+| Voz/clip | voiceId, clipId, idioma, texto hablado, ruta, versión, estado de validación |
+| Perfil | id, preferencias, nivel inicial, voz, mundos permitidos/favoritos, acompañante |
+| Intento | profileId, skillId, itemId, resultado, intentos, ayudas, fecha |
+| Progreso | profileId, skillId, dominio estimado, evidencia, próximo repaso, niveles completados |
+| Recompensa | id, worldId, condición, recurso gráfico, estado de desbloqueo |
+
+## Anexo B. Definición de primera entrega útil
+
+Como criterio operativo inicial, no como reducción del alcance: conserva juegos actuales, protege el progreso, permite dificultad automática y manual, incorpora al menos una ruta educativa real con niveles crecientes, audio central en español con los clips existentes que se verifiquen, navegación infantil, PWA base y pruebas. Integra de forma incremental el memorama, rompecabezas, escritura, restas y los mundos representativos en las siguientes entregas funcionales. Registra explícitamente los pendientes del catálogo completo y de las cuatro voces.
+
+No se requiere comprar servicios, generar todo el arte ni todas las voces para comenzar a desarrollar; sí se requiere ser transparente sobre qué funciona y qué falta. El propietario desea minimizar el tiempo de desarrollo sin sacrificar calidad educativa y experiencia infantil.
