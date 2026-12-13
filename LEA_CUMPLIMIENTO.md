@@ -84,3 +84,7 @@ Este documento evalúa sección por sección el cumplimiento real de **LEA 2.0**
 | Pruebas | NO ejecutadas para esta revisión | Pendiente npm run lint, npm test, npm run build, navegador y hardware físico. |
 
 No declarar entrega definitiva ni fusionar main hasta verificar los cambios. La rama contiene correcciones incrementales, no la totalidad del prompt de refinamiento.
+
+## 4. Revisión de cierre posterior a observaciones del propietario
+
+La matriz vigente se encuentra en [LEA_AUDITORIA_CIERRE.md](LEA_AUDITORIA_CIERRE.md). Las afirmaciones históricas de esta página no acreditan la rama nueva. En particular, CI aprobó 46 pruebas en a28cd65 y los bloques siguientes de escenarios y accesibilidad superaron CI; las pruebas de navegador se incorporaron después. No se ha certificado aprobación visual, auditiva ni física total.

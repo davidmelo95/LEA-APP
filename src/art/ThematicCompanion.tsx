@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { WORLDS } from '../data/worlds';
-import { CompanionAccessoryId, CompanionMood, WorldId } from '../types/lea';
+import { CompanionAccessoryId, CompanionId, CompanionMood, WorldId } from '../types/lea';
+
+import { CompanionArt } from './CompanionArt';
 
 interface Props {
+  companionId?: CompanionId;
   worldId: WorldId;
   mood?: CompanionMood;
   accessory?: CompanionAccessoryId;
@@ -78,6 +81,7 @@ function getWorldCostume(worldId: WorldId): CostumeVariant {
  */
 export const ThematicCompanion: React.FC<Props> = ({
   worldId,
+  companionId,
   mood = 'idle',
   accessory = 'none',
   reducedMotion = false,
@@ -105,7 +109,12 @@ export const ThematicCompanion: React.FC<Props> = ({
       data-companion-world={world.id}
       data-companion-costume={costume}
     >
-      <svg
+      {companionId && companionId !== 'conejitaLuna' ? (
+        <div className="relative mx-auto flex items-center justify-center lea-mascot-svg" style={{minHeight:104}}>
+          <CompanionArt id={companionId} accessory={accessory} mood={tickled ? 'happy' : mood} size={120} className="max-h-full max-w-full" />
+          <span aria-hidden="true" className="absolute bottom-0 right-0 rounded-full px-2 py-1 text-xs font-black" style={{background:world.palette.soft,color:world.palette.ink}}>{world.shortName}</span>
+        </div>
+      ) : <svg
         viewBox="0 0 180 150"
         className={`lea-mascot-svg overflow-visible ${
           reducedMotion ? '' : tickled ? 'animate-lea-bounce' : 'animate-lea-bob'
@@ -322,7 +331,7 @@ export const ThematicCompanion: React.FC<Props> = ({
             <path d="M0 -10 L3 -3 L10 -2 L4 3 L6 10 L0 6 L-6 10 L-4 3 L-10 -2 L-3 -3 Z" fill="#f5d57c" />
           </g>
         )}
-      </svg>
+      </svg>}
     </button>
   );
 };

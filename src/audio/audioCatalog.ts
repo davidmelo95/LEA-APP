@@ -1,3 +1,4 @@
+import { MUSE_RECORDED_FILES } from './recordedFiles';
 import {
   ALPHABET,
   DECODABLE_PHRASES,
@@ -44,10 +45,8 @@ export interface AudioCatalogEntry {
   status: AudioClipStatus;
 }
 
-function statusFor(_fileName: string): AudioClipStatus {
-  // Mujer y Hombre (voces juveniles) tienen el paquete completo grabado;
-  // quedan marcados por auditar al oído.
-  return 'grabado_por_auditar';
+function statusFor(fileName: string): AudioClipStatus {
+  return MUSE_RECORDED_FILES.has(fileName) ? 'grabado_por_auditar' : 'pendiente';
 }
 
 /**
@@ -148,7 +147,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
 
   // 5. Phonological awareness prompts
   for (const ph of PHONOLOGICAL_EXERCISES) {
-    const fileName = `phono_${ph.id}.mp3`;
+    const fileName = ph.kind === 'initialSound' ? `phono_${ph.id}_letra.mp3` : `phono_${ph.id}.mp3`;
     entries.push({
       id: `phono_${ph.id}`,
       fileName,
@@ -274,9 +273,7 @@ export function getAudioCoverageSummary() {
  * (mismo catálogo, distinta carpeta por voz). Derivado del catálogo para
  * que nunca se desincronice de él.
  */
-export const RECORDED_CLIP_FILES: ReadonlySet<string> = new Set(
-  buildFullAudioCatalog().map((e) => e.fileName),
-);
+export const RECORDED_CLIP_FILES: ReadonlySet<string> = MUSE_RECORDED_FILES;
 
 /**
  * spokenText exacto -> clip, solo cuando el match es inequívoco:
@@ -285,6 +282,7 @@ export const RECORDED_CLIP_FILES: ReadonlySet<string> = new Set(
 export const CLIP_BY_EXACT_SPOKEN_TEXT: ReadonlyMap<string, string> = (() => {
   const byText = new Map<string, string | null>();
   for (const e of buildFullAudioCatalog()) {
+    if(e.status !== 'grabado_por_auditar') continue;
     const prev = byText.get(e.spokenText);
     if (prev === undefined) byText.set(e.spokenText, e.fileName);
     else if (prev !== e.fileName) byText.set(e.spokenText, null);
@@ -292,4 +290,19 @@ export const CLIP_BY_EXACT_SPOKEN_TEXT: ReadonlyMap<string, string> = (() => {
   const out = new Map<string, string>();
   for (const [text, file] of byText) if (file) out.set(text, file);
   return out;
+})();
+
+
+// Tolerate differences in case, punctuation and spacing, but never guess between ambiguous clips.
+export function normalizeClipText(text:string):string {
+  return text.normalize('NFC').toLocaleLowerCase('es-MX').replace(/[¿?¡!.,;:"“”]/g,' ').replace(/\s+/g,' ').trim();
+}
+export const CLIP_BY_NORMALIZED_TEXT: ReadonlyMap<string,string> = (() => {
+  const map = new Map<string,string|null>();
+  for(const [spoken,file] of CLIP_BY_EXACT_SPOKEN_TEXT) {
+    const key=normalizeClipText(spoken);
+    const old=map.get(key);
+    map.set(key,old===undefined||old===file?file:null);
+  }
+  return new Map([...map].filter((p):p is [string,string]=>p[1]!==null));
 })();

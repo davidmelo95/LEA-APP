@@ -127,6 +127,8 @@ for (const worldId of ALL_WORLD_IDS) {
           order: idx + 1,
         };
       });
+  // Awards are deterministic: one new collectible per completed session in this world.
+  list.forEach((reward, idx) => { reward.unlockHint = idx === 0 ? 'Completa una aventura en este mundo' : `Completa otra aventura aquí después de conseguir los ${idx} tesoros anteriores`; });
   WORLD_REWARDS[worldId] = list;
   ALL_REWARDS.push(...list);
 }

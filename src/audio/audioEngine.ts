@@ -5,7 +5,7 @@ import {
   normalizeVoiceId,
   VOICE_PACKS,
 } from './voiceCatalog';
-import { CLIP_BY_EXACT_SPOKEN_TEXT, RECORDED_CLIP_FILES } from './audioCatalog';
+import { CLIP_BY_EXACT_SPOKEN_TEXT, CLIP_BY_NORMALIZED_TEXT, normalizeClipText, RECORDED_CLIP_FILES } from './audioCatalog';
 import { musicEngine } from './musicEngine';
 
 const RECORDED_VOICE_IDS: ReadonlySet<VoiceId> = new Set(['femenina-natural', 'masculina']);
@@ -84,6 +84,7 @@ export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechConte
   }
 
   return trimmed
+    .replace(/\bLeah\b/gi, 'Lea')
     .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2')
     .replace(/(\d+)\s*[−-]\s*(\d+)/g, '$1 menos $2')
     .replace(/(\d+)\s*×\s*(\d+)/g, '$1 por $2')
@@ -270,6 +271,8 @@ class LeaAudioEngine {
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
   private voicesLoaded = false;
+  private autoplayBlocked = false;
+  public wasAutoplayBlocked() { return this.autoplayBlocked; }
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
   private notice: AudioNotice = { hasSpanishTtsVoice: true, message: null };
   private noticeListeners = new Set<NoticeListener>();
@@ -413,14 +416,14 @@ class LeaAudioEngine {
   public resolveRecordedClip(item: SpeechItem): string | undefined {
     const voiceId = normalizeVoiceId(this.settings.voiceId);
     if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
-    const exact = CLIP_BY_EXACT_SPOKEN_TEXT.get(item.text);
+    const exact = CLIP_BY_EXACT_SPOKEN_TEXT.get(item.text) ?? CLIP_BY_NORMALIZED_TEXT.get(normalizeClipText(item.text));
     // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
     // exact spoken text wins.
     if (exact && (!item.clipFile || (item.clipFile.startsWith('sil_') && exact.startsWith('sil_')))) {
       return exact;
     }
     if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
-    return undefined;
+    return exact;
   }
 
   private async tryPlayRecordedClip(
@@ -465,7 +468,7 @@ class LeaAudioEngine {
         resolve(ok);
       };
 
-      const onEnded = () => finish(true);
+      const onEnded = () => { this.autoplayBlocked = false; finish(true); };
       const onError = () => finish(false);
 
       audio.addEventListener('ended', onEnded, { once: true });
@@ -483,7 +486,7 @@ class LeaAudioEngine {
 
       const playPromise = audio.play();
       if (playPromise) {
-        playPromise.catch((err: unknown) => {
+        playPromise.then(() => { this.autoplayBlocked = false; }).catch((err: unknown) => {
           // If interrupted by cancel/stopAll, treat as cleanly stopped rather than falling back to TTS
           if (token !== this.controller.getToken()) {
             finish(true);
@@ -491,6 +494,7 @@ class LeaAudioEngine {
           }
           const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
           if (name === 'AbortError' || name === 'NotAllowedError') {
+            if (name === 'NotAllowedError') this.autoplayBlocked = true;
             finish(true);
             return;
           }

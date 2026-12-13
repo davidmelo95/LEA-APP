@@ -239,20 +239,12 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         </div>
       )}
 
-      {/* Big golden stars */}
-      <div
-        className="animate-lea-pop select-none text-[50px] leading-none tracking-[6px]"
-        style={{
-          color: '#e6b54d',
-          textShadow: '0 2px 0 #bc9249',
-        }}
-        aria-label={announcement.starHeadline}
-      >
-        {[1, 2, 3].map((idx) => (
-          <span key={idx} style={{ opacity: idx <= stars ? 1 : 0.25 }}>
-            ★
-          </span>
-        ))}
+      <div className="lea-result-stars animate-lea-pop flex justify-center gap-2" aria-label={announcement.starHeadline}>
+        {[1,2,3].map(idx=><svg key={idx} viewBox="0 0 120 120" width="62" height="62" aria-hidden="true" style={{opacity:idx<=stars?1:.28}}>
+          <path d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z" fill={idx<=stars?'#f4c957':'#d1c8ba'} stroke="#fff4cc" strokeWidth="4" strokeLinejoin="round"/>
+          <path d="M60 15L72 43 99 47 76 66 81 92 60 80 39 92 44 66 21 47 48 43Z" fill="none" stroke="#fff4ba" strokeWidth="2" opacity=".7"/>
+          <path d="M40 42Q46 28 52 28" fill="none" stroke="#fff9e7" strokeWidth="5" strokeLinecap="round"/>
+        </svg>)}
       </div>
 
       {/* Exact Spanish star heading */}

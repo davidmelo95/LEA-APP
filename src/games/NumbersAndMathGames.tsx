@@ -219,7 +219,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       onPromptChange('¿Cuántos objetos hay en total?');
       const items = [{ clipFile: 'inst_count.mp3', text: 'Toca cada objeto uno por uno y cuenta conmigo.' }];
       audioEngine.setLastPrompt(items);
-      if (roundNumber === 1) void audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (kind === 'findNumber') {
       onPromptChange(`Toca el número ${numberToSpanish(roundData.target)}.`);
       const items =
@@ -244,7 +244,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       void audioEngine.playSequence(items);
     } else if (kind === 'stars') {
       onPromptChange(`Atrapa la estrella del número ${roundData.target}.`);
-      const items = [{ clipFile: numberClip(roundData.target), text: numberToSpanish(roundData.target), contentType: 'number' as const }];
+      const items = [{ clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' }, { clipFile: numberClip(roundData.target), text: numberToSpanish(roundData.target), contentType: 'number' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'addition') {

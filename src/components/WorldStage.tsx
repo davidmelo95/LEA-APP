@@ -40,6 +40,13 @@ export const WorldStage: React.FC<Props> = ({
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if(meta) meta.content = world.palette.accent;
+    document.documentElement.style.backgroundColor = world.palette.accent;
+    document.body.style.backgroundColor = world.palette.accent;
+  }, [world.palette.accent]);
+
   const cssVars: React.CSSProperties = {
     ['--lea-ink' as string]: world.palette.ink,
     ['--lea-accent' as string]: world.palette.accent,
