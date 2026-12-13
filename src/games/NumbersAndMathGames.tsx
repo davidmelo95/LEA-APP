@@ -449,18 +449,33 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   const compact = fit.isUltraCompactHeight || fit.isCompactHeight;
 
+  // Reserve room for the HUD, answers and feedback. Fit actual rows instead of imposing tiny fixed caps.
+  const fitObjects = (count: number, split = false) => {
+    const n = Math.max(1, count);
+    const width = Math.min(fit.width - (split ? 76 : 56), 640);
+    const height = Math.max(50, fit.height - (split ? 290 : 220));
+    const limit = getDynamicObjectSize(fit, n);
+    let best = 1;
+    for (let cols = 1; cols <= Math.min(n, 15); cols++) {
+      const rows = Math.ceil(n / cols);
+      const gap = 8;
+      best = Math.max(best, Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - 24 - gap * (rows - 1)) / rows)));
+    }
+    return Math.max(16, Math.min(limit, best));
+  };
+
   /* ---- 1. COUNTING ON ORGANIC WORLD ISLAND ---- */
   if (kind === 'count') {
-    const objSize = Math.min(compact ? 48 : 66, Math.round(getDynamicObjectSize(fit, roundData.target)));
+    const objSize = fitObjects(roundData.target);
 
     return (
       <div
         className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="count"
       >
-        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="lea-count-field">
           <div
-            className="lea-island max-w-md flex-wrap justify-center gap-2 px-4"
+            className="lea-island w-full flex-wrap justify-center gap-2 px-4"
             aria-label="Objetos interactivos para contar"
           >
             {Array.from({ length: roundData.target }, (_, idx) => {
@@ -491,15 +506,15 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   /* ---- 2. FIND NUMBER ---- */
   if (kind === 'findNumber') {
     const showVisualDots = difficulty <= 2 && roundData.target <= 10;
-    const visualObjSize = Math.min(54, Math.round(getDynamicObjectSize(fit, Math.max(roundData.target, 3)) * 0.78));
+    const visualObjSize = fitObjects(roundData.target);
     return (
       <div
         className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="findNumber"
       >
-        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="lea-count-field">
           {showVisualDots ? (
-            <div className="lea-island max-w-md flex-wrap justify-center gap-2 px-5">
+            <div className="lea-island w-full flex-wrap justify-center gap-2 px-5">
               {Array.from({ length: roundData.target }, (_, idx) => (
                 <span key={idx} className="inline-block animate-lea-bob" style={{ animationDelay: `${-(idx % 3)}s` }}>
                   <WorldObjectArt kind={roundData.objKind} size={visualObjSize} />
@@ -546,10 +561,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const isSub = kind === 'subtraction';
   const showObjectHelp = !isStarMath && roundData.a <= 10 && roundData.b <= 10;
   const totalShown = isSub ? roundData.a : roundData.a + roundData.b;
-  const objSize = Math.min(
-    compact ? 44 : 62,
-    Math.max(36, Math.round(getDynamicObjectSize(fit, Math.max(totalShown, 4)) * (compact ? 0.72 : 0.85))),
-  );
+  const objSize = fitObjects(totalShown, !isSub);
 
   return (
     <div
@@ -566,7 +578,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       </div>
 
       {/* Center Interactive Islands Stage */}
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center gap-2 py-2">
+      <div className="lea-count-field gap-2 py-2">
         {showObjectHelp && !isSub && (
           <>
             <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: Math.max(1, roundData.a) }}>
@@ -613,7 +625,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         )}
 
         {showObjectHelp && isSub && (
-          <div className="lea-island max-w-md flex-wrap justify-center gap-1.5 px-4">
+          <div className="lea-island w-full flex-wrap justify-center gap-1.5 px-4">
             {Array.from({ length: roundData.a }, (_, idx) => {
               const removed = removedIndices.includes(idx);
               const flying = flyingIdx === idx;
