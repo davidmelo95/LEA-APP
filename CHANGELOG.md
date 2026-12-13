@@ -77,3 +77,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - Fútbol en lugar de ninja, mejoras puntuales de baile real, océano, sirenas y arquera; conserva IDs históricos.
 - Audio sin texto, tipografía más suave, separación fonológica, objetos de conteo delimitados, trazos tolerantes y borrado de gestos rechazados, historial interno y progresión numérica libre por evidencia.
 - Pendiente validar CI y Android, incluida barra inferior nativa; no fusionado.
+
+
+## 13 de diciembre de 2026: Anexo T
+- Primera ronda de cierre: historial real sin reinsertar entradas al regresar, tema Android negro, sirena y zapatilla, cinco dibujos, diagnóstico de arte idéntico, recuperación de fallo de audio, progresión de aritmética libre y objetivos de lectura.
+- Nube excluida de publicación. CI, auditoría visual/auditiva integral y prueba física pendientes.
