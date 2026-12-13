@@ -416,6 +416,7 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
+    const oralPractice=entry.id.startsWith('practice_');
     const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
 
     return (
@@ -438,7 +439,7 @@ export const LiteracyGames: React.FC<Props> = ({
         >
           <EduIllustration artKey={entry.promptArt} size={fit.artSize} />
           <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
-            <span>{entry.promptWord}</span>
+            {!oralPractice&&<span>{entry.promptWord}</span>}
             <Volume2 className="h-4 w-4 text-sky-600" />
           </div>
         </button>
@@ -454,6 +455,7 @@ export const LiteracyGames: React.FC<Props> = ({
                 key={opt.id}
                 type="button"
                 data-answer-option={opt.id}
+                aria-label={opt.label}
                 onClick={(e) =>
                   judgeChoice(isCorrect ? entry.id : opt.id, entry.id, undefined, opt.spoken, e, 'word')
                 }
@@ -474,7 +476,7 @@ export const LiteracyGames: React.FC<Props> = ({
                 {opt.artKey ? (
                   <>
                     <EduIllustration artKey={opt.artKey} size={optArtSize} />
-                    <span className="text-sm font-black sm:text-base">{opt.label}</span>
+                    {!oralPractice&&<span className="text-sm font-black sm:text-base">{opt.label}</span>}
                   </>
                 ) : (
                   <>
@@ -745,7 +747,7 @@ export const LiteracyGames: React.FC<Props> = ({
         <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={compactArt}/><Volume2 className="h-5 w-5 text-violet-600"/></button>
         {complete?<div className="lea-cloud-banner flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
           {example.syllables.map((syllable,index)=><span key={index} className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xl font-black ${index===example.position?'border-2 border-dashed border-purple-400 bg-purple-50 text-purple-600':'bg-slate-100 text-slate-800'}`}>{index===example.position?(goodKey?syllable.toUpperCase():'?'):syllable.toUpperCase()}</span>)}
-        </div>:<span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span>}
+        </div>:<div className="flex flex-col items-center gap-1"><div className="flex gap-1" aria-label={describePosition(example)}>{example.syllables.map((_,index)=><span key={index} className={`h-5 w-7 rounded-md border-2 ${index===example.position?'border-violet-500 bg-violet-200':'border-slate-300 bg-white/80'}`}/>)}</div><span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span></div>}
       </div>}
       {cue?<div className="flex w-full flex-wrap items-center justify-center gap-2">
         {practice.imageOptions?.map(({syllable,example:word})=><div key={syllable.syllable} className="flex flex-col items-center gap-1" data-practice-example={word.id}>
