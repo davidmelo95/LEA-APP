@@ -313,7 +313,7 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   /* 4. SEQUENCE (SMALLEST TO LARGEST) */
   if (round.kind === 'sequence' && round.orderItems) {
-    const nextExpected = pickedSeqIds.length + 1;
+    const nextExpected = [...round.orderItems].sort((a,b)=>a.value-b.value)[pickedSeqIds.length]?.value;
     const objSz = fit.isUltraCompactHeight ? 24 : 32;
     return (
       <div
@@ -609,14 +609,14 @@ export const LogicGame: React.FC<LogicProps> = ({
               const startY = 30 + idx * 60;
               const endY = p.reachesGoal ? goalY : idx === 0 ? 155 : 22;
               const midX = 80 + idx * 24;
-              const d = p.reachesGoal
-                ? `M 8 ${startY} C ${midX} ${startY}, ${midX} ${goalY}, 205 ${goalY}`
-                : `M 8 ${startY} C ${midX} ${startY}, ${midX - 20} ${endY}, 155 ${endY}`;
+              const turns=difficulty>=4?3:1;
+              const bend=idx===1?20:idx===0?42:138;
+              const d=turns===3?`M 8 ${startY} C 42 ${startY}, 48 ${bend}, 78 ${bend} S 112 ${180-bend}, 138 ${180-bend} S 173 ${endY}, ${p.reachesGoal?205:174} ${endY}`:`M 8 ${startY} C ${midX} ${startY}, ${midX-20} ${endY}, ${p.reachesGoal?205:174} ${endY}`;
               return (
                 <g key={p.id}>
-                  <path d={d} fill="none" stroke={p.color} strokeWidth="7" strokeLinecap="round" strokeDasharray={p.reachesGoal ? undefined : '10 6'} />
+                  <path d={d} fill="none" stroke={p.color} strokeWidth="7" strokeLinecap="round" />
                   {!p.reachesGoal && (
-                    <circle cx="155" cy={endY} r="6" fill="#94a3b8" />
+                    <circle cx="174" cy={endY} r="6" fill="#94a3b8" />
                   )}
                 </g>
               );
