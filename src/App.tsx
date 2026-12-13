@@ -270,6 +270,8 @@ export function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
+  const [previewWorldId, setPreviewWorldId] = useState<WorldId | null>(null);
+  const [showWorldPreview, setShowWorldPreview] = useState(false);
 
   // Active gameplay & session runtime state
   const [activePlayMeta, setActivePlayMeta] = useState<ActivePlayMeta | null>(null);
@@ -441,7 +443,9 @@ export function App() {
       audioEngine.stopAll();
       const query = getQueryOverride();
       // Keep world fixed during the entire session (rounds 1..6); only rotate when starting a new session
-      if (shouldRotate && !query.worldId) {
+      if (previewWorldId) {
+        setActiveWorldId(previewWorldId);
+      } else if (shouldRotate && !query.worldId) {
         rotateWorld();
       }
       setSessionResult(null);
@@ -469,7 +473,7 @@ export function App() {
         sessionKey: sessionKeyRef.current,
       });
     },
-    [rotateWorld, router],
+    [rotateWorld, router, previewWorldId],
   );
 
   const launchLevel = useCallback(
@@ -965,7 +969,7 @@ export function App() {
     audioEngine.playSfx('sparkle');
     audioEngine.playSequence([
       {
-        text: `¡Hola, ${activeProfile.name}! Hoy nos espera una nueva aventura en ${world.name}.`,
+        text: `¡Hola, ${activeProfile.name.replace(/^Leah$/i, 'Lea')}! Hoy nos espera una nueva aventura en ${world.name}.`,
       },
     ]);
   };
@@ -1258,7 +1262,7 @@ export function App() {
     const current = meta[category];
 
     return (
-      <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
+      <div className="lea-nav-content mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
         <div className="mb-3 flex items-center gap-3">
           <button
             type="button"
@@ -1313,7 +1317,7 @@ export function App() {
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
         <div
-          className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
+          className="lea-nav-content mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
           data-testid="home-screen"
         >
           {/* 1. Compact Top Bar: Brand left, Stars + Audio button right */}
@@ -1321,6 +1325,9 @@ export function App() {
             <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
 
             <div className="flex items-center gap-2">
+              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Revisar mundos visuales" title="Revisar mundos visuales" onClick={() => setShowWorldPreview(true)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1415,6 +1422,25 @@ export function App() {
 
           {/* 7. Bottom Navigation Bar: Inicio, Aventura, Tesoros, Padres */}
           {renderBottomNav('home')}
+        </div>
+      )}
+
+      {showWorldPreview && router.view.kind === 'home' && (
+        <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
+          <section className="lea-preview-panel">
+            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
+            <p>Vista previa temporal. El mundo elegido se conserva durante la siguiente sesión.</p>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); rotateWorld(); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <div className="lea-preview-list">
+              {Object.values(WORLDS).map((item) => (
+                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
+                  <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
+                  <strong>{item.name}</strong>
+                  {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       )}
 
