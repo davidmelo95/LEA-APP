@@ -72,6 +72,7 @@ export function planSessionRoundMechanics(
     difficulty?: ConcreteDifficulty;
     hasAllowedFamilies?: boolean;
     numericMax?: number;
+    concreteMathOnly?: boolean;
   },
 ): SessionRoundPlan[] {
   const fixed = Boolean(options?.fixedMechanicMode);
@@ -128,11 +129,7 @@ export function planSessionRoundMechanics(
       cycle = ['abcFind', 'abcBubbles', 'abcPicture', 'abcFind', 'abcCase', 'abcFind'];
     }
   } else if (area === 'silabas') {
-    if (primaryMechanic === 'buildWord' && diff >= 2 && !options?.hasAllowedFamilies) {
-      cycle = ['buildWord', 'buildWord', 'buildWord', 'phraseRead', 'buildWord', 'buildWord'];
-    } else {
-      cycle = [primaryMechanic];
-    }
+    cycle = [primaryMechanic];
   } else if (area === 'logica') {
     const logicPool: LogicKind[] =
       diff <= 1
@@ -153,6 +150,7 @@ export function planSessionRoundMechanics(
     });
   }
 
+  if(options?.concreteMathOnly&&(area==='sumas'||area==='restas'))cycle=[area==='sumas'?'sumVisual':'subVisual'];
   if(area==='numeros'&&(options?.numericMax??0)>10){cycle=cycle.filter(m=>m!=='count');if(!cycle.length)cycle=['findNum','bubblesNum','stars'];}
   return Array.from({ length: totalRounds }, (_, i) => {
     const mech = cycle[i % cycle.length];
