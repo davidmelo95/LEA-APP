@@ -237,4 +237,166 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       },
     ],
   },
+  {
+    id: 'jardin_hadas',
+    title: 'El jardín de las hadas',
+    subtitle: 'Palabras dulces y amistad',
+    worldId: 'hadas',
+    coverArt: 'flor',
+    tier: 1,
+    pages: [
+      {
+        id: 'h1',
+        artKeys: ['flor', 'abeja', 'corona'],
+        words: ['En', 'el', 'jardín', 'mágico', 'una', 'abeja', 'cuida', 'una', 'flor.'],
+        fullText: 'En el jardín mágico una abeja cuida una flor.',
+      },
+      {
+        id: 'h2',
+        artKeys: ['mariposa', 'miel', 'tulipan'],
+        words: ['Llega', 'una', 'mariposa', 'a', 'compartir', 'gotas', 'de', 'miel.'],
+        fullText: 'Llega una mariposa a compartir gotas de miel.',
+        choice: {
+          prompt: '¿Qué flor visitan juntas ahora?',
+          options: [
+            {
+              label: 'El tulipán rosa',
+              artKey: 'tulipan',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Qué lindo! Vuelan felices hasta el tulipán rosa.',
+            },
+            {
+              label: 'La flor dorada',
+              artKey: 'flor',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Brilla hermoso! Bailan alrededor de la flor dorada.',
+            },
+          ],
+        },
+      },
+      {
+        id: 'h3',
+        artKeys: ['abeja', 'mariposa', 'estrella'],
+        words: ['Al', 'caer', 'la', 'tarde', 'miran', 'una', 'estrella', 'brillar.'],
+        fullText: 'Al caer la tarde miran una estrella brillar.',
+        question: {
+          id: 'q_hadas_1',
+          prompt: '¿Quién cuidaba la flor al inicio del cuento?',
+          options: [
+            { id: 'abeja', label: 'La abeja', artKey: 'abeja', correct: true },
+            { id: 'lobo', label: 'El lobo', artKey: 'lobo', correct: false },
+            { id: 'tren', label: 'El tren', artKey: 'tren', correct: false },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'pinguino_cristal',
+    title: 'El reino de cristal',
+    subtitle: 'Aventura en la nieve con F, B y C',
+    worldId: 'hielo',
+    coverArt: 'corona',
+    tier: 2,
+    pages: [
+      {
+        id: 'c1',
+        artKeys: ['oso', 'corona', 'nube'],
+        words: ['El', 'oso', 'blanco', 'encuentra', 'una', 'corona', 'de', 'hielo.'],
+        fullText: 'El oso blanco encuentra una corona de hielo.',
+      },
+      {
+        id: 'c2',
+        artKeys: ['buho', 'sueter', 'taza'],
+        words: ['Su', 'amigo', 'el', 'búho', 'le', 'trae', 'un', 'suéter', 'calientito.'],
+        fullText: 'Su amigo el búho le trae un suéter calientito.',
+        choice: {
+          prompt: '¿Qué toman para calentarse en la nieve?',
+          options: [
+            {
+              label: 'Una taza de chocolate',
+              artKey: 'chocolate',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Delicioso! El chocolate tibio los llena de alegría.',
+            },
+            {
+              label: 'Una sopa calientita',
+              artKey: 'sopa',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Qué rico! La sopa calientita les da mucha energía.',
+            },
+          ],
+        },
+      },
+      {
+        id: 'c3',
+        artKeys: ['oso', 'buho', 'estrella'],
+        words: ['Juntos', 'patinan', 'bajo', 'las', 'estrellas', 'de', 'cristal.'],
+        fullText: 'Juntos patinan bajo las estrellas de cristal.',
+        question: {
+          id: 'q_cristal_1',
+          prompt: '¿Qué le regaló el búho al oso blanco?',
+          options: [
+            { id: 'sueter', label: 'Un suéter', artKey: 'sueter', correct: true },
+            { id: 'zapato', label: 'Un zapato', artKey: 'zapato', correct: false },
+            { id: 'pelota', label: 'Una pelota', artKey: 'pelota', correct: false },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'cohete_estrellas',
+    title: 'Viaje a las estrellas',
+    subtitle: 'Lectura comprensiva en el espacio',
+    worldId: 'espacio',
+    coverArt: 'estrella',
+    tier: 3,
+    pages: [
+      {
+        id: 'e1',
+        artKeys: ['vuelo', 'luna', 'estrella'],
+        words: ['Una', 'nave', 'viaja', 'despacio', 'hacia', 'la', 'luna', 'dorada.'],
+        fullText: 'Una nave viaja despacio hacia la luna dorada.',
+      },
+      {
+        id: 'e2',
+        artKeys: ['gato', 'brujula', 'mapa'],
+        words: ['El', 'gato', 'astronauta', 'usa', 'su', 'brújula', 'para', 'no', 'perderse.'],
+        fullText: 'El gato astronauta usa su brújula para no perderse.',
+        choice: {
+          prompt: '¿Qué planeta visita primero el gato astronauta?',
+          options: [
+            {
+              label: 'La luna brillante',
+              artKey: 'luna',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Despegue! El gato aterriza suavemente en la luna brillante.',
+            },
+            {
+              label: 'El sol lejano',
+              artKey: 'sol',
+              nextPageIndex: 2,
+              spokenFeedback: '¡Qué aventura! Observa el sol brillante desde su ventana.',
+            },
+          ],
+        },
+      },
+      {
+        id: 'e3',
+        artKeys: ['gato', 'guitarra', 'estrella'],
+        words: ['Al', 'llegar,', 'toca', 'una', 'canción', 'en', 'su', 'guitarra', 'espacial.'],
+        fullText: 'Al llegar, toca una canción en su guitarra espacial.',
+        question: {
+          id: 'q_espacio_1',
+          prompt: '¿Qué instrumento tocó el gato astronauta al llegar?',
+          options: [
+            { id: 'guitarra', label: 'Una guitarra', artKey: 'guitarra', correct: true },
+            { id: 'xilofono', label: 'Un xilófono', artKey: 'xilofono', correct: false },
+            { id: 'violin', label: 'Un violín', artKey: 'violin', correct: false },
+          ],
+        },
+      },
+    ],
+  },
 ];

@@ -50,16 +50,31 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/audio\/.+\.mp3$/i,
+            urlPattern: /\/audio\/femenina-natural\/.+\.mp3$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'lea-voice-clips-v2',
+              cacheName: 'lea-voice-femenina-v3',
               expiration: {
-                maxEntries: 300,
+                maxEntries: 750,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /\/audio\/masculina\/.+\.mp3$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lea-voice-masculina-v3',
+              expiration: {
+                maxEntries: 750,
                 maxAgeSeconds: 60 * 60 * 24 * 365,
               },
               cacheableResponse: {

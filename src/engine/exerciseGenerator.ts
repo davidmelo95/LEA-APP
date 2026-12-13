@@ -18,7 +18,15 @@ import {
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { selectAdaptiveItem } from './adaptive';
-import { ConcreteDifficulty, ItemMastery, WorldObjectKind } from '../types/lea';
+import {
+  ConcreteDifficulty,
+  ItemMastery,
+  LogicKind,
+  MemoryVariant as CanonicalMemoryVariant,
+  WorldObjectKind,
+} from '../types/lea';
+
+export type MemoryVariant = CanonicalMemoryVariant;
 
 export interface AdaptiveGenContext {
   itemMastery?: Record<string, ItemMastery>;
@@ -88,7 +96,6 @@ export function generateCountRound(
   const optionCount = difficulty <= 2 ? 3 : 4;
 
   const distractors: number[] = [];
-  // Include confused numbers first if valid in range
   for (const conf of selection.confusedDistractorIds) {
     const parsed = Number(conf.replace(/^(count_|num_)/, ''));
     if (!Number.isNaN(parsed) && parsed !== target && parsed >= 1 && !distractors.includes(parsed)) {
@@ -160,7 +167,6 @@ export function generateMathOpRound(
   };
   const maxTotal = ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
 
-  // Build candidate pairs respecting maxTotal (and strictly non-negative for subtraction)
   const pairs: [number, number][] = [];
   if (op === 'add') {
     for (let x = 1; x < maxTotal; x++) {
@@ -176,7 +182,6 @@ export function generateMathOpRound(
     }
   }
 
-  // Prefer recorded pairs slightly on add <= 10 if no adaptive mastery data yet
   let pool = pairs;
   if (op === 'add' && difficulty <= 3 && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.6) {
     const allRecorded: [number, number][] = [
@@ -254,8 +259,6 @@ export function generateSyllableChoices(
   const fullPool = pool.length >= optionCount ? pool : Object.values(SYLLABLE_FAMILIES).flat();
   const distractors: SyllableEntry[] = [];
 
-  // CRITICAL ADAPTIVE RULE: if the child confused 'mi' with 'me', actively include 'me'
-  // as a contrast option so the child learns to discriminate them!
   for (const cid of confusedIds) {
     const match = fullPool.find((s) => s.syllable === cid && s.syllable !== target.syllable);
     if (match && !distractors.some((d) => d.syllable === match.syllable)) {
@@ -441,19 +444,41 @@ export function generatePhraseRound(
   return { entry, options };
 }
 
-/* ==================== MEMORAMA (UNAMBIGUOUS PAIRS) ==================== */
+/* ==================== MEMORAMA (ALL 12 VARIANTS, ZERO DUPLICATE VISUALS) ==================== */
 
-export type MemoryVariant =
+export type LegacyMemoryVariant =
+  | MemoryVariant
   | 'objetos'
   | 'letras'
-  | 'mayus_minus'
-  | 'numero_cantidad'
-  | 'sumas';
+  | 'sumas'
+  | 'visual'
+  | 'numbers'
+  | 'letters'
+  | 'syllables';
+
+export function normalizeMemoryVariant(variant: LegacyMemoryVariant): MemoryVariant {
+  switch (variant) {
+    case 'objetos':
+    case 'visual':
+      return 'imagen_imagen';
+    case 'letras':
+    case 'letters':
+      return 'letra_dibujo';
+    case 'sumas':
+      return 'suma_resultado';
+    case 'numbers':
+      return 'numero_cantidad';
+    case 'syllables':
+      return 'silaba_imagen';
+    default:
+      return variant;
+  }
+}
 
 export interface MemoryCardData {
   uid: string;
   pairId: string;
-  kind: 'object' | 'text' | 'count' | 'letterArt';
+  kind: 'object' | 'text' | 'count' | 'letterArt' | 'audio';
   label: string;
   subLabel?: string;
   objectKind?: WorldObjectKind;
@@ -461,42 +486,98 @@ export interface MemoryCardData {
   count?: number;
   spokenText: string;
   clipFile?: string;
+  /** Semantic fingerprint used by unit tests to prove no two distinct pairs render identical visuals */
+  visualKey: string;
 }
 
+const UNIQUE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
+  { artKey: 'abeja', word: 'abeja' },
+  { artKey: 'delfin', word: 'delfín' },
+  { artKey: 'gato', word: 'gato' },
+  { artKey: 'leon', word: 'león' },
+  { artKey: 'sol', word: 'sol' },
+  { artKey: 'luna', word: 'luna' },
+  { artKey: 'flor', word: 'flor' },
+  { artKey: 'oso', word: 'oso' },
+  { artKey: 'perro', word: 'perro' },
+  { artKey: 'tigre', word: 'tigre' },
+  { artKey: 'mariposa', word: 'mariposa' },
+  { artKey: 'ballena', word: 'ballena' },
+  { artKey: 'elefante', word: 'elefante' },
+  { artKey: 'jirafa', word: 'jirafa' },
+  { artKey: 'dino', word: 'dinosaurio' },
+  { artKey: 'helado', word: 'helado' },
+  { artKey: 'corona', word: 'corona' },
+  { artKey: 'pelota', word: 'pelota' },
+  { artKey: 'guitarra', word: 'guitarra' },
+  { artKey: 'tren', word: 'tren' },
+];
+
 export function generateMemoryDeck(
-  variant: MemoryVariant,
-  pairCount: number,
+  rawVariant: LegacyMemoryVariant,
+  requestedPairCount: number,
   worldObjects: WorldObjectKind[],
   rng: () => number = Math.random,
 ): MemoryCardData[] {
+  const variant = normalizeMemoryVariant(rawVariant);
+  const pairCount = Math.max(2, Math.min(12, requestedPairCount));
   const cards: MemoryCardData[] = [];
 
-  if (variant === 'objetos') {
-    const artKeys = ['abeja', 'delfin', 'gato', 'leon', 'sol', 'luna', 'flor', 'oso', 'perro', 'tigre'];
-    for (let i = 0; i < pairCount; i++) {
-      if (i < worldObjects.length) {
-        const obj = worldObjects[i];
-        const pairId = `obj_${obj}_${i}`;
-        const base = {
+  if (variant === 'imagen_imagen') {
+    const uniqueWorldObjs = Array.from(new Set(worldObjects));
+    const gallery = shuffle(UNIQUE_IMAGE_GALLERY, rng);
+    const chosenVisuals: (
+      | { type: 'world'; obj: WorldObjectKind }
+      | { type: 'art'; artKey: string; word: string }
+    )[] = [];
+
+    for (const obj of shuffle(uniqueWorldObjs, rng)) {
+      if (chosenVisuals.length >= pairCount) break;
+      chosenVisuals.push({ type: 'world', obj });
+    }
+    for (const item of gallery) {
+      if (chosenVisuals.length >= pairCount) break;
+      chosenVisuals.push({ type: 'art', artKey: item.artKey, word: item.word });
+    }
+
+    chosenVisuals.forEach((entry, idx) => {
+      if (entry.type === 'world') {
+        const pairId = `img_w_${entry.obj}`;
+        const base: Omit<MemoryCardData, 'uid'> = {
           pairId,
-          kind: 'object' as const,
+          kind: 'object',
           label: '',
-          objectKind: obj,
+          objectKind: entry.obj,
           spokenText: '¡Encuentra su pareja!',
+          visualKey: `world:${entry.obj}`,
         };
-        cards.push({ ...base, uid: `${pairId}_a` }, { ...base, uid: `${pairId}_b` });
+        cards.push({ ...base, uid: `${pairId}_a_${idx}` }, { ...base, uid: `${pairId}_b_${idx}` });
       } else {
-        const art = artKeys[(i - worldObjects.length) % artKeys.length];
-        const pairId = `art_${art}_${i}`;
-        const base = {
+        const pairId = `img_a_${entry.artKey}`;
+        const base: Omit<MemoryCardData, 'uid'> = {
           pairId,
-          kind: 'letterArt' as const,
+          kind: 'letterArt',
           label: '',
-          artKey: art,
-          spokenText: art,
+          artKey: entry.artKey,
+          spokenText: entry.word,
+          visualKey: `art:${entry.artKey}`,
         };
-        cards.push({ ...base, uid: `${pairId}_a` }, { ...base, uid: `${pairId}_b` });
+        cards.push({ ...base, uid: `${pairId}_a_${idx}` }, { ...base, uid: `${pairId}_b_${idx}` });
       }
+    });
+  } else if (variant === 'letra_letra') {
+    const picked = sampleUnique(ALPHABET, pairCount, undefined, rng);
+    for (const a of picked) {
+      const pairId = `ll_${a.key}`;
+      const base: Omit<MemoryCardData, 'uid'> = {
+        pairId,
+        kind: 'text',
+        label: a.letter,
+        spokenText: `${a.letter} de ${a.word}`,
+        clipFile: a.clipAbc,
+        visualKey: `letter:${a.letter}`,
+      };
+      cards.push({ ...base, uid: `${pairId}_a` }, { ...base, uid: `${pairId}_b` });
     }
   } else if (variant === 'mayus_minus') {
     const picked = sampleUnique(ALPHABET, pairCount, undefined, rng);
@@ -508,8 +589,9 @@ export function generateMemoryDeck(
           pairId,
           kind: 'text',
           label: a.letter,
-          spokenText: `${a.letter} de ${a.word}`,
+          spokenText: `${a.letter} mayúscula`,
           clipFile: a.clipAbc,
+          visualKey: `upper:${a.letter}`,
         },
         {
           uid: `${pairId}_lower`,
@@ -518,21 +600,23 @@ export function generateMemoryDeck(
           label: a.lower,
           spokenText: `${a.letter} minúscula`,
           clipFile: a.clipAbc,
+          visualKey: `lower:${a.lower}`,
         },
       );
     }
-  } else if (variant === 'letras') {
+  } else if (variant === 'letra_dibujo') {
     const picked = sampleUnique(ALPHABET, pairCount, undefined, rng);
     for (const a of picked) {
-      const pairId = `abc_${a.key}`;
+      const pairId = `ld_${a.key}`;
       cards.push(
         {
-          uid: `${pairId}_L`,
+          uid: `${pairId}_letter`,
           pairId,
           kind: 'text',
           label: a.letter,
           spokenText: `${a.letter} de ${a.word}`,
           clipFile: a.clipAbc,
+          visualKey: `letter:${a.letter}`,
         },
         {
           uid: `${pairId}_art`,
@@ -540,14 +624,99 @@ export function generateMemoryDeck(
           kind: 'letterArt',
           label: a.word,
           artKey: a.artKey,
-          spokenText: `${a.letter} de ${a.word}`,
+          spokenText: a.word,
           clipFile: a.clipAbc,
+          visualKey: `art:${a.artKey}`,
+        },
+      );
+    }
+  } else if (variant === 'silaba_silaba') {
+    const allSyl = Object.values(SYLLABLE_FAMILIES).flat();
+    const picked = sampleUnique(allSyl, pairCount, undefined, rng);
+    for (const s of picked) {
+      const pairId = `ss_${s.syllable}`;
+      const base: Omit<MemoryCardData, 'uid'> = {
+        pairId,
+        kind: 'text',
+        label: s.syllable,
+        spokenText: s.syllable,
+        clipFile: s.clipFile,
+        visualKey: `syl:${s.syllable}`,
+      };
+      cards.push({ ...base, uid: `${pairId}_a` }, { ...base, uid: `${pairId}_b` });
+    }
+  } else if (variant === 'silaba_imagen') {
+    // Deduplicate artKeys so no two syllable pairs show the same picture
+    const seenArt = new Set<string>();
+    const uniqueSyl = Object.values(SYLLABLE_FAMILIES)
+      .flat()
+      .filter((s) => {
+        if (seenArt.has(s.artKey)) return false;
+        seenArt.add(s.artKey);
+        return true;
+      });
+    const picked = sampleUnique(uniqueSyl, pairCount, undefined, rng);
+    for (const s of picked) {
+      const pairId = `si_${s.syllable}`;
+      cards.push(
+        {
+          uid: `${pairId}_syl`,
+          pairId,
+          kind: 'text',
+          label: s.syllable,
+          spokenText: s.syllable,
+          clipFile: s.clipFile,
+          visualKey: `syl:${s.syllable}`,
+        },
+        {
+          uid: `${pairId}_art`,
+          pairId,
+          kind: 'letterArt',
+          label: s.word,
+          artKey: s.artKey,
+          spokenText: s.word,
+          clipFile: s.clipFile,
+          visualKey: `art:${s.artKey}`,
+        },
+      );
+    }
+  } else if (variant === 'palabra_imagen') {
+    const seenArt = new Set<string>();
+    const uniqueWords = WORDS.filter((w) => {
+      if (seenArt.has(w.artKey)) return false;
+      seenArt.add(w.artKey);
+      return true;
+    });
+    const picked = sampleUnique(uniqueWords, pairCount, undefined, rng);
+    for (const w of picked) {
+      const pairId = `pi_${w.id}`;
+      cards.push(
+        {
+          uid: `${pairId}_word`,
+          pairId,
+          kind: 'text',
+          label: w.word,
+          spokenText: w.word,
+          clipFile: w.clipFile,
+          visualKey: `word:${w.word}`,
+        },
+        {
+          uid: `${pairId}_art`,
+          pairId,
+          kind: 'letterArt',
+          label: '',
+          artKey: w.artKey,
+          spokenText: w.word,
+          clipFile: w.clipFile,
+          visualKey: `art:${w.artKey}`,
         },
       );
     }
   } else if (variant === 'numero_cantidad') {
-    const nums = sampleUnique([1, 2, 3, 4, 5, 6, 7, 8, 9], pairCount, undefined, rng);
-    const obj = worldObjects[0];
+    // Exact countable quantities 1..10 (up to 10 pairs, cap to 10 so every dot count is clearly countable)
+    const maxCountPairs = Math.min(pairCount, 10);
+    const nums = sampleUnique([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], maxCountPairs, undefined, rng);
+    const obj = worldObjects[0] ?? 'estrella';
     for (const n of nums) {
       const pairId = `num_${n}`;
       cards.push(
@@ -558,6 +727,7 @@ export function generateMemoryDeck(
           label: String(n),
           spokenText: numberToSpanish(n),
           clipFile: numberClip(n),
+          visualKey: `digit:${n}`,
         },
         {
           uid: `${pairId}_qty`,
@@ -568,17 +738,30 @@ export function generateMemoryDeck(
           objectKind: obj,
           spokenText: numberToSpanish(n),
           clipFile: numberClip(n),
+          visualKey: `count:${n}`,
         },
       );
     }
-  } else {
+  } else if (variant === 'suma_resultado') {
+    // 12 equations with 100% UNIQUE sums (2 through 13) so NO two equations share an answer!
     const uniqueSumCandidates: [number, number][] = [
-      [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [4, 3], [5, 3], [4, 5], [5, 5],
+      [1, 1], // 2
+      [1, 2], // 3
+      [2, 2], // 4
+      [2, 3], // 5
+      [3, 3], // 6
+      [4, 3], // 7
+      [5, 3], // 8
+      [4, 5], // 9
+      [5, 5], // 10
+      [6, 5], // 11
+      [7, 5], // 12
+      [8, 5], // 13
     ];
     const picked = sampleUnique(uniqueSumCandidates, Math.min(pairCount, uniqueSumCandidates.length), undefined, rng);
     for (const [a, b] of picked) {
       const sum = a + b;
-      const pairId = `sum_${sum}`;
+      const pairId = `sum_${a}_${b}_${sum}`;
       cards.push(
         {
           uid: `${pairId}_expr`,
@@ -587,6 +770,7 @@ export function generateMemoryDeck(
           label: `${a} + ${b}`,
           spokenText: `${numberToSpanish(a)} más ${numberToSpanish(b)}`,
           clipFile: sumClip(a, b),
+          visualKey: `expr:${a}+${b}`,
         },
         {
           uid: `${pairId}_res`,
@@ -595,6 +779,105 @@ export function generateMemoryDeck(
           label: String(sum),
           spokenText: numberToSpanish(sum),
           clipFile: numberClip(sum),
+          visualKey: `ans:${sum}`,
+        },
+      );
+    }
+  } else if (variant === 'resta_resultado') {
+    // 12 subtraction equations with 100% UNIQUE differences (1 through 12)!
+    const uniqueSubCandidates: [number, number][] = [
+      [3, 2],  // 1
+      [5, 3],  // 2
+      [6, 3],  // 3
+      [7, 3],  // 4
+      [8, 3],  // 5
+      [9, 3],  // 6
+      [10, 3], // 7
+      [10, 2], // 8
+      [11, 2], // 9
+      [12, 2], // 10
+      [14, 3], // 11
+      [15, 3], // 12
+    ];
+    const picked = sampleUnique(uniqueSubCandidates, Math.min(pairCount, uniqueSubCandidates.length), undefined, rng);
+    for (const [a, b] of picked) {
+      const diff = a - b;
+      const pairId = `sub_${a}_${b}_${diff}`;
+      cards.push(
+        {
+          uid: `${pairId}_expr`,
+          pairId,
+          kind: 'text',
+          label: `${a} − ${b}`,
+          spokenText: `${numberToSpanish(a)} menos ${numberToSpanish(b)}`,
+          visualKey: `expr:${a}-${b}`,
+        },
+        {
+          uid: `${pairId}_res`,
+          pairId,
+          kind: 'text',
+          label: String(diff),
+          spokenText: numberToSpanish(diff),
+          clipFile: numberClip(diff),
+          visualKey: `ans:${diff}`,
+        },
+      );
+    }
+  } else if (variant === 'sonido_imagen') {
+    const seenArt = new Set<string>();
+    const uniqueWords = WORDS.filter((w) => {
+      if (seenArt.has(w.artKey)) return false;
+      seenArt.add(w.artKey);
+      return true;
+    });
+    const picked = sampleUnique(uniqueWords, pairCount, undefined, rng);
+    for (const w of picked) {
+      const pairId = `sndimg_${w.id}`;
+      cards.push(
+        {
+          uid: `${pairId}_audio`,
+          pairId,
+          kind: 'audio',
+          label: 'Escucha',
+          spokenText: w.word,
+          clipFile: w.clipFile,
+          visualKey: `audio:${w.word}`,
+        },
+        {
+          uid: `${pairId}_art`,
+          pairId,
+          kind: 'letterArt',
+          label: '',
+          artKey: w.artKey,
+          spokenText: w.word,
+          clipFile: w.clipFile,
+          visualKey: `art:${w.artKey}`,
+        },
+      );
+    }
+  } else {
+    // sonido_letra
+    const picked = sampleUnique(ALPHABET, pairCount, undefined, rng);
+    for (const a of picked) {
+      const pairId = `sndlet_${a.key}`;
+      cards.push(
+        {
+          uid: `${pairId}_audio`,
+          pairId,
+          kind: 'audio',
+          label: 'Escucha',
+          spokenText: `${a.letter} de ${a.word}`,
+          clipFile: a.clipAbc,
+          visualKey: `audio:${a.key}`,
+        },
+        {
+          uid: `${pairId}_letter`,
+          pairId,
+          kind: 'text',
+          label: a.letter,
+          spokenText: `${a.letter} de ${a.word}`,
+          clipFile: a.clipAbc,
+          visualKey: `letter:${a.letter}`,
         },
       );
     }
@@ -603,51 +886,250 @@ export function generateMemoryDeck(
   return shuffle(cards, rng);
 }
 
-/* ==================== LOGIC & PATTERNS ==================== */
+/* ==================== ROMPECABEZAS (TRUE SPLIT-IMAGE GRIDS 2..36) ==================== */
+
+export type PuzzlePieceCount = 2 | 4 | 6 | 9 | 12 | 16 | 25 | 36;
+
+export function getPuzzleGridDimensions(pieces: number): { cols: number; rows: number; total: PuzzlePieceCount } {
+  if (pieces <= 2) return { cols: 2, rows: 1, total: 2 };
+  if (pieces <= 4) return { cols: 2, rows: 2, total: 4 };
+  if (pieces <= 6) return { cols: 3, rows: 2, total: 6 };
+  if (pieces <= 9) return { cols: 3, rows: 3, total: 9 };
+  if (pieces <= 12) return { cols: 4, rows: 3, total: 12 };
+  if (pieces <= 16) return { cols: 4, rows: 4, total: 16 };
+  if (pieces <= 25) return { cols: 5, rows: 5, total: 25 };
+  return { cols: 6, rows: 6, total: 36 };
+}
+
+export interface PuzzlePieceDescriptor {
+  index: number;
+  row: number;
+  col: number;
+  /** ViewBox slice in a 600x400 master illustration */
+  vx: number;
+  vy: number;
+  vw: number;
+  vh: number;
+}
+
+export function generatePuzzlePieces(
+  pieces: number,
+  rng: () => number = Math.random,
+): {
+  cols: number;
+  rows: number;
+  total: PuzzlePieceCount;
+  ordered: PuzzlePieceDescriptor[];
+  shuffledIndices: number[];
+} {
+  const { cols, rows, total } = getPuzzleGridDimensions(pieces);
+  const vw = 600 / cols;
+  const vh = 400 / rows;
+  const ordered: PuzzlePieceDescriptor[] = [];
+  for (let i = 0; i < total; i++) {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    ordered.push({
+      index: i,
+      row,
+      col,
+      vx: col * vw,
+      vy: row * vh,
+      vw,
+      vh,
+    });
+  }
+  const indices = ordered.map((p) => p.index);
+  let shuffledIndices = shuffle(indices, rng);
+  // Guarantee at least one piece is out of place so it's never pre-solved
+  if (shuffledIndices.every((v, idx) => v === idx) && shuffledIndices.length >= 2) {
+    shuffledIndices = [shuffledIndices[1], shuffledIndices[0], ...shuffledIndices.slice(2)];
+  }
+  return { cols, rows, total, ordered, shuffledIndices };
+}
+
+/* ==================== LOGIC & COGNITIVE GAMES (ALL 11 MECHANICS) ==================== */
 
 export interface LogicRound {
-  kind: 'compare' | 'pattern' | 'oddOne';
+  kind: LogicKind;
+  itemId: string;
   promptText: string;
+  // compare
   leftGroup?: { kind: WorldObjectKind; count: number };
   rightGroup?: { kind: WorldObjectKind; count: number };
+  askMore?: boolean;
   correctSide?: 'left' | 'right';
+  // pattern
   sequence?: WorldObjectKind[];
   patternOptions?: WorldObjectKind[];
   correctObject?: WorldObjectKind;
+  // oddOne
   oddItems?: { id: string; kind: WorldObjectKind; isOdd: boolean }[];
+  // sequence (growing/temporal order)
+  orderPrompt?: string;
+  orderItems?: { id: string; label: string; value: number; artKey?: string; worldObj?: WorldObjectKind }[];
+  // classify (belongs to group)
+  categoryLabel?: string;
+  categoryExamples?: string[];
+  classifyOptions?: { id: string; label: string; artKey: string; belongs: boolean }[];
+  // differences (find the card with the subtle difference)
+  diffCards?: { id: string; baseArt: string; extraArt?: string; flipped?: boolean; isDifferent: boolean }[];
+  // hidden (find target art among distractors)
+  hiddenTarget?: { artKey: string; label: string };
+  hiddenField?: { id: string; artKey: string; isTarget: boolean }[];
+  // shadows (match silhouette to colored art)
+  shadowTarget?: { artKey: string; label: string };
+  shadowOptions?: { id: string; artKey: string; label: string; isCorrect: boolean }[];
+  // shapes (geometric figure identification)
+  shapeTarget?: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string };
+  shapeOptions?: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string; isCorrect: boolean }[];
+  // maze (step-by-step path choices to reach treasure)
+  mazePaths?: { id: string; color: string; label: string; artKey: string; reachesGoal: boolean }[];
+  mazeGoalArt?: string;
+  // soundSeq (listen to sequence and pick matching visual order)
+  soundSeqTargets?: { id: string; word: string; artKey: string }[];
+  soundSeqOptions?: { id: string; items: { word: string; artKey: string }[]; isCorrect: boolean }[];
 }
+
+const CLASSIFY_GROUPS: {
+  id: string;
+  label: string;
+  examples: string[];
+  matches: { artKey: string; label: string }[];
+  nonMatches: { artKey: string; label: string }[];
+}[] = [
+  {
+    id: 'animales',
+    label: 'Animales',
+    examples: ['gato', 'oso'],
+    matches: [
+      { artKey: 'leon', label: 'león' },
+      { artKey: 'delfin', label: 'delfín' },
+      { artKey: 'pato', label: 'pato' },
+      { artKey: 'vaca', label: 'vaca' },
+    ],
+    nonMatches: [
+      { artKey: 'mesa', label: 'mesa' },
+      { artKey: 'pelota', label: 'pelota' },
+      { artKey: 'zapato', label: 'zapato' },
+      { artKey: 'libro', label: 'libro' },
+    ],
+  },
+  {
+    id: 'frutas',
+    label: 'Frutas y comida',
+    examples: ['pina', 'banana'],
+    matches: [
+      { artKey: 'naranja', label: 'naranja' },
+      { artKey: 'uva', label: 'uva' },
+      { artKey: 'melon', label: 'melón' },
+      { artKey: 'tomate', label: 'tomate' },
+    ],
+    nonMatches: [
+      { artKey: 'tren', label: 'tren' },
+      { artKey: 'guitarra', label: 'guitarra' },
+      { artKey: 'bota', label: 'bota' },
+      { artKey: 'reloj', label: 'reloj' },
+    ],
+  },
+  {
+    id: 'transporte',
+    label: 'Vehículos',
+    examples: ['tren', 'bici'],
+    matches: [
+      { artKey: 'moto', label: 'moto' },
+      { artKey: 'vuelo', label: 'avión' },
+    ],
+    nonMatches: [
+      { artKey: 'flor', label: 'flor' },
+      { artKey: 'sopa', label: 'sopa' },
+      { artKey: 'rana', label: 'rana' },
+      { artKey: 'luna', label: 'luna' },
+    ],
+  },
+  {
+    id: 'cielo',
+    label: 'Naturaleza y cielo',
+    examples: ['sol', 'luna'],
+    matches: [
+      { artKey: 'estrella', label: 'estrella' },
+      { artKey: 'nube', label: 'nube' },
+      { artKey: 'flor', label: 'flor' },
+    ],
+    nonMatches: [
+      { artKey: 'dado', label: 'dado' },
+      { artKey: 'silla', label: 'silla' },
+      { artKey: 'taza', label: 'taza' },
+      { artKey: 'lapiz', label: 'lápiz' },
+    ],
+  },
+];
+
+const SHAPE_BANK: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string }[] = [
+  { id: 'circle', label: 'círculo' },
+  { id: 'square', label: 'cuadrado' },
+  { id: 'triangle', label: 'triángulo' },
+  { id: 'star', label: 'estrella' },
+  { id: 'diamond', label: 'rombo' },
+  { id: 'hexagon', label: 'hexágono' },
+];
+
+export const ALL_LOGIC_KINDS: LogicKind[] = [
+  'compare',
+  'pattern',
+  'oddOne',
+  'sequence',
+  'classify',
+  'differences',
+  'hidden',
+  'shadows',
+  'shapes',
+  'maze',
+  'soundSeq',
+];
 
 export function generateLogicRound(
   difficulty: ConcreteDifficulty,
   worldObjects: WorldObjectKind[],
-  forcedKind?: LogicRound['kind'],
+  forcedKind?: LogicKind,
   rng: () => number = Math.random,
+  roundIndex = 1,
 ): LogicRound {
-  const kind = forcedKind ?? pickRandom(['compare', 'pattern', 'oddOne'] as const, rng);
+  const kind = forcedKind ?? ALL_LOGIC_KINDS[(roundIndex - 1) % ALL_LOGIC_KINDS.length];
+  const uniqueObjs = Array.from(new Set(worldObjects));
+  const safeObjs: WorldObjectKind[] =
+    uniqueObjs.length >= 3 ? uniqueObjs : ['estrellaMar', 'coronaHielo', 'gemaAzul', 'florMagica'];
 
   if (kind === 'compare') {
-    const max = difficulty <= 2 ? 5 : difficulty === 3 ? 8 : 10;
-    const obj = pickRandom(worldObjects, rng);
+    const max = difficulty <= 2 ? 5 : difficulty === 3 ? 7 : 9;
+    const obj = pickRandom(safeObjs, rng);
+    const askMore = roundIndex % 2 === 1;
     let left = 1 + Math.floor(rng() * max);
     let right = 1 + Math.floor(rng() * max);
     if (left === right) right = right < max ? right + 1 : Math.max(1, right - 1);
+    const correctSide = askMore ? (left > right ? 'left' : 'right') : left < right ? 'left' : 'right';
     return {
       kind: 'compare',
-      promptText: '¿En qué caja hay MÁS dibujos? Toca la que tiene más.',
+      itemId: `logic_compare_${left}_${right}_${askMore ? 'more' : 'less'}`,
+      promptText: askMore
+        ? '¿En qué caja hay MÁS dibujos? Toca la que tiene más.'
+        : '¿En qué caja hay MENOS dibujos? Toca la que tiene menos.',
       leftGroup: { kind: obj, count: left },
       rightGroup: { kind: obj, count: right },
-      correctSide: left > right ? 'left' : 'right',
+      askMore,
+      correctSide,
     };
   }
 
   if (kind === 'pattern') {
-    const picked = sampleUnique(worldObjects, 3, undefined, rng);
+    const picked = sampleUnique(safeObjs, 3, undefined, rng);
     const [a, b, c] = picked;
     const isABC = difficulty >= 3 && Boolean(c);
     const sequence = isABC ? [a, b, c, a, b] : [a, b, a, b];
     const correctObject = isABC ? c : a;
     return {
       kind: 'pattern',
+      itemId: `logic_pattern_${isABC ? 'abc' : 'ab'}_${roundIndex}`,
       promptText: 'Observa el orden. ¿Qué dibujo sigue en el patrón?',
       sequence,
       patternOptions: shuffle(picked.slice(0, 3), rng),
@@ -655,17 +1137,174 @@ export function generateLogicRound(
     };
   }
 
-  const [mainObj, oddObj] = sampleUnique(worldObjects, 2, undefined, rng);
-  const total = difficulty <= 2 ? 4 : 5;
-  const items = Array.from({ length: total - 1 }, (_, i) => ({
-    id: `same_${i}`,
-    kind: mainObj,
-    isOdd: false,
-  }));
-  items.push({ id: 'odd_target', kind: oddObj, isOdd: true });
+  if (kind === 'oddOne') {
+    const [mainObj, oddObj] = sampleUnique(safeObjs, 2, undefined, rng);
+    const total = difficulty <= 2 ? 4 : 6;
+    const items = Array.from({ length: total - 1 }, (_, i) => ({
+      id: `same_${i}`,
+      kind: mainObj,
+      isOdd: false,
+    }));
+    items.push({ id: 'odd_target', kind: oddObj, isOdd: true });
+    return {
+      kind: 'oddOne',
+      itemId: `logic_odd_${mainObj}_${oddObj}`,
+      promptText: 'Mira bien todos los dibujos y toca el que es DIFERENTE.',
+      oddItems: shuffle(items, rng),
+    };
+  }
+
+  if (kind === 'sequence') {
+    const obj = pickRandom(safeObjs, rng);
+    const values = difficulty <= 2 ? [1, 2, 3] : [1, 2, 3, 4];
+    const orderItems = shuffle(
+      values.map((v) => ({
+        id: `seq_${v}`,
+        label: String(v),
+        value: v,
+        worldObj: obj,
+      })),
+      rng,
+    );
+    return {
+      kind: 'sequence',
+      itemId: `logic_seq_${values.length}_${roundIndex}`,
+      promptText: 'Toca los grupos del más pequeño al más grande.',
+      orderPrompt: 'Ordena de menor a mayor',
+      orderItems,
+    };
+  }
+
+  if (kind === 'classify') {
+    const grp = pickRandom(CLASSIFY_GROUPS, rng);
+    const good = pickRandom(grp.matches, rng);
+    const bads = sampleUnique(grp.nonMatches, difficulty <= 2 ? 2 : 3, undefined, rng);
+    return {
+      kind: 'classify',
+      itemId: `logic_classify_${grp.id}_${good.artKey}`,
+      promptText: `¿Cuál de estos pertenece al grupo de ${grp.label}?`,
+      categoryLabel: grp.label,
+      categoryExamples: grp.examples,
+      classifyOptions: shuffle(
+        [
+          { id: good.artKey, label: good.label, artKey: good.artKey, belongs: true },
+          ...bads.map((b) => ({ id: b.artKey, label: b.label, artKey: b.artKey, belongs: false })),
+        ],
+        rng,
+      ),
+    };
+  }
+
+  if (kind === 'differences') {
+    const [base, extra] = sampleUnique(UNIQUE_IMAGE_GALLERY, 2, undefined, rng);
+    const total = difficulty <= 2 ? 3 : 4;
+    const diffCards = Array.from({ length: total }, (_, idx) => ({
+      id: idx === 0 ? 'diff_winner' : `diff_same_${idx}`,
+      baseArt: base.artKey,
+      extraArt: idx === 0 ? extra.artKey : undefined,
+      isDifferent: idx === 0,
+    }));
+    return {
+      kind: 'differences',
+      itemId: `logic_diff_${base.artKey}_${extra.artKey}`,
+      promptText: 'Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!',
+      diffCards: shuffle(diffCards, rng),
+    };
+  }
+
+  if (kind === 'hidden') {
+    const picked = sampleUnique(UNIQUE_IMAGE_GALLERY, difficulty <= 2 ? 6 : 8, undefined, rng);
+    const target = picked[0];
+    const field = picked.map((it, idx) => ({
+      id: idx === 0 ? `hidden_target_${it.artKey}` : `hidden_d_${idx}_${it.artKey}`,
+      artKey: it.artKey,
+      isTarget: idx === 0,
+    }));
+    return {
+      kind: 'hidden',
+      itemId: `logic_hidden_${target.artKey}`,
+      promptText: `¡Ojos de detective! Encuentra dónde está escondido: ${target.word}.`,
+      hiddenTarget: { artKey: target.artKey, label: target.word },
+      hiddenField: shuffle(field, rng),
+    };
+  }
+
+  if (kind === 'shadows') {
+    const picked = sampleUnique(UNIQUE_IMAGE_GALLERY, difficulty <= 2 ? 3 : 4, undefined, rng);
+    const target = picked[0];
+    return {
+      kind: 'shadows',
+      itemId: `logic_shadow_${target.artKey}`,
+      promptText: '¿De qué dibujo es esta sombra mágica? Tócalo.',
+      shadowTarget: { artKey: target.artKey, label: target.word },
+      shadowOptions: shuffle(
+        picked.map((it, idx) => ({
+          id: it.artKey,
+          artKey: it.artKey,
+          label: it.word,
+          isCorrect: idx === 0,
+        })),
+        rng,
+      ),
+    };
+  }
+
+  if (kind === 'shapes') {
+    const pool = difficulty <= 2 ? SHAPE_BANK.slice(0, 4) : SHAPE_BANK;
+    const picked = sampleUnique(pool, difficulty <= 2 ? 3 : 4, undefined, rng);
+    const target = picked[0];
+    return {
+      kind: 'shapes',
+      itemId: `logic_shape_${target.id}`,
+      promptText: `Toca la figura que es un ${target.label}.`,
+      shapeTarget: target,
+      shapeOptions: shuffle(
+        picked.map((s, idx) => ({
+          ...s,
+          isCorrect: idx === 0,
+        })),
+        rng,
+      ),
+    };
+  }
+
+  if (kind === 'maze') {
+    const goal = pickRandom(UNIQUE_IMAGE_GALLERY, rng);
+    const paths = shuffle(
+      [
+        { id: 'camino_sol', color: '#f59e0b', label: 'Camino dorado', artKey: 'sol', reachesGoal: true },
+        { id: 'camino_nube', color: '#38bdf8', label: 'Camino azul', artKey: 'nube', reachesGoal: false },
+        { id: 'camino_flor', color: '#ec4899', label: 'Camino rosa', artKey: 'flor', reachesGoal: false },
+      ],
+      rng,
+    );
+    return {
+      kind: 'maze',
+      itemId: `logic_maze_${goal.artKey}_${roundIndex}`,
+      promptText: `Sigue el camino con tus ojos: ¿cuál llega hasta ${goal.word}?`,
+      mazePaths: paths,
+      mazeGoalArt: goal.artKey,
+    };
+  }
+
+  // soundSeq
+  const seqLen = difficulty <= 2 ? 2 : 3;
+  const picked = sampleUnique(UNIQUE_IMAGE_GALLERY, seqLen + 1, undefined, rng);
+  const targets = picked.slice(0, seqLen).map((it) => ({ id: it.artKey, word: it.word, artKey: it.artKey }));
+  const wrong1 = [...targets].reverse();
+  const wrong2 = [picked[seqLen], ...targets.slice(1)].map((it) => ({ word: it.word, artKey: it.artKey }));
   return {
-    kind: 'oddOne',
-    promptText: 'Mira bien todos los dibujos y toca el que es DIFERENTE.',
-    oddItems: shuffle(items, rng),
+    kind: 'soundSeq',
+    itemId: `logic_soundseq_${targets.map((t) => t.id).join('_')}`,
+    promptText: `Escucha el orden: ${targets.map((t) => t.word).join(', ')}. Toca la tarjeta con ese mismo orden.`,
+    soundSeqTargets: targets,
+    soundSeqOptions: shuffle(
+      [
+        { id: 'seq_correct', items: targets.map(({ word, artKey }) => ({ word, artKey })), isCorrect: true },
+        { id: 'seq_rev', items: wrong1.map(({ word, artKey }) => ({ word, artKey })), isCorrect: false },
+        { id: 'seq_alt', items: wrong2, isCorrect: false },
+      ],
+      rng,
+    ),
   };
 }

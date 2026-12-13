@@ -126,11 +126,46 @@ export type CompanionAccessoryId =
   | 'medalla'
   | 'estrella';
 
-export type VoiceId =
-  | 'femenina-natural'
-  | 'masculina'
-  | 'infantil-femenina'
-  | 'infantil-masculina';
+export type VoiceId = 'femenina-natural' | 'masculina';
+
+export type LegacyVoiceId = VoiceId | 'infantil-femenina' | 'infantil-masculina';
+
+export type LevelStatus =
+  | 'locked'
+  | 'available'
+  | 'in_progress'
+  | 'practiced'
+  | 'mastered'
+  | 'needs_review';
+
+export type MemoryVariant =
+  | 'imagen_imagen'
+  | 'letra_letra'
+  | 'mayus_minus'
+  | 'letra_dibujo'
+  | 'silaba_silaba'
+  | 'silaba_imagen'
+  | 'numero_cantidad'
+  | 'palabra_imagen'
+  | 'suma_resultado'
+  | 'resta_resultado'
+  | 'sonido_imagen'
+  | 'sonido_letra';
+
+export type LogicKind =
+  | 'pattern'
+  | 'sequence'
+  | 'classify'
+  | 'compare'
+  | 'differences'
+  | 'oddOne'
+  | 'hidden'
+  | 'shadows'
+  | 'shapes'
+  | 'maze'
+  | 'soundSeq';
+
+export type PhraseMode = 'listen_comprehend' | 'read_with_me' | 'read_comprehend';
 
 export type ItemCategory =
   | 'letter'
@@ -365,6 +400,10 @@ export interface Profile {
   name: string;
   age: number;
   genderPref?: 'nina' | 'nino' | 'neutro';
+  onboardingCompleted?: boolean;
+  priorityAreas?: AreaId[];
+  fixedMechanicMode?: boolean;
+  parentUnlockAllLevels?: boolean;
   companionId: CompanionId;
   accessoryId: CompanionAccessoryId;
   unlockedAccessories: CompanionAccessoryId[];
@@ -378,7 +417,10 @@ export interface Profile {
   itemMastery: Record<string, ItemMastery>;
   areaStars: Partial<Record<AreaId, number>>;
   levelStars: Record<string, 1 | 2 | 3>;
+  levelBestAccuracy?: Record<string, number>;
+  practicedLevels?: string[];
   completedLevels: string[];
+  totalStarsEarned?: number;
   collectibles: Record<WorldId, number>;
   recentAttempts: AttemptRecord[];
   sessions: SessionRecord[];
@@ -392,4 +434,5 @@ export interface LeaDatabase {
   profiles: Profile[];
   legacyMigrated: boolean;
   legacyBackup?: Record<string, number>;
+  updatedAt?: number;
 }

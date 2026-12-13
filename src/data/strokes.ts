@@ -3,32 +3,102 @@ export interface TracePoint {
   y: number; // normalized 0..100
 }
 
+export type TraceCategory =
+  | 'trazos'
+  | 'figuras'
+  | 'vocales'
+  | 'numeros'
+  | 'letras'
+  | 'silabas'
+  | 'palabras';
+
 export interface TraceGuide {
   id: string;
   label: string;
   spokenText: string;
   clipFile?: string;
-  category: 'trazos' | 'vocales' | 'numeros' | 'letras';
+  category: TraceCategory;
   difficulty: 1 | 2 | 3 | 4 | 5;
   strokes: TracePoint[][];
 }
 
+/**
+ * Helper to lay out multi-character syllable/word traces cleanly side-by-side in 0..100 coordinates.
+ */
+function combineLetterStrokes(letterStrokes: TracePoint[][][]): TracePoint[][] {
+  const count = letterStrokes.length;
+  const padding = 6;
+  const gap = 4;
+  const slotW = (100 - padding * 2 - gap * (count - 1)) / count;
+  const out: TracePoint[][] = [];
+
+  letterStrokes.forEach((strokes, idx) => {
+    const offsetX = padding + idx * (slotW + gap);
+    strokes.forEach((s) => {
+      out.push(
+        s.map((pt) => ({
+          x: Math.round(offsetX + (pt.x / 100) * slotW),
+          y: Math.round(12 + (pt.y / 100) * 76),
+        })),
+      );
+    });
+  });
+  return out;
+}
+
+const S_A: TracePoint[][] = [
+  [{ x: 50, y: 16 }, { x: 36, y: 50 }, { x: 22, y: 84 }],
+  [{ x: 50, y: 16 }, { x: 64, y: 50 }, { x: 78, y: 84 }],
+  [{ x: 32, y: 58 }, { x: 50, y: 58 }, { x: 68, y: 58 }],
+];
+const S_O: TracePoint[][] = [
+  [
+    { x: 50, y: 18 }, { x: 74, y: 30 }, { x: 78, y: 50 }, { x: 74, y: 70 },
+    { x: 50, y: 82 }, { x: 26, y: 70 }, { x: 22, y: 50 }, { x: 26, y: 30 }, { x: 50, y: 18 },
+  ],
+];
+const S_S: TracePoint[][] = [
+  [{ x: 68, y: 24 }, { x: 46, y: 18 }, { x: 30, y: 30 }, { x: 48, y: 48 }, { x: 70, y: 64 }, { x: 54, y: 82 }, { x: 28, y: 76 }],
+];
+const S_L: TracePoint[][] = [
+  [{ x: 32, y: 18 }, { x: 32, y: 52 }, { x: 32, y: 82 }, { x: 72, y: 82 }],
+];
+const S_M: TracePoint[][] = [
+  [{ x: 20, y: 82 }, { x: 20, y: 20 }],
+  [{ x: 20, y: 20 }, { x: 50, y: 56 }, { x: 80, y: 20 }],
+  [{ x: 80, y: 20 }, { x: 80, y: 82 }],
+];
+const S_P: TracePoint[][] = [
+  [{ x: 32, y: 18 }, { x: 32, y: 52 }, { x: 32, y: 84 }],
+  [{ x: 32, y: 18 }, { x: 62, y: 20 }, { x: 72, y: 34 }, { x: 62, y: 50 }, { x: 32, y: 50 }],
+];
+const S_U: TracePoint[][] = [
+  [{ x: 26, y: 20 }, { x: 26, y: 58 }, { x: 36, y: 78 }, { x: 50, y: 82 }, { x: 64, y: 78 }, { x: 74, y: 58 }, { x: 74, y: 20 }],
+];
+const S_N: TracePoint[][] = [
+  [{ x: 26, y: 82 }, { x: 26, y: 20 }],
+  [{ x: 26, y: 20 }, { x: 50, y: 52 }, { x: 74, y: 82 }],
+  [{ x: 74, y: 82 }, { x: 74, y: 20 }],
+];
+
+/**
+ * 65 guided writing activities covering:
+ * - Pre-writing motor strokes (6)
+ * - Geometric shapes (5)
+ * - Uppercase & lowercase vowels (10)
+ * - All digits 0-9 (10)
+ * - All 27 Spanish letters including Ñ (27)
+ * - Syllables (4) & Simple words (3)
+ */
 export const TRACE_GUIDES: TraceGuide[] = [
-  // Pre-writing motor strokes (Level 1)
+  // ---- 1. PRE-WRITING MOTOR STROKES (6) ----
   {
     id: 'linea_horizontal',
     label: '—',
     spokenText: 'Traza una línea recta de izquierda a derecha',
     category: 'trazos',
     difficulty: 1,
-    strokes: [
-      [
-        { x: 18, y: 50 },
-        { x: 38, y: 50 },
-        { x: 60, y: 50 },
-        { x: 82, y: 50 },
-      ],
-    ],
+    strokes: [[{ x: 16, y: 50 }, { x: 38, y: 50 }, { x: 62, y: 50 }, { x: 84, y: 50 }]],
   },
   {
     id: 'linea_vertical',
@@ -36,14 +106,15 @@ export const TRACE_GUIDES: TraceGuide[] = [
     spokenText: 'Traza una línea de arriba hacia abajo',
     category: 'trazos',
     difficulty: 1,
-    strokes: [
-      [
-        { x: 50, y: 18 },
-        { x: 50, y: 40 },
-        { x: 50, y: 62 },
-        { x: 50, y: 84 },
-      ],
-    ],
+    strokes: [[{ x: 50, y: 16 }, { x: 50, y: 40 }, { x: 50, y: 62 }, { x: 50, y: 84 }]],
+  },
+  {
+    id: 'linea_diagonal',
+    label: '╱',
+    spokenText: 'Traza una línea inclinada hacia arriba',
+    category: 'trazos',
+    difficulty: 1,
+    strokes: [[{ x: 20, y: 80 }, { x: 40, y: 60 }, { x: 60, y: 40 }, { x: 80, y: 20 }]],
   },
   {
     id: 'ola',
@@ -51,15 +122,7 @@ export const TRACE_GUIDES: TraceGuide[] = [
     spokenText: 'Sigue las olas suaves con tu dedo',
     category: 'trazos',
     difficulty: 1,
-    strokes: [
-      [
-        { x: 14, y: 55 },
-        { x: 28, y: 30 },
-        { x: 46, y: 70 },
-        { x: 66, y: 30 },
-        { x: 86, y: 55 },
-      ],
-    ],
+    strokes: [[{ x: 14, y: 55 }, { x: 28, y: 30 }, { x: 46, y: 70 }, { x: 66, y: 30 }, { x: 86, y: 55 }]],
   },
   {
     id: 'zigzag',
@@ -67,58 +130,70 @@ export const TRACE_GUIDES: TraceGuide[] = [
     spokenText: 'Sigue el camino en zigzag',
     category: 'trazos',
     difficulty: 1,
-    strokes: [
-      [
-        { x: 16, y: 70 },
-        { x: 35, y: 28 },
-        { x: 52, y: 72 },
-        { x: 70, y: 28 },
-        { x: 86, y: 70 },
-      ],
-    ],
+    strokes: [[{ x: 16, y: 70 }, { x: 35, y: 28 }, { x: 52, y: 72 }, { x: 70, y: 28 }, { x: 86, y: 70 }]],
   },
+  {
+    id: 'espiral',
+    label: '🌀',
+    spokenText: 'Traza una espiral mágica hacia adentro',
+    category: 'trazos',
+    difficulty: 2,
+    strokes: [[
+      { x: 50, y: 16 }, { x: 80, y: 30 }, { x: 82, y: 64 }, { x: 54, y: 84 },
+      { x: 24, y: 70 }, { x: 26, y: 36 }, { x: 52, y: 32 }, { x: 64, y: 52 }, { x: 48, y: 58 },
+    ]],
+  },
+
+  // ---- 2. GEOMETRIC SHAPES (5) ----
   {
     id: 'circulo',
     label: '○',
     spokenText: 'Traza un círculo grande y suave',
-    category: 'trazos',
+    category: 'figuras',
     difficulty: 1,
-    strokes: [
-      [
-        { x: 50, y: 18 },
-        { x: 75, y: 28 },
-        { x: 82, y: 50 },
-        { x: 72, y: 74 },
-        { x: 50, y: 82 },
-        { x: 26, y: 74 },
-        { x: 18, y: 50 },
-        { x: 28, y: 26 },
-        { x: 50, y: 18 },
-      ],
-    ],
+    strokes: S_O,
+  },
+  {
+    id: 'cuadrado',
+    label: '□',
+    spokenText: 'Traza un cuadrado con cuatro lados iguales',
+    category: 'figuras',
+    difficulty: 1,
+    strokes: [[{ x: 24, y: 24 }, { x: 76, y: 24 }, { x: 76, y: 76 }, { x: 24, y: 76 }, { x: 24, y: 24 }]],
+  },
+  {
+    id: 'triangulo',
+    label: '△',
+    spokenText: 'Traza un triángulo con tres puntas',
+    category: 'figuras',
+    difficulty: 1,
+    strokes: [[{ x: 50, y: 18 }, { x: 80, y: 78 }, { x: 20, y: 78 }, { x: 50, y: 18 }]],
+  },
+  {
+    id: 'rombo',
+    label: '◇',
+    spokenText: 'Traza un rombo brillante',
+    category: 'figuras',
+    difficulty: 2,
+    strokes: [[{ x: 50, y: 16 }, { x: 80, y: 50 }, { x: 50, y: 84 }, { x: 20, y: 50 }, { x: 50, y: 16 }]],
+  },
+  {
+    id: 'estrella_forma',
+    label: '☆',
+    spokenText: 'Traza una estrella mágica',
+    category: 'figuras',
+    difficulty: 2,
+    strokes: [[
+      { x: 50, y: 14 }, { x: 62, y: 40 }, { x: 86, y: 44 }, { x: 68, y: 62 },
+      { x: 74, y: 86 }, { x: 50, y: 74 }, { x: 26, y: 86 }, { x: 32, y: 62 },
+      { x: 14, y: 44 }, { x: 38, y: 40 }, { x: 50, y: 14 },
+    ]],
   },
 
-  // Vowels (Level 2)
+  // ---- 3. VOWELS UPPER & LOWER (10) ----
+  { id: 'vocal_A', label: 'A', spokenText: 'Traza la vocal A mayúscula de Abeja', clipFile: 'abc_a.mp3', category: 'vocales', difficulty: 2, strokes: S_A },
   {
-    id: 'vocal_A',
-    label: 'A',
-    spokenText: 'Traza la letra A de Abeja',
-    clipFile: 'abc_a.mp3',
-    category: 'vocales',
-    difficulty: 2,
-    strokes: [
-      [{ x: 50, y: 16 }, { x: 38, y: 50 }, { x: 24, y: 84 }],
-      [{ x: 50, y: 16 }, { x: 62, y: 50 }, { x: 76, y: 84 }],
-      [{ x: 34, y: 58 }, { x: 50, y: 58 }, { x: 66, y: 58 }],
-    ],
-  },
-  {
-    id: 'vocal_E',
-    label: 'E',
-    spokenText: 'Traza la letra E de Elefante',
-    clipFile: 'abc_e.mp3',
-    category: 'vocales',
-    difficulty: 2,
+    id: 'vocal_E', label: 'E', spokenText: 'Traza la vocal E mayúscula de Elefante', clipFile: 'abc_e.mp3', category: 'vocales', difficulty: 2,
     strokes: [
       [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
       [{ x: 30, y: 18 }, { x: 54, y: 18 }, { x: 74, y: 18 }],
@@ -127,213 +202,242 @@ export const TRACE_GUIDES: TraceGuide[] = [
     ],
   },
   {
-    id: 'vocal_I',
-    label: 'I',
-    spokenText: 'Traza la letra I de Iguana',
-    clipFile: 'abc_i.mp3',
-    category: 'vocales',
-    difficulty: 2,
+    id: 'vocal_I', label: 'I', spokenText: 'Traza la vocal I mayúscula de Iguana', clipFile: 'abc_i.mp3', category: 'vocales', difficulty: 2,
     strokes: [
       [{ x: 50, y: 18 }, { x: 50, y: 50 }, { x: 50, y: 82 }],
       [{ x: 34, y: 18 }, { x: 50, y: 18 }, { x: 66, y: 18 }],
       [{ x: 34, y: 82 }, { x: 50, y: 82 }, { x: 66, y: 82 }],
     ],
   },
+  { id: 'vocal_O', label: 'O', spokenText: 'Traza la vocal O mayúscula de Oso', clipFile: 'abc_o.mp3', category: 'vocales', difficulty: 2, strokes: S_O },
+  { id: 'vocal_U', label: 'U', spokenText: 'Traza la vocal U mayúscula de Uva', clipFile: 'abc_u.mp3', category: 'vocales', difficulty: 2, strokes: S_U },
   {
-    id: 'vocal_O',
-    label: 'O',
-    spokenText: 'Traza la letra O de Oso',
-    clipFile: 'abc_o.mp3',
-    category: 'vocales',
-    difficulty: 2,
+    id: 'vocal_a', label: 'a', spokenText: 'Traza la vocal a minúscula', clipFile: 'abc_a.mp3', category: 'vocales', difficulty: 2,
     strokes: [
-      [
-        { x: 50, y: 18 },
-        { x: 74, y: 30 },
-        { x: 78, y: 50 },
-        { x: 74, y: 70 },
-        { x: 50, y: 82 },
-        { x: 26, y: 70 },
-        { x: 22, y: 50 },
-        { x: 26, y: 30 },
-        { x: 50, y: 18 },
-      ],
+      [{ x: 66, y: 42 }, { x: 50, y: 34 }, { x: 32, y: 46 }, { x: 32, y: 68 }, { x: 50, y: 78 }, { x: 66, y: 66 }],
+      [{ x: 66, y: 38 }, { x: 66, y: 60 }, { x: 68, y: 78 }],
     ],
   },
   {
-    id: 'vocal_U',
-    label: 'U',
-    spokenText: 'Traza la letra U de Uva',
-    clipFile: 'abc_u.mp3',
-    category: 'vocales',
-    difficulty: 2,
+    id: 'vocal_e', label: 'e', spokenText: 'Traza la vocal e minúscula', clipFile: 'abc_e.mp3', category: 'vocales', difficulty: 2,
+    strokes: [[{ x: 32, y: 56 }, { x: 70, y: 56 }, { x: 66, y: 38 }, { x: 46, y: 34 }, { x: 30, y: 52 }, { x: 36, y: 74 }, { x: 66, y: 76 }]],
+  },
+  {
+    id: 'vocal_i', label: 'i', spokenText: 'Traza la vocal i minúscula con su puntito', clipFile: 'abc_i.mp3', category: 'vocales', difficulty: 2,
     strokes: [
-      [
-        { x: 28, y: 20 },
-        { x: 28, y: 58 },
-        { x: 36, y: 78 },
-        { x: 50, y: 82 },
-        { x: 64, y: 78 },
-        { x: 72, y: 58 },
-        { x: 72, y: 20 },
-      ],
+      [{ x: 50, y: 40 }, { x: 50, y: 60 }, { x: 50, y: 80 }],
+      [{ x: 48, y: 24 }, { x: 52, y: 24 }],
+    ],
+  },
+  {
+    id: 'vocal_o', label: 'o', spokenText: 'Traza la vocal o minúscula', clipFile: 'abc_o.mp3', category: 'vocales', difficulty: 2,
+    strokes: [[{ x: 50, y: 34 }, { x: 68, y: 46 }, { x: 68, y: 68 }, { x: 50, y: 78 }, { x: 32, y: 68 }, { x: 32, y: 46 }, { x: 50, y: 34 }]],
+  },
+  {
+    id: 'vocal_u', label: 'u', spokenText: 'Traza la vocal u minúscula', clipFile: 'abc_u.mp3', category: 'vocales', difficulty: 2,
+    strokes: [
+      [{ x: 32, y: 38 }, { x: 32, y: 66 }, { x: 48, y: 78 }, { x: 66, y: 68 }],
+      [{ x: 66, y: 38 }, { x: 66, y: 60 }, { x: 68, y: 78 }],
     ],
   },
 
-  // Numbers 1..9 (Level 2-3)
+  // ---- 4. ALL DIGITS 0..9 (10) ----
+  { id: 'num_0', label: '0', spokenText: 'Traza el número cero', clipFile: 'num_0.mp3', category: 'numeros', difficulty: 2, strokes: S_O },
   {
-    id: 'num_1',
-    label: '1',
-    spokenText: 'Traza el número uno',
-    clipFile: 'num_1.mp3',
-    category: 'numeros',
-    difficulty: 2,
-    strokes: [
-      [{ x: 36, y: 32 }, { x: 52, y: 18 }, { x: 52, y: 52 }, { x: 52, y: 84 }],
-    ],
+    id: 'num_1', label: '1', spokenText: 'Traza el número uno', clipFile: 'num_1.mp3', category: 'numeros', difficulty: 2,
+    strokes: [[{ x: 36, y: 32 }, { x: 52, y: 18 }, { x: 52, y: 52 }, { x: 52, y: 84 }]],
   },
   {
-    id: 'num_2',
-    label: '2',
-    spokenText: 'Traza el número dos',
-    clipFile: 'num_2.mp3',
-    category: 'numeros',
-    difficulty: 2,
-    strokes: [
-      [
-        { x: 28, y: 32 },
-        { x: 44, y: 18 },
-        { x: 66, y: 24 },
-        { x: 70, y: 40 },
-        { x: 48, y: 62 },
-        { x: 28, y: 82 },
-        { x: 74, y: 82 },
-      ],
-    ],
+    id: 'num_2', label: '2', spokenText: 'Traza el número dos', clipFile: 'num_2.mp3', category: 'numeros', difficulty: 2,
+    strokes: [[{ x: 28, y: 32 }, { x: 44, y: 18 }, { x: 66, y: 24 }, { x: 70, y: 40 }, { x: 48, y: 62 }, { x: 28, y: 82 }, { x: 74, y: 82 }]],
   },
   {
-    id: 'num_3',
-    label: '3',
-    spokenText: 'Traza el número tres',
-    clipFile: 'num_3.mp3',
-    category: 'numeros',
-    difficulty: 3,
-    strokes: [
-      [
-        { x: 30, y: 24 },
-        { x: 54, y: 18 },
-        { x: 70, y: 30 },
-        { x: 52, y: 48 },
-        { x: 72, y: 66 },
-        { x: 54, y: 82 },
-        { x: 28, y: 76 },
-      ],
-    ],
+    id: 'num_3', label: '3', spokenText: 'Traza el número tres', clipFile: 'num_3.mp3', category: 'numeros', difficulty: 3,
+    strokes: [[{ x: 30, y: 24 }, { x: 54, y: 18 }, { x: 70, y: 30 }, { x: 52, y: 48 }, { x: 72, y: 66 }, { x: 54, y: 82 }, { x: 28, y: 76 }]],
   },
   {
-    id: 'num_4',
-    label: '4',
-    spokenText: 'Traza el número cuatro',
-    clipFile: 'num_4.mp3',
-    category: 'numeros',
-    difficulty: 3,
+    id: 'num_4', label: '4', spokenText: 'Traza el número cuatro', clipFile: 'num_4.mp3', category: 'numeros', difficulty: 3,
     strokes: [
       [{ x: 60, y: 18 }, { x: 36, y: 56 }, { x: 74, y: 56 }],
       [{ x: 60, y: 18 }, { x: 60, y: 54 }, { x: 60, y: 84 }],
     ],
   },
   {
-    id: 'num_5',
-    label: '5',
-    spokenText: 'Traza el número cinco',
-    clipFile: 'num_5.mp3',
-    category: 'numeros',
-    difficulty: 3,
+    id: 'num_5', label: '5', spokenText: 'Traza el número cinco', clipFile: 'num_5.mp3', category: 'numeros', difficulty: 3,
+    strokes: [[{ x: 70, y: 20 }, { x: 34, y: 20 }, { x: 32, y: 46 }, { x: 56, y: 46 }, { x: 72, y: 62 }, { x: 58, y: 82 }, { x: 30, y: 78 }]],
+  },
+  {
+    id: 'num_6', label: '6', spokenText: 'Traza el número seis', clipFile: 'num_6.mp3', category: 'numeros', difficulty: 3,
+    strokes: [[{ x: 66, y: 20 }, { x: 42, y: 26 }, { x: 30, y: 52 }, { x: 34, y: 76 }, { x: 56, y: 82 }, { x: 72, y: 66 }, { x: 56, y: 50 }, { x: 34, y: 56 }]],
+  },
+  {
+    id: 'num_7', label: '7', spokenText: 'Traza el número siete', clipFile: 'num_7.mp3', category: 'numeros', difficulty: 3,
+    strokes: [[{ x: 26, y: 20 }, { x: 52, y: 20 }, { x: 74, y: 20 }, { x: 56, y: 52 }, { x: 40, y: 84 }]],
+  },
+  {
+    id: 'num_8', label: '8', spokenText: 'Traza el número ocho', clipFile: 'num_8.mp3', category: 'numeros', difficulty: 4,
+    strokes: [[
+      { x: 50, y: 18 }, { x: 32, y: 28 }, { x: 40, y: 46 }, { x: 66, y: 60 },
+      { x: 54, y: 82 }, { x: 32, y: 72 }, { x: 42, y: 50 }, { x: 66, y: 34 }, { x: 50, y: 18 },
+    ]],
+  },
+  {
+    id: 'num_9', label: '9', spokenText: 'Traza el número nueve', clipFile: 'num_9.mp3', category: 'numeros', difficulty: 4,
     strokes: [
-      [{ x: 70, y: 20 }, { x: 34, y: 20 }, { x: 32, y: 46 }, { x: 56, y: 46 }, { x: 72, y: 62 }, { x: 58, y: 82 }, { x: 30, y: 78 }],
+      [{ x: 68, y: 36 }, { x: 52, y: 18 }, { x: 30, y: 32 }, { x: 38, y: 52 }, { x: 64, y: 48 }],
+      [{ x: 68, y: 34 }, { x: 64, y: 60 }, { x: 54, y: 84 }],
     ],
   },
 
-  // Key Consonants (Level 3-4)
+  // ---- 5. ALL 27 SPANISH LETTERS INCLUDING Ñ ----
+  { id: 'letra_A', label: 'A', spokenText: 'Traza la letra A de Abeja', clipFile: 'abc_a.mp3', category: 'letras', difficulty: 2, strokes: S_A },
   {
-    id: 'letra_M',
-    label: 'M',
-    spokenText: 'Traza la letra M de Mono',
-    clipFile: 'abc_m.mp3',
-    category: 'letras',
-    difficulty: 3,
+    id: 'letra_B', label: 'B', spokenText: 'Traza la letra B de Ballena', clipFile: 'abc_b.mp3', category: 'letras', difficulty: 3,
     strokes: [
-      [{ x: 22, y: 82 }, { x: 22, y: 20 }],
-      [{ x: 22, y: 20 }, { x: 50, y: 56 }, { x: 78, y: 20 }],
-      [{ x: 78, y: 20 }, { x: 78, y: 82 }],
+      [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
+      [{ x: 30, y: 18 }, { x: 62, y: 22 }, { x: 66, y: 36 }, { x: 56, y: 48 }, { x: 30, y: 48 }],
+      [{ x: 30, y: 48 }, { x: 66, y: 54 }, { x: 70, y: 68 }, { x: 58, y: 82 }, { x: 30, y: 82 }],
     ],
   },
   {
-    id: 'letra_P',
-    label: 'P',
-    spokenText: 'Traza la letra P de Perro',
-    clipFile: 'abc_p.mp3',
-    category: 'letras',
-    difficulty: 3,
-    strokes: [
-      [{ x: 32, y: 18 }, { x: 32, y: 52 }, { x: 32, y: 84 }],
-      [{ x: 32, y: 18 }, { x: 62, y: 20 }, { x: 72, y: 34 }, { x: 62, y: 50 }, { x: 32, y: 50 }],
-    ],
+    id: 'letra_C', label: 'C', spokenText: 'Traza la letra C de Casa', clipFile: 'abc_c.mp3', category: 'letras', difficulty: 3,
+    strokes: [[{ x: 72, y: 26 }, { x: 50, y: 18 }, { x: 28, y: 34 }, { x: 26, y: 58 }, { x: 46, y: 82 }, { x: 72, y: 74 }]],
   },
   {
-    id: 'letra_S',
-    label: 'S',
-    spokenText: 'Traza la letra S de Sol',
-    clipFile: 'abc_s.mp3',
-    category: 'letras',
-    difficulty: 3,
-    strokes: [
-      [
-        { x: 68, y: 24 },
-        { x: 46, y: 18 },
-        { x: 30, y: 30 },
-        { x: 48, y: 48 },
-        { x: 70, y: 64 },
-        { x: 54, y: 82 },
-        { x: 28, y: 76 },
-      ],
-    ],
-  },
-  {
-    id: 'letra_L',
-    label: 'L',
-    spokenText: 'Traza la letra L de León',
-    clipFile: 'abc_l.mp3',
-    category: 'letras',
-    difficulty: 3,
-    strokes: [
-      [{ x: 32, y: 18 }, { x: 32, y: 52 }, { x: 32, y: 82 }, { x: 72, y: 82 }],
-    ],
-  },
-  {
-    id: 'letra_D',
-    label: 'D',
-    spokenText: 'Traza la letra D de Delfín',
-    clipFile: 'abc_d.mp3',
-    category: 'letras',
-    difficulty: 4,
+    id: 'letra_D', label: 'D', spokenText: 'Traza la letra D de Delfín', clipFile: 'abc_d.mp3', category: 'letras', difficulty: 3,
     strokes: [
       [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
       [{ x: 30, y: 18 }, { x: 60, y: 22 }, { x: 76, y: 50 }, { x: 60, y: 78 }, { x: 30, y: 82 }],
     ],
   },
   {
-    id: 'letra_T',
-    label: 'T',
-    spokenText: 'Traza la letra T de Tigre',
-    clipFile: 'abc_t.mp3',
-    category: 'letras',
-    difficulty: 3,
+    id: 'letra_E', label: 'E', spokenText: 'Traza la letra E de Elefante', clipFile: 'abc_e.mp3', category: 'letras', difficulty: 2,
+    strokes: [
+      [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
+      [{ x: 30, y: 18 }, { x: 72, y: 18 }],
+      [{ x: 30, y: 50 }, { x: 64, y: 50 }],
+      [{ x: 30, y: 82 }, { x: 72, y: 82 }],
+    ],
+  },
+  {
+    id: 'letra_F', label: 'F', spokenText: 'Traza la letra F de Foca', clipFile: 'abc_f.mp3', category: 'letras', difficulty: 3,
+    strokes: [
+      [{ x: 32, y: 18 }, { x: 32, y: 50 }, { x: 32, y: 84 }],
+      [{ x: 32, y: 18 }, { x: 72, y: 18 }],
+      [{ x: 32, y: 50 }, { x: 64, y: 50 }],
+    ],
+  },
+  {
+    id: 'letra_G', label: 'G', spokenText: 'Traza la letra G de Gato', clipFile: 'abc_g.mp3', category: 'letras', difficulty: 4,
+    strokes: [[{ x: 72, y: 26 }, { x: 50, y: 18 }, { x: 26, y: 36 }, { x: 26, y: 64 }, { x: 48, y: 82 }, { x: 74, y: 72 }, { x: 74, y: 52 }, { x: 52, y: 52 }]],
+  },
+  {
+    id: 'letra_H', label: 'H', spokenText: 'Traza la letra H de Helado', clipFile: 'abc_h.mp3', category: 'letras', difficulty: 3,
+    strokes: [
+      [{ x: 28, y: 18 }, { x: 28, y: 50 }, { x: 28, y: 82 }],
+      [{ x: 72, y: 18 }, { x: 72, y: 50 }, { x: 72, y: 82 }],
+      [{ x: 28, y: 50 }, { x: 50, y: 50 }, { x: 72, y: 50 }],
+    ],
+  },
+  {
+    id: 'letra_I', label: 'I', spokenText: 'Traza la letra I de Iguana', clipFile: 'abc_i.mp3', category: 'letras', difficulty: 2,
+    strokes: [
+      [{ x: 50, y: 18 }, { x: 50, y: 50 }, { x: 50, y: 82 }],
+      [{ x: 34, y: 18 }, { x: 66, y: 18 }],
+      [{ x: 34, y: 82 }, { x: 66, y: 82 }],
+    ],
+  },
+  {
+    id: 'letra_J', label: 'J', spokenText: 'Traza la letra J de Jirafa', clipFile: 'abc_j.mp3', category: 'letras', difficulty: 3,
+    strokes: [
+      [{ x: 32, y: 18 }, { x: 68, y: 18 }],
+      [{ x: 58, y: 18 }, { x: 58, y: 64 }, { x: 46, y: 82 }, { x: 28, y: 74 }],
+    ],
+  },
+  {
+    id: 'letra_K', label: 'K', spokenText: 'Traza la letra K de Koala', clipFile: 'abc_k.mp3', category: 'letras', difficulty: 4,
+    strokes: [
+      [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
+      [{ x: 72, y: 18 }, { x: 50, y: 36 }, { x: 30, y: 52 }],
+      [{ x: 38, y: 46 }, { x: 56, y: 64 }, { x: 74, y: 82 }],
+    ],
+  },
+  { id: 'letra_L', label: 'L', spokenText: 'Traza la letra L de León', clipFile: 'abc_l.mp3', category: 'letras', difficulty: 3, strokes: S_L },
+  { id: 'letra_M', label: 'M', spokenText: 'Traza la letra M de Mono', clipFile: 'abc_m.mp3', category: 'letras', difficulty: 3, strokes: S_M },
+  { id: 'letra_N', label: 'N', spokenText: 'Traza la letra N de Nube', clipFile: 'abc_n.mp3', category: 'letras', difficulty: 3, strokes: S_N },
+  {
+    id: 'letra_NN', label: 'Ñ', spokenText: 'Traza la letra Ñ de Ñandú con su virgulilla', clipFile: 'abc_nn.mp3', category: 'letras', difficulty: 4,
+    strokes: [
+      [{ x: 26, y: 84 }, { x: 26, y: 32 }],
+      [{ x: 26, y: 32 }, { x: 50, y: 58 }, { x: 74, y: 84 }],
+      [{ x: 74, y: 84 }, { x: 74, y: 32 }],
+      [{ x: 30, y: 20 }, { x: 44, y: 14 }, { x: 58, y: 22 }, { x: 72, y: 16 }],
+    ],
+  },
+  { id: 'letra_O', label: 'O', spokenText: 'Traza la letra O de Oso', clipFile: 'abc_o.mp3', category: 'letras', difficulty: 2, strokes: S_O },
+  { id: 'letra_P', label: 'P', spokenText: 'Traza la letra P de Perro', clipFile: 'abc_p.mp3', category: 'letras', difficulty: 3, strokes: S_P },
+  {
+    id: 'letra_Q', label: 'Q', spokenText: 'Traza la letra Q de Queso', clipFile: 'abc_q.mp3', category: 'letras', difficulty: 4,
+    strokes: [
+      ...S_O,
+      [{ x: 56, y: 66 }, { x: 70, y: 78 }, { x: 82, y: 86 }],
+    ],
+  },
+  {
+    id: 'letra_R', label: 'R', spokenText: 'Traza la letra R de Ratón', clipFile: 'abc_r.mp3', category: 'letras', difficulty: 3,
+    strokes: [
+      [{ x: 30, y: 18 }, { x: 30, y: 50 }, { x: 30, y: 82 }],
+      [{ x: 30, y: 18 }, { x: 62, y: 20 }, { x: 70, y: 34 }, { x: 60, y: 48 }, { x: 30, y: 48 }],
+      [{ x: 48, y: 48 }, { x: 62, y: 66 }, { x: 74, y: 82 }],
+    ],
+  },
+  { id: 'letra_S', label: 'S', spokenText: 'Traza la letra S de Sol', clipFile: 'abc_s.mp3', category: 'letras', difficulty: 3, strokes: S_S },
+  {
+    id: 'letra_T', label: 'T', spokenText: 'Traza la letra T de Tigre', clipFile: 'abc_t.mp3', category: 'letras', difficulty: 3,
     strokes: [
       [{ x: 22, y: 20 }, { x: 50, y: 20 }, { x: 78, y: 20 }],
       [{ x: 50, y: 20 }, { x: 50, y: 52 }, { x: 50, y: 84 }],
     ],
   },
+  { id: 'letra_U', label: 'U', spokenText: 'Traza la letra U de Uva', clipFile: 'abc_u.mp3', category: 'letras', difficulty: 2, strokes: S_U },
+  {
+    id: 'letra_V', label: 'V', spokenText: 'Traza la letra V de Vaca', clipFile: 'abc_v.mp3', category: 'letras', difficulty: 3,
+    strokes: [[{ x: 24, y: 20 }, { x: 38, y: 54 }, { x: 50, y: 82 }, { x: 64, y: 54 }, { x: 76, y: 20 }]],
+  },
+  {
+    id: 'letra_W', label: 'W', spokenText: 'Traza la letra W de Wafle', clipFile: 'abc_w.mp3', category: 'letras', difficulty: 4,
+    strokes: [[{ x: 14, y: 20 }, { x: 28, y: 82 }, { x: 50, y: 44 }, { x: 72, y: 82 }, { x: 86, y: 20 }]],
+  },
+  {
+    id: 'letra_X', label: 'X', spokenText: 'Traza la letra X de Xilófono', clipFile: 'abc_x.mp3', category: 'letras', difficulty: 4,
+    strokes: [
+      [{ x: 24, y: 20 }, { x: 50, y: 50 }, { x: 76, y: 82 }],
+      [{ x: 76, y: 20 }, { x: 50, y: 50 }, { x: 24, y: 82 }],
+    ],
+  },
+  {
+    id: 'letra_Y', label: 'Y', spokenText: 'Traza la letra Y de Yoyo', clipFile: 'abc_y.mp3', category: 'letras', difficulty: 4,
+    strokes: [
+      [{ x: 24, y: 20 }, { x: 50, y: 52 }],
+      [{ x: 76, y: 20 }, { x: 50, y: 52 }],
+      [{ x: 50, y: 52 }, { x: 50, y: 84 }],
+    ],
+  },
+  {
+    id: 'letra_Z', label: 'Z', spokenText: 'Traza la letra Z de Zorro', clipFile: 'abc_z.mp3', category: 'letras', difficulty: 4,
+    strokes: [[{ x: 24, y: 22 }, { x: 76, y: 22 }, { x: 50, y: 52 }, { x: 24, y: 82 }, { x: 76, y: 82 }]],
+  },
+
+  // ---- 6. SYLLABLES (4) ----
+  { id: 'sil_MA', label: 'MA', spokenText: 'Traza la sílaba ma', clipFile: 'sil_ma.mp3', category: 'silabas', difficulty: 4, strokes: combineLetterStrokes([S_M, S_A]) },
+  { id: 'sil_PA', label: 'PA', spokenText: 'Traza la sílaba pa', clipFile: 'sil_pa.mp3', category: 'silabas', difficulty: 4, strokes: combineLetterStrokes([S_P, S_A]) },
+  { id: 'sil_SA', label: 'SA', spokenText: 'Traza la sílaba sa', clipFile: 'sil_sa.mp3', category: 'silabas', difficulty: 4, strokes: combineLetterStrokes([S_S, S_A]) },
+  { id: 'sil_LA', label: 'LA', spokenText: 'Traza la sílaba la', clipFile: 'sil_la.mp3', category: 'silabas', difficulty: 4, strokes: combineLetterStrokes([S_L, S_A]) },
+
+  // ---- 7. SIMPLE WORDS (3) ----
+  { id: 'pal_OSO', label: 'OSO', spokenText: 'Traza la palabra oso', clipFile: 'abc_o.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_O, S_S, S_O]) },
+  { id: 'pal_SOL', label: 'SOL', spokenText: 'Traza la palabra sol', clipFile: 'word_sol.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_S, S_O, S_L]) },
+  { id: 'pal_LUNA', label: 'LUNA', spokenText: 'Traza la palabra luna', clipFile: 'word_luna.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_L, S_U, S_N, S_A]) },
 ];
 
 /**
@@ -359,6 +463,6 @@ export function evaluateTraceCoverage(
   const coverage = covered / checkpoints.length;
   return {
     coverage,
-    passed: coverage >= 0.72,
+    passed: coverage >= 0.7,
   };
 }

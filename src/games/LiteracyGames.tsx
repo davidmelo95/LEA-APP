@@ -30,8 +30,9 @@ import {
   recordSessionSignature,
   resetSessionHistory,
 } from '../engine/sessionDeduplicator';
+import { MagicalBubbleStage } from '../components/MagicalBubbleStage';
 import { useViewportFit } from '../hooks/useViewportFit';
-import { CompanionMood, ConcreteDifficulty, ItemMastery, WorldId } from '../types/lea';
+import { CompanionMood, ConcreteDifficulty, ItemMastery, PhraseMode, WorldId } from '../types/lea';
 import { RoundOutcome } from './NumbersAndMathGames';
 
 export type LiteracyGameKind =
@@ -54,6 +55,7 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal: number;
+  reducedMotion?: boolean;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
   onPromptChange: (text: string) => void;
@@ -68,28 +70,20 @@ interface Props {
   ) => void;
 }
 
-const FLOAT_POS = [
-  { left: '6%', top: '8%' },
-  { left: '38%', top: '5%' },
-  { left: '68%', top: '10%' },
-  { left: '12%', top: '52%' },
-  { left: '44%', top: '48%' },
-  { left: '70%', top: '54%' },
-];
-
 type GeneratedLiteracyRound =
   | {
       type: 'monoListen' | 'monoBubbles' | 'monoComplete';
       target: SyllableEntry;
       choices: SyllableEntry[];
-      positions: { left: string; top: string }[];
     }
   | { type: 'buildWord'; word: WordEntry; tiles: { s: string; id: number }[] }
   | { type: 'phonological'; entry: PhonologicalEntry }
   | {
       type: 'phraseRead';
+      mode: PhraseMode;
       entry: DecodablePhraseEntry;
       options: { label: string; artKey: string; correct: boolean }[];
+      shuffledWords: { word: string; id: number }[];
     }
   | { type: 'abcExplore' }
   | { type: 'abcFind'; target: AlphabetEntry }
@@ -97,17 +91,33 @@ type GeneratedLiteracyRound =
       type: 'abcBubbles';
       target: AlphabetEntry;
       options: AlphabetEntry[];
-      positions: { left: string; top: string }[];
     }
   | { type: 'abcPicture' | 'abcCase'; target: AlphabetEntry; options: AlphabetEntry[] };
 
+/**
+ * Pure helper exported for regression tests verifying Short Phrases always speak their specific question (§21).
+ */
+export function buildPhraseSpokenSequence(entry: DecodablePhraseEntry, mode: PhraseMode) {
+  if (mode === 'read_with_me') {
+    return [
+      { text: entry.phrase, contentType: 'phrase' as const },
+      { text: 'Ahora toca las palabras en orden para armar la frase.', contentType: 'instruction' as const },
+    ];
+  }
+  return [
+    { text: entry.phrase, contentType: 'phrase' as const },
+    { text: entry.questionPrompt, contentType: 'instruction' as const },
+  ];
+}
+
 export const LiteracyGames: React.FC<Props> = ({
   kind,
-  worldId = 'sirenas',
+  worldId = 'hadas',
   monoMode = { type: 'random' },
   roundNumber,
   difficulty,
   hintSignal,
+  reducedMotion = false,
   itemMastery,
   levelParams,
   onPromptChange,
@@ -115,7 +125,7 @@ export const LiteracyGames: React.FC<Props> = ({
   onRoundComplete,
   onAttemptLog,
 }) => {
-  const world = WORLDS[worldId];
+  const world = WORLDS[worldId] ?? WORLDS.hadas;
   const fit = useViewportFit();
   const startTimeRef = useRef(Date.now());
   const sessionHistoryRef = useRef(createSessionHistory());
@@ -130,20 +140,27 @@ export const LiteracyGames: React.FC<Props> = ({
   const [builtSlots, setBuiltSlots] = useState<string[]>([]);
   const [usedTileIds, setUsedTileIds] = useState<number[]>([]);
   const [activePhraseWord, setActivePhraseWord] = useState<number | null>(null);
+  const [slowPhrase, setSlowPhrase] = useState(false);
   const [abcPage, setAbcPage] = useState(0);
 
-  const sessionKey = `${kind}_${monoMode.type}_${monoMode.value ?? ''}_${difficulty}_${levelParams?.allowedFamilies?.join(',') ?? ''}`;
-  const prevSessionKeyRef = useRef(sessionKey);
-  if (prevSessionKeyRef.current !== sessionKey) {
+  // Deduplication scoped by curriculum area so alternating mechanics in a session never repeat the same syllable/letter/word
+  const areaBucket = kind.startsWith('mono')
+    ? 'mono'
+    : kind.startsWith('abc')
+      ? 'abc'
+      : kind;
+  const dedupScopeKey = `${areaBucket}_${monoMode.type}_${monoMode.value ?? ''}_${difficulty}_${levelParams?.allowedFamilies?.join(',') ?? ''}`;
+  const prevScopeRef = useRef(dedupScopeKey);
+  if (prevScopeRef.current !== dedupScopeKey) {
     resetSessionHistory(sessionHistoryRef.current);
     roundCacheRef.current.clear();
-    prevSessionKeyRef.current = sessionKey;
-  } else if (roundNumber === 1 && !roundCacheRef.current.has(`${sessionKey}_r1`)) {
+    prevScopeRef.current = dedupScopeKey;
+  } else if (roundNumber === 1 && !roundCacheRef.current.has(`${kind}_r1`)) {
     resetSessionHistory(sessionHistoryRef.current);
     roundCacheRef.current.clear();
   }
 
-  const cacheKey = `${sessionKey}_r${roundNumber}`;
+  const cacheKey = `${kind}_r${roundNumber}`;
   let roundData = roundCacheRef.current.get(cacheKey);
   if (!roundData) {
     const excludeAll = Array.from(sessionHistoryRef.current.usedKeys);
@@ -160,7 +177,6 @@ export const LiteracyGames: React.FC<Props> = ({
         type: kind,
         target,
         choices: options,
-        positions: shuffle(FLOAT_POS).slice(0, options.length),
       };
     } else if (kind === 'buildWord') {
       const { word, syllableChoices } = generateWordRound(difficulty, Math.random, ctx);
@@ -177,7 +193,20 @@ export const LiteracyGames: React.FC<Props> = ({
     } else if (kind === 'phraseRead') {
       const data = generatePhraseRound(difficulty, Math.random, ctx);
       recordSessionSignature(sessionHistoryRef.current, data.entry.id);
-      roundData = { type: 'phraseRead', ...data };
+      // Cycle cleanly across all 3 pedagogical phrase modes (§21)
+      const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
+      const mode: PhraseMode =
+        difficulty <= 1
+          ? roundNumber % 2 === 1
+            ? 'listen_comprehend'
+            : 'read_comprehend'
+          : modes[(roundNumber - 1) % modes.length];
+      roundData = {
+        type: 'phraseRead',
+        mode,
+        ...data,
+        shuffledWords: shuffle(data.entry.words.map((word, id) => ({ word, id }))),
+      };
     } else if (kind === 'abcExplore') {
       roundData = { type: 'abcExplore' };
     } else if (kind === 'abcFind') {
@@ -191,7 +220,6 @@ export const LiteracyGames: React.FC<Props> = ({
         type: 'abcBubbles',
         target: abc.target,
         options: abc.options,
-        positions: shuffle(FLOAT_POS).slice(0, abc.options.length),
       };
     } else {
       const abc = generateAlphabetRound(difficulty, difficulty <= 2 ? 3 : 4, Math.random, ctx);
@@ -223,9 +251,9 @@ export const LiteracyGames: React.FC<Props> = ({
             ]
           : [{ clipFile: roundData.target.clipFile, text: roundData.target.syllable, contentType: 'syllable' as const }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'monoBubbles') {
-      onPromptChange('Revienta la burbuja con la sílaba que escuchas.');
+      onPromptChange('Revienta la burbuja mágica con la sílaba que escuchas.');
       const items =
         roundNumber === 1
           ? [
@@ -234,7 +262,7 @@ export const LiteracyGames: React.FC<Props> = ({
             ]
           : [{ clipFile: roundData.target.clipFile, text: roundData.target.syllable, contentType: 'syllable' as const }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'monoComplete') {
       onPromptChange(`Mira el dibujo de ${roundData.target.word}. ¿Qué sílaba falta?`);
       const items = [
@@ -242,7 +270,7 @@ export const LiteracyGames: React.FC<Props> = ({
         { text: roundData.target.word, contentType: 'word' as const },
       ];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'buildWord') {
       onPromptChange('Escucha la palabra y toca sus sílabas en orden.');
       const items =
@@ -253,30 +281,35 @@ export const LiteracyGames: React.FC<Props> = ({
             ]
           : [{ clipFile: roundData.word.clipFile, text: roundData.word.word.toLowerCase(), contentType: 'word' as const }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'phonological') {
       onPromptChange(roundData.entry.promptSpoken);
       const items = [{ text: roundData.entry.promptSpoken }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'phraseRead') {
-      onPromptChange(`Toca las palabras y elige el dibujo de: "${roundData.entry.phrase}"`);
-      const items = [{ text: `${roundData.entry.phrase}. Toca el dibujo correcto.` }];
-      audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      // ALWAYS speak the exact specific comprehension question (§21)
+      const spokenItems = buildPhraseSpokenSequence(roundData.entry, roundData.mode);
+      onPromptChange(
+        roundData.mode === 'read_with_me'
+          ? `Ordena la frase: "${roundData.entry.phrase}"`
+          : roundData.entry.questionPrompt,
+      );
+      audioEngine.setLastPrompt(spokenItems);
+      void audioEngine.playSequence(spokenItems, slowPhrase ? 0.82 : undefined);
     } else if (roundData.type === 'abcExplore') {
       const text = 'Toca cualquier letra para escuchar su nombre y su palabra.';
       onPromptChange(text);
       const items = [{ clipFile: 'inst_abc_explore.mp3', text }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'abcFind') {
       const t = roundData.target;
       const text = `Selecciona la ${t.letter} de ${t.word}`;
       onPromptChange(text);
       const items = [{ clipFile: t.clipSelect, text }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'abcPicture') {
       const t = roundData.target;
       onPromptChange('Escucha la letra y toca el dibujo que empieza con ella.');
@@ -288,21 +321,21 @@ export const LiteracyGames: React.FC<Props> = ({
             ]
           : [{ clipFile: t.clipAbc, text: `${t.letter} de ${t.word}` }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'abcBubbles') {
       const t = roundData.target;
       const text = `Revienta la burbuja de la ${t.letter} de ${t.word}`;
       onPromptChange(text);
       const items = [{ clipFile: t.clipSelect, text: `Selecciona la ${t.letter} de ${t.word}` }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     } else if (roundData.type === 'abcCase') {
       const t = roundData.target;
       const text = `Encuentra la minúscula de la letra ${t.letter}`;
       onPromptChange(text);
       const items = [{ clipFile: t.clipAbc, text: `Encuentra la minúscula de ${t.letter} de ${t.word}` }];
       audioEngine.setLastPrompt(items);
-      audioEngine.playSequence(items);
+      void audioEngine.playSequence(items);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey]);
@@ -313,7 +346,7 @@ export const LiteracyGames: React.FC<Props> = ({
       setErrors((e) => Math.max(e, 2));
       const p = pickMotivationalPhrase('pista', false);
       onCompanionMood('encourage');
-      audioEngine.playSequence([{ text: p.text }]);
+      void audioEngine.playSequence([{ text: p.text }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
@@ -328,6 +361,7 @@ export const LiteracyGames: React.FC<Props> = ({
     spokenText: string,
     e?: React.MouseEvent<HTMLButtonElement>,
     contentType?: 'syllable' | 'word' | 'letter',
+    sfxKind: 'reward' | 'bubblePop' = 'reward',
   ) => {
     if (locked) return;
     const wasFirstTry = errors === 0;
@@ -337,11 +371,11 @@ export const LiteracyGames: React.FC<Props> = ({
       setLocked(true);
       setGoodKey(chosenId);
       onCompanionMood('celebrate');
-      audioEngine.playSfx('ding');
-      emitEffectFromEvent(e, 'celebrate', world.particleType);
+      audioEngine.playSfx(sfxKind);
+      emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
       onAttemptLog(true, targetId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
-      audioEngine
+      void audioEngine
         .playSequence([
           { clipFile: spokenClip, text: spokenText, contentType },
           { clipFile: praise.clipFile, text: praise.text },
@@ -354,7 +388,7 @@ export const LiteracyGames: React.FC<Props> = ({
               assisted: wasAssisted,
               responseMs: Date.now() - startTimeRef.current,
             });
-          }, 340);
+          }, 320);
         });
     } else {
       const nextErr = errors + 1;
@@ -365,7 +399,7 @@ export const LiteracyGames: React.FC<Props> = ({
       emitEffectFromEvent(e, 'encourage', world.particleType);
       onAttemptLog(false, targetId, false, chosenId, false);
       const errP = nextErr >= 2 ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
-      audioEngine.playSequence([
+      void audioEngine.playSequence([
         { clipFile: spokenClip, text: spokenText, contentType },
         { clipFile: errP.clipFile, text: errP.text },
       ]);
@@ -376,14 +410,14 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
-    const optArtSize = fit.isUltraCompactHeight ? 42 : compact ? 52 : 64;
+    const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
 
     return (
       <div
-        className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl ${
+        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3 p-3'
-            : 'flex-col items-center justify-center gap-3 p-3 sm:p-5'
+            ? 'flex-row items-center justify-around gap-3 px-2'
+            : 'flex-col items-center justify-center gap-4 px-2'
         }`}
         data-game-stage="phonological"
       >
@@ -391,21 +425,19 @@ export const LiteracyGames: React.FC<Props> = ({
           type="button"
           onClick={(e) => {
             emitEffectFromEvent(e, 'tap', world.particleType);
-            audioEngine.playSequence([{ text: entry.promptSpoken }]);
+            void audioEngine.playSequence([{ text: entry.promptSpoken }]);
           }}
           aria-label={`Escuchar ${entry.promptWord}`}
-          className={`lea-btn-tactile flex shrink-0 flex-col items-center gap-1 rounded-3xl bg-gradient-to-br from-sky-50 to-indigo-50 ring-2 ring-sky-200 ${
-            fit.isUltraCompactHeight ? 'px-5 py-2' : 'px-6 py-3'
-          }`}
+          className="lea-tile-3d flex shrink-0 flex-col items-center gap-1.5 rounded-3xl px-6 py-3"
         >
           <EduIllustration artKey={entry.promptArt} size={fit.artSize} />
-          <div className="flex items-center gap-1.5 text-lg font-extrabold text-slate-800 sm:text-xl">
+          <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
             <span>{entry.promptWord}</span>
             <Volume2 className="h-4 w-4 text-sky-600" />
           </div>
         </button>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {entry.options.map((opt) => {
             const isCorrect = opt.id === entry.correctId;
             const isGood = goodKey === opt.id || (goodKey === entry.id && isCorrect);
@@ -419,31 +451,31 @@ export const LiteracyGames: React.FC<Props> = ({
                 onClick={(e) =>
                   judgeChoice(isCorrect ? entry.id : opt.id, entry.id, undefined, opt.spoken, e, 'word')
                 }
-                className={`lea-btn-tactile flex flex-col items-center justify-center gap-1 rounded-3xl ${
+                className={`lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-3xl ${
                   fit.isUltraCompactHeight
-                    ? 'min-h-20 min-w-22 px-3 py-2'
-                    : 'min-h-24 min-w-24 px-4 py-2.5 sm:min-h-30 sm:min-w-30 sm:px-5'
+                    ? 'min-h-22 min-w-24 px-3 py-2'
+                    : 'min-h-28 min-w-28 px-4 py-3 sm:min-h-34 sm:min-w-34 sm:px-5'
                 } ${
                   isGood
-                    ? 'bg-emerald-500 text-white'
+                    ? '!bg-emerald-500 !text-white !border-emerald-300'
                     : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
                       : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800 ring-2 ring-sky-100'
+                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                        : 'text-slate-800'
                 }`}
               >
                 {opt.artKey ? (
                   <>
                     <EduIllustration artKey={opt.artKey} size={optArtSize} />
-                    <span className="text-sm font-bold sm:text-base">{opt.label}</span>
+                    <span className="text-sm font-black sm:text-base">{opt.label}</span>
                   </>
                 ) : (
                   <>
-                    <span className="text-3xl font-extrabold sm:text-4xl">{opt.label}</span>
+                    <span className="text-3xl font-black sm:text-5xl">{opt.label}</span>
                     <div className="flex gap-1" aria-hidden="true">
                       {Array.from({ length: Number(opt.label) || 1 }, (_, idx) => (
-                        <span key={idx} className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                        <span key={idx} className="h-3 w-3 rounded-full bg-amber-400" />
                       ))}
                     </div>
                   </>
@@ -456,91 +488,238 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 0B. LECTURA DE FRASES CORTAS DECODIFICABLES ---- */
+  /* ---- 0B. LECTURA DE FRASES CORTAS (3 MODOS REALES + PREGUNTA ESPECÍFICA HABLADA §21) ---- */
   if (roundData.type === 'phraseRead') {
-    const { entry, options } = roundData;
-    const words = entry.phrase.split(' ');
-    const optArtSize = fit.isUltraCompactHeight ? 42 : compact ? 52 : 66;
+    const { entry, options, mode, shuffledWords } = roundData;
+    const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
+
+    const handleWordOrderTap = (tile: { word: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
+      if (locked || usedTileIds.includes(tile.id)) return;
+      const expected = entry.words[builtSlots.length];
+      const wasFirstTry = errors === 0;
+      const wasAssisted = assisted || scaffolding.showHint;
+
+      if (tile.word === expected) {
+        const nextBuilt = [...builtSlots, tile.word];
+        setBuiltSlots(nextBuilt);
+        setUsedTileIds((prev) => [...prev, tile.id]);
+        audioEngine.playSfx('snap');
+        emitEffectFromEvent(e, 'snap', world.particleType, { label: tile.word });
+        void audioEngine.enqueueClip({ text: tile.word.replace(/[.,¡!¿?]/g, ''), contentType: 'word' });
+
+        if (nextBuilt.length === entry.words.length) {
+          setLocked(true);
+          onCompanionMood('celebrate');
+          onAttemptLog(true, entry.id, wasFirstTry && !wasAssisted, undefined, wasAssisted);
+          const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
+          window.setTimeout(() => {
+            audioEngine.playSfx('reward');
+            emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
+            void audioEngine
+              .playSequence([
+                { text: entry.phrase, contentType: 'phrase' },
+                { clipFile: praise.clipFile, text: praise.text },
+              ])
+              .then(() => {
+                window.setTimeout(() => {
+                  onRoundComplete({
+                    itemId: entry.id,
+                    firstTry: wasFirstTry && !wasAssisted,
+                    assisted: wasAssisted,
+                    responseMs: Date.now() - startTimeRef.current,
+                  });
+                }, 340);
+              });
+          }, 300);
+        }
+      } else {
+        setErrors((prev) => prev + 1);
+        setBadKey(String(tile.id));
+        onCompanionMood('encourage');
+        audioEngine.playSfx('wrong');
+        emitEffectFromEvent(e, 'encourage', world.particleType);
+        onAttemptLog(false, entry.id, false, tile.word, false);
+        void audioEngine.playSequence([
+          { text: tile.word.replace(/[.,¡!¿?]/g, ''), contentType: 'word' },
+          { text: 'Escucha otra vez el orden de la frase.' },
+        ]);
+        window.setTimeout(() => setBadKey(null), 460);
+      }
+    };
+
+    const readPhraseAloud = () => {
+      const seq = buildPhraseSpokenSequence(entry, mode);
+      void audioEngine.playSequence(seq, slowPhrase ? 0.8 : undefined);
+    };
 
     return (
       <div
-        className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl ${
+        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3 p-3'
-            : 'flex-col items-center justify-center gap-3 p-3 sm:p-5'
+            ? 'flex-row items-center justify-around gap-3 px-2'
+            : 'flex-col items-center justify-center gap-3 px-2'
         }`}
         data-game-stage="phraseRead"
+        data-phrase-mode={mode}
       >
-        <div className="flex max-w-md flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-amber-50/90 p-2.5 ring-2 ring-amber-200 sm:p-3.5">
-          {words.map((w, idx) => (
+        {/* Phrase Sentence Panel */}
+        <div className="lea-dock-tray flex max-w-lg flex-col items-center gap-2 rounded-3xl p-3 sm:p-4">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black text-indigo-700">
+              {mode === 'listen_comprehend'
+                ? 'Escucha y comprende'
+                : mode === 'read_with_me'
+                  ? 'Lee y ordena'
+                  : 'Lee y comprende'}
+            </span>
             <button
-              key={idx}
               type="button"
-              onClick={(e) => {
-                setActivePhraseWord(idx);
-                audioEngine.playSfx('pop');
-                emitEffectFromEvent(e, 'tap', world.particleType);
-                audioEngine.playImmediateClip({ text: w.replace(/[.,¡!¿?]/g, ''), contentType: 'word' });
-                window.setTimeout(() => setActivePhraseWord(null), 550);
+              onClick={() => {
+                setSlowPhrase((v) => !v);
+                void audioEngine.playSequence([{ text: entry.phrase, contentType: 'phrase' }], !slowPhrase ? 0.8 : 1.0);
               }}
-              className={`min-h-12 rounded-xl px-3 py-1.5 font-extrabold transition-all ${
-                fit.isUltraCompactHeight ? 'text-base' : 'text-lg sm:text-2xl'
-              } ${
-                activePhraseWord === idx
-                  ? 'scale-105 bg-amber-400 text-amber-950 shadow'
-                  : 'bg-white text-slate-800 hover:bg-sky-50'
-              }`}
+              className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900"
             >
-              {w}
+              {slowPhrase ? 'Lento' : 'Normal'}
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={readPhraseAloud}
+              aria-label="Escuchar frase completa"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-white"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          </div>
+
+          {mode === 'read_with_me' ? (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {entry.words.map((_, i) => {
+                const placed = builtSlots[i];
+                return (
+                  <span
+                    key={i}
+                    className={`flex min-h-11 min-w-14 items-center justify-center rounded-xl px-3 text-base font-black sm:text-xl ${
+                      placed
+                        ? 'animate-lea-snap bg-emerald-100 text-emerald-900 border-2 border-emerald-400'
+                        : 'border-2 border-dashed border-slate-400 bg-white/75 text-slate-400'
+                    }`}
+                  >
+                    {placed ?? '___'}
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {entry.words.map((w, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => {
+                    setActivePhraseWord(idx);
+                    audioEngine.playSfx('pop');
+                    emitEffectFromEvent(e, 'tap', world.particleType);
+                    audioEngine.playImmediateClip({ text: w.replace(/[.,¡!¿?]/g, ''), contentType: 'word' });
+                    window.setTimeout(() => setActivePhraseWord(null), 550);
+                  }}
+                  className={`min-h-11 rounded-xl px-3 py-1 font-black transition-all ${
+                    fit.isUltraCompactHeight ? 'text-base' : 'text-lg sm:text-2xl'
+                  } ${
+                    activePhraseWord === idx
+                      ? 'scale-105 bg-amber-400 text-amber-950 shadow'
+                      : 'bg-white text-slate-800 hover:bg-sky-50 shadow-sm'
+                  }`}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {mode !== 'read_with_me' && (
+            <p className="text-center text-sm font-black text-indigo-900 sm:text-base">
+              {entry.questionPrompt}
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
-          {options.map((opt) => {
-            const optId = opt.correct ? entry.id : `dist_${opt.label}`;
-            const isGood = goodKey === optId;
-            const isBad = badKey === optId;
-            const isHint = scaffolding.showHint && opt.correct;
-            return (
-              <button
-                key={opt.label}
-                type="button"
-                data-answer-option={opt.label}
-                onClick={(e) => judgeChoice(optId, entry.id, undefined, opt.label, e, 'word')}
-                className={`lea-btn-tactile flex flex-col items-center justify-center gap-1 rounded-3xl ${
-                  fit.isUltraCompactHeight
-                    ? 'min-h-20 min-w-22 px-3 py-2'
-                    : 'min-h-24 min-w-24 px-4 py-2.5 sm:min-h-32 sm:min-w-32 sm:px-5'
-                } ${
-                  isGood
-                    ? 'bg-emerald-500 text-white'
-                    : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-800'
-                      : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800 ring-2 ring-teal-100'
-                }`}
-              >
-                <EduIllustration artKey={opt.artKey} size={optArtSize} />
-                <span className="text-xs font-bold sm:text-base">{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Interactive Answer Area */}
+        {mode === 'read_with_me' ? (
+          <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-md">
+            {shuffledWords.map((tile) => {
+              const used = usedTileIds.includes(tile.id);
+              const isBad = badKey === String(tile.id);
+              const isHint = scaffolding.showHint && !used && tile.word === entry.words[builtSlots.length];
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  disabled={used}
+                  data-answer-option={tile.word}
+                  onClick={(e) => handleWordOrderTap(tile, e)}
+                  className={`lea-tile-3d min-h-13 rounded-2xl px-4 py-2 text-lg font-black sm:text-2xl ${
+                    used
+                      ? 'pointer-events-none opacity-20'
+                      : isBad
+                        ? 'animate-lea-shake !bg-rose-100 text-rose-800'
+                        : isHint
+                          ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                          : 'text-slate-800'
+                  }`}
+                >
+                  {tile.word}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {options.map((opt) => {
+              const optId = opt.correct ? entry.id : `dist_${opt.label}`;
+              const isGood = goodKey === optId;
+              const isBad = badKey === optId;
+              const isHint = scaffolding.showHint && opt.correct;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  data-answer-option={opt.label}
+                  onClick={(e) => judgeChoice(optId, entry.id, undefined, opt.label, e, 'word')}
+                  className={`lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-3xl ${
+                    fit.isUltraCompactHeight
+                      ? 'min-h-22 min-w-24 px-3 py-2'
+                      : 'min-h-28 min-w-28 px-4 py-3 sm:min-h-34 sm:min-w-34 sm:px-5'
+                  } ${
+                    isGood
+                      ? '!bg-emerald-500 !text-white !border-emerald-300'
+                      : isBad
+                        ? 'animate-lea-shake !bg-rose-100 text-rose-800'
+                        : isHint
+                          ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                          : 'text-slate-800'
+                  }`}
+                >
+                  <EduIllustration artKey={opt.artKey} size={optArtSize} />
+                  <span className="text-xs font-black sm:text-base">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }
 
-  /* ---- 1. MONO LISTEN ---- */
+  /* ---- 1. MONO LISTEN (Open Living World) ---- */
   if (roundData.type === 'monoListen') {
     const { target, choices } = roundData;
     return (
       <div
-        className="lea-glass-stage flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl p-3 sm:p-6"
+        className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4"
         data-game-stage="monoListen"
       >
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
           {choices.map((s) => {
             const isGood = goodKey === s.syllable;
             const isBad = badKey === s.syllable;
@@ -551,25 +730,25 @@ export const LiteracyGames: React.FC<Props> = ({
                 type="button"
                 data-answer-option={s.syllable}
                 onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-                className={`lea-btn-tactile flex flex-col items-center justify-center gap-1 rounded-3xl ${
+                className={`lea-tile-3d flex flex-col items-center justify-center gap-1.5 rounded-3xl ${
                   fit.isUltraCompactHeight
-                    ? 'min-h-20 min-w-24 px-4 py-2'
-                    : 'min-h-24 min-w-26 px-5 py-3 sm:min-h-32 sm:min-w-32'
+                    ? 'min-h-22 min-w-26 px-4 py-2'
+                    : 'min-h-28 min-w-28 px-5 py-3 sm:min-h-36 sm:min-w-36'
                 } ${
                   isGood
-                    ? 'bg-emerald-500 text-white'
+                    ? '!bg-emerald-500 !text-white !border-emerald-300'
                     : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
                       : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800 ring-2 ring-purple-100'
+                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                        : 'text-slate-800'
                 }`}
               >
-                <span className={`${fit.isUltraCompactHeight ? 'text-3xl' : 'text-4xl sm:text-5xl'} font-extrabold`}>
+                <span className={`${fit.isUltraCompactHeight ? 'text-3xl' : 'text-4xl sm:text-6xl'} font-black`}>
                   {s.syllable}
                 </span>
-                <div className="flex items-center gap-1 text-xs font-bold opacity-80 sm:text-sm">
-                  <EduIllustration artKey={s.artKey} size={fit.isUltraCompactHeight ? 20 : 26} />
+                <div className="flex items-center gap-1.5 text-xs font-extrabold opacity-85 sm:text-sm">
+                  <EduIllustration artKey={s.artKey} size={fit.isUltraCompactHeight ? 22 : 30} />
                   <span>{s.word}</span>
                 </div>
               </button>
@@ -580,47 +759,31 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 2. MONO BUBBLES (Zero-Scroll Fluid Stage) ---- */
+  /* ---- 2. MONO BUBBLES (Real Iridescent Drifting Soap Bubbles §17) ---- */
   if (roundData.type === 'monoBubbles') {
-    const { target, choices, positions } = roundData;
-    const sizeCls = fit.isUltraCompactHeight
-      ? 'h-16 w-16 text-2xl'
-      : fit.isNarrowWidth
-        ? 'h-18 w-18 text-2xl'
-        : 'h-22 w-22 text-3xl sm:h-26 sm:w-26 sm:text-4xl';
-
+    const { target, choices } = roundData;
     return (
       <div
-        className="lea-glass-stage relative min-h-0 w-full flex-1 overflow-hidden rounded-3xl p-3"
+        className="lea-open-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
         data-game-stage="monoBubbles"
       >
-        {choices.map((s, idx) => {
-          const pos = positions[idx] || FLOAT_POS[idx];
-          const isGood = goodKey === s.syllable;
-          const isBad = badKey === s.syllable;
-          const isHint = scaffolding.showHint && s.syllable === target.syllable;
-          return (
-            <button
-              key={s.syllable}
-              type="button"
-              data-answer-option={s.syllable}
-              onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-              style={{
-                left: pos.left,
-                top: pos.top,
-                animationDelay: `${idx * 0.36}s`,
-                background: isGood
-                  ? 'radial-gradient(circle at 30% 30%, #bbf7d0, #34d399)'
-                  : 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.96), rgba(221,214,254,0.9) 58%, rgba(167,139,250,0.88))',
-              }}
-              className={`animate-lea-float absolute flex items-center justify-center rounded-full border-4 border-white font-extrabold text-slate-800 shadow-lg ${sizeCls} ${
-                isBad ? 'animate-lea-shake' : ''
-              } ${isHint ? 'ring-4 ring-amber-400' : ''}`}
-            >
-              {s.syllable}
-            </button>
-          );
-        })}
+        <MagicalBubbleStage
+          variant="bubble"
+          reducedMotion={reducedMotion}
+          disabled={locked}
+          items={choices.map((s) => ({
+            id: s.syllable,
+            label: s.syllable,
+            isCorrect: goodKey === s.syllable,
+            isWrong: badKey === s.syllable,
+            isHinted: scaffolding.showHint && s.syllable === target.syllable,
+          }))}
+          onSelect={(item, e) => {
+            const s = choices.find((c) => c.syllable === item.id);
+            if (!s) return;
+            judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable', 'bubblePop');
+          }}
+        />
       </div>
     );
   }
@@ -631,37 +794,37 @@ export const LiteracyGames: React.FC<Props> = ({
     const remainder = target.word.slice(target.syllable.length).toUpperCase();
     return (
       <div
-        className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl ${
+        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3 p-3'
-            : 'flex-col items-center justify-center gap-3 p-3 sm:p-5'
+            ? 'flex-row items-center justify-around gap-3 px-2'
+            : 'flex-col items-center justify-center gap-4 px-2'
         }`}
         data-game-stage="monoComplete"
       >
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-2.5">
           <button
             type="button"
             onClick={(e) => {
               emitEffectFromEvent(e, 'tap', world.particleType);
-              audioEngine.playSequence([{ text: target.word, contentType: 'word' }]);
+              void audioEngine.playSequence([{ text: target.word, contentType: 'word' }]);
             }}
             aria-label={`Escuchar la palabra ${target.word}`}
-            className="lea-btn-tactile flex items-center justify-center rounded-3xl bg-purple-50 p-3"
+            className="lea-tile-3d flex items-center justify-center rounded-3xl p-3.5"
           >
             <EduIllustration artKey={target.artKey} size={fit.artSize} />
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="flex h-13 min-w-16 items-center justify-center rounded-2xl border-4 border-dashed border-purple-400 bg-purple-50 px-3 text-2xl font-extrabold text-purple-600 sm:h-15 sm:text-3xl">
+          <div className="lea-cloud-banner flex items-center gap-2 px-4 py-2">
+            <span className="flex h-13 min-w-16 items-center justify-center rounded-2xl border-4 border-dashed border-purple-400 bg-purple-50 px-3 text-2xl font-black text-purple-600 sm:h-15 sm:text-3xl">
               {goodKey ? goodKey.toUpperCase() : '?'}
             </span>
-            <span className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 px-4 text-2xl font-extrabold text-slate-800 sm:h-15 sm:text-3xl">
+            <span className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 px-4 text-2xl font-black text-slate-800 sm:h-15 sm:text-3xl">
               {remainder}
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {choices.map((s) => {
             const isGood = goodKey === s.syllable;
             const isBad = badKey === s.syllable;
@@ -672,14 +835,14 @@ export const LiteracyGames: React.FC<Props> = ({
                 type="button"
                 data-answer-option={s.syllable}
                 onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-                className={`lea-btn-tactile flex min-h-14 min-w-18 items-center justify-center rounded-2xl px-5 text-3xl font-extrabold sm:min-h-18 sm:min-w-22 sm:text-4xl ${
+                className={`lea-tile-3d flex min-h-16 min-w-20 items-center justify-center rounded-2xl px-5 text-3xl font-black sm:min-h-20 sm:min-w-24 sm:text-4xl ${
                   isGood
-                    ? 'bg-emerald-500 text-white'
+                    ? '!bg-emerald-500 !text-white !border-emerald-300'
                     : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
                       : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800 ring-2 ring-purple-100'
+                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                        : 'text-slate-800'
                 }`}
               >
                 {s.syllable}
@@ -691,7 +854,7 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 4. BUILD WORD BY SYLLABLES (Snapping Tiles + Mini Celebration) ---- */
+  /* ---- 4. BUILD WORD BY SYLLABLES ---- */
   if (roundData.type === 'buildWord') {
     const { word, tiles } = roundData;
     const expectedSyllable = word.syllables[builtSlots.length];
@@ -699,7 +862,7 @@ export const LiteracyGames: React.FC<Props> = ({
     const handleTileTap = (tile: { s: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
       if (locked || usedTileIds.includes(tile.id)) return;
       const cleanSil = tile.s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      const clipFile = `sil_${cleanSil}.mp3`;
+      const clipFile = cleanSil.includes('ñ') ? `sil_${cleanSil.replace('ñ', 'nn')}.mp3` : `sil_${cleanSil}.mp3`;
       const wasFirstTry = errors === 0;
       const wasAssisted = assisted || scaffolding.showHint;
 
@@ -709,7 +872,7 @@ export const LiteracyGames: React.FC<Props> = ({
         setUsedTileIds((prev) => [...prev, tile.id]);
         audioEngine.playSfx('snap');
         emitEffectFromEvent(e, 'snap', world.particleType, { label: tile.s });
-        audioEngine.playImmediateClip({ clipFile, text: tile.s, contentType: 'syllable' });
+        void audioEngine.enqueueClip({ clipFile, text: tile.s, contentType: 'syllable' });
 
         if (nextBuilt.length === word.syllables.length) {
           setLocked(true);
@@ -717,9 +880,9 @@ export const LiteracyGames: React.FC<Props> = ({
           onAttemptLog(true, word.id, wasFirstTry && !wasAssisted, undefined, wasAssisted);
           const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
           window.setTimeout(() => {
-            audioEngine.playSfx('ding');
-            emitEffectFromEvent(e, 'celebrate', world.particleType, { label: word.word });
-            audioEngine
+            audioEngine.playSfx('reward');
+            emitEffectFromEvent(e, 'celebrate', world.particleType, { label: `★ ${word.word}` });
+            void audioEngine
               .playSequence([
                 { clipFile: word.clipFile, text: word.word.toLowerCase(), contentType: 'word' },
                 { clipFile: praise.clipFile, text: praise.text },
@@ -732,9 +895,9 @@ export const LiteracyGames: React.FC<Props> = ({
                     assisted: wasAssisted,
                     responseMs: Date.now() - startTimeRef.current,
                   });
-                }, 360);
+                }, 340);
               });
-          }, 380);
+          }, 340);
         }
       } else {
         setErrors((prev) => prev + 1);
@@ -744,7 +907,7 @@ export const LiteracyGames: React.FC<Props> = ({
         emitEffectFromEvent(e, 'encourage', world.particleType);
         onAttemptLog(false, word.id, false, tile.s, false);
         const errP = pickMotivationalPhrase('error', true);
-        audioEngine.playSequence([
+        void audioEngine.playSequence([
           { clipFile, text: tile.s, contentType: 'syllable' },
           { clipFile: errP.clipFile, text: errP.text },
         ]);
@@ -756,35 +919,35 @@ export const LiteracyGames: React.FC<Props> = ({
 
     return (
       <div
-        className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl ${
+        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3 p-3'
-            : 'flex-col items-center justify-center gap-3 p-3 sm:p-5'
+            ? 'flex-row items-center justify-around gap-3 px-2'
+            : 'flex-col items-center justify-center gap-4 px-2'
         }`}
         data-game-stage="buildWord"
       >
-        <div className="flex flex-col items-center gap-2.5">
+        <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={(e) => {
               emitEffectFromEvent(e, 'tap', world.particleType);
-              audioEngine.playSequence([{ clipFile: word.clipFile, text: word.word.toLowerCase(), contentType: 'word' }]);
+              void audioEngine.playSequence([{ clipFile: word.clipFile, text: word.word.toLowerCase(), contentType: 'word' }]);
             }}
             aria-label={`Escuchar la palabra ${word.word}`}
-            className={`lea-btn-tactile flex items-center justify-center rounded-3xl bg-teal-50 p-3 transition-transform ${
+            className={`lea-tile-3d flex items-center justify-center rounded-3xl p-4 transition-transform ${
               wordComplete ? 'animate-lea-celebrate ring-4 ring-emerald-400' : ''
             }`}
           >
             <EduIllustration artKey={word.artKey} size={fit.artSize} />
           </button>
 
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="lea-cloud-banner flex flex-wrap justify-center gap-2 px-4 py-2">
             {word.syllables.map((_, i) => {
               const val = builtSlots[i];
               return (
                 <span
                   key={i}
-                  className={`flex h-13 min-w-16 items-center justify-center rounded-2xl px-3.5 text-2xl font-extrabold transition-all sm:h-16 sm:min-w-20 sm:text-3xl ${
+                  className={`flex h-13 min-w-16 items-center justify-center rounded-2xl px-3.5 text-2xl font-black transition-all sm:h-16 sm:min-w-20 sm:text-3xl ${
                     val
                       ? 'animate-lea-snap border-4 border-teal-400 bg-teal-50 text-teal-900 shadow-sm'
                       : 'border-4 border-dashed border-slate-300 bg-white/80 text-slate-400'
@@ -797,7 +960,7 @@ export const LiteracyGames: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {tiles.map((t) => {
             const used = usedTileIds.includes(t.id);
             const isBad = badKey === String(t.id);
@@ -809,14 +972,14 @@ export const LiteracyGames: React.FC<Props> = ({
                 data-answer-option={t.s}
                 disabled={used}
                 onClick={(e) => handleTileTap(t, e)}
-                className={`lea-btn-tactile flex min-h-14 min-w-18 items-center justify-center rounded-2xl px-5 text-3xl font-extrabold transition-opacity sm:min-h-18 sm:min-w-22 sm:text-4xl ${
+                className={`lea-tile-3d flex min-h-16 min-w-20 items-center justify-center rounded-2xl px-5 text-3xl font-black transition-opacity sm:min-h-20 sm:min-w-24 sm:text-4xl ${
                   used
                     ? 'pointer-events-none opacity-20'
                     : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
                       : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800 ring-2 ring-teal-100'
+                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                        : 'text-slate-800'
                 }`}
               >
                 {t.s}
@@ -828,20 +991,17 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 5. FULL SPANISH ALPHABET (Zero-Scroll Paged on Compact Screens!) ---- */
+  /* ---- 5. FULL SPANISH ALPHABET (Zero-Scroll Paged on Compact Screens) ---- */
   if (roundData.type === 'abcExplore' || roundData.type === 'abcFind') {
     const isFind = roundData.type === 'abcFind';
     const target: AlphabetEntry | null = roundData.type === 'abcFind' ? roundData.target : null;
 
-    // For abcFind, keep a focused visible set on small screens containing the target + neighbors/distractors
-    // so there is NEVER mandatory scrolling to find the answer!
     let displayLetters: AlphabetEntry[];
     if (isFind && target) {
       if (levelParams?.allowedLetters && levelParams.allowedLetters.length > 0 && levelParams.allowedLetters.length <= 12) {
         displayLetters = ALPHABET.filter((a) => levelParams.allowedLetters!.includes(a.key));
         if (!displayLetters.some((a) => a.key === target.key)) displayLetters = [target, ...displayLetters.slice(0, 8)];
       } else if (fit.isMobile || fit.isCompactHeight) {
-        // Show 9 clear alphabet cards (target + 8 nearby/distinct letters) that always fit 100% inside viewport!
         const targetIdx = ALPHABET.findIndex((a) => a.key === target.key);
         const start = Math.max(0, Math.min(ALPHABET.length - 9, targetIdx - 4));
         displayLetters = ALPHABET.slice(start, start + 9);
@@ -849,7 +1009,6 @@ export const LiteracyGames: React.FC<Props> = ({
         displayLetters = ALPHABET;
       }
     } else {
-      // abcExplore: paginate 9 per page on compact/mobile viewports so all 27 letters are reachable with zero scroll!
       const perPage = fit.isMobile || fit.isCompactHeight ? 9 : 27;
       const totalPages = Math.ceil(ALPHABET.length / perPage);
       const safePage = abcPage % totalPages;
@@ -861,11 +1020,11 @@ export const LiteracyGames: React.FC<Props> = ({
 
     return (
       <div
-        className="lea-glass-stage flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden rounded-3xl p-2.5 sm:p-4"
+        className="lea-open-stage flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden p-1.5 sm:p-2.5"
         data-game-stage={roundData.type}
       >
         <div
-          className={`grid min-h-0 flex-1 gap-1.5 sm:gap-2 ${
+          className={`grid min-h-0 flex-1 gap-1.5 sm:gap-2.5 ${
             displayLetters.length <= 9
               ? fit.useTwoColumn
                 ? 'grid-cols-5'
@@ -886,7 +1045,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   if (!isFind) {
                     audioEngine.playSfx('pop');
                     emitEffectFromEvent(e, 'tap', world.particleType, { label: entry.letter });
-                    audioEngine.playSequence([
+                    void audioEngine.playSequence([
                       { clipFile: entry.clipAbc, text: `${entry.letter} de ${entry.word}` },
                     ]);
                     setGoodKey(entry.key);
@@ -896,26 +1055,26 @@ export const LiteracyGames: React.FC<Props> = ({
                   }
                 }}
                 aria-label={`${entry.letter} ${entry.lower} de ${entry.word}`}
-                className={`lea-btn-tactile flex min-h-12 flex-col items-center justify-center rounded-2xl p-1 text-center ${
+                className={`lea-tile-3d flex min-h-12 flex-col items-center justify-center rounded-2xl p-1 text-center ${
                   isGood
-                    ? 'bg-emerald-500 text-white'
+                    ? '!bg-emerald-500 !text-white !border-emerald-300'
                     : isBad
-                      ? 'animate-lea-shake bg-rose-100 text-rose-900'
+                      ? 'animate-lea-shake !bg-rose-100 text-rose-900'
                       : isHint
-                        ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'bg-white/95 text-slate-800'
+                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                        : 'text-slate-800'
                 }`}
               >
-                <span className="text-lg font-extrabold leading-none sm:text-2xl">
+                <span className="text-lg font-black leading-none sm:text-2xl">
                   {entry.letter}{' '}
-                  <span className="text-sm font-semibold opacity-70">{entry.lower}</span>
+                  <span className="text-sm font-bold opacity-70">{entry.lower}</span>
                 </span>
                 <EduIllustration
                   artKey={entry.artKey}
-                  size={fit.isUltraCompactHeight ? 24 : displayLetters.length > 12 ? 28 : 36}
+                  size={fit.isUltraCompactHeight ? 26 : displayLetters.length > 12 ? 32 : 42}
                 />
                 {!fit.isUltraCompactHeight && (
-                  <span className="max-w-full truncate text-[10px] font-bold opacity-80 sm:text-xs">
+                  <span className="max-w-full truncate text-[10px] font-extrabold opacity-80 sm:text-xs">
                     {entry.word}
                   </span>
                 )}
@@ -934,9 +1093,9 @@ export const LiteracyGames: React.FC<Props> = ({
                   audioEngine.playSfx('pop');
                   setAbcPage(idx);
                 }}
-                className={`min-h-12 rounded-2xl px-4 text-sm font-extrabold transition-all ${
+                className={`lea-btn-tactile min-h-12 rounded-2xl px-4 text-sm font-black transition-all ${
                   abcPage % totalPages === idx
-                    ? 'bg-sky-500 text-white shadow'
+                    ? 'bg-sky-500 text-white'
                     : 'bg-white text-slate-700'
                 }`}
               >
@@ -949,49 +1108,31 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 6. ABC BUBBLES ---- */
+  /* ---- 6. ABC BUBBLES (Real Iridescent Drifting Soap Bubbles §17) ---- */
   if (roundData.type === 'abcBubbles') {
-    const { target, options, positions } = roundData;
-    const sizeCls = fit.isUltraCompactHeight
-      ? 'h-16 w-16 text-2xl'
-      : fit.isNarrowWidth
-        ? 'h-18 w-18 text-3xl'
-        : 'h-22 w-22 text-4xl sm:h-26 sm:w-26 sm:text-5xl';
-
+    const { target, options } = roundData;
     return (
       <div
-        className="lea-glass-stage relative min-h-0 w-full flex-1 overflow-hidden rounded-3xl p-3"
+        className="lea-open-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
         data-game-stage="abcBubbles"
       >
-        {options.map((entry, idx) => {
-          const pos = positions[idx] || FLOAT_POS[idx];
-          const isGood = goodKey === entry.key;
-          const isBad = badKey === entry.key;
-          const isHint = scaffolding.showHint && entry.key === target.key;
-          return (
-            <button
-              key={entry.key}
-              type="button"
-              data-answer-option={entry.key}
-              onClick={(e) =>
-                judgeChoice(entry.key, target.key, entry.clipAbc, `${entry.letter} de ${entry.word}`, e)
-              }
-              style={{
-                left: pos.left,
-                top: pos.top,
-                animationDelay: `${idx * 0.38}s`,
-                background: isGood
-                  ? 'radial-gradient(circle at 30% 30%, #bbf7d0, #34d399)'
-                  : 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.96), rgba(191,219,254,0.9) 58%, rgba(96,165,250,0.88))',
-              }}
-              className={`animate-lea-float absolute flex items-center justify-center rounded-full border-4 border-white font-extrabold text-slate-800 shadow-lg ${sizeCls} ${
-                isBad ? 'animate-lea-shake' : ''
-              } ${isHint ? 'ring-4 ring-amber-400' : ''}`}
-            >
-              {entry.letter}
-            </button>
-          );
-        })}
+        <MagicalBubbleStage
+          variant="bubble"
+          reducedMotion={reducedMotion}
+          disabled={locked}
+          items={options.map((entry) => ({
+            id: entry.key,
+            label: entry.letter,
+            isCorrect: goodKey === entry.key,
+            isWrong: badKey === entry.key,
+            isHinted: scaffolding.showHint && entry.key === target.key,
+          }))}
+          onSelect={(item, e) => {
+            const entry = options.find((o) => o.key === item.id);
+            if (!entry) return;
+            judgeChoice(entry.key, target.key, entry.clipAbc, `${entry.letter} de ${entry.word}`, e, 'letter', 'bubblePop');
+          }}
+        />
       </div>
     );
   }
@@ -1002,28 +1143,28 @@ export const LiteracyGames: React.FC<Props> = ({
   }
   const { target, options } = roundData;
   const isCase = roundData.type === 'abcCase';
-  const optArtSize = fit.isUltraCompactHeight ? 42 : compact ? 54 : 68;
+  const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 80;
 
   return (
     <div
-      className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl ${
+      className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
         fit.useTwoColumn && isCase
-          ? 'flex-row items-center justify-around gap-3 p-3'
-          : 'flex-col items-center justify-center gap-3 p-3 sm:p-6'
+          ? 'flex-row items-center justify-around gap-3 px-2'
+          : 'flex-col items-center justify-center gap-4 px-2'
       }`}
       data-game-stage={roundData.type}
     >
       {isCase && (
         <div
-          className={`flex shrink-0 flex-col items-center justify-center rounded-3xl bg-sky-100 font-extrabold text-sky-900 shadow-inner ${
-            fit.isUltraCompactHeight ? 'h-20 w-20 text-5xl' : 'h-24 w-24 text-6xl sm:h-28 sm:w-28'
+          className={`lea-tile-3d flex shrink-0 flex-col items-center justify-center rounded-3xl !bg-sky-100 font-black text-sky-900 ${
+            fit.isUltraCompactHeight ? 'h-22 w-22 text-5xl' : 'h-28 w-28 text-6xl sm:h-32 sm:w-32 sm:text-7xl'
           }`}
         >
           {target.letter}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
         {options.map((entry) => {
           const isGood = goodKey === entry.key;
           const isBad = badKey === entry.key;
@@ -1037,28 +1178,28 @@ export const LiteracyGames: React.FC<Props> = ({
                 judgeChoice(entry.key, target.key, entry.clipAbc, `${entry.letter} de ${entry.word}`, e)
               }
               aria-label={isCase ? `Letra minúscula ${entry.lower}` : entry.word}
-              className={`lea-btn-tactile flex flex-col items-center justify-center gap-1 rounded-3xl ${
+              className={`lea-tile-3d flex flex-col items-center justify-center gap-1.5 rounded-3xl ${
                 fit.isUltraCompactHeight
-                  ? 'min-h-20 min-w-22 px-4 py-2'
-                  : 'min-h-26 min-w-26 px-5 py-3 sm:min-h-32 sm:min-w-32'
+                  ? 'min-h-22 min-w-24 px-4 py-2'
+                  : 'min-h-28 min-w-28 px-5 py-3 sm:min-h-36 sm:min-w-36'
               } ${
                 isGood
-                  ? 'bg-emerald-500 text-white'
+                  ? '!bg-emerald-500 !text-white !border-emerald-300'
                   : isBad
-                    ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                    ? 'animate-lea-shake !bg-rose-100 text-rose-800'
                     : isHint
-                      ? 'animate-lea-hint bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                      : 'bg-white text-slate-800 ring-2 ring-sky-100'
+                      ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
+                      : 'text-slate-800'
               }`}
             >
               {isCase ? (
-                <span className={`${fit.isUltraCompactHeight ? 'text-4xl' : 'text-5xl sm:text-6xl'} font-extrabold`}>
+                <span className={`${fit.isUltraCompactHeight ? 'text-4xl' : 'text-5xl sm:text-7xl'} font-black`}>
                   {entry.lower}
                 </span>
               ) : (
                 <>
                   <EduIllustration artKey={entry.artKey} size={optArtSize} />
-                  <span className="text-sm font-bold opacity-85 sm:text-base">{entry.word}</span>
+                  <span className="text-sm font-black opacity-90 sm:text-base">{entry.word}</span>
                 </>
               )}
             </button>

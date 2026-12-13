@@ -1,23 +1,56 @@
 import { AudioSettings, VoiceId } from '../types/lea';
-import { VOICE_PACKS } from './voiceCatalog';
+import {
+  getVoiceCacheName,
+  LEGACY_VOICE_CACHE_NAMES,
+  normalizeVoiceId,
+  VOICE_PACKS,
+} from './voiceCatalog';
 import { CLIP_BY_EXACT_SPOKEN_TEXT, RECORDED_CLIP_FILES } from './audioCatalog';
 
-/** Voces con paquete MP3 grabado completo; Niño/Niña siguen con TTS español. */
 const RECORDED_VOICE_IDS: ReadonlySet<VoiceId> = new Set(['femenina-natural', 'masculina']);
 
-export type SpeechContentType = 'instruction' | 'letter' | 'syllable' | 'word' | 'number' | 'math' | 'phrase' | 'story';
+export type SpeechContentType =
+  | 'instruction'
+  | 'letter'
+  | 'syllable'
+  | 'word'
+  | 'number'
+  | 'math'
+  | 'phrase'
+  | 'story';
 
 export interface SpeechItem {
   clipFile?: string;
   text: string;
   contentType?: SpeechContentType;
+  /** Optional explicit rate override (e.g. slow reading mode in stories). Recorded MP3s stay at 1.0 unless overridden. */
+  rateOverride?: number;
 }
 
-export type SfxKind = 'pop' | 'ding' | 'wrong' | 'flip' | 'snap' | 'sparkle' | 'fanfare';
+export type SfxKind =
+  | 'pop'
+  | 'bubblePop'
+  | 'count'
+  | 'ding'
+  | 'reward'
+  | 'wrong'
+  | 'flip'
+  | 'snap'
+  | 'sparkle'
+  | 'traceDone'
+  | 'fanfare';
 
 export interface AudioNotice {
   hasSpanishTtsVoice: boolean;
   message: string | null;
+}
+
+export interface OfflineDownloadResult {
+  cached: number;
+  total: number;
+  failed: number;
+  quotaExceeded: boolean;
+  aborted: boolean;
 }
 
 type NoticeListener = (notice: AudioNotice) => void;
@@ -29,11 +62,12 @@ const SPANISH_LETTER_NAMES: Record<string, string> = {
   x: 'equis', y: 'ye', z: 'zeta',
 };
 
+const CLIP_SAFETY_TIMEOUT_MS = 12000;
+
 /**
- * Normalizes Spanish text for natural Latin American pronunciation (§14):
+ * Normalizes Spanish text for natural Latin American pronunciation:
  * - Converts math operators (+, −, ×, =) to natural Spanish words.
- * - Converts isolated uppercase letters/syllables (e.g., "MA", "ME", "MI") to lowercase
- *   or natural phonetic form so TTS engines NEVER spell them out or read them as English acronyms.
+ * - Converts isolated uppercase letters/syllables so TTS engines never spell them out.
  */
 export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechContentType): string {
   const trimmed = raw.trim();
@@ -68,7 +102,7 @@ export function selectStrictSpanishVoice(
   const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
   if (spanishVoices.length === 0) return null;
 
-  const pack = VOICE_PACKS[voiceId];
+  const pack = VOICE_PACKS[normalizeVoiceId(voiceId)];
   for (const kw of pack.preferredTtsKeywords) {
     const found = spanishVoices.find(
       (v) => v.name.toLowerCase().includes(kw) || v.lang.toLowerCase().includes(kw),
@@ -82,27 +116,142 @@ export function selectStrictSpanishVoice(
   return latam ?? spanishVoices[0];
 }
 
+/**
+ * Pure FIFO sequential speech queue controller (exported for deterministic unit testing).
+ * Supports interrupting priority sequences and non-interrupting sequential enqueued clips
+ * (e.g. rapid counting taps: "uno", "dos", "tres") while ALWAYS resolving cancelled promises.
+ */
+export class SpeechQueueController {
+  private token = 0;
+  private queue: Array<{ item: SpeechItem; rateOverride?: number; resolve: () => void }> = [];
+  private processing = false;
+  private cancelCurrent: (() => void) | null = null;
+  private readonly playSingle: (
+    item: SpeechItem,
+    token: number,
+    rateOverride: number | undefined,
+    registerCancel: (fn: () => void) => void,
+  ) => Promise<void>;
+
+  constructor(
+    playSingle: (
+      item: SpeechItem,
+      token: number,
+      rateOverride: number | undefined,
+      registerCancel: (fn: () => void) => void,
+    ) => Promise<void>,
+  ) {
+    this.playSingle = playSingle;
+  }
+
+  public getToken(): number {
+    return this.token;
+  }
+
+  public stopAll(): void {
+    this.token++;
+    const cancel = this.cancelCurrent;
+    this.cancelCurrent = null;
+    if (cancel) {
+      try {
+        cancel();
+      } catch {
+        // ignore
+      }
+    }
+    const pending = this.queue.splice(0, this.queue.length);
+    for (const entry of pending) {
+      entry.resolve();
+    }
+  }
+
+  public playPrioritySequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
+    this.stopAll();
+    if (items.length === 0) return Promise.resolve();
+    const promises = items.map((item) => this.enqueue(item, rateOverride));
+    return Promise.all(promises).then(() => undefined);
+  }
+
+  public enqueue(item: SpeechItem, rateOverride?: number): Promise<void> {
+    return new Promise<void>((resolve) => {
+      // Cap queued short clips to prevent unbounded backlog on frantic rapid taps
+      if (this.queue.length >= 12) {
+        const dropped = this.queue.shift();
+        dropped?.resolve();
+      }
+      this.queue.push({ item, rateOverride, resolve });
+      if (!this.processing) {
+        void this.drain();
+      }
+    });
+  }
+
+  private async drain(): Promise<void> {
+    if (this.processing) return;
+    this.processing = true;
+    try {
+      while (this.queue.length > 0) {
+        const next = this.queue.shift()!;
+        const currentToken = this.token;
+        try {
+          await this.playSingle(
+            next.item,
+            currentToken,
+            next.rateOverride ?? next.item.rateOverride,
+            (fn) => {
+              this.cancelCurrent = fn;
+            },
+          );
+        } finally {
+          this.cancelCurrent = null;
+          next.resolve();
+        }
+      }
+    } finally {
+      this.processing = false;
+    }
+  }
+}
+
 class LeaAudioEngine {
   private settings: AudioSettings = {
     voiceId: 'femenina-natural',
     voiceVolume: 1,
-    sfxVolume: 0.7,
+    sfxVolume: 0.72,
     musicVolume: 0.35,
-    speechRate: 0.94,
+    speechRate: 1.0,
   };
 
-  private playToken = 0;
   private activeAudio: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
-  private cachedUrls = new Map<string, string>();
   private lastPrompt: SpeechItem[] = [];
   private voicesLoaded = false;
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
   private notice: AudioNotice = { hasSpanishTtsVoice: true, message: null };
   private noticeListeners = new Set<NoticeListener>();
+  private legacyCachesCleaned = false;
+  private downloadAbortFlag = false;
+  private readonly controller: SpeechQueueController;
+
+  constructor() {
+    this.controller = new SpeechQueueController(async (item, token, rateOverride, registerCancel) => {
+      if (token !== this.controller.getToken()) return;
+      const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride, registerCancel);
+      if (!playedRecorded && token === this.controller.getToken()) {
+        await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType, registerCancel);
+      }
+    });
+  }
 
   public configure(next: AudioSettings) {
-    this.settings = { ...next };
+    this.settings = {
+      ...next,
+      voiceId: normalizeVoiceId(next.voiceId),
+    };
+    if (!this.legacyCachesCleaned) {
+      this.legacyCachesCleaned = true;
+      void this.cleanupLegacyAudioCaches();
+    }
   }
 
   public getSettings(): AudioSettings {
@@ -139,7 +288,7 @@ class LeaAudioEngine {
   }
 
   public stopAll() {
-    this.playToken++;
+    this.controller.stopAll();
     if (this.activeAudio) {
       try {
         this.activeAudio.pause();
@@ -187,29 +336,35 @@ class LeaAudioEngine {
     return this.voiceLoadPromise;
   }
 
-  public async playSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
-    this.stopAll();
-    const token = this.playToken;
-
-    for (const item of items) {
-      if (token !== this.playToken) return;
-      const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride);
-      if (!playedRecorded && token === this.playToken) {
-        await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType);
-      }
-    }
+  /**
+   * High-priority sequence: cancels currently speaking prompt and speaks items sequentially.
+   * Safe to interrupt at any moment — cancelled promises always resolve cleanly.
+   */
+  public playSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
+    return this.controller.playPrioritySequence(items, rateOverride);
   }
 
+  /**
+   * Non-interrupting sequential queue: ideal for counting ("uno", "dos", "tres") or
+   * rapid taps where cutting off the previous number mid-word feels broken.
+   */
+  public enqueueClip(item: SpeechItem, rateOverride?: number): Promise<void> {
+    return this.controller.enqueue(item, rateOverride);
+  }
+
+  /**
+   * Plays an immediate single clip, cancelling stale instructions (e.g. tapping an option button).
+   */
   public playImmediateClip(item: SpeechItem): void {
-    this.playSequence([item]).catch(() => {});
+    void this.playSequence([item]);
   }
 
-  private resolveRecordedClip(item: SpeechItem): string | undefined {
-    if (!RECORDED_VOICE_IDS.has(this.settings.voiceId)) return undefined;
+  public resolveRecordedClip(item: SpeechItem): string | undefined {
+    const voiceId = normalizeVoiceId(this.settings.voiceId);
+    if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
     const exact = CLIP_BY_EXACT_SPOKEN_TEXT.get(item.text);
-    // Sin clipFile: solo match exacto e inequívoco contra el catálogo.
-    // Con clipFile de sílaba cuyo texto exacto apunta a otra sílaba
-    // (p. ej. "ña" con sil_na.mp3), manda el texto exacto (sil_nna.mp3).
+    // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
+    // exact spoken text wins.
     if (exact && (!item.clipFile || (item.clipFile.startsWith('sil_') && exact.startsWith('sil_')))) {
       return exact;
     }
@@ -220,36 +375,76 @@ class LeaAudioEngine {
   private async tryPlayRecordedClip(
     item: SpeechItem,
     token: number,
-    rateOverride?: number,
+    rateOverride: number | undefined,
+    registerCancel: (fn: () => void) => void,
   ): Promise<boolean> {
     if (typeof window === 'undefined') return false;
     const clipFile = this.resolveRecordedClip(item);
     if (!clipFile) return false;
 
-    const url = `${VOICE_PACKS[this.settings.voiceId].basePath}/${clipFile}`;
+    const voiceId = normalizeVoiceId(this.settings.voiceId);
+    const url = `${VOICE_PACKS[voiceId].basePath}/${clipFile}`;
 
     return new Promise<boolean>((resolve) => {
-      if (token !== this.playToken) {
-        resolve(false);
+      if (token !== this.controller.getToken()) {
+        resolve(true);
         return;
       }
-      const audio = new Audio(this.cachedUrls.get(url) ?? url);
+
+      let settled = false;
+      const audio = new Audio(url);
+      audio.preload = 'auto';
       audio.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
-      const desiredRate = rateOverride ?? this.settings.speechRate;
-      audio.playbackRate = Math.max(0.7, Math.min(1.25, desiredRate));
+      // Preserve natural studio MP3 cadence at 1.0 unless explicit slow/fast override is requested
+      const rate = rateOverride !== undefined ? rateOverride : 1.0;
+      audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
+      const timer = window.setTimeout(() => finish(true), CLIP_SAFETY_TIMEOUT_MS);
+
       const finish = (ok: boolean) => {
-        if (this.activeAudio === audio) this.activeAudio = null;
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        audio.removeEventListener('ended', onEnded);
+        audio.removeEventListener('error', onError);
+        if (this.activeAudio === audio) {
+          this.activeAudio = null;
+        }
         resolve(ok);
       };
 
-      audio.addEventListener('ended', () => finish(true), { once: true });
-      audio.addEventListener('error', () => finish(false), { once: true });
+      const onEnded = () => finish(true);
+      const onError = () => finish(false);
+
+      audio.addEventListener('ended', onEnded, { once: true });
+      audio.addEventListener('error', onError, { once: true });
+
+      registerCancel(() => {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
+        finish(true);
+      });
 
       const playPromise = audio.play();
       if (playPromise) {
-        playPromise.catch(() => finish(false));
+        playPromise.catch((err: unknown) => {
+          // If interrupted by cancel/stopAll, treat as cleanly stopped rather than falling back to TTS
+          if (token !== this.controller.getToken()) {
+            finish(true);
+            return;
+          }
+          const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+          if (name === 'AbortError' || name === 'NotAllowedError') {
+            finish(true);
+            return;
+          }
+          finish(false);
+        });
       }
     });
   }
@@ -261,13 +456,14 @@ class LeaAudioEngine {
   private async speakSpanishTTS(
     text: string,
     token: number,
-    rateOverride?: number,
-    contentType?: SpeechContentType,
+    rateOverride: number | undefined,
+    contentType: SpeechContentType | undefined,
+    registerCancel: (fn: () => void) => void,
   ): Promise<void> {
     const normalized = this.normalizeSpanishForSpeech(text, contentType);
     if (
       !normalized ||
-      token !== this.playToken ||
+      token !== this.controller.getToken() ||
       typeof window === 'undefined' ||
       !('speechSynthesis' in window)
     ) {
@@ -275,15 +471,16 @@ class LeaAudioEngine {
     }
 
     const voices = await this.waitForVoices(1100);
-    if (token !== this.playToken) return;
+    if (token !== this.controller.getToken()) return;
 
-    const spanishVoice = selectStrictSpanishVoice(voices, this.settings.voiceId) as SpeechSynthesisVoice | null;
+    const voiceId = normalizeVoiceId(this.settings.voiceId);
+    const spanishVoice = selectStrictSpanishVoice(voices, voiceId) as SpeechSynthesisVoice | null;
 
     if (!spanishVoice) {
       this.setNotice({
         hasSpanishTtsVoice: false,
         message:
-          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los audios grabados en español y se bloquea el inglés.',
+          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los 630 audios grabados en español y se bloquea el inglés.',
       });
       return;
     }
@@ -291,58 +488,122 @@ class LeaAudioEngine {
     this.setNotice({ hasSpanishTtsVoice: true, message: null });
 
     return new Promise<void>((resolve) => {
-      const pack = VOICE_PACKS[this.settings.voiceId];
+      if (token !== this.controller.getToken()) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      const pack = VOICE_PACKS[voiceId];
       const utter = new SpeechSynthesisUtterance(normalized);
       utter.lang = spanishVoice.lang || 'es-MX';
       utter.voice = spanishVoice;
       utter.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
       const baseRate = rateOverride ?? this.settings.speechRate;
-      utter.rate = Math.max(0.68, Math.min(1.2, baseRate + pack.ttsRateOffset));
+      utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
       utter.pitch = pack.ttsPitch;
 
-      const done = () => resolve();
+      const timer = window.setTimeout(() => done(), CLIP_SAFETY_TIMEOUT_MS);
+
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        utter.onend = null;
+        utter.onerror = null;
+        resolve();
+      };
+
       utter.onend = done;
       utter.onerror = done;
+
+      registerCancel(() => {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+        done();
+      });
 
       try {
         window.speechSynthesis.speak(utter);
       } catch {
-        resolve();
+        done();
       }
     });
+  }
+
+  /**
+   * Safely purges obsolete shared audio caches (lea-voice-clips-v1/v2) without touching user progress.
+   */
+  public async cleanupLegacyAudioCaches(): Promise<void> {
+    if (typeof caches === 'undefined') return;
+    try {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => (LEGACY_VOICE_CACHE_NAMES as readonly string[]).includes(name))
+          .map((name) => caches.delete(name)),
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  public cancelOfflineDownload(): void {
+    this.downloadAbortFlag = true;
   }
 
   public async downloadVoicePackOffline(
     voiceId: VoiceId,
     onProgress?: (loaded: number, total: number) => void,
-  ): Promise<{ cached: number; total: number }> {
-    if (!RECORDED_VOICE_IDS.has(voiceId) || typeof caches === 'undefined') {
-      return { cached: 0, total: 0 };
+    signal?: AbortSignal,
+  ): Promise<OfflineDownloadResult> {
+    const normalized = normalizeVoiceId(voiceId);
+    if (!RECORDED_VOICE_IDS.has(normalized) || typeof caches === 'undefined') {
+      return { cached: 0, total: 0, failed: 0, quotaExceeded: false, aborted: false };
     }
+    this.downloadAbortFlag = false;
     const files = Array.from(RECORDED_CLIP_FILES);
-    const cache = await caches.open('lea-voice-clips-v2');
+    const cacheName = getVoiceCacheName(normalized);
+    const cache = await caches.open(cacheName);
     let cached = 0;
+    let failed = 0;
+    let quotaExceeded = false;
 
-    for (const file of files) {
-      const url = `${VOICE_PACKS[voiceId].basePath}/${file}`;
+    for (let i = 0; i < files.length; i++) {
+      if (this.downloadAbortFlag || signal?.aborted) {
+        return { cached, total: files.length, failed, quotaExceeded, aborted: true };
+      }
+      const file = files[i];
+      const url = `${VOICE_PACKS[normalized].basePath}/${file}`;
       try {
         const existing = await cache.match(url);
         if (!existing) {
           await cache.add(url);
         }
         cached++;
-      } catch {
-        // continue gracefully
+      } catch (err: unknown) {
+        failed++;
+        const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+        if (name === 'QuotaExceededError') {
+          quotaExceeded = true;
+          onProgress?.(cached, files.length);
+          return { cached, total: files.length, failed, quotaExceeded: true, aborted: false };
+        }
       }
-      onProgress?.(cached, files.length);
+      if (i % 5 === 0 || i === files.length - 1) {
+        onProgress?.(cached, files.length);
+      }
     }
-    return { cached, total: files.length };
+    return { cached, total: files.length, failed, quotaExceeded, aborted: false };
   }
 
-  public async getOfflineVoicePackCount(): Promise<number> {
+  public async getOfflineVoicePackCount(voiceId?: VoiceId): Promise<number> {
     if (typeof caches === 'undefined') return 0;
     try {
-      const cache = await caches.open('lea-voice-clips-v2');
+      const target = normalizeVoiceId(voiceId ?? this.settings.voiceId);
+      const cache = await caches.open(getVoiceCacheName(target));
       const keys = await cache.keys();
       return keys.length;
     } catch {
@@ -350,11 +611,23 @@ class LeaAudioEngine {
     }
   }
 
+  public async getAllOfflineVoiceCounts(): Promise<Record<VoiceId, number>> {
+    const [fem, masc] = await Promise.all([
+      this.getOfflineVoicePackCount('femenina-natural'),
+      this.getOfflineVoicePackCount('masculina'),
+    ]);
+    return {
+      'femenina-natural': fem,
+      masculina: masc,
+    };
+  }
+
   public playSfx(kind: SfxKind) {
     if (typeof window === 'undefined' || this.settings.sfxVolume <= 0.01) return;
     try {
       if (!this.audioCtx) {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtx =
+          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return;
         this.audioCtx = new AudioCtx();
       }
@@ -362,15 +635,15 @@ class LeaAudioEngine {
         this.audioCtx.resume().catch(() => {});
       }
       const ctx = this.audioCtx;
-      const vol = this.settings.sfxVolume * 0.22;
+      const vol = this.settings.sfxVolume * 0.24;
 
-      const tone = (freq: number, startOffset: number, dur: number, type: OscillatorType = 'sine') => {
+      const tone = (freq: number, startOffset: number, dur: number, type: OscillatorType = 'sine', volScale = 1) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
         gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
-        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol * volScale), ctx.currentTime + startOffset + 0.014);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -379,29 +652,46 @@ class LeaAudioEngine {
       };
 
       if (kind === 'pop') {
-        tone(520, 0, 0.09, 'sine');
-        tone(680, 0.04, 0.08, 'triangle');
+        tone(520, 0, 0.08, 'sine', 0.9);
+        tone(700, 0.035, 0.07, 'triangle', 0.85);
+      } else if (kind === 'bubblePop') {
+        tone(440, 0, 0.05, 'sine', 0.85);
+        tone(880, 0.03, 0.09, 'sine', 1.0);
+        tone(1180, 0.07, 0.08, 'triangle', 0.7);
+      } else if (kind === 'count') {
+        tone(640, 0, 0.07, 'triangle', 0.8);
+        tone(820, 0.04, 0.07, 'sine', 0.75);
       } else if (kind === 'flip') {
-        tone(420, 0, 0.07, 'triangle');
+        tone(420, 0, 0.065, 'triangle', 0.8);
       } else if (kind === 'snap') {
-        tone(587, 0, 0.09, 'sine');
-        tone(880, 0.06, 0.14, 'sine');
+        tone(587, 0, 0.08, 'sine', 0.95);
+        tone(880, 0.055, 0.13, 'sine', 1.0);
       } else if (kind === 'ding') {
-        tone(587, 0, 0.12, 'triangle');
-        tone(784, 0.09, 0.14, 'triangle');
-        tone(1046, 0.18, 0.22, 'sine');
+        tone(587, 0, 0.11, 'triangle', 0.95);
+        tone(784, 0.08, 0.13, 'triangle', 1.0);
+        tone(1046, 0.16, 0.22, 'sine', 1.05);
+      } else if (kind === 'reward') {
+        tone(659, 0, 0.1, 'triangle', 0.95);
+        tone(880, 0.07, 0.11, 'triangle', 1.0);
+        tone(1175, 0.14, 0.13, 'sine', 1.0);
+        tone(1319, 0.22, 0.22, 'sine', 1.05);
       } else if (kind === 'sparkle') {
-        tone(784, 0, 0.08, 'sine');
-        tone(988, 0.07, 0.08, 'sine');
-        tone(1175, 0.14, 0.14, 'sine');
+        tone(784, 0, 0.07, 'sine', 0.85);
+        tone(988, 0.06, 0.08, 'sine', 0.95);
+        tone(1175, 0.12, 0.14, 'sine', 0.9);
+      } else if (kind === 'traceDone') {
+        tone(523, 0, 0.1, 'triangle', 0.9);
+        tone(659, 0.08, 0.1, 'triangle', 0.95);
+        tone(784, 0.16, 0.12, 'sine', 1.0);
+        tone(1046, 0.24, 0.2, 'sine', 1.0);
       } else if (kind === 'wrong') {
-        tone(330, 0, 0.14, 'sine');
-        tone(277, 0.11, 0.18, 'sine');
+        tone(330, 0, 0.13, 'sine', 0.75);
+        tone(277, 0.1, 0.16, 'sine', 0.7);
       } else if (kind === 'fanfare') {
-        tone(523, 0, 0.14, 'triangle');
-        tone(659, 0.12, 0.14, 'triangle');
-        tone(784, 0.24, 0.16, 'triangle');
-        tone(1046, 0.38, 0.36, 'sine');
+        tone(523, 0, 0.13, 'triangle', 1.0);
+        tone(659, 0.11, 0.13, 'triangle', 1.0);
+        tone(784, 0.22, 0.15, 'triangle', 1.05);
+        tone(1046, 0.35, 0.36, 'sine', 1.1);
       }
     } catch {
       // ignore AudioContext restriction errors

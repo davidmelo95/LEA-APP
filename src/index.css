@@ -6,8 +6,8 @@
     --lea-font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
     --lea-radius-card: 24px;
     --lea-radius-btn: 20px;
-    --lea-shadow-soft: 0 8px 22px rgba(24, 42, 76, 0.14), 0 4px 0 rgba(24, 42, 76, 0.12);
-    --lea-shadow-press: 0 2px 6px rgba(24, 42, 76, 0.16), 0 1px 0 rgba(24, 42, 76, 0.14);
+    --lea-shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.16), 0 4px 0 rgba(15, 23, 42, 0.12);
+    --lea-shadow-press: 0 2px 6px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(15, 23, 42, 0.14);
     --lea-safe-top: env(safe-area-inset-top, 0px);
     --lea-safe-bottom: env(safe-area-inset-bottom, 0px);
     --lea-safe-left: env(safe-area-inset-left, 0px);
@@ -57,34 +57,132 @@
   padding-right: max(8px, var(--lea-safe-right));
 }
 
-/* Tactile 2.5D storybook buttons & cards */
+/* Tactile 2.5D storybook surfaces */
 .lea-card {
   background: rgba(255, 255, 255, 0.94);
   border-radius: var(--lea-radius-card);
   box-shadow: var(--lea-shadow-soft);
-  border: 2px solid rgba(255, 255, 255, 0.88);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
 }
 
+/* Open Living-World Stage: NO giant opaque white card blocking the scenery */
+.lea-open-stage {
+  background: transparent;
+}
+
+/* Legacy class converted to an ultra-light open stage so the living world always shines */
 .lea-glass-stage {
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.22) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
 }
 
+/* Sculpted floating cloud banner for spoken instructions */
+.lea-cloud-banner {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 252, 255, 0.92) 100%);
+  border-radius: 26px;
+  border: 3px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 10px 22px rgba(15, 23, 42, 0.14),
+    0 4px 0 rgba(148, 163, 184, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+/* Floating compact podium / soft tray for interactive objects inside the living world */
+.lea-podium {
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 72%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 32px;
+}
+
+/* Floating answer dock at bottom/side of the world */
+.lea-dock-tray {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.78) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+/* Chunky 2.5D video-game button / answer tile */
+.lea-tile-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 3px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 6px 0 rgba(30, 41, 59, 0.2),
+    0 12px 22px rgba(15, 23, 42, 0.16),
+    inset 0 3px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lea-tile-3d:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.lea-tile-3d:active:not(:disabled) {
+  transform: translateY(4px) scale(0.96);
+  box-shadow:
+    0 2px 0 rgba(30, 41, 59, 0.2),
+    0 4px 10px rgba(15, 23, 42, 0.14);
+}
+
+.lea-btn,
 .lea-btn-tactile {
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
-  box-shadow: 0 5px 0 rgba(20, 36, 70, 0.18), 0 8px 18px rgba(20, 36, 70, 0.12);
+  box-shadow: 0 5px 0 rgba(20, 36, 70, 0.2), 0 8px 18px rgba(20, 36, 70, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
+.lea-btn:hover:not(:disabled),
 .lea-btn-tactile:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.015);
+  transform: translateY(-2px) scale(1.018);
 }
 
+.lea-btn:active:not(:disabled),
 .lea-btn-tactile:active:not(:disabled) {
-  transform: translateY(3px) scale(0.965);
-  box-shadow: 0 2px 0 rgba(20, 36, 70, 0.18), 0 3px 8px rgba(20, 36, 70, 0.1);
+  transform: translateY(3px) scale(0.96);
+  box-shadow: 0 2px 0 rgba(20, 36, 70, 0.2), 0 3px 8px rgba(20, 36, 70, 0.12);
+}
+
+/* Translucent Iridescent Magical Soap Bubble (§17) */
+.lea-bubble-glass {
+  position: relative;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.32) 22%, rgba(186, 230, 253, 0.22) 52%, rgba(244, 114, 182, 0.24) 82%, rgba(167, 139, 250, 0.36) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 8px 16px rgba(255, 255, 255, 0.65),
+    inset 0 -10px 18px rgba(56, 189, 248, 0.32),
+    inset 8px 0 14px rgba(244, 114, 182, 0.25),
+    0 10px 22px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+
+.lea-bubble-glass::before {
+  content: '';
+  position: absolute;
+  top: 14%;
+  left: 19%;
+  width: 28%;
+  height: 18%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.88);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.lea-bubble-glass::after {
+  content: '';
+  position: absolute;
+  bottom: 16%;
+  right: 18%;
+  width: 14%;
+  height: 10%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: rotate(-24deg);
+  pointer-events: none;
 }
 
 /* GPU compositor-only animations */
@@ -95,37 +193,48 @@
 
 @keyframes lea-float-slow {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(6px, -11px, 0); }
+  50% { transform: translate3d(7px, -12px, 0); }
+}
+
+@keyframes lea-bubble-wobble {
+  0%, 100% { transform: scale(1, 1); }
+  33% { transform: scale(1.035, 0.965); }
+  66% { transform: scale(0.97, 1.03); }
 }
 
 @keyframes lea-rise {
-  0% { transform: translate3d(0, 18px, 0) scale(0.84); opacity: 0; }
-  20% { opacity: 0.78; }
-  80% { opacity: 0.68; }
-  100% { transform: translate3d(10px, -135px, 0) scale(1.12); opacity: 0; }
+  0% { transform: translate3d(0, 24px, 0) scale(0.84); opacity: 0; }
+  20% { opacity: 0.82; }
+  80% { opacity: 0.72; }
+  100% { transform: translate3d(14px, -155px, 0) scale(1.12); opacity: 0; }
 }
 
 @keyframes lea-fall-drift {
-  0% { transform: translate3d(-10px, -24px, 0) rotate(0deg); opacity: 0; }
-  15% { opacity: 0.88; }
-  85% { opacity: 0.78; }
-  100% { transform: translate3d(24px, 140px, 0) rotate(180deg); opacity: 0; }
+  0% { transform: translate3d(-12px, -28px, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.8; }
+  100% { transform: translate3d(28px, 165px, 0) rotate(210deg); opacity: 0; }
 }
 
 @keyframes lea-swim-across {
   0% { transform: translate3d(-12vw, 0, 0) scaleX(1); opacity: 0; }
-  10% { opacity: 0.9; }
-  48% { transform: translate3d(52vw, -10px, 0) scaleX(1); opacity: 0.9; }
-  50% { transform: translate3d(54vw, -8px, 0) scaleX(-1); }
-  90% { opacity: 0.9; }
+  10% { opacity: 0.92; }
+  48% { transform: translate3d(56vw, -12px, 0) scaleX(1); opacity: 0.92; }
+  50% { transform: translate3d(58vw, -8px, 0) scaleX(-1); }
+  90% { opacity: 0.92; }
   100% { transform: translate3d(-12vw, 4px, 0) scaleX(-1); opacity: 0; }
 }
 
 @keyframes lea-fairy-flutter {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
-  25% { transform: translate3d(18px, -14px, 0) rotate(4deg); }
-  50% { transform: translate3d(32px, -4px, 0) rotate(-2deg); }
-  75% { transform: translate3d(14px, 10px, 0) rotate(3deg); }
+  25% { transform: translate3d(22px, -16px, 0) rotate(5deg); }
+  50% { transform: translate3d(38px, -4px, 0) rotate(-3deg); }
+  75% { transform: translate3d(16px, 12px, 0) rotate(4deg); }
+}
+
+@keyframes lea-wing-flap {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.42); }
 }
 
 @keyframes lea-sway {
@@ -135,7 +244,7 @@
 
 @keyframes lea-twinkle {
   0%, 100% { opacity: 0.35; transform: scale(0.84); }
-  50% { opacity: 1; transform: scale(1.18); }
+  50% { opacity: 1; transform: scale(1.22); }
 }
 
 @keyframes lea-spin-slow {
@@ -149,14 +258,14 @@
 }
 
 @keyframes lea-snap-pop {
-  0% { transform: scale(0.82); }
-  55% { transform: scale(1.14); }
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.16); }
   100% { transform: scale(1); }
 }
 
 @keyframes lea-fly-away {
   0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  100% { opacity: 0; transform: translate3d(26px, -48px, 0) scale(0.45) rotate(24deg); }
+  100% { opacity: 0; transform: translate3d(32px, -54px, 0) scale(0.4) rotate(26deg); }
 }
 
 @keyframes lea-gentle-shake {
@@ -167,8 +276,8 @@
 
 @keyframes lea-celebrate-bounce {
   0%, 100% { transform: scale(1); }
-  35% { transform: scale(1.13) rotate(-2deg); }
-  65% { transform: scale(0.96) rotate(2deg); }
+  35% { transform: scale(1.14) rotate(-3deg); }
+  65% { transform: scale(0.95) rotate(3deg); }
 }
 
 @keyframes lea-confetti-fall {
@@ -177,47 +286,49 @@
 }
 
 @keyframes lea-pulse-hint {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
-  50% { transform: scale(1.045); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
 }
 
 @keyframes lea-fx-burst {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.55) rotate(0deg);
   }
-  20% {
+  22% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(calc(var(--fx-dx) * 0.4), calc(var(--fx-dy) * 0.4), 0) scale(1.12) rotate(calc(var(--fx-rot) * 0.4));
+    transform: translate(-50%, -50%) translate3d(calc(var(--fx-dx) * 0.45), calc(var(--fx-dy) * 0.45), 0) scale(1.22) rotate(calc(var(--fx-rot) * 0.4));
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(var(--fx-dx), var(--fx-dy), 0) scale(0.25) rotate(var(--fx-rot));
+    transform: translate(-50%, -50%) translate3d(var(--fx-dx), var(--fx-dy), 0) scale(0.28) rotate(var(--fx-rot));
   }
 }
 
 @keyframes lea-fx-ripple-anim {
-  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.95); }
 }
 
 @keyframes lea-fx-label-rise {
-  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
-  25% { opacity: 1; transform: translate(-50%, -115%) scale(1.08); }
-  100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
+  25% { opacity: 1; transform: translate(-50%, -120%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -185%) scale(0.95); }
 }
 
 @keyframes lea-logo-shimmer {
-  0%, 100% { filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.35)); }
-  50% { filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.55)); }
+  0%, 100% { filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.38)); }
+  50% { filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.58)); }
 }
 
 .animate-lea-float { animation: lea-float 3.4s ease-in-out infinite; will-change: transform; }
 .animate-lea-float-slow { animation: lea-float-slow 5.6s ease-in-out infinite; will-change: transform; }
+.animate-lea-bubble-wobble { animation: lea-bubble-wobble 3.8s ease-in-out infinite; will-change: transform; }
 .animate-lea-rise { animation: lea-rise 6.5s ease-in-out infinite; will-change: transform, opacity; }
 .animate-lea-fall { animation: lea-fall-drift 7.2s linear infinite; will-change: transform, opacity; }
 .animate-lea-swim { animation: lea-swim-across 16s ease-in-out infinite; will-change: transform, opacity; }
 .animate-lea-fairy { animation: lea-fairy-flutter 7.5s ease-in-out infinite; will-change: transform; }
+.animate-lea-wing { animation: lea-wing-flap 0.35s ease-in-out infinite; transform-origin: center; }
 .animate-lea-sway { animation: lea-sway 4.2s ease-in-out infinite; transform-origin: bottom center; }
 .animate-lea-twinkle { animation: lea-twinkle 2.8s ease-in-out infinite; }
 .animate-lea-spin-slow { animation: lea-spin-slow 12s linear infinite; }
@@ -237,11 +348,11 @@
 }
 
 .lea-fx-ripple > span:first-child {
-  animation: lea-fx-ripple-anim 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: lea-fx-ripple-anim 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .lea-fx-float-label {
-  animation: lea-fx-label-rise 620ms ease-out forwards;
+  animation: lea-fx-label-rise 760ms ease-out forwards;
 }
 
 /* 3D card flip for Memorama */
@@ -258,10 +369,12 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-lea-float,
   .animate-lea-float-slow,
+  .animate-lea-bubble-wobble,
   .animate-lea-rise,
   .animate-lea-fall,
   .animate-lea-swim,
   .animate-lea-fairy,
+  .animate-lea-wing,
   .animate-lea-sway,
   .animate-lea-twinkle,
   .animate-lea-spin-slow,
@@ -273,10 +386,12 @@
 
 .lea-reduced-motion .animate-lea-float,
 .lea-reduced-motion .animate-lea-float-slow,
+.lea-reduced-motion .animate-lea-bubble-wobble,
 .lea-reduced-motion .animate-lea-rise,
 .lea-reduced-motion .animate-lea-fall,
 .lea-reduced-motion .animate-lea-swim,
 .lea-reduced-motion .animate-lea-fairy,
+.lea-reduced-motion .animate-lea-wing,
 .lea-reduced-motion .animate-lea-sway,
 .lea-reduced-motion .animate-lea-twinkle,
 .lea-reduced-motion .animate-lea-spin-slow,

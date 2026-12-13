@@ -1,5 +1,4 @@
-import { AreaId, ConcreteDifficulty, Profile } from '../types/lea';
-import { MemoryVariant } from '../engine/exerciseGenerator';
+import { AreaId, ConcreteDifficulty, LevelStatus, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface AdventureArea {
   id: AreaId;
@@ -28,14 +27,15 @@ export interface LevelParams {
   /** Phonological exercise subtype */
   phonologicalKind?: 'rhyme' | 'initialSound' | 'syllableCount';
   /** Writing trace category */
-  writingCategory?: 'trazos' | 'vocales' | 'numeros' | 'letras';
+  writingCategory?: 'trazos' | 'figuras' | 'vocales' | 'numeros' | 'letras' | 'silabas' | 'palabras';
   /** Memory game variant & pair count */
   memoryVariant?: MemoryVariant;
   memoryPairs?: number;
-  /** Puzzle concrete difficulty (1=4p, 2=6p, 3=9p, 4=12p) */
+  /** Puzzle concrete difficulty & explicit piece count (2, 4, 6, 9, 12, 16, 25, 36) */
   puzzleDifficulty?: ConcreteDifficulty;
-  /** Logic focus */
-  logicKind?: 'compare' | 'pattern' | 'oddOne';
+  puzzlePieces?: 2 | 4 | 6 | 9 | 12 | 16 | 25 | 36;
+  /** Logic focus (11 mechanics) */
+  logicKind?: LogicKind;
   /** Specific story ID */
   storyId?: string;
   /** Target item IDs tracked for content evidence before mastery */
@@ -342,75 +342,75 @@ export function buildAdventureLevels(): AdventureLevel[] {
     ],
 
     memorama: [
-      { title: '4 cartas · Tesoros', description: '2 parejas del mundo', objective: 'Comprender el volteo de parejas con 4 tarjetas.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 2, targetItemIds: ['mem_obj_2'] } },
-      { title: '4 cartas · Letra y dibujo', description: '2 parejas ABC', objective: 'Emparejar letra inicial con su ilustración.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 2, targetItemIds: ['mem_abc_2'] } },
-      { title: '4 cartas · Número y cantidad', description: '2 parejas numéricas', objective: 'Asociar cifra y cantidad contable en memorama.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'numero_cantidad', memoryPairs: 2, targetItemIds: ['mem_num_2'] } },
-      { title: '6 cartas · Tesoros', description: '3 parejas del mundo', objective: 'Recordar la ubicación de 6 tarjetas temáticas.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 3, targetItemIds: ['mem_obj_3'] } },
-      { title: '6 cartas · Letra y dibujo', description: '3 parejas ABC', objective: 'Unir 3 letras con sus dibujos en memoria.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 3, targetItemIds: ['mem_abc_3'] } },
+      { title: '4 cartas · Imagen e imagen', description: '2 parejas visuales', objective: 'Comprender el volteo de parejas con 4 tarjetas del mundo.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'imagen_imagen', memoryPairs: 2, targetItemIds: ['mem_img_2'] } },
+      { title: '4 cartas · Letra y dibujo', description: '2 parejas ABC', objective: 'Emparejar letra inicial con su ilustración.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'letra_dibujo', memoryPairs: 2, targetItemIds: ['mem_abc_2'] } },
+      { title: '4 cartas · Número y cantidad', description: '2 parejas numéricas', objective: 'Asociar cifra y cantidad exacta contable.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'numero_cantidad', memoryPairs: 2, targetItemIds: ['mem_num_2'] } },
+      { title: '6 cartas · Letra y letra', description: '3 parejas A↔A', objective: 'Reconocer letras iguales en memoria visual.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'letra_letra', memoryPairs: 3, targetItemIds: ['mem_ll_3'] } },
       { title: '6 cartas · Mayúscula/minúscula', description: '3 parejas A↔a', objective: 'Asociar mayúsculas y minúsculas jugando memorama.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'mayus_minus', memoryPairs: 3, targetItemIds: ['mem_case_3'] } },
-      { title: '8 cartas · Tesoros', description: '4 parejas del mundo', objective: 'Ejercitar memoria visual con 8 tarjetas.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 4, targetItemIds: ['mem_obj_4'] } },
-      { title: '8 cartas · Número y cantidad', description: '4 parejas numéricas', objective: 'Emparejar 4 números con sus cantidades.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'numero_cantidad', memoryPairs: 4, targetItemIds: ['mem_num_4'] } },
-      { title: '8 cartas · Sumas', description: '4 sumas inequívocas', objective: 'Asociar cada suma con su resultado único.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 4, targetItemIds: ['mem_sum_4'] } },
-      { title: '12 cartas · Tesoros', description: '6 parejas', objective: 'Mantener concentración en tablero de 12 tarjetas.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 6, targetItemIds: ['mem_obj_6'] } },
-      { title: '12 cartas · Letra y dibujo', description: '6 parejas ABC', objective: 'Emparejar 6 letras y dibujos distintos.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 6, targetItemIds: ['mem_abc_6'] } },
-      { title: '12 cartas · Mayúscula/minúscula', description: '6 parejas A↔a', objective: 'Consolidar 6 pares de letras en memoria.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'mayus_minus', memoryPairs: 6, targetItemIds: ['mem_case_6'] } },
-      { title: '12 cartas · Sumas', description: '6 sumas', objective: 'Resolver 6 sumas en memorama.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 6, targetItemIds: ['mem_sum_6'] } },
-      { title: '16 cartas · Letra y dibujo', description: '8 parejas ABC', objective: 'Gran tablero de 16 tarjetas alfabéticas.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 8, targetItemIds: ['mem_abc_8'] } },
-      { title: '16 cartas · Gran Memorama', description: '8 parejas sumas', objective: 'Completar 8 parejas matemáticas sin confusión.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 8, targetItemIds: ['mem_sum_8'] } },
+      { title: '6 cartas · Sonido e imagen', description: '3 parejas auditivas', objective: 'Escuchar una palabra y encontrar su dibujo.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'sonido_imagen', memoryPairs: 3, targetItemIds: ['mem_si_3'] } },
+      { title: '8 cartas · Sílaba y sílaba', description: '4 parejas MA↔MA', objective: 'Memorizar y emparejar sílabas básicas.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'silaba_silaba', memoryPairs: 4, targetItemIds: ['mem_ss_4'] } },
+      { title: '8 cartas · Sílaba e imagen', description: '4 parejas sílaba↔dibujo', objective: 'Asociar sílaba inicial con su dibujo correspondiente.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'silaba_imagen', memoryPairs: 4, targetItemIds: ['mem_simg_4'] } },
+      { title: '8 cartas · Sumas y resultados', description: '4 sumas inequívocas', objective: 'Asociar cada suma con su resultado único.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'suma_resultado', memoryPairs: 4, targetItemIds: ['mem_sum_4'] } },
+      { title: '12 cartas · Palabra e imagen', description: '6 parejas lectoras', objective: 'Leer palabras cortas y unirlas con su ilustración.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'palabra_imagen', memoryPairs: 6, targetItemIds: ['mem_pi_6'] } },
+      { title: '12 cartas · Restas y resultados', description: '6 restas inequívocas', objective: 'Resolver restas y emparejar su resultado único.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'resta_resultado', memoryPairs: 6, targetItemIds: ['mem_res_6'] } },
+      { title: '12 cartas · Sonido y letra', description: '6 parejas fonémicas', objective: 'Escuchar cada letra y encontrar su grafía.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'sonido_letra', memoryPairs: 6, targetItemIds: ['mem_sl_6'] } },
+      { title: '16 cartas · Palabra e imagen', description: '8 parejas lectoras', objective: 'Consolidar lectura rápida con 16 tarjetas.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'palabra_imagen', memoryPairs: 8, targetItemIds: ['mem_pi_8'] } },
+      { title: '20 cartas · Gran Memorama', description: '10 parejas ABC', objective: 'Tablero avanzado de 20 tarjetas.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'letra_dibujo', memoryPairs: 10, targetItemIds: ['mem_abc_10'] } },
+      { title: '24 cartas · Maestro Memoria', description: '12 parejas completas', objective: 'Reto experto de 24 tarjetas sin repeticiones.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'mayus_minus', memoryPairs: 12, targetItemIds: ['mem_case_12'] } },
     ],
 
     rompecabezas: [
-      { title: 'Rompecabezas 2×2 (1)', description: '4 piezas grandes', objective: 'Encajar 4 piezas con guía visual.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_1'] } },
-      { title: 'Rompecabezas 2×2 (2)', description: '4 piezas', objective: 'Observar bordes y colores para armar 4 piezas.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_2'] } },
-      { title: 'Rompecabezas 2×2 (3)', description: '4 piezas ágil', objective: 'Completar un tablero de 4 piezas con pocos intentos.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_3'] } },
-      { title: 'Rompecabezas 3×2 (1)', description: '6 piezas', objective: 'Dar el salto a 6 piezas en 2 filas.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_1'] } },
-      { title: 'Rompecabezas 3×2 (2)', description: '6 piezas', objective: 'Reconocer escenas divididas en 6 partes.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_2'] } },
-      { title: 'Rompecabezas 3×2 (3)', description: '6 piezas', objective: 'Completar 6 piezas con seguridad espacial.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_3'] } },
-      { title: 'Rompecabezas 3×3 (1)', description: '9 piezas', objective: 'Armar una escena completa en cuadrícula de 3×3.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_1'] } },
-      { title: 'Rompecabezas 3×3 (2)', description: '9 piezas', objective: 'Identificar piezas centrales y esquinas.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_2'] } },
-      { title: 'Rompecabezas 3×3 (3)', description: '9 piezas', objective: 'Armar 9 piezas en un mundo distinto.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_3'] } },
-      { title: 'Rompecabezas 4×3 (1)', description: '12 piezas', objective: 'Avanzar a 12 piezas manteniendo calma y observación.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_1'] } },
-      { title: 'Rompecabezas 4×3 (2)', description: '12 piezas', objective: 'Completar 12 piezas con orientación visual.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_2'] } },
-      { title: 'Rompecabezas 4×3 (3)', description: '12 piezas', objective: 'Consolidar el armado de 12 piezas.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_3'] } },
-      { title: 'Rompecabezas 4×4 (1)', description: '16 piezas', objective: 'Reto experto de 16 piezas ilustradas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_1'] } },
-      { title: 'Rompecabezas 4×4 (2)', description: '16 piezas', objective: 'Completar una gran escena de 16 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_2'] } },
-      { title: 'Maestro Rompecabezas', description: '16 piezas libre', objective: 'Dominar rompecabezas de hasta 16 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_3'] } },
+      { title: 'Rompecabezas 2 piezas', description: '2 mitades', objective: 'Unir las 2 mitades de una escena ilustrada.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, puzzlePieces: 2, targetItemIds: ['puz_2_1'] } },
+      { title: 'Rompecabezas 2×2 (1)', description: '4 piezas grandes', objective: 'Encajar 4 fragmentos reales de una escena con guía suave.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, puzzlePieces: 4, targetItemIds: ['puz_4_1'] } },
+      { title: 'Rompecabezas 2×2 (2)', description: '4 piezas sin guía', objective: 'Observar bordes y colores para armar 4 piezas.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, puzzlePieces: 4, targetItemIds: ['puz_4_2'] } },
+      { title: 'Rompecabezas 3×2 (1)', description: '6 piezas', objective: 'Armar una escena dividida en 6 fragmentos reales.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, puzzlePieces: 6, targetItemIds: ['puz_6_1'] } },
+      { title: 'Rompecabezas 3×2 (2)', description: '6 piezas', objective: 'Reconocer colores y formas en 6 partes.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, puzzlePieces: 6, targetItemIds: ['puz_6_2'] } },
+      { title: 'Rompecabezas 3×3 (1)', description: '9 piezas', objective: 'Armar una escena completa en cuadrícula de 3×3.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, puzzlePieces: 9, targetItemIds: ['puz_9_1'] } },
+      { title: 'Rompecabezas 3×3 (2)', description: '9 piezas', objective: 'Identificar esquinas, bordes y pieza central.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, puzzlePieces: 9, targetItemIds: ['puz_9_2'] } },
+      { title: 'Rompecabezas 4×3 (1)', description: '12 piezas', objective: 'Avanzar a 12 fragmentos con observación visual.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 4, puzzlePieces: 12, targetItemIds: ['puz_12_1'] } },
+      { title: 'Rompecabezas 4×3 (2)', description: '12 piezas', objective: 'Completar 12 piezas con seguridad espacial.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, puzzlePieces: 12, targetItemIds: ['puz_12_2'] } },
+      { title: 'Rompecabezas 4×4 (1)', description: '16 piezas', objective: 'Armar 16 piezas reales de una gran escena.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, puzzlePieces: 16, targetItemIds: ['puz_16_1'] } },
+      { title: 'Rompecabezas 4×4 (2)', description: '16 piezas libre', objective: 'Completar 16 piezas con vista previa opcional.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 5, puzzlePieces: 16, targetItemIds: ['puz_16_2'] } },
+      { title: 'Rompecabezas 5×5 (1)', description: '25 piezas', objective: 'Reto avanzado de 25 piezas con bandeja paginada.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, puzzlePieces: 25, targetItemIds: ['puz_25_1'] } },
+      { title: 'Rompecabezas 5×5 (2)', description: '25 piezas', objective: 'Consolidar el armado de 25 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, puzzlePieces: 25, targetItemIds: ['puz_25_2'] } },
+      { title: 'Rompecabezas 6×6 (1)', description: '36 piezas', objective: 'Gran desafío experto de 36 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, puzzlePieces: 36, targetItemIds: ['puz_36_1'] } },
+      { title: 'Maestro Rompecabezas', description: '36 piezas libre', objective: 'Dominar rompecabezas de hasta 36 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, puzzlePieces: 36, targetItemIds: ['puz_36_2'] } },
     ],
 
     logica: [
-      { title: '¿Dónde hay más? (1)', description: 'Comparar 1–4', objective: 'Comparar visualmente dos grupos pequeños.', difficulty: 1, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_1'] } },
-      { title: 'Patrones AB (1)', description: 'A · B · A · ?', objective: 'Descubrir qué objeto sigue en un patrón alternado.', difficulty: 1, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_1'] } },
-      { title: 'Encuentra el diferente (1)', description: 'Atención visual', objective: 'Detectar el objeto distinto entre 4 dibujos.', difficulty: 1, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_1'] } },
-      { title: '¿Dónde hay más? (2)', description: 'Comparar 1–6', objective: 'Comparar cantidades más cercanas.', difficulty: 2, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_2'] } },
-      { title: 'Patrones AB (2)', description: 'Secuencias simples', objective: 'Completar patrones variados del mundo activo.', difficulty: 2, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_2'] } },
-      { title: 'Diferente rápido (2)', description: 'Observación fina', objective: 'Identificar el elemento diferente entre objetos del mundo.', difficulty: 2, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_2'] } },
-      { title: '¿Dónde hay más? (3)', description: 'Comparar hasta 8', objective: 'Estimar y contar para saber qué grupo es mayor.', difficulty: 3, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_3'] } },
-      { title: 'Patrones ABC (1)', description: 'A · B · C · A · ?', objective: 'Reconocer patrones de 3 elementos repetidos.', difficulty: 3, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_3'] } },
-      { title: 'Diferente entre 5', description: 'Discriminación visual', objective: 'Encontrar el intruso entre más elementos.', difficulty: 3, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_3'] } },
-      { title: 'Patrones ABC (2)', description: 'Secuencias de 3', objective: 'Predecir el siguiente objeto en secuencias de 3.', difficulty: 4, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_4'] } },
-      { title: 'Comparar cantidades (4)', description: 'Diferencia de 1', objective: 'Distinguir grupos que difieren por muy pocos objetos.', difficulty: 4, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_4'] } },
-      { title: 'Reto de atención', description: 'Intruso avanzado', objective: 'Observar detalles entre objetos temáticos.', difficulty: 4, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_4'] } },
-      { title: 'Patrones expertos', description: 'Secuencias largas', objective: 'Completar patrones complejos con seguridad.', difficulty: 5, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_5'] } },
-      { title: 'Comparación precisa', description: 'Grupos grandes', objective: 'Comparar grupos grandes contando con precisión.', difficulty: 5, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_5'] } },
-      { title: 'Mente Detective', description: 'Mezcla lógica', objective: 'Resolver retos variados de lógica y atención.', difficulty: 5, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_5'] } },
+      { title: '¿Dónde hay más?', description: 'Comparar 1–4', objective: 'Comparar visualmente dos grupos pequeños.', difficulty: 1, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_1'] } },
+      { title: 'Patrones AB', description: 'A · B · A · ?', objective: 'Descubrir qué objeto sigue en un patrón alternado.', difficulty: 1, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_1'] } },
+      { title: 'Encuentra el intruso', description: 'El diferente', objective: 'Detectar el objeto distinto entre 4 dibujos.', difficulty: 1, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_1'] } },
+      { title: 'Figuras geométricas', description: 'Círculo · Cuadrado · Triángulo', objective: 'Reconocer figuras geométricas y colores.', difficulty: 1, mechanic: 'shapes', params: { logicKind: 'shapes', targetItemIds: ['logic_shapes_1'] } },
+      { title: 'Sombras mágicas', description: 'Asocia siluetas', objective: 'Relacionar cada figura con su sombra exacta.', difficulty: 2, mechanic: 'shadows', params: { logicKind: 'shadows', targetItemIds: ['logic_shadows_1'] } },
+      { title: 'Clasificar grupos', description: '¿Dónde va?', objective: 'Agrupar objetos por familia o categoría.', difficulty: 2, mechanic: 'classify', params: { logicKind: 'classify', targetItemIds: ['logic_classify_1'] } },
+      { title: 'Secuencias lógicas', description: 'Ordena el paso', objective: 'Ordenar qué sucede primero, después y al final.', difficulty: 2, mechanic: 'sequence', params: { logicKind: 'sequence', targetItemIds: ['logic_seq_1'] } },
+      { title: 'Objeto oculto', description: 'Atención visual', objective: 'Localizar el objeto escondido dentro de la escena.', difficulty: 2, mechanic: 'hidden', params: { logicKind: 'hidden', targetItemIds: ['logic_hidden_1'] } },
+      { title: 'Encuentra la diferencia', description: 'Observa dos escenas', objective: 'Comparar dos escenas y tocar lo que cambió.', difficulty: 3, mechanic: 'differences', params: { logicKind: 'differences', targetItemIds: ['logic_diff_1'] } },
+      { title: 'Laberinto mágico', description: 'Encuentra el camino', objective: 'Guiar a tu amigo por el camino correcto hasta el tesoro.', difficulty: 3, mechanic: 'maze', params: { logicKind: 'maze', targetItemIds: ['logic_maze_1'] } },
+      { title: 'Secuencia sonora', description: 'Escucha y repite', objective: 'Recordar y repetir una secuencia de sonidos en orden.', difficulty: 3, mechanic: 'soundSeq', params: { logicKind: 'soundSeq', targetItemIds: ['logic_sound_1'] } },
+      { title: 'Patrones ABC', description: 'A · B · C · ?', objective: 'Completar patrones de 3 elementos repetidos.', difficulty: 4, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_4'] } },
+      { title: 'Diferencias finas', description: 'Observación avanzada', objective: 'Detectar cambios sutiles entre dos escenas.', difficulty: 4, mechanic: 'differences', params: { logicKind: 'differences', targetItemIds: ['logic_diff_2'] } },
+      { title: 'Laberinto experto', description: 'Ruta larga', objective: 'Resolver un laberinto con varios giros.', difficulty: 5, mechanic: 'maze', params: { logicKind: 'maze', targetItemIds: ['logic_maze_2'] } },
+      { title: 'Mente Detective', description: 'Mezcla lógica', objective: 'Superar retos combinados de lógica y memoria.', difficulty: 5, mechanic: 'soundSeq', params: { logicKind: 'soundSeq', targetItemIds: ['logic_sound_2'] } },
     ],
 
     cuentos: [
       { title: 'La luna y el sapo', description: 'Cuento nivel 1', objective: 'Escuchar, tocar palabras y responder comprensión del cuento 1.', difficulty: 1, mechanic: 'story', params: { storyId: 'luna_y_sapo', targetItemIds: ['q_luna_sapo_1'] } },
-      { title: 'Relectura: La luna y el sapo', description: 'Lectura pausada', objective: 'Explorar cada palabra del cuento con lectura lenta.', difficulty: 1, mechanic: 'story', params: { storyId: 'luna_y_sapo', targetItemIds: ['q_luna_sapo_1'] } },
+      { title: 'El jardín de las hadas', description: 'Cuento mágico', objective: 'Escuchar y comprender la aventura en el jardín luminoso.', difficulty: 1, mechanic: 'story', params: { storyId: 'jardin_hadas', targetItemIds: ['q_hadas_1'] } },
       { title: 'El dado del dinosaurio', description: 'Cuento con D y N', objective: 'Escuchar y comprender la historia del dinosaurio.', difficulty: 2, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
       { title: 'La sirena y la perla', description: 'Lectura y conteo', objective: 'Comprender un cuento que integra conteo en el mar.', difficulty: 2, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
       { title: 'El mono y el mapa', description: 'Decisiones y comprensión', objective: 'Elegir el camino del mono y recordar el inicio de la historia.', difficulty: 2, mechanic: 'story', params: { storyId: 'mono_mapa', targetItemIds: ['q_mono_mapa_1'] } },
+      { title: 'El pingüino de cristal', description: 'Palacio de Hielo', objective: 'Escuchar la historia helada y responder preguntas.', difficulty: 2, mechanic: 'story', params: { storyId: 'pinguino_cristal', targetItemIds: ['q_pinguino_1'] } },
       { title: 'La mariposa y el faro', description: 'Cuento nivel 3', objective: 'Leer palabras con R, F y C y responder comprensión.', difficulty: 3, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'El cohete de las estrellas', description: 'Aventura espacial', objective: 'Leer y comprender un viaje espacial interactivo.', difficulty: 3, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
       { title: 'Cuento y frase: Sapo', description: 'Comprensión lectora', objective: 'Leer frases cortas sobre el sapo y la luna.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sapo_salta', 'phrase_sopa_mesa'] } },
       { title: 'Cuento y frase: Mono', description: 'Comprensión lectora', objective: 'Leer frases del mono y el pato.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
       { title: 'Relectura: Dinosaurio', description: 'Fluidez lectora', objective: 'Releer tocando cada palabra con autonomía.', difficulty: 3, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
       { title: 'Relectura: Sirena', description: 'Fluidez lectora', objective: 'Practicar comprensión y conteo en el océano.', difficulty: 3, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
       { title: 'Frases de aventura', description: 'Oraciones largas', objective: 'Comprender oraciones con gato, sirena y mariposa.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
-      { title: 'Relectura: Mono y mapa', description: 'Otra decisión', objective: 'Explorar la otra rama de decisión del cuento.', difficulty: 4, mechanic: 'story', params: { storyId: 'mono_mapa', targetItemIds: ['q_mono_mapa_1'] } },
       { title: 'Relectura: Mariposa y faro', description: 'Lectura autónoma', objective: 'Leer las oraciones del faro con seguridad.', difficulty: 4, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
-      { title: 'Frases expertas', description: 'Comprensión completa', objective: 'Leer frases completas con múltiples familias.', difficulty: 5, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_mariposa_flor', 'phrase_sirena_corona'] } },
-      { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento avanzado completo.', difficulty: 5, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento espacial completo.', difficulty: 5, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
     ],
   };
 
@@ -450,29 +450,96 @@ export function getLevelById(levelId: string): AdventureLevel | undefined {
 }
 
 /**
- * A level is unlocked if all of its prerequisites are completed (stage 1 of every area is always unlocked).
+ * Mastery threshold for unlocking the next level automatically:
+ * Requires >= 70% autonomous accuracy so finishing with heavy hints or repeated errors
+ * marks the stage as "practiced" (celebrated warmly!) without unlocking harder prerequisites prematurely.
  */
-export function isLevelUnlocked(level: AdventureLevel, completedLevels: string[]): boolean {
+export const LEVEL_MASTERY_THRESHOLD = 70;
+
+export function didMasterLevel(autonomousAccuracy: number): boolean {
+  return autonomousAccuracy >= LEVEL_MASTERY_THRESHOLD;
+}
+
+/**
+ * A level is unlocked if:
+ * - Stage 1 (no prerequisites), OR
+ * - All prerequisites are mastered (in completedLevels), OR
+ * - Parent explicitly enabled `parentUnlockAllLevels` (Práctica libre).
+ */
+export function isLevelUnlocked(
+  level: AdventureLevel,
+  completedLevels: string[],
+  profile?: Pick<Profile, 'parentUnlockAllLevels'>,
+): boolean {
+  if (profile?.parentUnlockAllLevels) return true;
   if (level.prerequisites.length === 0) return true;
   const done = new Set(completedLevels);
   return level.prerequisites.every((req) => done.has(req));
 }
 
 /**
- * Picks the next recommended playable level for a profile (prioritizing unlocked non-completed
- * levels in areas with low mastery or spaced review needs, or the next stage along the core path).
+ * Explicit pedagogic state for every Adventure Map level (§11):
+ * - locked: prerequisites not yet mastered
+ * - mastered: completed with >= 70% autonomous accuracy (unless target items became due for review)
+ * - needs_review: previously mastered, now has active confusions or overdue spaced review on target items
+ * - practiced: played and finished, but below mastery threshold (gentle reinforcement recommended)
+ * - in_progress: has some attempts on target items without finishing a session yet
+ * - available: unlocked and ready to begin
+ */
+export function getLevelStatus(
+  level: AdventureLevel,
+  profile: Profile,
+  now = Date.now(),
+): LevelStatus {
+  const completedSet = new Set(profile.completedLevels ?? []);
+  const practicedSet = new Set(profile.practicedLevels ?? []);
+  const unlocked = isLevelUnlocked(level, profile.completedLevels ?? [], profile);
+
+  if (!unlocked) return 'locked';
+
+  if (completedSet.has(level.id)) {
+    const needsReview = level.params.targetItemIds.some((id) => {
+      const rec = profile.itemMastery?.[id];
+      if (!rec || rec.attempts === 0) return false;
+      const hasConfusions = Object.keys(rec.confusions ?? {}).length > 0;
+      const weakRecent = rec.attempts >= 2 && rec.recentMastery < 65;
+      const overdue = rec.nextReviewAt > 0 && rec.nextReviewAt <= now && rec.recentMastery < 85;
+      return hasConfusions || weakRecent || overdue;
+    });
+    return needsReview ? 'needs_review' : 'mastered';
+  }
+
+  if (practicedSet.has(level.id)) {
+    return 'practiced';
+  }
+
+  const hasAnyAttempt = level.params.targetItemIds.some((id) => (profile.itemMastery?.[id]?.attempts ?? 0) > 0);
+  if (hasAnyAttempt) {
+    return 'in_progress';
+  }
+
+  return 'available';
+}
+
+/**
+ * Picks the next recommended playable level for a profile:
+ * prioritizes practiced/needs_review stages, priority areas from onboarding, weak recent mastery,
+ * and balanced progression across core areas.
  */
 export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
   const done = new Set(profile.completedLevels ?? []);
+  const practiced = new Set(profile.practicedLevels ?? []);
+  const priorityAreas = new Set(profile.priorityAreas ?? []);
+
   const unlockedPending = ADVENTURE_LEVELS.filter(
-    (lv) => !done.has(lv.id) && isLevelUnlocked(lv, profile.completedLevels ?? []),
+    (lv) => !done.has(lv.id) && isLevelUnlocked(lv, profile.completedLevels ?? [], profile),
   );
 
   if (unlockedPending.length === 0) {
-    return ADVENTURE_LEVELS[0];
+    const needsReview = ADVENTURE_LEVELS.find((lv) => getLevelStatus(lv, profile) === 'needs_review');
+    return needsReview ?? ADVENTURE_LEVELS[0];
   }
 
-  // Prefer unlocked level in an area that has weak recent mastery or fewest completed stages
   const scored = unlockedPending.map((lv) => {
     const sk = profile.skills[lv.skillId];
     const completedInArea = (profile.completedLevels ?? []).filter((id) =>
@@ -480,9 +547,12 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
     ).length;
     const isCore = CORE_AREAS.some((c) => c.id === lv.area);
     let score = 0;
+    if (practiced.has(lv.id)) score += 32;
+    if (priorityAreas.has(lv.area)) score += 28;
     if (sk && sk.attempts >= 3 && sk.recentMastery < 70) score += 40;
     if (isCore) score += 15;
     score -= completedInArea * 4;
+    score -= lv.stageNumber * 0.5;
     return { lv, score };
   });
 

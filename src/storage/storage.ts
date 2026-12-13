@@ -3,6 +3,7 @@ import {
   BOY_WORLDS,
   GIRL_WORLDS,
 } from '../data/worlds';
+import { normalizeVoiceId } from '../audio/voiceCatalog';
 import {
   AreaId,
   CompanionId,
@@ -12,7 +13,7 @@ import {
   WorldPreferenceGroup,
 } from '../types/lea';
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 export const STORAGE_KEY = 'lea_app_db_v2';
 export const LEGACY_KEY = 'leah_progress_v2';
 const IDB_NAME = 'lea_app_idb';
@@ -26,8 +27,34 @@ function createEmptyCollectibles(): Record<WorldId, number> {
   return rec;
 }
 
+export function computeDatabaseTimestamp(db: LeaDatabase | null | undefined): number {
+  if (!db || !Array.isArray(db.profiles)) return 0;
+  const maxProfile = db.profiles.reduce((max, p) => Math.max(max, Number(p?.updatedAt) || 0), 0);
+  return Math.max(Number(db.updatedAt) || 0, maxProfile);
+}
+
 /**
- * Safely hydrates older LEA 2.0 profiles (v2 -> v3) without losing any data.
+ * Pure conflict resolver between IndexedDB and localStorage copies:
+ * chooses whichever valid snapshot has the newer timestamp (never silently overwrites newer progress).
+ */
+export function pickNewestDatabase(
+  fromIdb: LeaDatabase | null,
+  fromLocal: LeaDatabase | null,
+): LeaDatabase | null {
+  const validIdb = fromIdb && Array.isArray(fromIdb.profiles) && fromIdb.profiles.length > 0 ? fromIdb : null;
+  const validLocal = fromLocal && Array.isArray(fromLocal.profiles) && fromLocal.profiles.length > 0 ? fromLocal : null;
+  if (!validIdb && !validLocal) return null;
+  if (validIdb && !validLocal) return validIdb;
+  if (!validIdb && validLocal) return validLocal;
+  const idbTs = computeDatabaseTimestamp(validIdb);
+  const localTs = computeDatabaseTimestamp(validLocal);
+  return localTs > idbTs ? validLocal : validIdb;
+}
+
+/**
+ * Safely hydrates older LEA 2.0 profiles (v2/v3 -> v4) without losing any data.
+ * Migrates legacy child voices to the 2 official recorded voices (femenina-natural / masculina),
+ * computes persistent totalStarsEarned, and skips onboarding for profiles that already have real progress.
  */
 export function normalizeProfile(raw: Profile): Profile {
   const collectibles = { ...createEmptyCollectibles(), ...(raw.collectibles ?? {}) };
@@ -43,15 +70,55 @@ export function normalizeProfile(raw: Profile): Profile {
     ]),
   );
 
+  const sessions = Array.isArray(raw.sessions) ? raw.sessions : [];
+  const completedLevels = Array.isArray(raw.completedLevels) ? raw.completedLevels : [];
+  const practicedLevels = Array.isArray(raw.practicedLevels) ? raw.practicedLevels : [];
+  const areaStars = raw.areaStars ?? {};
+  const levelStars = raw.levelStars ?? {};
+  const levelBestAccuracy = raw.levelBestAccuracy ?? {};
+
+  const derivedSessionStars = sessions.reduce((acc, s) => acc + (Number(s.stars) || 0), 0);
+  const derivedAreaStars = Object.values(areaStars).reduce((acc, n) => acc + (Number(n) || 0), 0);
+  const derivedLevelStars = Object.values(levelStars).reduce((acc, n) => acc + (Number(n) || 0), 0);
+  const minStars = Math.max(derivedSessionStars, derivedAreaStars, derivedLevelStars);
+  const totalStarsEarned =
+    typeof raw.totalStarsEarned === 'number' ? Math.max(raw.totalStarsEarned, minStars) : minStars;
+
+  const hasExistingProgress =
+    sessions.length > 0 ||
+    completedLevels.length > 0 ||
+    practicedLevels.length > 0 ||
+    Object.keys(areaStars).length > 0 ||
+    Object.keys(skills).length > 0 ||
+    Object.keys(raw.itemMastery ?? {}).length > 0;
+
+  const onboardingCompleted =
+    typeof raw.onboardingCompleted === 'boolean' ? raw.onboardingCompleted : hasExistingProgress;
+
   return {
     ...raw,
+    onboardingCompleted,
+    priorityAreas: Array.isArray(raw.priorityAreas) ? raw.priorityAreas : [],
+    fixedMechanicMode: Boolean(raw.fixedMechanicMode),
+    parentUnlockAllLevels: Boolean(raw.parentUnlockAllLevels),
+    audio: {
+      voiceId: normalizeVoiceId(raw.audio?.voiceId),
+      voiceVolume: typeof raw.audio?.voiceVolume === 'number' ? raw.audio.voiceVolume : 1,
+      sfxVolume: typeof raw.audio?.sfxVolume === 'number' ? raw.audio.sfxVolume : 0.75,
+      musicVolume: typeof raw.audio?.musicVolume === 'number' ? raw.audio.musicVolume : 0.35,
+      speechRate: typeof raw.audio?.speechRate === 'number' ? raw.audio.speechRate : 1.0,
+    },
     skills,
     itemMastery: raw.itemMastery ?? {},
-    levelStars: raw.levelStars ?? {},
-    completedLevels: Array.isArray(raw.completedLevels) ? raw.completedLevels : [],
+    areaStars,
+    levelStars,
+    levelBestAccuracy,
+    practicedLevels,
+    completedLevels,
+    totalStarsEarned,
     collectibles,
     recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
-    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+    sessions,
   };
 }
 
@@ -62,6 +129,7 @@ export function createDefaultProfile(options?: {
   genderPref?: 'nina' | 'nino' | 'neutro';
   companionId?: CompanionId;
   worldPreference?: WorldPreferenceGroup;
+  onboardingCompleted?: boolean;
 }): Profile {
   const now = Date.now();
   const pref: WorldPreferenceGroup =
@@ -77,6 +145,10 @@ export function createDefaultProfile(options?: {
     name: options?.name ?? 'Leah',
     age: options?.age ?? 6,
     genderPref: options?.genderPref ?? 'nina',
+    onboardingCompleted: options?.onboardingCompleted ?? false,
+    priorityAreas: [],
+    fixedMechanicMode: false,
+    parentUnlockAllLevels: false,
     companionId: options?.companionId ?? 'coral',
     accessoryId: 'none',
     unlockedAccessories: ['none'],
@@ -88,7 +160,7 @@ export function createDefaultProfile(options?: {
       voiceVolume: 1,
       sfxVolume: 0.75,
       musicVolume: 0.35,
-      speechRate: 0.94,
+      speechRate: 1.0,
     },
     accessibility: {
       reducedMotion: false,
@@ -109,7 +181,10 @@ export function createDefaultProfile(options?: {
     itemMastery: {},
     areaStars: {},
     levelStars: {},
+    levelBestAccuracy: {},
+    practicedLevels: [],
     completedLevels: [],
+    totalStarsEarned: 0,
     collectibles: createEmptyCollectibles(),
     recentAttempts: [],
     sessions: [],
@@ -156,8 +231,16 @@ export function migrateLegacyProgress(
 
     if (!anyMigrated) return { profile, migrated: false };
 
+    const totalMigratedStars = Object.values(nextStars).reduce((acc, n) => acc + (n || 0), 0);
+
     return {
-      profile: { ...profile, areaStars: nextStars, updatedAt: Date.now() },
+      profile: {
+        ...profile,
+        areaStars: nextStars,
+        totalStarsEarned: Math.max(profile.totalStarsEarned ?? 0, totalMigratedStars),
+        onboardingCompleted: true,
+        updatedAt: Date.now(),
+      },
       migrated: true,
       backup: parsed,
     };
@@ -167,7 +250,13 @@ export function migrateLegacyProgress(
 }
 
 export function createInitialDatabase(legacyRaw?: string | null): LeaDatabase {
-  const baseProfile = createDefaultProfile({ id: 'leah_default', name: 'Leah', age: 6, genderPref: 'nina' });
+  const baseProfile = createDefaultProfile({
+    id: 'leah_default',
+    name: 'Leah',
+    age: 6,
+    genderPref: 'nina',
+    onboardingCompleted: false,
+  });
   const mig = migrateLegacyProgress(baseProfile, legacyRaw ?? null);
   return {
     version: DB_VERSION,
@@ -175,11 +264,12 @@ export function createInitialDatabase(legacyRaw?: string | null): LeaDatabase {
     profiles: [mig.profile],
     legacyMigrated: mig.migrated,
     legacyBackup: mig.backup,
+    updatedAt: Date.now(),
   };
 }
 
 /**
- * Validates and parses an imported JSON backup safely (supports v2 & v3 schemas).
+ * Validates and parses an imported JSON backup safely (supports v2, v3 & v4 schemas).
  */
 export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | { ok: false; error: string } {
   try {
@@ -211,6 +301,7 @@ export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | 
         profiles: normalizedProfiles,
         legacyMigrated: Boolean(parsed.legacyMigrated),
         legacyBackup: parsed.legacyBackup,
+        updatedAt: parsed.updatedAt ?? Date.now(),
       },
     };
   } catch {
@@ -237,10 +328,26 @@ function openIdb(): Promise<IDBDatabase | null> {
   });
 }
 
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+      const already = await navigator.storage.persisted?.();
+      if (already) return true;
+      return await navigator.storage.persist();
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
 export async function loadDatabase(): Promise<LeaDatabase> {
+  let fromIdb: LeaDatabase | null = null;
+  let fromLocal: LeaDatabase | null = null;
+
   const idb = await openIdb();
   if (idb) {
-    const fromIdb = await new Promise<LeaDatabase | null>((resolve) => {
+    fromIdb = await new Promise<LeaDatabase | null>((resolve) => {
       try {
         const tx = idb.transaction(IDB_STORE, 'readonly');
         const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
@@ -250,37 +357,51 @@ export async function loadDatabase(): Promise<LeaDatabase> {
         resolve(null);
       }
     });
-    if (fromIdb && Array.isArray(fromIdb.profiles) && fromIdb.profiles.length > 0) {
-      return {
-        ...fromIdb,
-        version: DB_VERSION,
-        profiles: fromIdb.profiles.map(normalizeProfile),
-      };
-    }
   }
 
   if (typeof localStorage !== 'undefined') {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = parseBackupJson(raw);
-      if (parsed.ok) return parsed.data;
+      if (parsed.ok) fromLocal = parsed.data;
     }
-    const legacyRaw = localStorage.getItem(LEGACY_KEY);
-    const fresh = createInitialDatabase(legacyRaw);
-    await saveDatabase(fresh);
-    return fresh;
   }
 
-  return createInitialDatabase(null);
+  const chosen = pickNewestDatabase(fromIdb, fromLocal);
+  if (chosen) {
+    const hydrated: LeaDatabase = {
+      ...chosen,
+      version: DB_VERSION,
+      profiles: chosen.profiles.map(normalizeProfile),
+      updatedAt: computeDatabaseTimestamp(chosen) || Date.now(),
+    };
+    return hydrated;
+  }
+
+  const legacyRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(LEGACY_KEY) : null;
+  const fresh = createInitialDatabase(legacyRaw);
+  await saveDatabase(fresh);
+  return fresh;
 }
 
-export async function saveDatabase(db: LeaDatabase): Promise<{ ok: boolean; error?: string }> {
+/**
+ * Serialized write queue so rapid successive updates NEVER race or overwrite newer state with older snapshots.
+ */
+let writeQueue: Promise<{ ok: boolean; error?: string }> = Promise.resolve({ ok: true });
+
+async function performSave(db: LeaDatabase): Promise<{ ok: boolean; error?: string }> {
+  const stamped: LeaDatabase = {
+    ...db,
+    version: DB_VERSION,
+    updatedAt: Math.max(Date.now(), computeDatabaseTimestamp(db)),
+  };
+
   let savedLocal = false;
   let savedIdb = false;
 
   if (typeof localStorage !== 'undefined') {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
       savedLocal = true;
     } catch {
       savedLocal = false;
@@ -292,9 +413,10 @@ export async function saveDatabase(db: LeaDatabase): Promise<{ ok: boolean; erro
     savedIdb = await new Promise<boolean>((resolve) => {
       try {
         const tx = idb.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(db, STORAGE_KEY);
+        tx.objectStore(IDB_STORE).put(stamped, STORAGE_KEY);
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
       } catch {
         resolve(false);
       }
@@ -308,4 +430,12 @@ export async function saveDatabase(db: LeaDatabase): Promise<{ ok: boolean; erro
     };
   }
   return { ok: true };
+}
+
+export function saveDatabase(db: LeaDatabase): Promise<{ ok: boolean; error?: string }> {
+  writeQueue = writeQueue.then(
+    () => performSave(db),
+    () => performSave(db),
+  );
+  return writeQueue;
 }

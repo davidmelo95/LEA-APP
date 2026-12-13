@@ -1,0 +1,208 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant } from '../types/lea';
+import { audioEngine } from '../audio/audioEngine';
+
+export type ViewState =
+  | { kind: 'onboarding' }
+  | { kind: 'home' }
+  | { kind: 'map'; focusArea?: AreaId }
+  | { kind: 'areaMenu'; area: AreaId }
+  | { kind: 'monoHub' }
+  | {
+      kind: 'play';
+      area: AreaId;
+      mechanic: string;
+      levelId?: string;
+      difficultyOverride?: ConcreteDifficulty;
+      monoFamily?: string;
+      memoryVariant?: MemoryVariant;
+      memoryPairs?: number;
+      puzzlePieces?: 2 | 4 | 6 | 9 | 12 | 16 | 25 | 36;
+      logicKind?: LogicKind;
+      writingCategory?: 'trazos' | 'figuras' | 'vocales' | 'numeros' | 'letras' | 'silabas' | 'palabras';
+      storyId?: string;
+      reviewMode?: boolean;
+      sessionKey: number;
+    }
+  | { kind: 'album' }
+  | { kind: 'parent' };
+
+function encodeViewHash(view: ViewState): string {
+  switch (view.kind) {
+    case 'onboarding':
+      return '#onboarding';
+    case 'home':
+      return '#home';
+    case 'map':
+      return view.focusArea ? `#map/${view.focusArea}` : '#map';
+    case 'areaMenu':
+      return `#area/${view.area}`;
+    case 'monoHub':
+      return '#area/mono';
+    case 'play':
+      return `#play/${view.area}/${view.mechanic}${view.levelId ? `/${view.levelId}` : ''}`;
+    case 'album':
+      return '#album';
+    case 'parent':
+      return '#parent';
+  }
+}
+
+export interface LeaRouterOptions {
+  initialView: ViewState;
+  /** Returns true if leaving the current view requires a gentle child confirmation (active game with progress). */
+  shouldConfirmExit: () => boolean;
+  /** Called when the user attempts to leave a protected view (e.g. Android Back button during a game). */
+  onRequestExitConfirm: (targetView: ViewState) => void;
+}
+
+/**
+ * History-API-backed router for LEA 2.0 so Android physical/gesture Back button and browser Back
+ * NEVER abruptly exit the app, always stop stale audio cleanly, and protect active game sessions.
+ */
+export function useLeaRouter({
+  initialView,
+  shouldConfirmExit,
+  onRequestExitConfirm,
+}: LeaRouterOptions) {
+  const [view, setView] = useState<ViewState>(initialView);
+  const stackRef = useRef<ViewState[]>([initialView]);
+  const viewRef = useRef<ViewState>(initialView);
+  viewRef.current = view;
+
+  const shouldConfirmRef = useRef(shouldConfirmExit);
+  shouldConfirmRef.current = shouldConfirmExit;
+
+  const onConfirmRef = useRef(onRequestExitConfirm);
+  onConfirmRef.current = onRequestExitConfirm;
+
+  const syncHistoryGuard = useCallback((nextView: ViewState, mode: 'push' | 'replace' = 'push') => {
+    if (typeof window === 'undefined' || !window.history) return;
+    const hash = encodeViewHash(nextView);
+    const state = { leaView: nextView, depth: stackRef.current.length };
+    try {
+      if (mode === 'replace') {
+        window.history.replaceState(state, '', hash);
+      } else {
+        window.history.pushState(state, '', hash);
+      }
+    } catch {
+      // ignore sandboxed iframe history errors
+    }
+  }, []);
+
+  // Seed initial history entry on mount so Back never exits immediately
+  useEffect(() => {
+    syncHistoryGuard(initialView, 'replace');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const navigate = useCallback(
+    (nextView: ViewState, options?: { replace?: boolean }) => {
+      audioEngine.stopAll();
+      if (options?.replace) {
+        stackRef.current = [...stackRef.current.slice(0, -1), nextView];
+        syncHistoryGuard(nextView, 'replace');
+      } else {
+        stackRef.current = [...stackRef.current.slice(-24), nextView];
+        syncHistoryGuard(nextView, 'push');
+      }
+      setView(nextView);
+    },
+    [syncHistoryGuard],
+  );
+
+  const computeBackTarget = useCallback((current: ViewState): ViewState => {
+    // Check explicit stack first (skipping identical kind+area if needed)
+    if (stackRef.current.length > 1) {
+      const prev = stackRef.current[stackRef.current.length - 2];
+      if (prev && prev.kind !== 'onboarding') {
+        return prev;
+      }
+    }
+    if (current.kind === 'play') {
+      if (current.levelId) return { kind: 'map', focusArea: current.area };
+      if (current.area === 'mono') return { kind: 'monoHub' };
+      return { kind: 'areaMenu', area: current.area };
+    }
+    return { kind: 'home' };
+  }, []);
+
+  const goBack = useCallback(
+    (force = false) => {
+      const current = viewRef.current;
+      if (current.kind === 'home' || current.kind === 'onboarding') return;
+      const target = computeBackTarget(current);
+      if (!force && current.kind === 'play' && shouldConfirmRef.current()) {
+        onConfirmRef.current(target);
+        return;
+      }
+      audioEngine.stopAll();
+      if (stackRef.current.length > 1) {
+        stackRef.current = stackRef.current.slice(0, -1);
+      } else {
+        stackRef.current = [target];
+      }
+      syncHistoryGuard(target, 'replace');
+      setView(target);
+    },
+    [computeBackTarget, syncHistoryGuard],
+  );
+
+  const goHome = useCallback(
+    (force = false) => {
+      const current = viewRef.current;
+      if (current.kind === 'home') return;
+      const target: ViewState = { kind: 'home' };
+      if (!force && current.kind === 'play' && shouldConfirmRef.current()) {
+        onConfirmRef.current(target);
+        return;
+      }
+      audioEngine.stopAll();
+      stackRef.current = [target];
+      syncHistoryGuard(target, 'push');
+      setView(target);
+    },
+    [syncHistoryGuard],
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      const current = viewRef.current;
+      if (current.kind === 'home' || current.kind === 'onboarding') {
+        // Keep user inside the PWA at Home instead of closing the app accidentally
+        syncHistoryGuard(current, 'push');
+        return;
+      }
+      const target = computeBackTarget(current);
+      if (current.kind === 'play' && shouldConfirmRef.current()) {
+        // Re-push current state so browser stays on game while modal asks confirmation
+        syncHistoryGuard(current, 'push');
+        onConfirmRef.current(target);
+        return;
+      }
+      audioEngine.stopAll();
+      if (stackRef.current.length > 1) {
+        stackRef.current = stackRef.current.slice(0, -1);
+      } else {
+        stackRef.current = [target];
+      }
+      setView(target);
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [computeBackTarget, syncHistoryGuard]);
+
+  const canGoBack = view.kind !== 'home' && view.kind !== 'onboarding';
+
+  return {
+    view,
+    setViewDirectly: setView,
+    navigate,
+    goBack,
+    goHome,
+    canGoBack,
+  };
+}

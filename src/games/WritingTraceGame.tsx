@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Eraser, Sparkles } from 'lucide-react';
-import { TRACE_GUIDES, TraceGuide } from '../data/strokes';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Eraser, Eye, SkipForward } from 'lucide-react';
+import { TRACE_GUIDES, TraceCategory, TraceGuide } from '../data/strokes';
 import { LevelParams } from '../data/levels';
 import { WORLDS } from '../data/worlds';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -11,7 +11,7 @@ import { CompanionMood, ConcreteDifficulty, ItemMastery, WorldId } from '../type
 import { RoundOutcome } from './NumbersAndMathGames';
 
 interface Props {
-  category?: 'trazos' | 'vocales' | 'numeros' | 'letras';
+  category?: TraceCategory;
   worldId?: WorldId;
   roundNumber: number;
   difficulty: ConcreteDifficulty;
@@ -32,9 +32,14 @@ interface Props {
 
 const INK_COLORS = ['#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c'];
 
+interface DrawnSegment {
+  color: string;
+  points: { nx: number; ny: number }[];
+}
+
 export const WritingTraceGame: React.FC<Props> = ({
   category,
-  worldId = 'sirenas',
+  worldId = 'hadas',
   roundNumber,
   difficulty,
   hintSignal = 0,
@@ -45,12 +50,13 @@ export const WritingTraceGame: React.FC<Props> = ({
   onRoundComplete,
   onAttemptLog,
 }) => {
-  const world = WORLDS[worldId];
+  const world = WORLDS[worldId] ?? WORLDS.hadas;
   const fit = useViewportFit();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef(Date.now());
   const isDrawingRef = useRef(false);
   const hitCheckpointsRef = useRef<Set<string>>(new Set());
+  const drawnSegmentsRef = useRef<DrawnSegment[]>([]);
   const roundTraceRef = useRef<Map<number, TraceGuide>>(new Map());
   const lastSparkleAtRef = useRef(0);
 
@@ -59,6 +65,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const [completed, setCompleted] = useState(false);
   const [assisted, setAssisted] = useState(false);
   const [guideGlow, setGuideGlow] = useState(false);
+  const [demoDot, setDemoDot] = useState<{ x: number; y: number } | null>(null);
 
   if (roundNumber === 1 && roundTraceRef.current.size > 1) {
     roundTraceRef.current.clear();
@@ -67,7 +74,9 @@ export const WritingTraceGame: React.FC<Props> = ({
   let trace = roundTraceRef.current.get(roundNumber);
   if (!trace) {
     const activeCat = levelParams?.writingCategory ?? category;
-    let pool = TRACE_GUIDES.filter((t) => (!activeCat || t.category === activeCat) && t.difficulty <= Math.max(difficulty, 2));
+    let pool = TRACE_GUIDES.filter(
+      (t) => (!activeCat || t.category === activeCat) && t.difficulty <= Math.max(difficulty, 2),
+    );
     if (levelParams?.targetItemIds && levelParams.targetItemIds.length > 0) {
       const allowed = new Set(levelParams.targetItemIds);
       const exact = TRACE_GUIDES.filter((t) => allowed.has(t.id));
@@ -90,14 +99,18 @@ export const WritingTraceGame: React.FC<Props> = ({
     s.map((pt, pi) => ({ key: `${si}-${pi}`, x: pt.x / 100, y: pt.y / 100 })),
   );
 
-  const redrawGuide = () => {
+  // Progressive guide styling by difficulty (wide glowing -> medium dashed -> thin dotted -> faint copy)
+  const guideWidth = guideGlow ? 20 : difficulty <= 1 ? 18 : difficulty === 2 ? 15 : difficulty === 3 ? 11 : 7;
+  const guideOpacity = guideGlow ? 0.95 : difficulty <= 2 ? 0.85 : difficulty === 3 ? 0.65 : 0.42;
+
+  const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Notebook lines
+    // Friendly notebook lines
     ctx.save();
     ctx.strokeStyle = '#dbeafe';
     ctx.lineWidth = 2;
@@ -110,14 +123,15 @@ export const WritingTraceGame: React.FC<Props> = ({
     });
     ctx.restore();
 
-    // Dashed tracing guide paths with directional arrows
+    // Guide paths with progressive scaffolding
     trace!.strokes.forEach((stroke, sIdx) => {
       ctx.save();
+      ctx.globalAlpha = guideOpacity;
       ctx.strokeStyle = guideGlow ? '#f59e0b' : '#93c5fd';
-      ctx.lineWidth = guideGlow ? 20 : 16;
+      ctx.lineWidth = guideWidth;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.setLineDash([12, 12]);
+      ctx.setLineDash(difficulty >= 3 ? [6, 12] : [12, 12]);
       ctx.beginPath();
       stroke.forEach((pt, i) => {
         const px = (pt.x / 100) * canvas.width;
@@ -128,7 +142,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.stroke();
       ctx.restore();
 
-      // Orientation arrow between first two points
+      // Orientation arrow
       if (stroke.length >= 2) {
         const x0 = stroke[0].x / 100;
         const y0 = stroke[0].y / 100;
@@ -165,15 +179,40 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.fillText(String(sIdx + 1), sx * canvas.width, sy * canvas.height + 1);
       ctx.restore();
     });
-  };
+
+    // Re-render saved user ink strokes so resizing/redraws NEVER erase the child's work (§23)
+    for (const seg of drawnSegmentsRef.current) {
+      if (seg.points.length === 0) continue;
+      ctx.save();
+      ctx.strokeStyle = seg.color;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      seg.points.forEach((pt, idx) => {
+        const px = pt.nx * canvas.width;
+        const py = pt.ny * canvas.height;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      if (seg.points.length === 1) {
+        const pt = seg.points[0];
+        ctx.lineTo(pt.nx * canvas.width + 0.5, pt.ny * canvas.height + 0.5);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty]);
 
   useEffect(() => {
     startTimeRef.current = Date.now();
     hitCheckpointsRef.current = new Set();
+    drawnSegmentsRef.current = [];
     setProgressPct(0);
     setCompleted(false);
     setAssisted(false);
     setGuideGlow(false);
+    setDemoDot(null);
     onCompanionMood('idle');
     onPromptChange(`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
     const items = [
@@ -181,33 +220,48 @@ export const WritingTraceGame: React.FC<Props> = ({
       { clipFile: trace!.clipFile, text: trace!.spokenText },
     ];
     audioEngine.setLastPrompt(items);
-    audioEngine.playSequence(items);
-    redrawGuide();
+    void audioEngine.playSequence(items);
+    redrawCanvas();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trace.id, roundNumber]);
 
   useEffect(() => {
-    redrawGuide();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guideGlow]);
+    redrawCanvas();
+  }, [redrawCanvas, fit.width, fit.height]);
 
   useEffect(() => {
     if (hintSignal > 0) {
       setAssisted(true);
       setGuideGlow(true);
       onCompanionMood('encourage');
-      audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
+      void audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
       window.setTimeout(() => setGuideGlow(false), 2600);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
+  // Animated demonstration dot following the exact stroke path
+  const playStrokeDemo = () => {
+    audioEngine.playSfx('sparkle');
+    const pts = trace!.strokes.flat();
+    if (pts.length === 0) return;
+    let idx = 0;
+    setDemoDot({ x: pts[0].x, y: pts[0].y });
+    const interval = window.setInterval(() => {
+      idx++;
+      if (idx >= pts.length) {
+        window.clearInterval(interval);
+        setDemoDot(null);
+        return;
+      }
+      setDemoDot({ x: pts[idx].x, y: pts[idx].y });
+    }, 240);
+  };
+
   const getPointerPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
       nx: (e.clientX - rect.left) / rect.width,
       ny: (e.clientY - rect.top) / rect.height,
       clientX: e.clientX,
@@ -216,7 +270,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   };
 
   const checkProgress = (nx: number, ny: number, clientX: number, clientY: number) => {
-    const threshold = 0.13;
+    const threshold = difficulty <= 2 ? 0.14 : 0.12;
     let newlyHit = false;
     allPoints.forEach((pt) => {
       const dist = Math.hypot(pt.x - nx, pt.y - ny);
@@ -234,14 +288,14 @@ export const WritingTraceGame: React.FC<Props> = ({
     const pct = Math.min(100, Math.round((hitCheckpointsRef.current.size / Math.max(1, allPoints.length)) * 100));
     setProgressPct(pct);
 
-    if (pct >= 72 && !completed) {
+    if (pct >= 70 && !completed) {
       setCompleted(true);
       onCompanionMood('celebrate');
-      audioEngine.playSfx('ding');
-      emitEffect({ x: clientX, y: clientY, style: 'celebrate', worldParticle: world.particleType });
+      audioEngine.playSfx('traceDone');
+      emitEffect({ x: clientX, y: clientY, style: 'celebrate', worldParticle: world.particleType, label: `★ ${trace!.label}` });
       onAttemptLog(true, trace!.id, !assisted, undefined, assisted);
       const praise = pickMotivationalPhrase('acierto', true);
-      audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
+      void audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
         window.setTimeout(() => {
           onRoundComplete({
             itemId: trace!.id,
@@ -260,35 +314,20 @@ export const WritingTraceGame: React.FC<Props> = ({
     if (!canvas) return;
     canvas.setPointerCapture(e.pointerId);
     isDrawingRef.current = true;
-    const { x, y, nx, ny, clientX, clientY } = getPointerPos(e);
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.strokeStyle = inkColor;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 0.5, y + 0.5);
-      ctx.stroke();
-    }
+    const { nx, ny, clientX, clientY } = getPointerPos(e);
+    drawnSegmentsRef.current.push({ color: inkColor, points: [{ nx, ny }] });
+    redrawCanvas();
     checkProgress(nx, ny, clientX, clientY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current || completed) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const { x, y, nx, ny, clientX, clientY } = getPointerPos(e);
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.strokeStyle = inkColor;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineTo(x, y);
-      ctx.stroke();
+    const { nx, ny, clientX, clientY } = getPointerPos(e);
+    const current = drawnSegmentsRef.current[drawnSegmentsRef.current.length - 1];
+    if (current) {
+      current.points.push({ nx, ny });
     }
+    redrawCanvas();
     checkProgress(nx, ny, clientX, clientY);
   };
 
@@ -298,66 +337,79 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   const handleClear = () => {
     hitCheckpointsRef.current = new Set();
+    drawnSegmentsRef.current = [];
     setProgressPct(0);
     setCompleted(false);
     audioEngine.playSfx('pop');
-    redrawGuide();
+    redrawCanvas();
   };
 
-  const handleFinishManually = () => {
+  /**
+   * Honest manual advance (§23): celebrates effort warmly for the child,
+   * but NEVER fakes autonomous mastery (always logs `firstTry: false, assisted: true`).
+   */
+  const handleManualPracticeNext = () => {
     if (completed) return;
     setCompleted(true);
-    setProgressPct(100);
-    onCompanionMood('celebrate');
-    audioEngine.playSfx('ding');
-    onAttemptLog(true, trace!.id, !assisted && progressPct >= 40, undefined, true);
-    const praise = pickMotivationalPhrase('acierto', true);
-    audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
-      window.setTimeout(() => {
-        onRoundComplete({
-          itemId: trace!.id,
-          firstTry: !assisted && progressPct >= 40,
-          assisted: true,
-          responseMs: Date.now() - startTimeRef.current,
-        });
-      }, 360);
-    });
+    onCompanionMood('encourage');
+    audioEngine.playSfx('sparkle');
+    const reachedPartial = progressPct >= 50;
+    onAttemptLog(reachedPartial, trace!.id, false, undefined, true);
+    void audioEngine
+      .playSequence([{ text: '¡Buen intento! Vamos al siguiente trazo para seguir practicando.' }])
+      .then(() => {
+        window.setTimeout(() => {
+          onRoundComplete({
+            itemId: trace!.id,
+            firstTry: false,
+            assisted: true,
+            responseMs: Date.now() - startTimeRef.current,
+          });
+        }, 320);
+      });
   };
 
   return (
     <div
-      className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl p-2.5 sm:p-4 ${
+      className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden p-1.5 sm:p-3 ${
         fit.useTwoColumn
           ? 'flex-row items-stretch justify-between gap-3'
           : 'flex-col items-center justify-between gap-2'
       }`}
       data-game-stage="escritura"
     >
-      {/* Dynamic Canvas Area */}
+      {/* Crisp Paper Slate floating directly inside the Living World */}
       <div className="relative flex min-h-0 flex-1 items-center justify-center">
-        <canvas
-          ref={canvasRef}
-          width={360}
-          height={300}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="max-h-full max-w-full aspect-[6/5] touch-none rounded-2xl border-4 border-sky-200 bg-white shadow-inner"
-          aria-label={`Área de dibujo para trazar ${trace.label}`}
-        />
+        <div className="relative max-h-full max-w-full aspect-[6/5]">
+          <canvas
+            ref={canvasRef}
+            width={360}
+            height={300}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="h-full w-full touch-none rounded-3xl border-4 border-white bg-[#fffdf7] shadow-[0_14px_30px_rgba(15,23,42,0.18)]"
+            aria-label={`Área de dibujo para trazar ${trace.label}`}
+          />
+          {demoDot && (
+            <span
+              className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400 ring-4 ring-white shadow-lg transition-all duration-200"
+              style={{ left: `${demoDot.x}%`, top: `${demoDot.y}%` }}
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </div>
 
-      {/* Controls & Progress */}
+      {/* Floating Controls Dock */}
       <div
-        className={`flex shrink-0 flex-col justify-between gap-2 ${
-          fit.useTwoColumn
-            ? 'w-[40%] max-w-[230px] border-l-2 border-white/70 pl-3'
-            : 'w-full'
+        className={`lea-dock-tray flex shrink-0 flex-col justify-between gap-2 rounded-3xl p-2.5 sm:p-3.5 ${
+          fit.useTwoColumn ? 'w-[38%] max-w-[240px]' : 'w-full max-w-xl'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-xl bg-sky-100 px-3 py-1 text-base font-extrabold text-sky-900">
+          <span className="rounded-xl bg-sky-100 px-3 py-1 text-base font-black text-sky-900">
             {trace.label}
           </span>
           <div className="flex items-center gap-1.5">
@@ -386,14 +438,22 @@ export const WritingTraceGame: React.FC<Props> = ({
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <span className="text-xs font-extrabold text-slate-600">{progressPct}%</span>
+          <span className="text-xs font-black text-slate-700">{progressPct}%</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
+            onClick={playStrokeDemo}
+            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-sky-100 px-3 text-xs sm:text-sm font-black text-sky-900"
+          >
+            <Eye className="h-4 w-4" />
+            Ver guía
+          </button>
+          <button
+            type="button"
             onClick={handleClear}
-            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-slate-100 px-3.5 text-sm font-bold text-slate-700"
+            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-slate-100 px-3 text-xs sm:text-sm font-black text-slate-700"
           >
             <Eraser className="h-4 w-4" />
             Borrar
@@ -401,11 +461,11 @@ export const WritingTraceGame: React.FC<Props> = ({
           <button
             type="button"
             data-answer-option="trace_done"
-            onClick={handleFinishManually}
-            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-emerald-500 px-4 text-sm font-bold text-white"
+            onClick={handleManualPracticeNext}
+            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 text-xs sm:text-sm font-black text-amber-950"
           >
-            <Sparkles className="h-4 w-4" />
-            ¡Listo!
+            <SkipForward className="h-4 w-4" />
+            Otro trazo
           </button>
         </div>
       </div>

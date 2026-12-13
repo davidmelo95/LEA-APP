@@ -610,3 +610,17 @@ Estos campos son una guía técnica ampliable, no una obligación de adoptar un 
 Como criterio operativo inicial, no como reducción del alcance: conserva juegos actuales, protege el progreso, permite dificultad automática y manual, incorpora al menos una ruta educativa real con niveles crecientes, audio central en español con los clips existentes que se verifiquen, navegación infantil, PWA base y pruebas. Integra de forma incremental el memorama, rompecabezas, escritura, restas y los mundos representativos en las siguientes entregas funcionales. Registra explícitamente los pendientes del catálogo completo y de las cuatro voces.
 
 No se requiere comprar servicios, generar todo el arte ni todas las voces para comenzar a desarrollar; sí se requiere ser transparente sobre qué funciona y qué falta. El propietario desea minimizar el tiempo de desarrollo sin sacrificar calidad educativa y experiencia infantil.
+
+---
+
+## Anexo C. Decisión Definitiva del Propietario sobre Paquetes de Voz (Revisión Integral LEA 2.0)
+
+Tras la integración de los paquetes de audio naturales generados e incorporados por Muse (commit de referencia `20b6a34c07d454c159398c613faab292b2df36b`), el propietario estableció como regla definitiva de producto para la entrega final de LEA 2.0:
+
+1. **Únicamente 2 voces oficiales en toda la aplicación**:
+   - **Voz femenina** (`femenina-natural`, `public/audio/femenina-natural/`, **630 archivos MP3**).
+   - **Voz masculina** (`masculina`, `public/audio/masculina/`, **630 archivos MP3**).
+   - Total conservado intacto: **1,260 archivos MP3 (~68.4 MB)**.
+2. **Retiro definitivo de las voces infantiles simuladas**: se eliminan `infantil-femenina` e `infantil-masculina` de la interfaz, del onboarding y del Panel de Padres. Cualquier perfil o respaldo anterior que tuviera guardada una voz infantil se migra automáticamente y sin pérdida de datos (`infantil-femenina` → `femenina-natural`, `infantil-masculina` → `masculina`).
+3. **Conservación estricta**: los 1,260 archivos MP3 oficiales deben preservarse intactos y nunca regenerarse ni sustituirse por voces robóticas.
+

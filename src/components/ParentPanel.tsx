@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   BarChart3,
   CheckCircle2,
@@ -16,6 +17,8 @@ import {
   Upload,
   User,
   Volume2,
+  Wand2,
+  X,
 } from 'lucide-react';
 import { ADVENTURE_LEVELS, ALL_AREAS, getNextRecommendedLevel } from '../data/levels';
 import { WORLD_LIST } from '../data/worlds';
@@ -40,10 +43,6 @@ interface GateProps {
   onCancel: () => void;
 }
 
-/**
- * Adult Gate (§22): Prevents accidental child entry into settings.
- * Supports either pressing & holding for 1.2s OR answering a quick adult math question.
- */
 export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
   const [holdPct, setHoldPct] = useState(0);
   const holdIntervalRef = useRef<number | null>(null);
@@ -177,11 +176,13 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
 interface ParentPanelProps {
   db: LeaDatabase;
   activeProfile: Profile;
+  saveError?: string | null;
   onUpdateProfile: (updater: (p: Profile) => Profile) => void;
   onSwitchProfile: (profileId: string) => void;
   onAddProfile: (profile: Profile) => void;
   onDeleteProfile: (profileId: string) => void;
   onImportDatabase: (db: LeaDatabase) => void;
+  onReopenOnboarding?: () => void;
   onClose: () => void;
 }
 
@@ -199,20 +200,26 @@ const DIFF_LABELS: Record<DifficultyMode, string> = {
 export const ParentPanel: React.FC<ParentPanelProps> = ({
   db,
   activeProfile,
+  saveError,
   onUpdateProfile,
   onSwitchProfile,
   onAddProfile,
   onDeleteProfile,
   onImportDatabase,
+  onReopenOnboarding,
   onClose,
 }) => {
   const [tab, setTab] = useState<ParentTab>('progreso');
-  const [cachedCount, setCachedCount] = useState(0);
-  const [downloadingVoice, setDownloadingVoice] = useState(false);
+  const [voiceCounts, setVoiceCounts] = useState<Record<VoiceId, number>>({
+    'femenina-natural': 0,
+    masculina: 0,
+  });
+  const [downloadingVoiceId, setDownloadingVoiceId] = useState<VoiceId | null>(null);
   const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: 630 });
+  const [downloadStatusMsg, setDownloadStatusMsg] = useState<string | null>(null);
+  const abortCtrlRef = useRef<AbortController | null>(null);
   const [importStatus, setImportStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // New profile form
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState(6);
   const [newWorldPref, setNewWorldPref] = useState<WorldPreferenceGroup>('todas');
@@ -221,8 +228,14 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [audioNotice, setAudioNotice] = useState<string | null>(() => audioEngine.getNotice().message);
 
   useEffect(() => {
-    audioEngine.getOfflineVoicePackCount().then(setCachedCount).catch(() => {});
+    audioEngine.getAllOfflineVoiceCounts().then(setVoiceCounts).catch(() => {});
     return audioEngine.subscribeNotice((notice) => setAudioNotice(notice.message));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      abortCtrlRef.current?.abort();
+    };
   }, []);
 
   const suggestions = useMemo(() => getPracticeSuggestions(activeProfile), [activeProfile]);
@@ -230,16 +243,40 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const nextRecommended = useMemo(() => getNextRecommendedLevel(activeProfile), [activeProfile]);
   const completedLevelsCount = activeProfile.completedLevels?.length ?? 0;
 
-  const handleDownloadOfflineVoice = async () => {
-    setDownloadingVoice(true);
+  const handleDownloadOfflineVoice = async (voiceId: VoiceId) => {
+    abortCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+    setDownloadingVoiceId(voiceId);
+    setDownloadStatusMsg(null);
     setDownloadProgress({ loaded: 0, total: 630 });
-    const offlineVoiceId =
-      activeProfile.audio.voiceId === 'masculina' ? 'masculina' : 'femenina-natural';
-    const res = await audioEngine.downloadVoicePackOffline(offlineVoiceId, (loaded, total) => {
-      setDownloadProgress({ loaded, total });
-    });
-    setCachedCount(res.cached);
-    setDownloadingVoice(false);
+
+    const res = await audioEngine.downloadVoicePackOffline(
+      voiceId,
+      (loaded, total) => setDownloadProgress({ loaded, total }),
+      ctrl.signal,
+    );
+    const updatedCounts = await audioEngine.getAllOfflineVoiceCounts();
+    setVoiceCounts(updatedCounts);
+    setDownloadingVoiceId(null);
+
+    if (res.quotaExceeded) {
+      setDownloadStatusMsg(
+        'Memoria del dispositivo casi llena: se guardaron los clips que cupieron. Libera espacio e inténtalo de nuevo.',
+      );
+    } else if (res.aborted) {
+      setDownloadStatusMsg(
+        `Descarga pausada (${res.cached}/${res.total} clips guardados). Puedes continuar cuando gustes.`,
+      );
+    } else {
+      setDownloadStatusMsg(
+        `¡Voz guardada sin internet! ${res.cached}/${res.total} archivos MP3 listos en caché.`,
+      );
+    }
+  };
+
+  const handleCancelDownload = () => {
+    abortCtrlRef.current?.abort();
   };
 
   const handleExportJson = () => {
@@ -280,6 +317,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
       worldPreference: newWorldPref,
       companionId: newCompanion,
       genderPref: newWorldPref === 'nina' ? 'nina' : newWorldPref === 'nino' ? 'nino' : 'neutro',
+      onboardingCompleted: true,
     });
     onAddProfile(created);
     setNewName('');
@@ -306,7 +344,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
     <div className="min-h-dvh bg-slate-100 text-slate-800">
       <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
         {/* Header */}
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -321,12 +359,22 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Panel de Padres · LEA 2.0
               </h1>
               <p className="text-xs font-semibold text-slate-500">
-                Perfil activo: {activeProfile.name} ({activeProfile.age} años)
+                Perfil activo: {activeProfile.name} ({activeProfile.age} años) · {activeProfile.totalStarsEarned ?? 0}★ acumuladas
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {onReopenOnboarding && (
+              <button
+                type="button"
+                onClick={onReopenOnboarding}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+              >
+                <Wand2 className="h-4 w-4" />
+                Asistente inicial
+              </button>
+            )}
             {db.legacyMigrated && (
               <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
                 <ShieldCheck className="h-4 w-4" />
@@ -336,13 +384,23 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
           </div>
         </header>
 
+        {saveError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800"
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>Aviso de guardado local: {saveError}</span>
+          </div>
+        )}
+
         {/* Navigation Tabs */}
         <nav className="mb-5 flex flex-wrap gap-2" aria-label="Secciones del panel de padres">
           {(
             [
               { id: 'progreso', label: 'Progreso', icon: BarChart3 },
               { id: 'perfiles', label: 'Perfiles y Nivel', icon: Sliders },
-              { id: 'voz', label: 'Voz y Audio', icon: Volume2 },
+              { id: 'voz', label: 'Voz y Audio (2 voces)', icon: Volume2 },
               { id: 'mundos', label: 'Mundos Dinámicos', icon: Globe2 },
               { id: 'respaldo', label: 'Accesibilidad y App', icon: HardDriveDownload },
             ] as const
@@ -353,6 +411,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               <button
                 key={item.id}
                 type="button"
+                data-parent-tab={item.id}
                 onClick={() => setTab(item.id)}
                 className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition ${
                   active
@@ -370,44 +429,53 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
         {/* TAB 1: PROGRESO */}
         {tab === 'progreso' && (
           <div className="space-y-5">
-            {/* Adventure Map Summary */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <div className="rounded-3xl bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Mapa de Aventuras
                 </div>
                 <div className="mt-1 text-2xl font-bold text-indigo-700 tabular-nums">
-                  {completedLevelsCount} / {ADVENTURE_LEVELS.length} niveles
+                  {completedLevelsCount} / {ADVENTURE_LEVELS.length}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Siguiente sugerido: {nextRecommended.title}
+                  Siguiente: {nextRecommended.title}
                 </div>
               </div>
               <div className="rounded-3xl bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                  Ítems individuales seguidos
+                  Estrellas totales
+                </div>
+                <div className="mt-1 text-2xl font-bold text-amber-600 tabular-nums">
+                  {activeProfile.totalStarsEarned ?? 0}★
+                </div>
+                <div className="mt-1 text-xs font-semibold text-slate-600">
+                  Acumuladas históricamente
+                </div>
+              </div>
+              <div className="rounded-3xl bg-white p-4 shadow-sm">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Ítems individuales
                 </div>
                 <div className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">
                   {Object.keys(activeProfile.itemMastery ?? {}).length}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Letras, sílabas, palabras, números y trazos
+                  Letras, sílabas, palabras y números
                 </div>
               </div>
               <div className="rounded-3xl bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                  En cola de repaso adaptativo
+                  Cola de repaso
                 </div>
-                <div className="mt-1 text-2xl font-bold text-amber-600 tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-violet-700 tabular-nums">
                   {weakItems.length}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Los generadores priorizan estos ítems automáticamente
+                  Priorizados por el motor adaptativo
                 </div>
               </div>
             </section>
 
-            {/* Individual Item Mastery & Active Confusions */}
             {weakItems.length > 0 && (
               <section className="rounded-3xl bg-white p-5 shadow-sm">
                 <h2 className="mb-1 text-lg font-bold text-slate-900">
@@ -442,7 +510,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               </section>
             )}
 
-            {/* Recommendations */}
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
                 <Sparkles className="h-5 w-5 text-amber-500" />
@@ -466,14 +533,12 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               </div>
             </section>
 
-            {/* Skill Mastery Table */}
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-1 text-lg font-bold text-slate-900">
                 Dominio por área educativa
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                Distingue aciertos autónomos (sin pista) de aciertos asistidos. Si un área tiene
-                menos de 6 intentos, se marca como “Datos insuficientes”.
+                Distingue aciertos autónomos (sin pista) de aciertos asistidos. Si un área tiene menos de 6 intentos, se marca como “Datos insuficientes”.
               </p>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -483,13 +548,12 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   const autonomousPct =
                     attempts > 0 ? Math.round(((sk?.firstTryCorrect ?? 0) / attempts) * 100) : 0;
                   const assistedCount = sk?.assistedCorrect ?? 0;
-                  const confusions = sk ? Object.entries(sk.confusions).sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
+                  const confusions = sk
+                    ? Object.entries(sk.confusions).sort((a, b) => b[1] - a[1]).slice(0, 3)
+                    : [];
 
                   return (
-                    <div
-                      key={area.id}
-                      className="rounded-2xl border border-slate-200 p-4"
-                    >
+                    <div key={area.id} className="rounded-2xl border border-slate-200 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <div className="text-base font-bold text-slate-900">{area.title}</div>
@@ -513,7 +577,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                       <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
                           className="h-full rounded-full bg-indigo-500 transition-all"
-                          style={{ width: `${attempts < 6 ? Math.min(25, attempts * 4) : sk?.mastery ?? 0}%` }}
+                          style={{
+                            width: `${attempts < 6 ? Math.min(25, attempts * 4) : sk?.mastery ?? 0}%`,
+                          }}
                         />
                       </div>
 
@@ -523,12 +589,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                         <span>Histórico: <strong>{sk?.historicalMastery ?? 0}%</strong></span>
                         <span>Autónomo 1er intento: <strong>{autonomousPct}%</strong></span>
                         <span>Con pista: <strong>{assistedCount}</strong></span>
-                        <span>Estrellas: <strong>{activeProfile.areaStars[area.id] ?? 0}</strong></span>
                       </div>
 
                       {confusions.length > 0 && (
                         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-                          <span className="font-semibold text-rose-700">Confusiones frecuentes:</span>
+                          <span className="font-semibold text-rose-700">Confusiones:</span>
                           {confusions.map(([pair, cnt]) => (
                             <span
                               key={pair}
@@ -543,32 +608,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   );
                 })}
               </div>
-            </section>
-
-            {/* Recent Sessions */}
-            <section className="rounded-3xl bg-white p-5 shadow-sm">
-              <h2 className="mb-3 text-lg font-bold text-slate-900">Sesiones recientes</h2>
-              {activeProfile.sessions.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  Aún no hay sesiones completadas en este perfil.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {activeProfile.sessions.slice(-8).reverse().map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 px-4 py-2.5 text-sm"
-                    >
-                      <span className="font-bold text-slate-800">
-                        {ALL_AREAS.find((a) => a.id === s.area)?.title ?? s.area} · {s.gameType}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-500">
-                        Mundo: {s.worldId} · Precisión autónoma: {s.autonomousAccuracy}% · {s.stars}★
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </section>
           </div>
         )}
@@ -658,7 +697,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </button>
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
                   <span className="text-xs font-bold text-slate-500">Acompañante inicial:</span>
-                  {COMPANIONS.map((c) => (
+                  {COMPANIONS.slice(0, 10).map((c) => (
                     <button
                       key={c.id}
                       type="button"
@@ -674,10 +713,10 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               </form>
             </section>
 
-            {/* Difficulty & Session Length */}
+            {/* Difficulty, Session Mode & Unlock Controls */}
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-3 text-lg font-bold text-slate-900">
-                Dificultad y duración de sesión ({activeProfile.name})
+                Dificultad, mecánicas y desbloqueo ({activeProfile.name})
               </h2>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -727,6 +766,54 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </div>
               </div>
 
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div>
+                    <div className="text-sm font-bold text-slate-800">
+                      Desbloquear todos los niveles (Práctica libre)
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      Permite abrir cualquiera de los 165 niveles del mapa sin esperar prerrequisitos.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(activeProfile.parentUnlockAllLevels)}
+                    onChange={(e) =>
+                      onUpdateProfile((p) => ({
+                        ...p,
+                        parentUnlockAllLevels: e.target.checked,
+                        updatedAt: Date.now(),
+                      }))
+                    }
+                    className="mt-1 h-5 w-5 accent-indigo-600"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div>
+                    <div className="text-sm font-bold text-slate-800">
+                      Mantener una sola mecánica fija por sesión
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      Si está desactivado, LEA alterna mecánicas compatibles entre rondas para mayor variedad.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(activeProfile.fixedMechanicMode)}
+                    onChange={(e) =>
+                      onUpdateProfile((p) => ({
+                        ...p,
+                        fixedMechanicMode: e.target.checked,
+                        updatedAt: Date.now(),
+                      }))
+                    }
+                    className="mt-1 h-5 w-5 accent-indigo-600"
+                  />
+                </label>
+              </div>
+
               <div className="mt-5">
                 <h3 className="mb-2 text-sm font-bold text-slate-700">
                   Ajuste manual por área (opcional)
@@ -760,15 +847,15 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
           </div>
         )}
 
-        {/* TAB 3: VOZ Y AUDIO */}
+        {/* TAB 3: VOZ Y AUDIO (STRICTLY 2 OFFICIAL RECORDED VOICES + PER-VOICE OFFLINE CACHE) */}
         {tab === 'voz' && (
           <div className="space-y-5">
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-1 text-lg font-bold text-slate-900">
-                Selección de voz en español latinoamericano
+                Voces oficiales en español latinoamericano (2 voces grabadas)
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                LEA prioriza clips de voz humana natural pregrabados y nunca cambia a voz en inglés.
+                LEA utiliza dos paquetes completos de voz humana natural pregrabada (630 MP3 por voz, 1,260 archivos en total). Nunca usa voces en inglés ni voces robóticas artificiales.
               </p>
 
               {audioNotice && (
@@ -780,181 +867,193 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="voice-selector-grid">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;
+                  const cached = voiceCounts[pack.id] ?? 0;
+                  const isDownloadingThis = downloadingVoiceId === pack.id;
                   return (
                     <div
                       key={pack.id}
-                      className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                      data-voice-card={pack.id}
+                      className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${
                         selected ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 bg-white'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-base font-bold text-slate-900">
-                            {pack.categoryLabel} · {pack.label.split(' (')[1]?.replace(')', '') ?? ''}
-                          </span>
-                          <span
-                            className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
-                              pack.status === 'parcial_reutilizado'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {pack.status === 'parcial_reutilizado'
-                              ? `${pack.recordedClipsCount} MP3 (por auditar)`
-                              : 'Pendiente de lote MP3'}
+                          <span className="text-base font-bold text-slate-900">{pack.label}</span>
+                          <span className="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                            {pack.recordedClipsCount} MP3
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-slate-600">{pack.statusNote}</p>
+                        <p className="mt-2 text-xs font-bold text-emerald-700">
+                          En caché offline: {cached} / {pack.recordedClipsCount}
+                        </p>
                       </div>
 
-                      <div className="mt-3 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextAudio = { ...activeProfile.audio, voiceId: pack.id as VoiceId };
-                            audioEngine.configure(nextAudio);
-                            onUpdateProfile((p) => ({ ...p, audio: nextAudio, updatedAt: Date.now() }));
-                          }}
-                          className={`flex-1 rounded-xl py-2 text-xs font-bold ${
-                            selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
-                          }`}
-                        >
-                          {selected ? 'Voz activa' : 'Seleccionar'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextAudio = { ...activeProfile.audio, voiceId: pack.id as VoiceId };
-                            audioEngine.configure(nextAudio);
-                            audioEngine.playSequence([
-                              {
-                                clipFile: pack.id === 'femenina-natural' || pack.id === 'masculina' ? 'hello.mp3' : undefined,
-                                text: `¡Hola ${activeProfile.name}! Vamos a jugar y aprender juntos.`,
-                              },
-                            ]);
-                          }}
-                          className="flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-amber-950"
-                        >
-                          <Volume2 className="h-4 w-4" />
-                          Probar
-                        </button>
+                      <div className="mt-3 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextAudio = { ...activeProfile.audio, voiceId: pack.id as VoiceId };
+                              audioEngine.configure(nextAudio);
+                              onUpdateProfile((p) => ({ ...p, audio: nextAudio, updatedAt: Date.now() }));
+                            }}
+                            className={`flex-1 rounded-xl py-2.5 text-xs font-bold ${
+                              selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {selected ? 'Voz activa' : 'Seleccionar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextAudio = { ...activeProfile.audio, voiceId: pack.id as VoiceId };
+                              audioEngine.configure(nextAudio);
+                              audioEngine.playSequence([
+                                {
+                                  clipFile: 'hello.mp3',
+                                  text: `¡Hola ${activeProfile.name}! Vamos a jugar y aprender juntos.`,
+                                },
+                              ]);
+                            }}
+                            className="flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-bold text-amber-950"
+                          >
+                            <Volume2 className="h-4 w-4" />
+                            Probar
+                          </button>
+                        </div>
+
+                        {isDownloadingThis ? (
+                          <div className="space-y-1.5 rounded-xl bg-white p-2.5 ring-1 ring-emerald-200">
+                            <div className="flex items-center justify-between text-xs font-bold text-emerald-800">
+                              <span>Descargando {downloadProgress.loaded}/{downloadProgress.total}...</span>
+                              <button
+                                type="button"
+                                onClick={handleCancelDownload}
+                                className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2 py-0.5 text-rose-700"
+                              >
+                                <X className="h-3 w-3" />
+                                Pausar
+                              </button>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+                              <div
+                                className="h-full bg-emerald-500 transition-all"
+                                style={{
+                                  width: `${Math.round((downloadProgress.loaded / Math.max(1, downloadProgress.total)) * 100)}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={downloadingVoiceId !== null}
+                            onClick={() => handleDownloadOfflineVoice(pack.id)}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            <HardDriveDownload className="h-4 w-4" />
+                            {cached >= pack.recordedClipsCount
+                              ? 'Verificar caché offline (630/630)'
+                              : cached > 0
+                                ? `Continuar descarga (${cached}/630)`
+                                : 'Descargar esta voz offline (630 MP3)'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {downloadStatusMsg && (
+                <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+                  {downloadStatusMsg}
+                </p>
+              )}
             </section>
 
-            {/* Volume & Rate Sliders + Offline Audio Cache */}
-            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2">
-              <div className="space-y-4">
-                <div>
-                  <label className="flex justify-between text-sm font-bold text-slate-700">
-                    <span>Volumen de voz</span>
-                    <span>{Math.round(activeProfile.audio.voiceVolume * 100)}%</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={activeProfile.audio.voiceVolume}
-                    onChange={(e) => {
-                      const voiceVolume = Number(e.target.value);
-                      const next = { ...activeProfile.audio, voiceVolume };
-                      audioEngine.configure(next);
-                      onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
-                    }}
-                    className="mt-1 w-full accent-indigo-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="flex justify-between text-sm font-bold text-slate-700">
-                    <span>Volumen de efectos</span>
-                    <span>{Math.round(activeProfile.audio.sfxVolume * 100)}%</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={activeProfile.audio.sfxVolume}
-                    onChange={(e) => {
-                      const sfxVolume = Number(e.target.value);
-                      const next = { ...activeProfile.audio, sfxVolume };
-                      audioEngine.configure(next);
-                      onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
-                    }}
-                    className="mt-1 w-full accent-indigo-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="flex justify-between text-sm font-bold text-slate-700">
-                    <span>Velocidad de voz</span>
-                    <span>{activeProfile.audio.speechRate.toFixed(2)}×</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={0.75}
-                    max={1.15}
-                    step={0.03}
-                    value={activeProfile.audio.speechRate}
-                    onChange={(e) => {
-                      const speechRate = Number(e.target.value);
-                      const next = { ...activeProfile.audio, speechRate };
-                      audioEngine.configure(next);
-                      onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
-                    }}
-                    className="mt-1 w-full accent-indigo-600"
-                  />
-                </div>
+            {/* Volume & Rate Sliders */}
+            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-3">
+              <div>
+                <label className="flex justify-between text-sm font-bold text-slate-700">
+                  <span>Volumen de voz</span>
+                  <span>{Math.round(activeProfile.audio.voiceVolume * 100)}%</span>
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={activeProfile.audio.voiceVolume}
+                  onChange={(e) => {
+                    const voiceVolume = Number(e.target.value);
+                    const next = { ...activeProfile.audio, voiceVolume };
+                    audioEngine.configure(next);
+                    onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
+                  }}
+                  className="mt-1 w-full accent-indigo-600"
+                />
               </div>
 
-              <div className="flex flex-col justify-between rounded-2xl bg-slate-50 p-4">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Voz natural sin internet (Offline)
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Guarda los 630 clips MP3 reales de la voz juvenil seleccionada (Mujer u Hombre) en la memoria de la tablet
-                    para jugar en viajes o sin Wi-Fi.
-                  </p>
-                  <p className="mt-2 text-xs font-bold text-emerald-700">
-                    Clips guardados en caché: {cachedCount} / 630
-                  </p>
-                </div>
+              <div>
+                <label className="flex justify-between text-sm font-bold text-slate-700">
+                  <span>Volumen de efectos</span>
+                  <span>{Math.round(activeProfile.audio.sfxVolume * 100)}%</span>
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={activeProfile.audio.sfxVolume}
+                  onChange={(e) => {
+                    const sfxVolume = Number(e.target.value);
+                    const next = { ...activeProfile.audio, sfxVolume };
+                    audioEngine.configure(next);
+                    onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
+                  }}
+                  className="mt-1 w-full accent-indigo-600"
+                />
+              </div>
 
-                <button
-                  type="button"
-                  disabled={downloadingVoice}
-                  onClick={handleDownloadOfflineVoice}
-                  className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
-                >
-                  <HardDriveDownload className="h-4 w-4" />
-                  {downloadingVoice
-                    ? `Descargando ${downloadProgress.loaded}/${downloadProgress.total}...`
-                    : 'Descargar voz offline (630 clips)'}
-                </button>
+              <div>
+                <label className="flex justify-between text-sm font-bold text-slate-700">
+                  <span>Velocidad de lectura</span>
+                  <span>{activeProfile.audio.speechRate.toFixed(2)}×</span>
+                </label>
+                <input
+                  type="range"
+                  min={0.75}
+                  max={1.15}
+                  step={0.03}
+                  value={activeProfile.audio.speechRate}
+                  onChange={(e) => {
+                    const speechRate = Number(e.target.value);
+                    const next = { ...activeProfile.audio, speechRate };
+                    audioEngine.configure(next);
+                    onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
+                  }}
+                  className="mt-1 w-full accent-indigo-600"
+                />
               </div>
             </section>
           </div>
         )}
 
-        {/* TAB 4: MUNDOS DINÁMICOS (§28) */}
+        {/* TAB 4: MUNDOS DINÁMICOS */}
         {tab === 'mundos' && (
           <div className="space-y-5">
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-1 text-lg font-bold text-slate-900">
-                Rotación dinámica de mundos (§28)
+                Rotación dinámica de mundos (32 mundos)
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                Los escenarios cambian automáticamente al pasar a una nueva actividad sin alterar el
-                progreso ni la dificultad. Nunca cambian a mitad de un ejercicio.
+                Los escenarios cambian automáticamente al pasar a una nueva actividad sin alterar el progreso ni la dificultad. Nunca cambian a mitad de un ejercicio.
               </p>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -965,14 +1064,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        {
-                          id: 'nina',
-                          label: `Niña (${WORLD_LIST.filter((w) => w.group === 'nina').length} mundos)`,
-                        },
-                        {
-                          id: 'nino',
-                          label: `Niño (${WORLD_LIST.filter((w) => w.group === 'nino').length} mundos)`,
-                        },
+                        { id: 'nina', label: `Niña (${WORLD_LIST.filter((w) => w.group === 'nina').length} mundos)` },
+                        { id: 'nino', label: `Niño (${WORLD_LIST.filter((w) => w.group === 'nino').length} mundos)` },
                         { id: 'todas', label: `Todos (${WORLD_LIST.length} mundos)` },
                         { id: 'personalizado', label: 'Personalizado' },
                       ] as const
@@ -1050,7 +1143,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </div>
               </div>
 
-              {/* Per-world Favorites, Exclusions & Custom Pool */}
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {WORLD_LIST.map((w) => {
                   const isFav = activeProfile.worldRotation.favorites.includes(w.id);
@@ -1173,8 +1265,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-slate-900">Instalar como App (PWA)</h2>
                 <p className="text-xs text-slate-600">
-                  Instala LEA en la pantalla principal de la tablet Android o iPad para abrirla a
-                  pantalla completa y sin conexión.
+                  Instala LEA en la pantalla principal de la tablet Android o iPad para abrirla a pantalla completa y sin conexión.
                 </p>
                 <PWAInstallButton />
                 <div className="pt-2">
@@ -1190,8 +1281,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-slate-900">Respaldo de progreso (JSON)</h2>
                 <p className="text-xs text-slate-600">
-                  Exporta todos los perfiles y estrellas en un archivo JSON para trasladarlos a otra
-                  tablet o restaurarlos después.
+                  Exporta todos los perfiles y estrellas en un archivo JSON para trasladarlos a otra tablet o restaurarlos después.
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -1218,9 +1308,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 {importStatus && (
                   <div
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold ${
-                      importStatus.ok
-                        ? 'bg-emerald-50 text-emerald-800'
-                        : 'bg-rose-50 text-rose-700'
+                      importStatus.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700'
                     }`}
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />

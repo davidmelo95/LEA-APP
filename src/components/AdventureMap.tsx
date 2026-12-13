@@ -5,6 +5,7 @@ import {
   Lock,
   Play,
   RefreshCw,
+  RotateCcw,
   Sparkles,
   Star,
   Volume2,
@@ -15,12 +16,14 @@ import {
   AdventureLevel,
   ALL_AREAS,
   getLevelsForArea,
+  getLevelStatus,
   getNextRecommendedLevel,
   isLevelUnlocked,
+  LEVEL_MASTERY_THRESHOLD,
 } from '../data/levels';
 import { getAdaptiveReviewItems } from '../engine/adaptive';
 import { audioEngine } from '../audio/audioEngine';
-import { AreaId, Profile } from '../types/lea';
+import { AreaId, LevelStatus, Profile } from '../types/lea';
 
 interface Props {
   profile: Profile;
@@ -37,6 +40,48 @@ const CHAPTER_LABELS = [
   { min: 10, max: 12, title: 'Etapa 4 · Campeón', badge: 'bg-purple-100 text-purple-800' },
   { min: 13, max: 15, title: 'Etapa 5 · Maestro', badge: 'bg-amber-100 text-amber-900' },
 ];
+
+const STATUS_META: Record<
+  LevelStatus,
+  { label: string; cardClass: string; badgeClass: string; numClass: string }
+> = {
+  mastered: {
+    label: 'Dominado',
+    cardClass: 'border-emerald-300 bg-emerald-50/85',
+    badgeClass: 'bg-emerald-100 text-emerald-800',
+    numClass: 'bg-emerald-500 text-white',
+  },
+  needs_review: {
+    label: 'Repaso',
+    cardClass: 'border-violet-300 bg-violet-50/85 ring-2 ring-violet-200',
+    badgeClass: 'bg-violet-200 text-violet-900',
+    numClass: 'bg-violet-600 text-white',
+  },
+  practiced: {
+    label: 'Practicado',
+    cardClass: 'border-sky-300 bg-sky-50/85',
+    badgeClass: 'bg-sky-100 text-sky-800',
+    numClass: 'bg-sky-500 text-white',
+  },
+  in_progress: {
+    label: 'En proceso',
+    cardClass: 'border-orange-300 bg-orange-50/85',
+    badgeClass: 'bg-orange-100 text-orange-900',
+    numClass: 'bg-orange-500 text-white',
+  },
+  available: {
+    label: 'Disponible',
+    cardClass: 'border-amber-400 bg-amber-50/90 shadow-md ring-2 ring-amber-300/60',
+    badgeClass: 'bg-amber-200 text-amber-950',
+    numClass: 'bg-amber-400 text-amber-950',
+  },
+  locked: {
+    label: 'Bloqueado',
+    cardClass: 'border-slate-200 bg-slate-50/80 opacity-75',
+    badgeClass: 'bg-slate-200 text-slate-600',
+    numClass: 'bg-slate-200 text-slate-500',
+  },
+};
 
 export const AdventureMap: React.FC<Props> = ({
   profile,
@@ -61,12 +106,9 @@ export const AdventureMap: React.FC<Props> = ({
     <div className="space-y-5 pb-10">
       {/* Top Spotlight Row: Next Recommended Level + Adaptive Review */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Next Recommended Level Card */}
         <div
           className="lea-card relative flex flex-col justify-between gap-4 overflow-hidden p-5 sm:flex-row sm:items-center lg:col-span-2"
-          style={{
-            borderTop: `6px solid ${recommendedAreaInfo.colorFrom}`,
-          }}
+          style={{ borderTop: `6px solid ${recommendedAreaInfo.colorFrom}` }}
         >
           <div className="flex items-center gap-4">
             <div
@@ -80,7 +122,7 @@ export const AdventureMap: React.FC<Props> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
                 <Compass className="h-3.5 w-3.5" />
-                Siguiente nivel recomendado · {totalCompleted}/{totalLevels}
+                Siguiente nivel recomendado · {totalCompleted}/{totalLevels} dominados
               </div>
               <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
                 {recommendedAreaInfo.title} · Nivel {recommended.stageNumber}: {recommended.title}
@@ -120,7 +162,7 @@ export const AdventureMap: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Adaptive Review Card ("Repaso mágico") */}
+        {/* Adaptive Review Card */}
         <div className="lea-card flex flex-col justify-between gap-3 border-t-6 border-violet-500 p-5">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-900">
@@ -166,7 +208,7 @@ export const AdventureMap: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Area Selector Strip (Visual icons + progress count for all 11 areas) */}
+      {/* Area Selector Strip */}
       <div
         className="lea-card flex gap-2.5 overflow-x-auto p-3"
         role="tablist"
@@ -211,12 +253,13 @@ export const AdventureMap: React.FC<Props> = ({
 
       {/* Active Area Header + Free Practice Shortcut */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 drop-shadow-xs sm:text-2xl">
+        <div className="lea-podium rounded-2xl px-4 py-2">
+          <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
             Camino de {activeAreaInfo.title} (15 niveles)
           </h2>
-          <p className="text-sm font-semibold text-slate-700">
-            Completa cada nivel para desbloquear el siguiente, o repite cualquier nivel ya abierto.
+          <p className="text-xs font-semibold text-slate-600 sm:text-sm">
+            Alcanza {LEVEL_MASTERY_THRESHOLD}% de dominio autónomo para abrir el siguiente nivel.
+            {profile.parentUnlockAllLevels ? ' (Todos abiertos por Panel de Padres)' : ''}
           </p>
         </div>
         <button
@@ -232,7 +275,7 @@ export const AdventureMap: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* 15 Progressive Levels Grouped in 5 Chapters */}
+      {/* 15 Progressive Levels Grouped in 5 Chapters with 6 Explicit States */}
       <div className="space-y-4">
         {CHAPTER_LABELS.map((chapter) => {
           const slice = areaLevels.filter(
@@ -248,63 +291,57 @@ export const AdventureMap: React.FC<Props> = ({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {slice.map((lv) => {
-                  const completed = completedSet.has(lv.id);
-                  const unlocked = isLevelUnlocked(lv, profile.completedLevels ?? []);
+                  const status = getLevelStatus(lv, profile);
+                  const meta = STATUS_META[status];
+                  const unlocked = isLevelUnlocked(lv, profile.completedLevels ?? [], profile);
                   const stars = profile.levelStars?.[lv.id] ?? 0;
-                  const isNext = unlocked && !completed;
+                  const bestAcc = profile.levelBestAccuracy?.[lv.id];
 
                   return (
                     <div
                       key={lv.id}
                       data-level-card={lv.id}
-                      className={`relative flex flex-col justify-between gap-3 rounded-2xl border-2 p-4 transition-all ${
-                        completed
-                          ? 'border-emerald-300 bg-emerald-50/70'
-                          : isNext
-                            ? 'border-amber-400 bg-amber-50/80 shadow-md ring-2 ring-amber-300/60'
-                            : 'border-slate-200 bg-slate-50/80 opacity-75'
-                      }`}
+                      data-level-status={status}
+                      className={`relative flex flex-col justify-between gap-3 rounded-2xl border-2 p-4 transition-all ${meta.cardClass}`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`flex h-9 w-9 items-center justify-center rounded-xl text-base font-bold ${
-                              completed
-                                ? 'bg-emerald-500 text-white'
-                                : isNext
-                                  ? 'bg-amber-400 text-amber-950'
-                                  : 'bg-slate-200 text-slate-500'
-                            }`}
+                            className={`flex h-9 w-9 items-center justify-center rounded-xl text-base font-bold ${meta.numClass}`}
                           >
                             {lv.stageNumber}
                           </span>
 
-                          {/* Stars or Lock indicator */}
-                          {completed ? (
-                            <div className="flex items-center gap-0.5" aria-label={`${stars} estrellas`}>
-                              {[1, 2, 3].map((n) => (
-                                <Star
-                                  key={n}
-                                  className={`h-4 w-4 ${
-                                    n <= stars
-                                      ? 'fill-amber-400 text-amber-500'
-                                      : 'fill-slate-200 text-slate-300'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          ) : !unlocked ? (
-                            <Lock className="h-5 w-5 text-slate-400" aria-label="Nivel bloqueado" />
-                          ) : (
-                            <span className="rounded-lg bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                              ¡Disponible!
+                          <div className="flex items-center gap-1.5">
+                            <span className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}>
+                              {meta.label}
                             </span>
-                          )}
+                            {stars > 0 && (
+                              <div className="flex items-center gap-0.5" aria-label={`${stars} estrellas`}>
+                                {[1, 2, 3].map((n) => (
+                                  <Star
+                                    key={n}
+                                    className={`h-3.5 w-3.5 ${
+                                      n <= stars
+                                        ? 'fill-amber-400 text-amber-500'
+                                        : 'fill-slate-200 text-slate-300'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {!unlocked && <Lock className="h-4 w-4 text-slate-400" aria-label="Bloqueado" />}
+                          </div>
                         </div>
 
                         <h3 className="mt-2.5 text-base font-bold text-slate-900">{lv.title}</h3>
                         <p className="mt-0.5 text-xs font-semibold text-slate-600">{lv.description}</p>
                         <p className="mt-1 text-[11px] leading-snug text-slate-500">{lv.objective}</p>
+                        {typeof bestAcc === 'number' && (
+                          <p className="mt-1 text-[11px] font-bold text-slate-600">
+                            Mejor dominio: {bestAcc}%
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 pt-1">
@@ -316,7 +353,7 @@ export const AdventureMap: React.FC<Props> = ({
                               {
                                 text: unlocked
                                   ? `Nivel ${lv.stageNumber}: ${lv.title}. ${lv.objective}`
-                                  : `Nivel ${lv.stageNumber} bloqueado. Completa primero el nivel ${lv.stageNumber - 1}.`,
+                                  : `Nivel ${lv.stageNumber} bloqueado. Domina primero el nivel ${lv.stageNumber - 1}.`,
                               },
                             ]);
                           }}
@@ -334,17 +371,29 @@ export const AdventureMap: React.FC<Props> = ({
                             onPlayLevel(lv);
                           }}
                           className={`lea-btn-tactile flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold ${
-                            completed
+                            status === 'mastered'
                               ? 'bg-emerald-600 text-white'
-                              : unlocked
-                                ? 'bg-indigo-600 text-white'
-                                : 'cursor-not-allowed bg-slate-200 text-slate-500 shadow-none'
+                              : status === 'needs_review'
+                                ? 'bg-violet-600 text-white'
+                                : unlocked
+                                  ? 'bg-indigo-600 text-white'
+                                  : 'cursor-not-allowed bg-slate-200 text-slate-500 shadow-none'
                           }`}
                         >
-                          {completed ? (
+                          {status === 'mastered' ? (
                             <>
                               <CheckCircle2 className="h-4 w-4" />
                               Repetir
+                            </>
+                          ) : status === 'needs_review' ? (
+                            <>
+                              <RotateCcw className="h-4 w-4" />
+                              Repasar
+                            </>
+                          ) : status === 'practiced' || status === 'in_progress' ? (
+                            <>
+                              <Play className="h-4 w-4 fill-current" />
+                              Seguir
                             </>
                           ) : unlocked ? (
                             <>

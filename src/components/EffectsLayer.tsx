@@ -183,42 +183,47 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({ reducedMotion = fals
       const baseCount =
         evt.count ??
         (evt.style === 'celebrate'
-          ? 16
+          ? 24
           : evt.style === 'success' || evt.style === 'snap'
-            ? 10
+            ? 16
             : evt.style === 'trail'
-              ? 4
-              : 7);
+              ? 5
+              : 9);
 
       const shape = shapeForParticle(evt.worldParticle, evt.style);
       const nextParticles: ActiveParticle[] = [];
 
       for (let i = 0; i < baseCount; i++) {
-        const angle = (Math.PI * 2 * i) / baseCount + (Math.random() * 0.4 - 0.2);
+        const angle = (Math.PI * 2 * i) / baseCount + (Math.random() * 0.42 - 0.21);
         const speed =
           evt.style === 'celebrate'
-            ? 68 + Math.random() * 88
-            : evt.style === 'success' || evt.style === 'pop'
-              ? 44 + Math.random() * 56
-              : 28 + Math.random() * 40;
+            ? 84 + Math.random() * 110
+            : evt.style === 'success' || evt.style === 'pop' || evt.style === 'snap'
+              ? 60 + Math.random() * 76
+              : 34 + Math.random() * 44;
         const size =
           evt.style === 'celebrate'
-            ? 14 + Math.random() * 10
-            : evt.style === 'trail'
-              ? 10 + Math.random() * 6
-              : 12 + Math.random() * 8;
-        const durationMs = evt.style === 'celebrate' ? 860 : 620;
+            ? 20 + Math.random() * 12
+            : evt.style === 'success' || evt.style === 'snap'
+              ? 17 + Math.random() * 10
+              : evt.style === 'trail'
+                ? 11 + Math.random() * 6
+                : 14 + Math.random() * 8;
+        const durationMs = evt.style === 'celebrate' ? 980 : evt.style === 'success' ? 780 : 640;
         nextParticles.push({
           id: `${evt.id}_p_${i}`,
           x: evt.x,
           y: evt.y,
           dx: Math.cos(angle) * speed,
-          dy: Math.sin(angle) * speed - (evt.style === 'celebrate' ? 36 : 18),
+          dy: Math.sin(angle) * speed - (evt.style === 'celebrate' ? 44 : 26),
           size,
           color: colors[i % colors.length],
-          shape: evt.style === 'celebrate' && i % 2 === 1 ? shapeForParticle(evt.worldParticle, 'tap') : shape,
+          shape:
+            (evt.style === 'celebrate' || evt.style === 'success') && i % 2 === 0
+              ? 'star'
+              : shape,
           durationMs,
-          rotateDeg: Math.round((Math.random() - 0.5) * 240),
+          rotateDeg: Math.round((Math.random() - 0.5) * 280),
         });
       }
 
@@ -226,7 +231,7 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({ reducedMotion = fals
       setParticles((prev) => [...prev, ...nextParticles].slice(-MAX_PARTICLES));
       window.setTimeout(() => {
         setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
-      }, evt.style === 'celebrate' ? 920 : 680);
+      }, evt.style === 'celebrate' ? 1020 : 820);
     });
 
     return unsub;
