@@ -306,7 +306,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const scaffolding = {...getErrorScaffolding(errors),showHint:visualHint(learningAids,errors,requestedAid)};
   const spokenCount=extraAudio(learningAids,errors)||(requestedAid&&learningAids.audio!=='independent');
   const showCountTotal=continuousVisual(learningAids,errors,requestedAid);
-  const markCounted=learningAids.visual!=='minimal';
+  const markCounted=learningAids.visual==='guided'||learningAids.visual==='adaptive'||(learningAids.visual==='onDemand'&&requestedAid);
 
   const handleCountTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked || countedIndices.includes(idx)) return;
@@ -412,6 +412,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       const nextErrors = errors + 1;
       setErrors(nextErrors);
       setWrongChoice(val);
+      if(kind==='count')setCountedIndices([]);
+      if(kind==='addition')setGatheredIndices([]);
       setFeedbackText('Intenta contar los objetos otra vez.');
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
