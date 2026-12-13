@@ -1,4 +1,4 @@
-import { DEFAULT_AIDS,canRequestVisual,continuousVisual } from '../engine/learningAids';
+import { DEFAULT_AIDS,canRequestVisual,continuousVisual,extraAudio,visualHint } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
 import { RevisedWorldTerrain } from '../art/RevisedWorldScenes';
@@ -93,6 +93,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   const [locked, setLocked] = useState(false);
   const [hintPairId, setHintPairId] = useState<string | null>(null);
   const missedPairsRef = useRef<Set<string>>(new Set());
+  const aidedPairsRef=useRef(new Set<string>());
+  const autonomousPairsRef=useRef(0);
 
   useEffect(() => {
     setFlipped([]);
@@ -103,6 +105,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     setLocked(false);
     setHintPairId(null);
     missedPairsRef.current = new Set();
+    aidedPairsRef.current=new Set();autonomousPairsRef.current=0;
     const prompt = VARIANT_PROMPT[canonicalVariant];
     onPromptChange(prompt);
     const items =
@@ -119,6 +122,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
       setUsedHint(true);
       const remaining = cards.find((c) => !matched.includes(c.pairId));
       if (remaining) {
+        aidedPairsRef.current.add(remaining.pairId);
         setHintPairId(remaining.pairId);
         onCompanionMood('encourage');
         window.setTimeout(() => setHintPairId(null), 2000);
@@ -126,6 +130,13 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
+
+  useEffect(()=>{
+    if(wrongFlips>0&&visualHint(learningAids,wrongFlips)){
+      const remaining=cards.find(c=>!matched.includes(c.pairId));
+      if(remaining){aidedPairsRef.current.add(remaining.pairId);setUsedHint(true);setHintPairId(remaining.pairId);const timer=window.setTimeout(()=>setHintPairId(null),2000);return ()=>window.clearTimeout(timer);}
+    }
+  },[wrongFlips]);
 
   const speakCard = (card: MemoryCardData) => {
     if (card.clipFile) {
@@ -141,6 +152,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     emitEffectFromEvent(e, 'tap', world.particleType);
     if (card.kind === 'audio') {
       speakCard(card);
+    }else if(extraAudio(learningAids,wrongFlips)&&card.kind!=='object'){
+      aidedPairsRef.current.add(card.pairId);setUsedHint(true);speakCard(card);
     }
 
     const nextFlipped = [...flipped, card.uid];
@@ -161,8 +174,10 @@ export const MemoryGame: React.FC<MemoryProps> = ({
         emitEffectFromEvent(e, 'celebrate', world.particleType, {
           label: `${nextMatched.length}/${actualPairCount}`,
         });
-        const wasFirstTry = !missedPairsRef.current.has(first.pairId) && hintPairId !== first.pairId;
-        onAttemptLog?.(true, first.pairId, wasFirstTry, undefined, hintPairId === first.pairId);
+        const wasAssisted=aidedPairsRef.current.has(first.pairId);
+        const wasFirstTry = !missedPairsRef.current.has(first.pairId) && !wasAssisted;
+        if(wasFirstTry)autonomousPairsRef.current++;
+        onAttemptLog?.(true, first.pairId, wasFirstTry, undefined, wasAssisted);
         if (card.kind !== 'audio') {
           speakCard(card);
         }
@@ -179,8 +194,9 @@ export const MemoryGame: React.FC<MemoryProps> = ({
               25,
               Math.min(100, Math.round((actualPairCount / Math.max(actualPairCount, nextAttempts)) * 100)),
             );
-            const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
-            onGameComplete?.(stars, acc, actualPairCount);
+            const autonomous=Math.round(100*autonomousPairsRef.current/Math.max(1,actualPairCount));
+            const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
+            onGameComplete?.(stars, autonomous, actualPairCount);
           }
         }, 440);
       } else {
@@ -522,6 +538,8 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   const [hintSlot, setHintSlot] = useState<number | null>(null);
   const [justSnappedSlot, setJustSnappedSlot] = useState<number | null>(null);
   const missedPiecesRef = useRef<Set<number>>(new Set());
+  const aidedPiecesRef=useRef(new Set<number>());
+  const autonomousPiecesRef=useRef(0);
 
   useEffect(() => {
     const fresh = generatePuzzlePieces(targetPieces);
@@ -534,6 +552,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     setUsedHint(false);
     setHintSlot(null);
     missedPiecesRef.current = new Set();
+    aidedPiecesRef.current=new Set();autonomousPiecesRef.current=0;
     onPromptChange(`Arma la imagen: ${world.puzzleTitle} (${fresh.total} piezas).`);
     const items = [
       {
@@ -549,12 +568,13 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   useEffect(() => {
     if (hintSignal > 0 && selectedPiece !== null && canRequestVisual(learningAids)) {
       setUsedHint(true);
+      aidedPiecesRef.current.add(selectedPiece);
       setHintSlot(selectedPiece);
       onCompanionMood('encourage');
       window.setTimeout(() => setHintSlot(null), 2200);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hintSignal, selectedPiece]);
+  }, [hintSignal]);
 
   // Paginate piece tray on larger puzzles (12, 16, 25, 36) so it NEVER overflows any screen
   const perPage = fit.useTwoColumn
@@ -592,8 +612,10 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
       audioEngine.playSfx('snap');
       if (e) emitEffectFromEvent(e, 'snap', world.particleType);
       onCompanionMood('celebrate');
-      const wasAssisted=showGhostGuide||usedHint||hintSlot===slotIdx;
+      const wasAssisted=showGhostGuide||aidedPiecesRef.current.has(slotIdx);
+      if(wasAssisted)aidedPiecesRef.current.add(slotIdx);
       const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && !wasAssisted;
+      if(wasFirstTry)autonomousPiecesRef.current++;
       onAttemptLog?.(true, `puzzle_${worldId}_${total}_${slotIdx + 1}`, wasFirstTry, undefined, wasAssisted);
 
       if (nextTray.length === 0) {
@@ -604,13 +626,14 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         window.setTimeout(() => {
           onSessionDone?.({ pieces: total, mistakes, usedHint });
           const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
-          const autonomous=showGhostGuide||usedHint?0:acc;
+          const autonomous=Math.round(100*autonomousPiecesRef.current/Math.max(1,total));
           const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
           onGameComplete?.(stars, autonomous, total);
         }, 520);
       }
     } else {
       setMistakes((m) => m + 1);
+      if(extraAudio(learningAids,mistakes+1))void audioEngine.playSequence([{text:'Observa los bordes y los colores de la pieza.'}]);
       missedPiecesRef.current.add(pieceToPlace);
       setWrongSlot(slotIdx);
       onCompanionMood('encourage');
@@ -646,6 +669,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
               audioEngine.playSfx('pop');
               if(!canRequestVisual(learningAids))return;
               setUsedHint(true);
+              if(!showPreview)for(const piece of trayPieces)aidedPiecesRef.current.add(piece);
               setShowPreview((v) => !v);
             }}
             className="lea-btn-tactile flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-indigo-700 shadow"
