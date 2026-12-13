@@ -41,3 +41,9 @@ test('Redibujos de fase 3 mantienen catálogo y formas distinguibles',()=>{
  assert.equal(new Set(shapes).size,keys.length);
  assert.match(ILLUSTRATION_CATALOG.jengibre.meaning,/Raíz/);
 });
+
+ test('Acciones de vocabulario conservan su significado registrado y representación propia',()=>{
+ const keys=['apaga','aplica','amasa','apila','cose','dibuja','lava','mide','cava','pela','pide','saca','tira','toca','baja','nada'];
+ const shapes=keys.map(key=>{assert.ok(ORGANIC_ART_KEYS.has(key),key);assert.ok(ILLUSTRATION_CATALOG[key]?.available,key);const svg=eduMarkup(key);assert.match(svg,/<path /);assert.ok(!svg.includes('data-missing-illustration'),key);return svg.slice(svg.indexOf('>')+1);});
+ assert.equal(new Set(shapes).size,keys.length);
+ });
