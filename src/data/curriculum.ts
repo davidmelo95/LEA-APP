@@ -1,5 +1,6 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
+import { PRACTICE_DECODABLE_WORDS } from './practiceVocabulary';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 
 export interface AlphabetEntry {
@@ -384,6 +385,7 @@ export const WORDS: WordEntry[] = [
   { id: 'brocha', word: 'BROCHA', syllables: ["bro","cha"], requiredFamilies: ["BR","CH"], artKey: 'brocha', tier: 5 },
   { id: 'chocolate', word: 'CHOCOLATE', syllables: ["cho","co","la","te"], requiredFamilies: ["CH","C","L","T"], artKey: 'chocolate', tier: 5 },
   ...EXPANDED_WORDS,
+  ...PRACTICE_DECODABLE_WORDS,
 ];
 
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
