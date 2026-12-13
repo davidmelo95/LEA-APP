@@ -13,7 +13,7 @@ const verifiedGroups=[
 ];
 const spokenCounts=['','una sílaba','dos sílabas','tres sílabas','cuatro sílabas','cinco sílabas','seis sílabas'];
 const asOption=(w:PracticeWord)=>({id:w.id,label:w.word,artKey:w.artKey,spoken:w.word});
-const initSound=(w:PracticeWord)=>normalizeSyllable(w.syllables[0]).replace(/^v/,'b');
+const initSound=(w:PracticeWord)=>normalizeSyllable(w.syllables[0]).replace(/^v/,'b').replace(/^z/,'s').replace(/^c(?=[ei])/,'s').replace(/^g(?=[ei])/,'j').replace(/^c(?=[aou])/,'k').replace(/^qu(?=[ei])/,'k').replace(/^gu(?=[ei])/,'g');
 export function buildPracticePhonology(words:WordEntry[],examples:PracticeWord[]):PhonologicalEntry[]{
   const all=[...new Map([...words,...examples].map(w=>[w.word.toLowerCase(),{id:w.id,word:w.word.toLowerCase(),syllables:w.syllables,artKey:w.artKey}])).values()];
   const result:PhonologicalEntry[]=[];
@@ -28,7 +28,7 @@ export function buildPracticePhonology(words:WordEntry[],examples:PracticeWord[]
   const groups=new Map<string,PracticeWord[]>();
   for(const w of all){
     const initial=initSound(w);
-    if(!/^(?:[mpsltndfbvrjñ]|ch|qu|gu|c|g)[aeiou]$/.test(initial))continue;
+    if(!/^(?:[mpsltndfbvrjñk]|ch|qu|gu|c|g)[aeiou]$/.test(initial))continue;
     const a=groups.get(initial)??[];a.push(w);groups.set(initial,a);
   }
   for(const [initial,group] of groups){
