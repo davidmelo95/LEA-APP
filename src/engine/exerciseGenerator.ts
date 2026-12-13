@@ -5,6 +5,7 @@ import {
   DECODABLE_PHRASES,
   DecodablePhraseEntry,
   getWordsForFamilies,
+  GUIDED_SENTENCE_SYLLABLES,
   numberClip,
   numberToSpanish,
   PHONOLOGICAL_EXERCISES,
@@ -183,12 +184,12 @@ export function generateMathOpRound(
   }
 
   let pool = pairs;
-  if (op === 'add' && difficulty <= 3 && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.6) {
+  if (op === 'add' && difficulty <= 3 && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.2) {
     const allRecorded: [number, number][] = [
       [1, 1], [1, 2], [2, 2], [2, 3], [1, 4], [3, 3], [4, 3], [3, 4], [2, 5], [5, 3], [4, 5], [5, 5],
     ];
     const filtered = allRecorded.filter(([x, y]) => x + y <= maxTotal);
-    if (filtered.length > 0) pool = filtered;
+    if (filtered.some(([x,y])=>!ctx?.excludeItemIds?.includes(`${op}_${x}_${y}`))) pool = filtered;
   }
 
   const selection = selectAdaptiveItem(
@@ -256,7 +257,7 @@ export function generateSyllableChoices(
   rng: () => number = Math.random,
   confusedIds: string[] = [],
 ): SyllableEntry[] {
-  const fullPool = pool.length >= optionCount ? pool : Object.values(SYLLABLE_FAMILIES).flat();
+  const fullPool = pool.length >= optionCount ? pool : (SYLLABLE_FAMILIES[target.family] ?? pool);
   const distractors: SyllableEntry[] = [];
 
   for (const cid of confusedIds) {
@@ -282,8 +283,9 @@ export function generateAdaptiveSyllableRound(
   ctx?: AdaptiveGenContext,
 ): { target: SyllableEntry; options: SyllableEntry[]; reason: string } {
   const pool = getSyllablePool(difficulty, mode, ctx?.levelParams);
+  const needed = pool.filter(s=>ctx?.levelParams?.targetItemIds.includes(s.syllable) && !ctx?.excludeItemIds?.includes(s.syllable) && (ctx?.itemMastery?.[s.syllable]?.recentMastery ?? 0)<70);
   const selection = selectAdaptiveItem(
-    pool,
+    needed.length ? needed : pool,
     (s) => s.syllable,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
@@ -418,9 +420,13 @@ export function generatePhraseRound(
   ctx?: AdaptiveGenContext,
 ): { entry: DecodablePhraseEntry; options: { label: string; artKey: string; correct: boolean }[] } {
   let pool = DECODABLE_PHRASES;
-  if (ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0) {
+  if (ctx?.levelParams?.allowedPhraseIds?.length) {
+    const ids = new Set(ctx.levelParams.allowedPhraseIds);
+    const filtered = DECODABLE_PHRASES.filter(p=>ids.has(p.id));
+    if(filtered.length) pool=filtered;
+  } else if (ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0) {
     const allowed = new Set(ctx.levelParams.allowedFamilies);
-    const filtered = DECODABLE_PHRASES.filter((p) => p.requiredFamilies.every((f) => allowed.has(f)));
+    const filtered = DECODABLE_PHRASES.filter((p) => GUIDED_SENTENCE_SYLLABLES[p.id] && p.requiredFamilies.every((f) => allowed.has(f)) && p.tier<=difficulty);
     if (filtered.length > 0) pool = filtered;
   } else {
     const filtered = DECODABLE_PHRASES.filter((p) => p.tier <= difficulty);
