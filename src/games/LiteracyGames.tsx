@@ -419,14 +419,14 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
-    const optArtSize = fit.isUltraCompactHeight ? 34 : compact ? 48 : 64;
+    const optArtSize = fit.isUltraCompactHeight ? 32 : fit.isNarrowWidth ? 38 : compact ? 48 : 64;
 
     return (
       <div
         className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
             ? 'flex-row items-center justify-around gap-3 px-2'
-            : 'flex-col items-center justify-center gap-4 px-2'
+            : 'flex-col items-center justify-center gap-2 px-1'
         }`}
         data-game-stage="phonological"
       >
@@ -446,14 +446,14 @@ export const LiteracyGames: React.FC<Props> = ({
           <span className="lea-audio-pill"><Volume2/> Escuchar</span>
         </button>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="grid w-full max-w-sm min-w-0 grid-cols-3 items-start gap-1.5 sm:gap-3">
           {entry.options.map((opt) => {
             const isCorrect = opt.id === entry.correctId;
             const isGood = goodKey === opt.id || (goodKey === entry.id && isCorrect);
             const isBad = badKey === opt.id;
             const isHint = scaffolding.showHint && isCorrect;
             return (
-              <div key={opt.id} className="flex flex-col items-center gap-1">
+              <div key={opt.id} className="flex min-w-0 flex-col items-center gap-1">
               <button
                 type="button"
                 data-answer-option={opt.id}
@@ -461,10 +461,10 @@ export const LiteracyGames: React.FC<Props> = ({
                 onClick={(e) =>
                   judgeChoice(isCorrect ? entry.id : opt.id, entry.id, undefined, opt.spoken, e, 'word')
                 }
-                className={`lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-3xl ${
+                className={`lea-tile-3d flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-2xl ${
                   fit.isUltraCompactHeight
-                    ? 'min-h-18 min-w-20 px-2 py-1'
-                    : 'min-h-23 min-w-24 px-3 py-2 sm:min-h-28 sm:min-w-28 sm:px-4'
+                    ? 'min-h-18 px-1 py-1'
+                    : 'min-h-20 px-1 py-2 sm:min-h-28 sm:px-2'
                 } ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
@@ -491,7 +491,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   </>
                 )}
               </button>
-              {opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="lea-audio-pill" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2/> Escuchar</button>}
+              {opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="lea-audio-pill lea-audio-pill-small" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2/> Escuchar</button>}
               </div>
             );
           })}
