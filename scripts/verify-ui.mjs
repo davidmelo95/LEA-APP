@@ -58,6 +58,15 @@ try{
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas.png'});
  });
+ await check('Estrellas de suma: sin recorte',async()=>{
+  await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);await click(/Estrellas de suma/);
+  const stage=page.getByTestId('magical-star-stage');await stage.waitFor();
+  await page.waitForTimeout(400);
+  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=2);
+  const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
+  assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
+  await page.screenshot({path:'ui-audit/estrellas-suma.png'});
+ });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);

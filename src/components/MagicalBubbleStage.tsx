@@ -176,7 +176,7 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
     <div
       data-testid={variant === 'bubble' ? 'magical-bubble-stage' : 'magical-star-stage'}
       ref={stageRef}
-      className="relative w-full flex-1 min-h-0 select-none overflow-visible"
+      className="relative w-full flex-1 min-h-0 self-stretch select-none overflow-visible"
     >
       {items.map((item, idx) => {
         const pos = positions[idx] ?? { x: 50, y: 50 };
