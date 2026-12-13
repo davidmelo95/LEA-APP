@@ -1,3 +1,4 @@
+import { normalizeRewardProgress } from '../data/motivation';
 import { normalizePet, canEquipOutfit } from '../data/pets';
 import {
   ALL_WORLD_IDS,
@@ -97,7 +98,7 @@ export function normalizeProfile(raw: Profile): Profile {
   const onboardingCompleted =
     typeof raw.onboardingCompleted === 'boolean' ? raw.onboardingCompleted : hasExistingProgress;
 
-  return {
+  const normalized:Profile = {
     ...raw,
     companionId: normalizePet(raw.companionId,raw.genderPref),
     outfitId: raw.outfitId && (raw.outfitId==='auto'||ALL_WORLD_IDS.includes(raw.outfitId)) && canEquipOutfit(raw,raw.outfitId)?raw.outfitId:'auto',
@@ -127,6 +128,8 @@ export function normalizeProfile(raw: Profile): Profile {
     recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
     sessions,
   };
+  normalized.rewardProgress=normalizeRewardProgress(normalized);
+  return normalized;
 }
 
 export function createDefaultProfile(options?: {

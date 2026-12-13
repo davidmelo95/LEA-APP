@@ -461,6 +461,18 @@ export interface WorldRotationSettings {
   history: WorldId[];
 }
 
+export type WardrobeSlot = 'head'|'face'|'clothes'|'back'|'neck'|'hand';
+export type RoomSlot = 'bed'|'rug'|'window'|'plant'|'shelf'|'lamp'|'toy'|'wall';
+export type WardrobeSelection = Partial<Record<WardrobeSlot,{id:string;color:0|1|2}>>;
+export interface RewardProgress {
+  sessionsByArea: Partial<Record<AreaId,number>>;
+  storyIds: string[];
+  earnedIds: string[];
+  wardrobe: WardrobeSelection;
+  room: Partial<Record<RoomSlot,string>>;
+  goalId?: string;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -474,6 +486,7 @@ export interface Profile {
   accessoryId: CompanionAccessoryId;
   /** Missing or auto follows the active world. Other values are earned outfits. */
   outfitId?: 'auto' | WorldId;
+  rewardProgress?: RewardProgress;
   unlockedAccessories: CompanionAccessoryId[];
   difficultyMode: DifficultyMode;
   areaDifficulty: Partial<Record<AreaId, DifficultyMode>>;
