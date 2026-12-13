@@ -481,6 +481,8 @@ export interface SessionRecord {
   gameType: string;
   /** Optional practice scope; legacy sessions without it remain valid. */
   monoMode?: {type:'random'|'family'|'single';value?:string};
+  /** Guided reading goal to return to after targeted prerequisite practice. */
+  returnToLevelId?: string;
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
