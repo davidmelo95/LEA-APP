@@ -30,3 +30,13 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 
 ## Plantilla para próximos pendientes
 - [ ] ID/fecha, petición y alcance; prioridad; criterio de aceptación; SHA/PR y estado (propuesto, aprobado, en curso, implementado, verificado auto, aceptado físicamente o bloqueado); evidencia y siguiente acción.
+
+
+## Nueva lista de aceptación del Anexo K (pendiente de validar)
+- [ ] Revisar en Android bosque, arquera, deseos y océano en vertical/horizontal: suelo, agua y orillas, sin figuras suspendidas; revisar hadas, corales/burbujas y palacio con cúpulas/arcos. Las coordenadas modificadas y pruebas unitarias no certifican visualmente la escena.
+- [ ] Confirmar negro inferior nativo donde el sistema lo permita; distinguir barra propia de LEA de navegación Android.
+- [ ] Verificar ganado/no ganado/equipado en vestidor, casita, conjuntos, tesoros, estampitas, trofeos y cuentos; contraste y botones táctiles.
+- [ ] Probar terminar sesión de sílaba individual y familia, presionar Continuar y comprobar que mantiene selección, metadatos, alcance y nivel adecuado; repetir en matemáticas, escritura, memorama y cuentos. No recomendar otra área por defecto.
+- [ ] Probar desbloqueo de oraciones guiadas con evidencia autónoma de cada sílaba, formación por fichas y lectura audible. Revisar pronunciaciones pendientes. Probar progresión de dominios y familias entre áreas; no convertir práctica libre explícita en bloqueo arbitrario.
+- [ ] Ampliar todavía más vocabulario ilustrado, fraseo, operaciones y mecánicas con deduplicación entre sesiones, dificultad medible y cobertura de prerrequisitos; establecer métricas y probar sin aburrimiento ni saltos de contenido. Lo añadido ahora es una primera ampliación, no objetivo terminado.
+- [ ] Investigar/decidir sincronización opcional, privacidad de perfiles infantiles, reglas de seguridad, conflictos simultáneos y límites del plan gratuito; no habilitar servicios hasta decisión del propietario. Firebase Spark: https://firebase.google.com/docs/firestore/quotas ; Drive: https://developers.google.com/workspace/drive/api/guides/appdata .
