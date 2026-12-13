@@ -14,11 +14,11 @@ import {ACTORS,RevisedWorldTerrain} from './RevisedWorldScenes';
 
 export const vocabulary=[...new Map([...WORDS,...PRACTICE_WORDS].map(w=>[w.word.toLowerCase(),w])).values()];
 export const educationalKeys=new Set([
- ...vocabulary.map(w=>w.artKey),...ALPHABET.map(a=>a.artKey),
+ ...WORDS.map(w=>w.artKey),...PRACTICE_WORDS.map(w=>w.artKey),...DECODABLE_WORDS.map(w=>w.artKey),...ALPHABET.map(a=>a.artKey),
  ...Object.values(SYLLABLE_FAMILIES).flat().map(s=>s.artKey),
  ...DECODABLE_PHRASES.flatMap(p=>[p.correctArt,...p.distractors.map(d=>d.artKey)]),
  ...PHONOLOGICAL_EXERCISES.flatMap(p=>[p.promptArt,...p.options.flatMap(o=>o.artKey?[o.artKey]:[])]),
- ...INTERACTIVE_STORIES.flatMap(s=>[s.coverArt,...s.pages.flatMap(p=>[...p.artKeys,...(p.question?.options.map(o=>o.artKey)??[])])]),
+ ...INTERACTIVE_STORIES.flatMap(s=>[s.coverArt,...s.pages.flatMap(p=>[...p.artKeys,...(p.question?.options.map(o=>o.artKey)??[]),...(p.choice?.options.map(o=>o.artKey)??[])])]),
  ...ALL_AREAS.map(a=>a.artKey)
 ].filter(Boolean));
 export const eduMarkup=(artKey:string)=>renderToStaticMarkup(React.createElement(EduIllustration,{artKey,size:64}));
