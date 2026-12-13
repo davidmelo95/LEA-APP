@@ -53,3 +53,7 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo N
 - Variedad generativa en memoria y lógica, 100 sílabas y palabras cortas trazables, 4 composiciones de rompecabezas por mundo y 8 cuentos nuevos con 16 preguntas.
 - Pruebas nuevas y reporte cognitivo; verificar CI exacta, revisión física y pendientes de vocabulario, mundos y nube.
+
+
+## 13 de diciembre de 2026: Anexo O
+- Ayudas auditivas y visuales permanentes e independientes por perfil y 11 materias; conteo autónomo por omisión, registro de apoyos y normalización de respaldos. Pruebas de reglas y navegador; revisión física pendiente.
