@@ -66,3 +66,8 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Prueba móvil: trazos de 2–5 caracteres, precisión, galerías de memoria/sombras, caminos y secuencias, rompecabezas con cada composición, lectura y preguntas de 8 cuentos añadidos. No equiparar variación de objetos con nuevos escenarios pintados.
 - [ ] Escritura guiada por objetivo acumulativo y letras minúsculas completas; revisar secuencias temporales y laberinto real como posibles mejoras de alcance. Los mecanismos actuales ampliados no agotan todas las modalidades.
 - [ ] Mantener 256/500 palabras decodificables (faltan 244), brechas silábicas Anexo M, locuciones nuevas, auditoría de 32 mundos y Firebase. No marcar todo como terminado.
+
+
+## Anexo O: ayudas persistentes
+- [ ] Validar CI exacta con learningAids.test.ts y navegador, comprobando cambios de perfil y recarga. Escuchar en Android conteo sin voz acumulativa vs guiado; comprobar visual mínima sin contador ni etiqueta, independiente de volumen. Verificar que pistas y guía se contabilicen como asistencia, y que instrucciones esenciales y audio de reconocimiento permanezcan.
+- [ ] Revisar físicamente escritura con modelo tenue, apoyo tras atasco, lectura, cuentos, memoria y rompecabezas; distinguir ayuda que revela solución y feedback neutral. Sin configuración por sesión. Mantener pendientes M/N y nube.
