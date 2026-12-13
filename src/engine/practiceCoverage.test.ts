@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, SYLLABLE_FAMILIES, PHONOLOGICAL_EXERCISES } from '../data/curriculum';
+import { WORDS, DECODABLE_WORDS, getWordsForFamilies, SYLLABLE_FAMILIES, PHONOLOGICAL_EXERCISES } from '../data/curriculum';
 import { PRACTICE_WORDS, PRACTICE_DECODABLE_WORDS, normalizeSyllable } from '../data/practiceVocabulary';
 import { PRACTICE_ILLUSTRATIONS } from '../art/PracticeVocabularyArt';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
@@ -13,10 +13,15 @@ import type { ItemMastery } from '../types/lea';
 test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningún dibujo faltante',()=>{
   const counts=getSyllableCoverage();
   assert.equal(Object.keys(counts).length,100);
-  assert.ok(PRACTICE_WORDS.length>=389);
-  assert.ok(Object.keys(PRACTICE_ILLUSTRATIONS).length>=332);
-  assert.ok(PRACTICE_DECODABLE_WORDS.length>=273);
-  assert.ok(WORDS.length>=423);
+  assert.equal(PRACTICE_WORDS.length,467);
+  assert.equal(Object.keys(PRACTICE_ILLUSTRATIONS).length,410);
+  assert.equal(PRACTICE_DECODABLE_WORDS.length,351);
+  assert.equal(WORDS.length,501);
+  assert.equal(DECODABLE_WORDS.length,500);
+  assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length,500);
+  assert.ok(WORDS.some(w=>w.id==='elefante'));
+  assert.ok(!DECODABLE_WORDS.some(w=>w.id==='elefante'));
+  assert.equal(new Set(DECODABLE_WORDS.map(w=>w.word.toLowerCase())).size,500);
   assert.equal(new Set(WORDS.map(w=>w.id)).size,WORDS.length);
   for(const s of ['ma','me','mi','mo','mu'])assert.ok(counts[s]>=7,s);
   for(const family of ['M','P','S','L','T','N','D'])for(const {syllable} of SYLLABLE_FAMILIES[family])assert.ok(counts[syllable]>=3,syllable);
@@ -32,6 +37,7 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   assert.ok(!getSyllableExamples('te').some(e=>e.word==='taza'));
   assert.ok(!getSyllableExamples('bre').some(e=>e.word==='brisa'));
   assert.ok(!getSyllableExamples('ñu').some(e=>e.word==='ñandú'));
+  for(const entries of Object.values(SYLLABLE_FAMILIES))for(const item of entries)assert.ok(getSyllableExamples(item.syllable).some(e=>e.word===item.word),item.syllable+' '+item.word);
   assert.ok(getSyllableExamples('vu').some(e=>e.word==='válvula'&&e.position===1));
   for(const w of PRACTICE_WORDS.slice(220))assert.equal(w.syllables.join(''),w.word,w.id);
   for(const w of PRACTICE_DECODABLE_WORDS.slice(106))assert.ok(w.syllables.map(normalizeSyllable).every(s=>Object.hasOwn(counts,s)||/^[aeiou]$/.test(s)),w.id);
