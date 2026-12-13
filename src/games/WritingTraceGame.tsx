@@ -340,6 +340,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     if (endpoint && cursor.point >= strokePoints.length && Math.hypot(nx*100-endpoint.x,ny*100-endpoint.y) <= 7) {
       cursor.stroke++; cursor.point = 0;
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
+      else redrawCanvas();
     }
   };
 
@@ -387,6 +388,9 @@ export const WritingTraceGame: React.FC<Props> = ({
           : 'flex-col items-center justify-between gap-2'
       }`}
       data-game-stage="escritura"
+      data-trace-id={trace.id}
+      data-trace-progress={progressPct}
+      data-trace-strokes={JSON.stringify(trace.strokes)}
     >
       {/* Crisp Paper Slate floating directly inside the Living World */}
       <div className="relative flex min-h-0 flex-1 items-center justify-center">

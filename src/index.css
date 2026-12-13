@@ -826,3 +826,5 @@
 .lea-scenery-twinkle {animation:lea-scenery-twinkle 4s ease-in-out infinite}
 .lea-reduced-motion [class*="lea-scenery-"],.lea-paused [class*="lea-scenery-"] {animation:none!important}
 @media(prefers-reduced-motion:reduce){[class*="lea-scenery-"]{animation:none!important}}
+
+@media (orientation: landscape) { [data-testid="active-gameplay-stage"] { max-width: 1000px; width: 100%; } }

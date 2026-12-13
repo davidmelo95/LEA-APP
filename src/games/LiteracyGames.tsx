@@ -333,7 +333,7 @@ export const LiteracyGames: React.FC<Props> = ({
       const t = roundData.target;
       const text = `Encuentra la minúscula de la letra ${t.letter}`;
       onPromptChange(text);
-      const items = [{ clipFile: t.clipAbc, text: `Encuentra la minúscula de ${t.letter} de ${t.word}` }];
+      const items = [{ text: `Encuentra la minúscula de ${t.letter} de ${t.word}` }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     }
