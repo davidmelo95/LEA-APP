@@ -5,7 +5,7 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 ## Antes de editar
 1. Identificar repositorio davidmelo95/LEA-APP, rama y SHA reales; revisar cambios locales y no descartarlos. No confundir con repositorios antiguos.
 2. Leer [estado actual](LEA_ESTADO_ACTUAL.md), [pendientes](LEA_PENDIENTES.md), [especificación completa](LEA_ESPECIFICACION.md), [historial técnico](LEA_DESARROLLO.md), [cumplimiento](LEA_CUMPLIMIENTO.md), [auditoría](LEA_AUDITORIA_CIERRE.md) y [changelog](CHANGELOG.md). Consultar LEA_diseno_aprobado.html como referencia visual.
-3. Resolver conflictos de producto por la decisión explícita más reciente del propietario; los anexos D–L prevalecen sobre criterios anteriores incompatibles, especialmente G sobre F e I sobre H sólo en lo que modifica. El estado actual es un índice, no una sustitución de la especificación. El código y CI del SHA exacto son evidencia de implementación, no autorización para cambiar requisitos. Ante contradicciones no resueltas, registrarlas y pedir decisión antes de cambios destructivos.
+3. Resolver conflictos de producto por la decisión explícita más reciente del propietario; los anexos D–M prevalecen sobre criterios anteriores incompatibles, especialmente G sobre F e I sobre H sólo en lo que modifica. El estado actual es un índice, no una sustitución de la especificación. El código y CI del SHA exacto son evidencia de implementación, no autorización para cambiar requisitos. Ante contradicciones no resueltas, registrarlas y pedir decisión antes de cambios destructivos.
 4. Trabajar incrementalmente en rama de trabajo; no fusionar main sin autorización del propietario ni sin comprobar la validación pertinente. No reescribir historial, eliminar recursos ni revertir trabajo ajeno. No inventar decisiones o resultados.
 
 ## Reglas de producto no negociables
@@ -17,6 +17,7 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 - Área inferior negra por Anexo K. No prometer que una PWA controla universalmente la barra nativa Android; probar físicamente.
 - Continuación de sesión conserva el contenido/familia/sílaba seleccionados; no saltar de área por recomendación global. Práctica guiada con evidencia de dominio y frases que usan sílabas aprendidas; práctica libre sigue disponible. Variedad y dificultad deben medirse, no inferirse de cantidad de juegos.
 - Nube opcional con Google/Firebase autorizada como objetivo por Anexo L, con seguridad por cuenta y consentimiento adulto; no exigir conexión ni pago ni configurar facturación. La implementación/configuración sigue pendiente.
+- Anexo M: medir variedad dentro de cada tema y sílaba, no sólo total; distinguir banco oral del decodificable, usar límites silábicos reales y no mostrar escritura futura, preservar historia y repetir debilidades sin monotonía. Consultar ui-audit/cobertura-pedagogica.json de CI.
 - Metas aprobadas: 500 palabras ilustradas, 300 oraciones, miles de operaciones, variedad, composición libre guiada, auditoría de 32 mundos y validación integral. No inflar métricas ni dar metas por terminadas sin evidencia.
 
 ## Flujo de cada tarea
