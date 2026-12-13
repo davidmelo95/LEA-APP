@@ -84,7 +84,8 @@ export function createInitialItemMastery(
 }
 
 export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
-  if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_')) return 'phoneme';
+  if (area === 'escritura') return 'writing';
+  if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_') || itemId.startsWith('sylcount_')) return 'phoneme';
   if (itemId.startsWith('phrase_')) return 'phrase';
   if (itemId.startsWith('fam_')) return 'syllableFamily';
   if (itemId.startsWith('add_')) return 'mathAdd';
@@ -99,7 +100,6 @@ export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'numeros') return 'number';
   if (area === 'sumas') return 'mathAdd';
   if (area === 'restas') return 'mathSub';
-  if (area === 'escritura') return 'writing';
   if (area === 'memorama') return 'memory';
   if (area === 'rompecabezas') return 'puzzle';
   if (area === 'cuentos') return 'story';
@@ -387,24 +387,26 @@ export function selectAdaptiveItem<T>(
 export function evaluateLevelContentEvidence(
   targetItemIds: string[],
   itemMasteryMap: Record<string, ItemMastery>,
+  expectedArea?: AreaId,
 ): { ready: boolean; coveredCount: number; masteredCount: number; ratio: number } {
   if (targetItemIds.length === 0) {
     return { ready: true, coveredCount: 0, masteredCount: 0, ratio: 1 };
   }
   let coveredCount = 0;
   let masteredCount = 0;
-  for (const id of targetItemIds) {
+  const uniqueIds=[...new Set(targetItemIds)];
+  for (const id of uniqueIds) {
     const rec = itemMasteryMap[id];
-    if (rec && rec.attempts > 0) {
+    if (rec && rec.attempts > 0 && (!expectedArea||rec.area===expectedArea)) {
       coveredCount++;
-      if (rec.recentMastery >= 70 || rec.mastery >= 70) {
+      if (rec.recentMastery >= 70 && rec.firstTryCorrect >= 2) {
         masteredCount++;
       }
     }
   }
-  const ratio = masteredCount / targetItemIds.length;
+  const ratio = masteredCount / uniqueIds.length;
   return {
-    ready: coveredCount >= Math.min(targetItemIds.length, 3) && ratio >= 0.6,
+    ready: coveredCount === uniqueIds.length && ratio === 1,
     coveredCount,
     masteredCount,
     ratio,
