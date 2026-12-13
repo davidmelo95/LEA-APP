@@ -61,6 +61,7 @@ import {
   evaluateLevelContentEvidence,
   getAdaptiveReviewItems,
   inferItemCategory,
+  masteryEvidenceId,
   recordAttemptOnItem,
   recordAttemptOnSkill,
   resolveEffectiveDifficulty,
@@ -533,7 +534,7 @@ export function App() {
   );
 
   const launchAdaptiveReview = useCallback(() => {
-    const reviewItems = getAdaptiveReviewItems(activeProfile);
+    const reviewItems = getAdaptiveReviewItems(activeProfile).filter(item=>['mono','abc','silabas','sumas','restas','numeros'].includes(item.area));
     if (reviewItems.length === 0) {
       launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
       return;
@@ -837,10 +838,12 @@ export function App() {
         });
 
         // Number tracing must not teach the recognition engine that a numeral has been identified.
-        const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:area==='cuentos'&&/^(phrase_|listen_phrase_|order_phrase_)/.test(itemId)?'story_'+itemId:itemId;
-        const previousItem=p.itemMastery?.[evidenceId]??(area==='escritura'&&itemId.startsWith('num_')&&p.itemMastery?.[itemId]?.area==='escritura'?{...p.itemMastery[itemId],itemId:evidenceId,category:'writing' as const}:undefined);
-        const oldTrace=area==='numeros'&&previousItem?.area==='escritura'&&itemId.startsWith('num_')?{...previousItem,itemId:'trace_'+itemId,category:'writing' as const}:undefined;
-        const preservedTrace=oldTrace&&!p.itemMastery?.[oldTrace.itemId]?{[oldTrace.itemId]:oldTrace}:{};
+        const evidenceId=masteryEvidenceId(area,itemId);
+        const legacy=p.itemMastery?.[itemId];
+        const previousItem=p.itemMastery?.[evidenceId]??(legacy?.area===area?{...legacy,itemId:evidenceId,category:inferItemCategory(area,evidenceId)}:undefined);
+        const conflicting=p.itemMastery?.[evidenceId];
+        const oldId=conflicting&&conflicting.area!==area?masteryEvidenceId(conflicting.area,evidenceId):evidenceId;
+        const preservedTrace=conflicting&&oldId!==evidenceId&&!p.itemMastery?.[oldId]?{[oldId]:{...conflicting,itemId:oldId,category:inferItemCategory(conflicting.area,oldId)}}:{};
         const currentItem =
           (previousItem?.area===area?previousItem:undefined) ??
           createInitialItemMastery(evidenceId, inferItemCategory(area, evidenceId), area, skillId, now);
