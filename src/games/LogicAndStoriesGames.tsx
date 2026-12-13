@@ -183,7 +183,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     emitEffectFromEvent(e, 'encourage', world.particleType);
     onAttemptLog(false, round!.itemId, false, id, false);
     const p = pickMotivationalPhrase('error', true);
-    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,errors+1)?[{text:'Observa las opciones con calma y vuelve a escuchar la pregunta.'}]:[])]);
     window.setTimeout(() => setBadId(null), 460);
   };
 
