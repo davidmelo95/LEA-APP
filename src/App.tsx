@@ -659,7 +659,7 @@ export function App() {
 
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
-          meta.levelId && mastered && !prevCompleted.includes(meta.levelId)
+          meta.levelId && mastered && contentEvidenceReady && !prevCompleted.includes(meta.levelId)
             ? [...prevCompleted, meta.levelId]
             : prevCompleted;
 
@@ -764,7 +764,7 @@ export function App() {
       audioEngine.playSequence(announcement.items);
 
       const statusNote =
-        meta.levelId && !mastered
+        meta.levelId && !updatedProfileSnapshot.completedLevels?.includes(meta.levelId)
           ? `¡Muy bien practicado! (${autonomousAccuracy}% — sigamos practicando para dominar este nivel)`
           : `${meta.title} · ${WORLDS[worldUsed].name}`;
 
@@ -2242,13 +2242,28 @@ export function App() {
           showCompanion={activeProfile.accessibility.showCompanion}
           subtitle={sessionResult.subtitle}
           reducedMotion={activeProfile.accessibility.reducedMotion}
-          nextLevelTitle={sessionResult.continuation.label}
+          nextLevelTitle={sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
           onNextLevel={() => {
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
               launchLevel(nextAction.level);
             } else {
-              launchPlayMeta(buildMetaFromAction(nextAction), true);
+              const next = buildMetaFromAction(nextAction);
+              const previous = sessionResult.lastMeta;
+              // A free-practice continuation retains the exact selected family, syllable,
+              // writing category, story, memory variant and puzzle parameters.
+              if (nextAction.area === previous.area && !nextAction.level) {
+                launchPlayMeta({
+                  ...previous,
+                  primaryMechanic: nextAction.mechanic,
+                  mathKind: previous.gameFamily === 'math' ? nextAction.mechanic as MathGameKind : previous.mathKind,
+                  literacyKind: previous.gameFamily === 'literacy' ? nextAction.mechanic as LiteracyGameKind : previous.literacyKind,
+                  logicKindOverride: previous.gameFamily === 'logic' ? nextAction.mechanic as LogicKind : previous.logicKindOverride,
+                  levelDifficultyOverride: nextAction.difficultyOverride ?? previous.levelDifficultyOverride,
+                }, true);
+              } else {
+                launchPlayMeta(next, true);
+              }
             }
           }}
           onPlayAgain={() => launchPlayMeta(sessionResult.lastMeta, true)}
