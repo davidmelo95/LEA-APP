@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDefaultProfile } from '../storage/storage';
-import { getLevelsForArea, ALL_AREAS, getNextRecommendedLevel, getReadingPrerequisite } from '../data/levels';
+import { getLevelsForArea, ALL_AREAS, getNextRecommendedLevel, getReadingPrerequisite, getGuidedRecommendation } from '../data/levels';
 import { getPostSessionContinuation, planSessionRoundMechanics } from './sessionPlanner';
 import { createInitialItemMastery, recordAttemptOnItem, selectAdaptiveItem } from './adaptive';
 import { getGuidedSentences, WORDS, DECODABLE_PHRASES, GUIDED_SENTENCE_SYLLABLES, SYLLABLE_FAMILIES, getControlledPhrasePool, getWordsForFamilies } from '../data/curriculum';
@@ -131,4 +131,54 @@ test('Los niveles de lectura tienen objetivos alcanzables y no mezclan familias 
     for(const target of l.params.targetItemIds)assert.ok(pool.some(p=>p.id===target),l.id+' '+target);
     assert.ok(pool.every(p=>p.requiredFamilies.every(f=>scope.includes(f))));
   }
+});
+
+import { ADVANCED_MATH_RANGES, advancedMathStatus } from './advancedMath';
+import { creativeSentencePool } from '../components/SentenceComposer';
+test('El refuerzo silábico conserva el objetivo de lectura original y vuelve a él al dominar la familia',()=>{
+  const profile=createDefaultProfile();
+  const goal=getLevelsForArea('silabas')[0];
+  const prerequisite=getLevelsForArea('mono')[0];
+  profile.priorityAreas=['silabas'];
+  const recommendation=getGuidedRecommendation(profile);
+  assert.equal(recommendation.level.id,prerequisite.id);
+  assert.equal(recommendation.returnToLevelId,goal.id);
+  profile.sessions=[{id:'x',timestamp:1,area:'mono',levelId:prerequisite.id,gameType:prerequisite.mechanic,worldId:'hadas',stars:2,autonomousAccuracy:60,totalItems:6,durationSec:60,returnToLevelId:goal.id}];
+  assert.equal(getGuidedRecommendation(profile).returnToLevelId,goal.id);
+  for(const {syllable} of SYLLABLE_FAMILIES.M)profile.itemMastery[syllable]={...createInitialItemMastery(syllable,'syllable','mono','read_syllables'),attempts:2,firstTryCorrect:2,correct:2,recentMastery:100,mastery:100};
+  const action=getPostSessionContinuation({area:'mono',mechanic:prerequisite.mechanic,levelId:prerequisite.id,returnToLevelId:goal.id,difficulty:1},profile,{autonomousAccuracy:90,stars:3});
+  assert.equal(action.levelId,goal.id);
+  assert.equal(getGuidedRecommendation(profile).level.id,goal.id);
+});
+test('Los retos extra exigen dominio previo y no vuelven a bloquearse al truncar el historial',()=>{
+  const p=createDefaultProfile();
+  assert.equal(advancedMathStatus(p,'sumas',0).available,false);
+  p.completedLevels=['sumas_lv_15','numeros_lv_14','numeros_lv_15'];
+  assert.equal(advancedMathStatus(p,'sumas',0).available,true);
+  assert.equal(advancedMathStatus(p,'sumas',1).available,false);
+  p.advancedMathSuccesses={sumas_30:2,sumas_50:2};
+  assert.equal(advancedMathStatus(p,'sumas',1).available,true);
+  assert.equal(advancedMathStatus(p,'sumas',2).available,true);
+  for(const range of ADVANCED_MATH_RANGES)for(const op of ['add','sub'] as const){
+    for(const seed of [.001,.1,.5,.9,.999]){
+      const r=generateMathOpRound(op,5,['perla'],()=>seed,{levelParams:{mathMin:range.min,mathMax:range.max,targetItemIds:[]}});
+      const total=op==='add'?r.a+r.b:r.a;
+      assert.ok(total>=range.min&&total<=range.max);
+      assert.equal(r.answer,op==='add'?r.a+r.b:r.a-r.b);
+      assert.ok(r.options.every(v=>v>=0&&v<=100));
+    }
+  }
+  const action=getPostSessionContinuation({area:'sumas',mechanic:'sumStars',difficulty:5,fixedMechanic:true},p,{autonomousAccuracy:90,stars:3});
+  assert.equal(action.mechanic,'sumStars');
+});
+test('La composición libre guiada permite múltiples resultados compatibles, no mandatos ni frases con sílabas desconocidas',()=>{
+  const p=createDefaultProfile();
+  for(const family of ['M','P','S','L','T','N','D']){
+    for(const {syllable} of SYLLABLE_FAMILIES[family])p.itemMastery[syllable]={...createInitialItemMastery(syllable,'syllable','mono','read_syllables'),attempts:2,firstTryCorrect:2,recentMastery:100,mastery:100};
+  }
+  const pool=creativeSentencePool(getGuidedSentences(p.itemMastery));
+  assert.ok(pool.length>20);
+  assert.ok(pool.every(s=>!s.id.startsWith('phrase_exp_dame')&&s.requiredFamilies.every(f=>['M','P','S','L','T','N','D'].includes(f))));
+  assert.ok(new Set(pool.map(p=>p.words[0])).size>1);
+  assert.ok(new Set(pool.map(p=>p.words[1])).size>1);
 });
