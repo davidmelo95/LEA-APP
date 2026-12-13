@@ -1,0 +1,32 @@
+# LEA: pendientes y criterios de aceptación
+
+Corte 13 de diciembre de 2026; base funcional 01945553f33cda8e4acd11303ba572433bba5db2. Prioridad propuesta para el relevo; no implica nuevas funcionalidades aprobadas. Un pendiente sólo se cierra con evidencia pertinente y, cuando corresponda, aceptación del propietario.
+
+## P0 — revisión de la última entrega en dispositivo físico
+- [ ] Sincronizar versión actual de main en Google AI Studio o entorno local y comprobar que Android ejecuta esa versión (evitar caché PWA antigua; respaldar progreso antes de operaciones de almacenamiento).
+- [ ] Barra inferior de gestos/botones Android: comparar temas claros/oscuros, navegador e instalación PWA; registrar modelo/versión y captura. Mantener contraste y áreas seguras, sin prometer control nativo si el sistema no lo admite.
+- [ ] Avatar manual con seis prendas, cambio de mundo, celebración y recarga: sin superposición automática ni pérdida de ropa; conjunto fijo conserva el elegido.
+- [ ] Dino y demás mascotas: aprobación visual, proporción, animación y legibilidad en móvil/tablet.
+- [ ] Vestidor/casita: vista previa siempre útil al seleccionar, ocho zonas tocables, controles sin taparse, persistencia al recargar, ninguna pérdida de artículos.
+- [ ] Océano y torre: barco/vela, flores, cerdito, olas, conchas, estrellas; torre visible, camaleón verde animado, luciérnagas y faroles amarillos; revisar los 25 ambientes según Anexo I y comprobar que motivos aparecen en actividades y recompensas pertinentes. Inspeccionar galería completa de 32 mundos y capturas CI. Revisar que los otros siete no sufran regresiones.
+- [ ] Panel parental: siete tareas accesibles, textos comprensibles e imágenes de memorama, sin claves internas visibles.
+- [ ] Tienda: compras de 2–4 estrellas, sin saldo negativo/doble cobro, total histórico intacto, desbloqueos gratuitos conservados y respaldo/restauración de propiedad.
+
+## P1 — voz, offline y experiencia pedagógica
+- [ ] Exportar inventario actual de Muse desde Padres > Voz o npx tsx scripts/export-muse-pending.ts; contar faltantes reales en ambas voces, incluir nombres nuevos de motivos/premios. No asumir que los 1260 originales cubren todas las frases.
+- [ ] Grabar faltantes en Muse con voz y nombres exactos, integrar sin tocar originales, ejecutar node scripts/sync-muse-manifest.mjs y CI; auditar pronunciación de Leah, OSO, instrucciones, conteos y premios al oído. No usar generadores sustitutos.
+- [ ] Descargar cada voz, comprobar modo avión físico e instalación PWA en celular/tablet Android; guardar/recargar progreso y probar exportación/importación JSON. Registrar fallos y versión.
+- [ ] Comprobar trazo con dedo, ABC de 27 letras simultáneas, navegación y botón atrás; tamaños, instrucciones de letra inicial, manipulables, estrellas y avance de dificultad. Prueba de usabilidad infantil supervisada, sin certificar aprendizaje acelerado.
+- [ ] Evaluar música, volumen independiente, atenuación al hablar y continuidad de mundo/sonido durante las seis rondas.
+- [ ] Revisar calidad gráfica, contraste, rendimiento y balance de motivación mediante uso real. No afirmar aceptación artística por aprobar CI.
+
+## P2 — mantenimiento y evidencia
+- [ ] Mantener documentos y matriz de auditoría vigentes cuando cambien requisitos; vincular evidencia al SHA exacto. Consolidar contradicciones históricas sin borrar decisiones anteriores.
+- [ ] Verificar CI de cualquier cambio posterior; la última versión funcional ya superó 49148432961 (tipos, pruebas, build y Chromium). No es pendiente repetir esa ejecución salvo nueva modificación.
+- [ ] Registrar nuevas peticiones del propietario con criterio de aceptación, estado y evidencia, sin inventar preferencias.
+
+## Cerrado en código / pendiente de aceptación
+PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel parental, saldo separado y tienda. CI posterior aprobada; pendientes P0 son validación física, no afirmación de defectos demostrados.
+
+## Plantilla para próximos pendientes
+- [ ] ID/fecha, petición y alcance; prioridad; criterio de aceptación; SHA/PR y estado (propuesto, aprobado, en curso, implementado, verificado auto, aceptado físicamente o bloqueado); evidencia y siguiente acción.
