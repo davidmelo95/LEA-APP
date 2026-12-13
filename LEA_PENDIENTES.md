@@ -59,3 +59,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Probar práctica repetida M/P/etc., ejemplo no repetido si hay alternativa, respuesta de misma familia, hueco sin letras futuras y persistencia de historial. Validar semántica de 163 nuevos SVG en teléfono y escuchar nuevas locuciones. Revisión de rimas y segmentación por humano.
 - [ ] Auditar por tema y nivel: leer reporte cobertura-pedagogica.json generado en CI; verificar variedad de las 11 áreas, ampliar trazos/escritura, memoramas, rompecabezas, lógica y cuentos donde haya brechas. Separar cantidad de mecanismos y cantidad de ejercicios únicos; matemáticas dentro del rango enseñado y exactitud de itemId count/num.
 - [ ] Verificar CI final del PR #6, incluida nueva prueba de navegador y reporte. No cerrar el incremento antes de esa evidencia ni fusionar una revisión no validada. La prueba física sigue aparte.
+
+
+## Anexo N: variedad cognitiva
+- [ ] CI exacta nueva de memoria/lógica/escritura/rompecabezas/cuentos; revisar reporte y pruebas cognitiveVariety.test.ts, incluidos rangos y asociaciones correctas.
+- [ ] Prueba móvil: trazos de 2–5 caracteres, precisión, galerías de memoria/sombras, caminos y secuencias, rompecabezas con cada composición, lectura y preguntas de 8 cuentos añadidos. No equiparar variación de objetos con nuevos escenarios pintados.
+- [ ] Escritura guiada por objetivo acumulativo y letras minúsculas completas; revisar secuencias temporales y laberinto real como posibles mejoras de alcance. Los mecanismos actuales ampliados no agotan todas las modalidades.
+- [ ] Mantener 256/500 palabras decodificables (faltan 244), brechas silábicas Anexo M, locuciones nuevas, auditoría de 32 mundos y Firebase. No marcar todo como terminado.
