@@ -12,7 +12,8 @@ export function advancedMathStatus(profile:Profile,area:AreaId,index:number): {a
   if(index>0){
     const prev=ADVANCED_MATH_RANGES[index-1];
     const successful=(profile.sessions??[]).filter(s=>s.area===area&&s.mathChallenge?.min===prev.min&&s.mathChallenge?.max===prev.max&&s.autonomousAccuracy>=85);
-    if(successful.length<2)return {available:false,reason:'Completa dos sesiones del reto anterior con dominio autónomo'};
+    const historical=profile.advancedMathSuccesses?.[area+'_'+prev.max]??0;
+    if(Math.max(historical,successful.length)<2)return {available:false,reason:'Completa dos sesiones del reto anterior con dominio autónomo'};
   }
   return {available:true,reason:'Listo para jugar'};
 }
