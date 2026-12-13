@@ -1,4 +1,4 @@
-import type {AreaId,Profile,RewardProgress,RoomSlot,WardrobeSlot,WardrobeSelection,WorldId} from '../types/lea';
+import type {AreaId,Profile,RewardProgress,RoomSlot,WardrobeSlot,WardrobeSelection,WorldId,WorldObjectKind} from '../types/lea';
 import {ALL_AREAS,getLevelsForArea} from './levels';
 import {WORLD_LIST,WORLDS} from './worlds';
 import {getWorldRewards} from './rewardsCatalog';
@@ -8,8 +8,8 @@ export const SLOTS: {id:WardrobeSlot;name:string}[]=[{id:'head',name:'Cabeza'},{
 export const ROOM_SLOTS: {id:RoomSlot;name:string}[]=[{id:'bed',name:'Cama'},{id:'rug',name:'Tapete'},{id:'window',name:'Ventana'},{id:'plant',name:'Planta'},{id:'shelf',name:'Estante'},{id:'lamp',name:'Lámpara'},{id:'toy',name:'Juguete'},{id:'wall',name:'Cuadro'}];
 export type Rule = {kind:'free'}|{kind:'stars';n:number}|{kind:'world';world:WorldId;n:number}|{kind:'mastered';area?:AreaId;n:number}|{kind:'sessions';area?:AreaId;n:number}|{kind:'mission';mission:string}|{kind:'variety';n:number}|{kind:'collections';n:number}|{kind:'stories';n:number};
 export interface Prize {id:string;name:string;rule:Rule;price?:number}
-export interface Wearable extends Prize {slot:WardrobeSlot;shape:string;color:string;world?:WorldId;legacy?:string}
-export interface Furniture extends Prize {slot:RoomSlot;color:string;world:WorldId}
+export interface Wearable extends Prize {slot:WardrobeSlot;shape:string;color:string;world?:WorldId;legacy?:string;motif?:WorldObjectKind}
+export interface Furniture extends Prize {slot:RoomSlot;color:string;world:WorldId;motif?:WorldObjectKind}
 export const MISSIONS=[
  {id:'letters_math',name:'Letras y números',areas:['abc','numeros'],n:1},
  {id:'write_read',name:'Escribo y leo',areas:['escritura','mono'],n:1},
@@ -58,12 +58,12 @@ WORLD_LIST.forEach((w,index)=>{
   const slot=(slots.length?slots:SLOTS.map(s=>s.id).filter(s=>remaining[s]>0)).sort((a,b)=>remaining[b]-remaining[a])[0];
   taken.add(slot);remaining[slot]--;
   const list=shapes[slot];const [shape,label]=list[(index+j*3)%list.length];
-  worldWearables.push({id:'wear_'+w.id+'_'+j,slot,shape,name:label+' · '+w.shortName,color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,rule:{kind:'world',world:w.id,n:j===0?2:4}});
+  worldWearables.push({id:'wear_'+w.id+'_'+j,slot,shape,name:label+' · '+w.shortName,color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,motif:w.objects[j],rule:{kind:'world',world:w.id,n:j===0?2:4}});
  }
 });
 export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning];
 export const FURNITURE:Furniture[]=WORLD_LIST.flatMap((w,i)=>[0,1].map(j=>{
- const slot=ROOM_SLOTS[(i*2+j)%8];return {id:'room_'+w.id+'_'+j,slot:slot.id,name:slot.name+' · '+w.shortName,color:j?w.palette.secondary:w.palette.cloth,world:w.id,rule:{kind:'world',world:w.id,n:j===0?1:5}};
+ const slot=ROOM_SLOTS[(i*2+j)%8];return {id:'room_'+w.id+'_'+j,slot:slot.id,name:slot.name+' · '+w.shortName,color:j?w.palette.secondary:w.palette.cloth,world:w.id,motif:w.objects[j+2],rule:{kind:'world',world:w.id,n:j===0?1:5}};
 }));
 export const TROPHIES:Prize[]=[
  ...ALL_AREAS.flatMap(a=>[1,5,10].map(n=>({id:'trophy_'+a.id+'_'+n,name:a.title+' · '+n+(n===1?' nivel dominado':' niveles dominados'),rule:{kind:'mastered' as const,area:a.id,n}}))),

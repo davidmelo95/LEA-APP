@@ -1,4 +1,4 @@
-import { REVISED_MOTIFS } from './worldMotifs';
+import { REVISED_MOTIFS, motifLabel } from './worldMotifs';
 import { WorldId, WorldObjectKind, WorldTheme } from '../types/lea';
 
 /**
@@ -1166,7 +1166,7 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
 };
 
 // Keep the 32 world IDs and ten activity objects per world, replacing generic motifs.
-for(const [id,objects] of Object.entries(REVISED_MOTIFS))WORLDS[id as WorldId].objects=[...objects];
+for(const [id,objects] of Object.entries(REVISED_MOTIFS)){const world=WORLDS[id as WorldId];world.objects=[...objects];if(id!=='hadas'&&id!=='sirenas'){world.rewardObject=objects[0];world.rewardName=motifLabel(objects[0]).replace(/^./,c=>c.toUpperCase());}}
 WORLDS.criaturas.group='nina';
 export const ALL_WORLD_IDS = Object.keys(WORLDS) as WorldId[];
 export const WORLD_LIST: WorldTheme[] = ALL_WORLD_IDS.map((id) => WORLDS[id]);

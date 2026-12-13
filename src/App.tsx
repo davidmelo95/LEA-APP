@@ -2044,6 +2044,7 @@ export function App() {
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {activePlayMeta.gameFamily === 'math' && activePlayMeta.mathKind && (
               <NumbersAndMathGames
+                key={sessionKeyRef.current}
                 reducedMotion={activeProfile.accessibility.reducedMotion}
                 kind={(activeRoundPlan?.mechanic as MathGameKind) ?? activePlayMeta.mathKind}
                 roundNumber={round}

@@ -1,3 +1,4 @@
+import { WorldObjectArt } from './WorldObjectArt';
 import React from 'react';
 import type {WardrobeSelection} from '../types/lea';
 import {ALL_WEARABLES,wearableColor,type Wearable} from '../data/motivation';
@@ -25,11 +26,12 @@ export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})
  </g>;
  }
 };
+const WearableMotif:React.FC<{item:Wearable}>=({item})=>{if(!item.motif)return null;const positions={head:[83,26],face:[85,57],clothes:[82,121],back:[131,72],neck:[84,126],hand:[137,102]};const [x,y]=positions[item.slot];return <g transform={'translate('+x+' '+y+')'}><WorldObjectArt kind={item.motif} size={13}/></g>};
 export const WardrobeLayer:React.FC<{selection?:WardrobeSelection;layer:'back'|'clothes'|'front'}>=({selection,layer})=>{
  const slots=layer==='back'?['back']:layer==='clothes'?['clothes']:['neck','head','face','hand'];
- return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);return item?<WearableArt key={slot} item={item} color={picked?.color}/>:null})}</>;
+ return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);return item?<g key={slot}><WearableArt item={item} color={picked?.color}/><WearableMotif item={item}/></g>:null})}</>;
 };
 export const WearableIcon:React.FC<{item:Wearable;color?:0|1|2}>=({item,color})=>{
  const views={head:'48 0 84 70',face:'48 56 84 45',clothes:'43 97 94 57',back:'10 34 160 110',neck:'51 100 78 47',hand:'111 62 63 83'};
- return <svg viewBox={views[item.slot]} width="72" height="65" aria-hidden="true"><WearableArt item={item} color={color}/></svg>;
+ return <svg viewBox={views[item.slot]} width="72" height="65" aria-hidden="true"><WearableArt item={item} color={color}/><WearableMotif item={item}/></svg>;
 };

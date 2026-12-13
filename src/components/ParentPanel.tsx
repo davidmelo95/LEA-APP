@@ -506,7 +506,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                       <div className="text-sm font-bold text-indigo-900">
                         {areaInfo?.title ?? s.area}
                       </div>
-                      <p className="mt-1 text-xs font-medium text-slate-600">{s.reason}</p>
+                      <p className="mt-1 text-xs font-medium text-slate-600">{s.focusItems?.length?'Practicar con apoyo visual:':s.reason}</p>{s.focusItems?.length?<div className="flex flex-wrap gap-2 mt-2 text-xs">{s.focusItems.map(id=><LearningItemLabel key={id} id={id} small/>)}</div>:null}
                     </div>
                   );
                 })}
