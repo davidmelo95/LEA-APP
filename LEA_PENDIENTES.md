@@ -108,3 +108,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Escucha de ambos bancos Muse y TTS de locuciones pendientes; corregir semántica/pronunciación sin regenerar los 1260 originales.
 - [ ] Comprobar progresión guiada y libre, evidencia autónoma, cero, conteo, decodificación y casos de ayuda. Conservar los 165 niveles y datos históricos.
 - [ ] Validación física y autorización antes de fusionar. Progreso local; nube fuera del alcance de esta publicación.
+
+
+## Anexo U
+- [ ] Ejecutar CI de fase 2 y revisar alcance de cada objetivo de los 90 niveles centrales, además de estructura de los 165. Corregir fallos antes de fusionar.
+- [ ] Comprobar físicamente que dos aciertos autónomos por objetivo son razonables con sesiones de seis rondas, recuperación de errores, perfiles antiguos y ayudas configurables. No penalizar ni revocar niveles históricos; niveles con metas muestreadas no prueban dominio de todo el intervalo.
+- [ ] Completar revisión de cuentos, escritura, lógica, memorama y rompecabezas; comprobar rutas alternativas, separar escuchar de leer y alcance de símbolos, conteo, comparación y operaciones.
+- [ ] Fase 3 arte, fase 4 escucha completa, fase 5 estabilidad Android y datos. Nube fuera del alcance.
