@@ -114,7 +114,7 @@ export function useLeaRouter({
         syncHistoryGuard(nextView, 'replace');
       } else {
         stackRef.current = [...stackRef.current.slice(-24), nextView];
-        syncHistoryGuard(nextView, 'replace');
+        syncHistoryGuard(nextView, 'push');
       }
       setView(nextView);
     },
@@ -207,12 +207,16 @@ export function useLeaRouter({
     return () => window.removeEventListener('popstate', onPopState);
   }, [computeBackTarget, syncHistoryGuard]);
 
+  // Called directly from a tap before opening an overlay, so the browser has
+  // a same-document history entry with user activation behind it.
+  const armOverlay=useCallback(()=>syncHistoryGuard(viewRef.current,'push'),[syncHistoryGuard]);
   const canGoBack = view.kind !== 'home' && view.kind !== 'onboarding';
 
   return {
     view,
     setViewDirectly: setView,
     navigate,
+    armOverlay,
     goBack,
     goHome,
     canGoBack,
