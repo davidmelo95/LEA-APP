@@ -1,4 +1,4 @@
-import { AdventureLevel, ALL_AREAS, getLevelById, getLevelsForArea, getNextRecommendedLevel } from '../data/levels';
+import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked } from '../data/levels';
 import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface SessionRoundPlan {
@@ -198,7 +198,7 @@ export function getPostSessionContinuation(
       const areaLevels = getLevelsForArea(current.area);
       const nextInArea = areaLevels.find((lv) => lv.stageNumber === current.stageNumber + 1);
 
-      if (mastered && nextInArea) {
+      if (mastered && nextInArea && isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) && (profile.completedLevels ?? []).includes(current.id)) {
         return {
           kind: 'next_level',
           label: `Siguiente: ${nextInArea.title}`,
@@ -210,10 +210,10 @@ export function getPostSessionContinuation(
         };
       }
 
-      if (!mastered) {
+      if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile)) {
         // Gentle reinforcement with alternate mechanic or same level with visual help
         const alts = NEXT_MECHANIC_BY_AREA[current.area] ?? [current.mechanic];
-        const altMechanic = alts.find((m) => m !== current.mechanic) ?? current.mechanic;
+        const altMechanic = ['mono','numeros','sumas','restas'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
         return {
           kind: 'reinforce_alt',
           label: `Reforzar: ${MECHANIC_LABELS[altMechanic] ?? current.title}`,
@@ -227,47 +227,17 @@ export function getPostSessionContinuation(
     }
   }
 
-  // 2. Launched from an area submenu or free practice -> propose next mechanic in the same area or recommended adventure level
-  const areaMechanics = NEXT_MECHANIC_BY_AREA[context.area] ?? [context.mechanic];
+  // Free practice never changes the selected learning objective or area.
+  const compatible = ['mono','numeros','sumas','restas'].includes(context.area);
+  const areaMechanics = compatible && !profile.fixedMechanicMode ? NEXT_MECHANIC_BY_AREA[context.area] : [context.mechanic];
   const currentIdx = areaMechanics.indexOf(context.mechanic);
-  if (areaMechanics.length > 1) {
-    const nextMech = areaMechanics[(currentIdx + 1) % areaMechanics.length];
-    return {
-      kind: 'next_mechanic',
-      label: `Seguir: ${MECHANIC_LABELS[nextMech] ?? nextMech}`,
-      spokenHint: `¡Ahora juguemos a ${MECHANIC_LABELS[nextMech] ?? nextMech}!`,
-      area: context.area,
-      mechanic: nextMech,
-      difficultyOverride: mastered
-        ? (Math.min(5, context.difficulty + (outcome.autonomousAccuracy >= 90 ? 1 : 0)) as ConcreteDifficulty)
-        : context.difficulty,
-    };
-  }
-
-  // 3. Single-mechanic area (escritura, memorama, rompecabezas, cuentos) -> jump to recommended next adventure level or next area
-  const rec = getNextRecommendedLevel(profile);
-  if (rec && (rec.area !== context.area || rec.id !== context.levelId)) {
-    return {
-      kind: 'next_level',
-      label: `Siguiente aventura: ${rec.title}`,
-      spokenHint: `¡Vamos a ${rec.title}!`,
-      area: rec.area,
-      mechanic: rec.mechanic,
-      levelId: rec.id,
-      level: rec,
-    };
-  }
-
-  const areaIdx = ALL_AREAS.findIndex((a) => a.id === context.area);
-  const nextArea = ALL_AREAS[(areaIdx + 1) % ALL_AREAS.length];
-  const firstLevel = getLevelsForArea(nextArea.id)[0];
+  const nextMech = areaMechanics[(currentIdx + 1) % areaMechanics.length] ?? context.mechanic;
   return {
-    kind: 'next_area',
-    label: `Explorar ${nextArea.title}`,
-    spokenHint: `¡Ahora exploremos ${nextArea.title}!`,
-    area: nextArea.id,
-    mechanic: firstLevel?.mechanic ?? 'count',
-    levelId: firstLevel?.id,
-    level: firstLevel,
+    kind: 'next_mechanic',
+    label: `Seguir practicando: ${MECHANIC_LABELS[nextMech] ?? nextMech}`,
+    spokenHint: 'Sigamos practicando lo que estamos aprendiendo.',
+    area: context.area,
+    mechanic: nextMech,
+    difficultyOverride: context.difficulty,
   };
 }
