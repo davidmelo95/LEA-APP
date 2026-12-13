@@ -50,7 +50,7 @@ try{
   await page.screenshot({path:'ui-audit/trazo.png'});
  });
  await check('Estrellas: sin recorte',async()=>{
-  await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);await click(/Estrellas de suma/);
+  await home();await page.locator('[data-home-category="math"]').click();await click(/Burbujas mágicas y números/);await click(/Estrellas de números/);
   const stage=page.getByTestId('magical-star-stage');await stage.waitFor();
   await page.waitForTimeout(400);
   const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=2);

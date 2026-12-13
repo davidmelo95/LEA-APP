@@ -25,6 +25,7 @@ const MECHANIC_LABELS: Record<string, string> = {
   count: 'Contar objetos',
   findNum: 'Buscar número',
   bubblesNum: 'Burbujas numéricas',
+  stars: 'Estrellas de números',
   sumVisual: 'Sumar juntando',
   sumStars: 'Estrellas de suma',
   subVisual: 'Quitar objetos',
@@ -86,11 +87,13 @@ export function planSessionRoundMechanics(
 
   if (area === 'numeros') {
     if (primaryMechanic === 'count') {
-      cycle = ['count', 'findNum', 'count', 'bubblesNum', 'count', 'findNum'];
+      cycle = ['count', 'findNum', 'count', 'bubblesNum', 'count', 'stars'];
     } else if (primaryMechanic === 'findNum') {
-      cycle = ['findNum', 'bubblesNum', 'count', 'findNum', 'bubblesNum', 'findNum'];
+      cycle = ['findNum', 'bubblesNum', 'count', 'findNum', 'stars', 'findNum'];
     } else if (primaryMechanic === 'bubblesNum') {
-      cycle = ['bubblesNum', 'findNum', 'bubblesNum', 'count', 'bubblesNum', 'findNum'];
+      cycle = ['bubblesNum', 'findNum', 'stars', 'count', 'bubblesNum', 'findNum'];
+    } else if (primaryMechanic === 'stars') {
+      cycle = ['stars', 'findNum', 'bubblesNum', 'stars', 'count', 'stars'];
     }
   } else if (area === 'sumas') {
     cycle =
@@ -159,7 +162,7 @@ export function planSessionRoundMechanics(
 }
 
 const NEXT_MECHANIC_BY_AREA: Record<AreaId, string[]> = {
-  numeros: ['count', 'findNum', 'bubblesNum'],
+  numeros: ['count', 'findNum', 'bubblesNum', 'stars'],
   sumas: ['sumVisual', 'sumStars'],
   restas: ['subVisual', 'subStars'],
   mono: ['monoListen', 'monoBubbles', 'monoComplete'],

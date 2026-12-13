@@ -162,7 +162,8 @@ export const WritingTraceGame: React.FC<Props> = ({
         ctx.restore();
       }
 
-      // Start numbered glowing circle
+      // Only show the active stroke's marker; overlapping starts cannot conceal number 1.
+      if (sIdx !== traceCursorRef.current.stroke) return;
       const sx = stroke[0].x / 100;
       const sy = stroke[0].y / 100;
       ctx.save();
@@ -345,6 +346,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   };
 
   const handleClear = () => {
+    if (completionRef.current) return;
     traceCursorRef.current = { stroke: 0, point: 0 };
     completionRef.current = false;
     drawnSegmentsRef.current = [];

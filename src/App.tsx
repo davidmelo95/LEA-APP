@@ -1640,6 +1640,7 @@ export function App() {
                   { kind: 'count' as MathGameKind, title: 'Cuenta y toca', sub: 'Toca cada objeto y cuenta en voz alta', art: 'numeros', bg: '#e2f0e4' },
                   { kind: 'findNum' as MathGameKind, title: 'Busca el número', sub: 'Escucha y elige el número correcto', art: 'estrella', bg: '#fff0d6' },
                   { kind: 'bubblesNum' as MathGameKind, title: 'Burbujas mágicas', sub: 'Atrapa la burbuja con el número', art: 'globo', bg: '#e2edf7' },
+                  { kind: 'stars' as MathGameKind, title: 'Estrellas de números', sub: 'Escucha y atrapa la estrella correcta', art: 'estrella', bg: '#fff0d6' },
                 ]
               ).map((item) => (
                 <button
