@@ -2083,6 +2083,1660 @@ export const PRACTICE_WORDS:PracticeWord[]=[
       "ja"
     ],
     "artKey": "bruja"
+  },
+  {
+    "id": "mopa",
+    "word": "mopa",
+    "syllables": [
+      "mo",
+      "pa"
+    ],
+    "artKey": "mopa"
+  },
+  {
+    "id": "mole",
+    "word": "mole",
+    "syllables": [
+      "mo",
+      "le"
+    ],
+    "artKey": "mole"
+  },
+  {
+    "id": "mota",
+    "word": "mota",
+    "syllables": [
+      "mo",
+      "ta"
+    ],
+    "artKey": "mota"
+  },
+  {
+    "id": "pesa",
+    "word": "pesa",
+    "syllables": [
+      "pe",
+      "sa"
+    ],
+    "artKey": "pesa"
+  },
+  {
+    "id": "pomada",
+    "word": "pomada",
+    "syllables": [
+      "po",
+      "ma",
+      "da"
+    ],
+    "artKey": "pomada"
+  },
+  {
+    "id": "púa",
+    "word": "púa",
+    "syllables": [
+      "pú",
+      "a"
+    ],
+    "artKey": "púa"
+  },
+  {
+    "id": "pupitre",
+    "word": "pupitre",
+    "syllables": [
+      "pu",
+      "pi",
+      "tre"
+    ],
+    "artKey": "pupitre"
+  },
+  {
+    "id": "pupusa",
+    "word": "pupusa",
+    "syllables": [
+      "pu",
+      "pu",
+      "sa"
+    ],
+    "artKey": "pupusa"
+  },
+  {
+    "id": "palapa",
+    "word": "palapa",
+    "syllables": [
+      "pa",
+      "la",
+      "pa"
+    ],
+    "artKey": "palapa"
+  },
+  {
+    "id": "pata",
+    "word": "pata",
+    "syllables": [
+      "pa",
+      "ta"
+    ],
+    "artKey": "pata"
+  },
+  {
+    "id": "pito",
+    "word": "pito",
+    "syllables": [
+      "pi",
+      "to"
+    ],
+    "artKey": "pito"
+  },
+  {
+    "id": "pote",
+    "word": "pote",
+    "syllables": [
+      "po",
+      "te"
+    ],
+    "artKey": "pote"
+  },
+  {
+    "id": "paso",
+    "word": "paso",
+    "syllables": [
+      "pa",
+      "so"
+    ],
+    "artKey": "paso"
+  },
+  {
+    "id": "soga",
+    "word": "soga",
+    "syllables": [
+      "so",
+      "ga"
+    ],
+    "artKey": "soga"
+  },
+  {
+    "id": "sofá",
+    "word": "sofá",
+    "syllables": [
+      "so",
+      "fá"
+    ],
+    "artKey": "sofá"
+  },
+  {
+    "id": "sótano",
+    "word": "sótano",
+    "syllables": [
+      "só",
+      "ta",
+      "no"
+    ],
+    "artKey": "sótano"
+  },
+  {
+    "id": "sábana",
+    "word": "sábana",
+    "syllables": [
+      "sá",
+      "ba",
+      "na"
+    ],
+    "artKey": "sábana"
+  },
+  {
+    "id": "lado",
+    "word": "lado",
+    "syllables": [
+      "la",
+      "do"
+    ],
+    "artKey": "lado"
+  },
+  {
+    "id": "limonero",
+    "word": "limonero",
+    "syllables": [
+      "li",
+      "mo",
+      "ne",
+      "ro"
+    ],
+    "artKey": "limonero"
+  },
+  {
+    "id": "limusina",
+    "word": "limusina",
+    "syllables": [
+      "li",
+      "mu",
+      "si",
+      "na"
+    ],
+    "artKey": "limusina"
+  },
+  {
+    "id": "litera",
+    "word": "litera",
+    "syllables": [
+      "li",
+      "te",
+      "ra"
+    ],
+    "artKey": "litera"
+  },
+  {
+    "id": "loto",
+    "word": "loto",
+    "syllables": [
+      "lo",
+      "to"
+    ],
+    "artKey": "loto"
+  },
+  {
+    "id": "lona",
+    "word": "lona",
+    "syllables": [
+      "lo",
+      "na"
+    ],
+    "artKey": "lona"
+  },
+  {
+    "id": "tapa_olla",
+    "word": "tapadera",
+    "syllables": [
+      "ta",
+      "pa",
+      "de",
+      "ra"
+    ],
+    "artKey": "tapa_olla"
+  },
+  {
+    "id": "tejado",
+    "word": "tejado",
+    "syllables": [
+      "te",
+      "ja",
+      "do"
+    ],
+    "artKey": "tejado"
+  },
+  {
+    "id": "tejido",
+    "word": "tejido",
+    "syllables": [
+      "te",
+      "ji",
+      "do"
+    ],
+    "artKey": "tejido"
+  },
+  {
+    "id": "toma",
+    "word": "toma",
+    "syllables": [
+      "to",
+      "ma"
+    ],
+    "artKey": "toma"
+  },
+  {
+    "id": "nata",
+    "word": "nata",
+    "syllables": [
+      "na",
+      "ta"
+    ],
+    "artKey": "nata"
+  },
+  {
+    "id": "nada",
+    "word": "nada",
+    "syllables": [
+      "na",
+      "da"
+    ],
+    "artKey": "nada"
+  },
+  {
+    "id": "novato",
+    "word": "novato",
+    "syllables": [
+      "no",
+      "va",
+      "to"
+    ],
+    "artKey": "novato"
+  },
+  {
+    "id": "dínamo",
+    "word": "dínamo",
+    "syllables": [
+      "dí",
+      "na",
+      "mo"
+    ],
+    "artKey": "dínamo"
+  },
+  {
+    "id": "dorado",
+    "word": "dorado",
+    "syllables": [
+      "do",
+      "ra",
+      "do"
+    ],
+    "artKey": "dorado"
+  },
+  {
+    "id": "duque",
+    "word": "duque",
+    "syllables": [
+      "du",
+      "que"
+    ],
+    "artKey": "duque"
+  },
+  {
+    "id": "duquesa",
+    "word": "duquesa",
+    "syllables": [
+      "du",
+      "que",
+      "sa"
+    ],
+    "artKey": "duquesa"
+  },
+  {
+    "id": "fábula",
+    "word": "fábula",
+    "syllables": [
+      "fá",
+      "bu",
+      "la"
+    ],
+    "artKey": "fábula"
+  },
+  {
+    "id": "faro_luz",
+    "word": "farola",
+    "syllables": [
+      "fa",
+      "ro",
+      "la"
+    ],
+    "artKey": "faro_luz"
+  },
+  {
+    "id": "fosa",
+    "word": "fosa",
+    "syllables": [
+      "fo",
+      "sa"
+    ],
+    "artKey": "fosa"
+  },
+  {
+    "id": "futuro",
+    "word": "futuro",
+    "syllables": [
+      "fu",
+      "tu",
+      "ro"
+    ],
+    "artKey": "futuro"
+  },
+  {
+    "id": "babero",
+    "word": "babero",
+    "syllables": [
+      "ba",
+      "be",
+      "ro"
+    ],
+    "artKey": "babero"
+  },
+  {
+    "id": "babosa",
+    "word": "babosa",
+    "syllables": [
+      "ba",
+      "bo",
+      "sa"
+    ],
+    "artKey": "babosa"
+  },
+  {
+    "id": "bacalao",
+    "word": "bacalao",
+    "syllables": [
+      "ba",
+      "ca",
+      "la",
+      "o"
+    ],
+    "artKey": "bacalao"
+  },
+  {
+    "id": "balada",
+    "word": "balada",
+    "syllables": [
+      "ba",
+      "la",
+      "da"
+    ],
+    "artKey": "balada"
+  },
+  {
+    "id": "baraja",
+    "word": "baraja",
+    "syllables": [
+      "ba",
+      "ra",
+      "ja"
+    ],
+    "artKey": "baraja"
+  },
+  {
+    "id": "batuta",
+    "word": "batuta",
+    "syllables": [
+      "ba",
+      "tu",
+      "ta"
+    ],
+    "artKey": "batuta"
+  },
+  {
+    "id": "batea",
+    "word": "batea",
+    "syllables": [
+      "ba",
+      "te",
+      "a"
+    ],
+    "artKey": "batea"
+  },
+  {
+    "id": "batido",
+    "word": "batido",
+    "syllables": [
+      "ba",
+      "ti",
+      "do"
+    ],
+    "artKey": "batido"
+  },
+  {
+    "id": "bebida",
+    "word": "bebida",
+    "syllables": [
+      "be",
+      "bi",
+      "da"
+    ],
+    "artKey": "bebida"
+  },
+  {
+    "id": "beso",
+    "word": "beso",
+    "syllables": [
+      "be",
+      "so"
+    ],
+    "artKey": "beso"
+  },
+  {
+    "id": "bípedo",
+    "word": "bípedo",
+    "syllables": [
+      "bí",
+      "pe",
+      "do"
+    ],
+    "artKey": "bípedo"
+  },
+  {
+    "id": "bobina",
+    "word": "bobina",
+    "syllables": [
+      "bo",
+      "bi",
+      "na"
+    ],
+    "artKey": "bobina"
+  },
+  {
+    "id": "bodega",
+    "word": "bodega",
+    "syllables": [
+      "bo",
+      "de",
+      "ga"
+    ],
+    "artKey": "bodega"
+  },
+  {
+    "id": "bolero",
+    "word": "bolero",
+    "syllables": [
+      "bo",
+      "le",
+      "ro"
+    ],
+    "artKey": "bolero"
+  },
+  {
+    "id": "bóveda",
+    "word": "bóveda",
+    "syllables": [
+      "bó",
+      "ve",
+      "da"
+    ],
+    "artKey": "bóveda"
+  },
+  {
+    "id": "búfalo",
+    "word": "búfalo",
+    "syllables": [
+      "bú",
+      "fa",
+      "lo"
+    ],
+    "artKey": "búfalo"
+  },
+  {
+    "id": "bule",
+    "word": "bule",
+    "syllables": [
+      "bu",
+      "le"
+    ],
+    "artKey": "bule"
+  },
+  {
+    "id": "buró",
+    "word": "buró",
+    "syllables": [
+      "bu",
+      "ró"
+    ],
+    "artKey": "buró"
+  },
+  {
+    "id": "vacuna",
+    "word": "vacuna",
+    "syllables": [
+      "va",
+      "cu",
+      "na"
+    ],
+    "artKey": "vacuna"
+  },
+  {
+    "id": "valija",
+    "word": "valija",
+    "syllables": [
+      "va",
+      "li",
+      "ja"
+    ],
+    "artKey": "valija"
+  },
+  {
+    "id": "varita",
+    "word": "varita",
+    "syllables": [
+      "va",
+      "ri",
+      "ta"
+    ],
+    "artKey": "varita"
+  },
+  {
+    "id": "vega",
+    "word": "vega",
+    "syllables": [
+      "ve",
+      "ga"
+    ],
+    "artKey": "vega"
+  },
+  {
+    "id": "velada",
+    "word": "velada",
+    "syllables": [
+      "ve",
+      "la",
+      "da"
+    ],
+    "artKey": "velada"
+  },
+  {
+    "id": "velero",
+    "word": "velero",
+    "syllables": [
+      "ve",
+      "le",
+      "ro"
+    ],
+    "artKey": "velero"
+  },
+  {
+    "id": "vena",
+    "word": "vena",
+    "syllables": [
+      "ve",
+      "na"
+    ],
+    "artKey": "vena"
+  },
+  {
+    "id": "verano",
+    "word": "verano",
+    "syllables": [
+      "ve",
+      "ra",
+      "no"
+    ],
+    "artKey": "verano"
+  },
+  {
+    "id": "vinilo",
+    "word": "vinilo",
+    "syllables": [
+      "vi",
+      "ni",
+      "lo"
+    ],
+    "artKey": "vinilo"
+  },
+  {
+    "id": "visera",
+    "word": "visera",
+    "syllables": [
+      "vi",
+      "se",
+      "ra"
+    ],
+    "artKey": "visera"
+  },
+  {
+    "id": "voluta",
+    "word": "voluta",
+    "syllables": [
+      "vo",
+      "lu",
+      "ta"
+    ],
+    "artKey": "voluta"
+  },
+  {
+    "id": "rábano",
+    "word": "rábano",
+    "syllables": [
+      "rá",
+      "ba",
+      "no"
+    ],
+    "artKey": "rábano"
+  },
+  {
+    "id": "ráfaga",
+    "word": "ráfaga",
+    "syllables": [
+      "rá",
+      "fa",
+      "ga"
+    ],
+    "artKey": "ráfaga"
+  },
+  {
+    "id": "rápido",
+    "word": "rápido",
+    "syllables": [
+      "rá",
+      "pi",
+      "do"
+    ],
+    "artKey": "rápido"
+  },
+  {
+    "id": "recado",
+    "word": "recado",
+    "syllables": [
+      "re",
+      "ca",
+      "do"
+    ],
+    "artKey": "recado"
+  },
+  {
+    "id": "regadera",
+    "word": "regadera",
+    "syllables": [
+      "re",
+      "ga",
+      "de",
+      "ra"
+    ],
+    "artKey": "regadera"
+  },
+  {
+    "id": "regata",
+    "word": "regata",
+    "syllables": [
+      "re",
+      "ga",
+      "ta"
+    ],
+    "artKey": "regata"
+  },
+  {
+    "id": "relato",
+    "word": "relato",
+    "syllables": [
+      "re",
+      "la",
+      "to"
+    ],
+    "artKey": "relato"
+  },
+  {
+    "id": "resina",
+    "word": "resina",
+    "syllables": [
+      "re",
+      "si",
+      "na"
+    ],
+    "artKey": "resina"
+  },
+  {
+    "id": "retina",
+    "word": "retina",
+    "syllables": [
+      "re",
+      "ti",
+      "na"
+    ],
+    "artKey": "retina"
+  },
+  {
+    "id": "ribete",
+    "word": "ribete",
+    "syllables": [
+      "ri",
+      "be",
+      "te"
+    ],
+    "artKey": "ribete"
+  },
+  {
+    "id": "ropero",
+    "word": "ropero",
+    "syllables": [
+      "ro",
+      "pe",
+      "ro"
+    ],
+    "artKey": "ropero"
+  },
+  {
+    "id": "roto",
+    "word": "roto",
+    "syllables": [
+      "ro",
+      "to"
+    ],
+    "artKey": "roto"
+  },
+  {
+    "id": "rotula",
+    "word": "rótula",
+    "syllables": [
+      "ró",
+      "tu",
+      "la"
+    ],
+    "artKey": "rotula"
+  },
+  {
+    "id": "rubí",
+    "word": "rubí",
+    "syllables": [
+      "ru",
+      "bí"
+    ],
+    "artKey": "rubí"
+  },
+  {
+    "id": "ruda",
+    "word": "ruda",
+    "syllables": [
+      "ru",
+      "da"
+    ],
+    "artKey": "ruda"
+  },
+  {
+    "id": "jabato",
+    "word": "jabato",
+    "syllables": [
+      "ja",
+      "ba",
+      "to"
+    ],
+    "artKey": "jabato"
+  },
+  {
+    "id": "jalea",
+    "word": "jalea",
+    "syllables": [
+      "ja",
+      "le",
+      "a"
+    ],
+    "artKey": "jalea"
+  },
+  {
+    "id": "jalapeño",
+    "word": "jalapeño",
+    "syllables": [
+      "ja",
+      "la",
+      "pe",
+      "ño"
+    ],
+    "artKey": "jalapeño"
+  },
+  {
+    "id": "jarabe",
+    "word": "jarabe",
+    "syllables": [
+      "ja",
+      "ra",
+      "be"
+    ],
+    "artKey": "jarabe"
+  },
+  {
+    "id": "jarana",
+    "word": "jarana",
+    "syllables": [
+      "ja",
+      "ra",
+      "na"
+    ],
+    "artKey": "jarana"
+  },
+  {
+    "id": "jinete",
+    "word": "jinete",
+    "syllables": [
+      "ji",
+      "ne",
+      "te"
+    ],
+    "artKey": "jinete"
+  },
+  {
+    "id": "joropo",
+    "word": "joropo",
+    "syllables": [
+      "jo",
+      "ro",
+      "po"
+    ],
+    "artKey": "joropo"
+  },
+  {
+    "id": "juguetería",
+    "word": "juguetería",
+    "syllables": [
+      "ju",
+      "gue",
+      "te",
+      "rí",
+      "a"
+    ],
+    "artKey": "juguetería"
+  },
+  {
+    "id": "ñame",
+    "word": "ñame",
+    "syllables": [
+      "ña",
+      "me"
+    ],
+    "artKey": "ñame"
+  },
+  {
+    "id": "añejo",
+    "word": "añejo",
+    "syllables": [
+      "a",
+      "ñe",
+      "jo"
+    ],
+    "artKey": "añejo"
+  },
+  {
+    "id": "paño",
+    "word": "paño",
+    "syllables": [
+      "pa",
+      "ño"
+    ],
+    "artKey": "paño"
+  },
+  {
+    "id": "chalina",
+    "word": "chalina",
+    "syllables": [
+      "cha",
+      "li",
+      "na"
+    ],
+    "artKey": "chalina"
+  },
+  {
+    "id": "chamaco",
+    "word": "chamaco",
+    "syllables": [
+      "cha",
+      "ma",
+      "co"
+    ],
+    "artKey": "chamaco"
+  },
+  {
+    "id": "cheque",
+    "word": "cheque",
+    "syllables": [
+      "che",
+      "que"
+    ],
+    "artKey": "cheque"
+  },
+  {
+    "id": "chico",
+    "word": "chico",
+    "syllables": [
+      "chi",
+      "co"
+    ],
+    "artKey": "chico"
+  },
+  {
+    "id": "chilaca",
+    "word": "chilaca",
+    "syllables": [
+      "chi",
+      "la",
+      "ca"
+    ],
+    "artKey": "chilaca"
+  },
+  {
+    "id": "chivo",
+    "word": "chivo",
+    "syllables": [
+      "chi",
+      "vo"
+    ],
+    "artKey": "chivo"
+  },
+  {
+    "id": "cabaña",
+    "word": "cabaña",
+    "syllables": [
+      "ca",
+      "ba",
+      "ña"
+    ],
+    "artKey": "cabaña"
+  },
+  {
+    "id": "cacao",
+    "word": "cacao",
+    "syllables": [
+      "ca",
+      "ca",
+      "o"
+    ],
+    "artKey": "cacao"
+  },
+  {
+    "id": "canaleta",
+    "word": "canaleta",
+    "syllables": [
+      "ca",
+      "na",
+      "le",
+      "ta"
+    ],
+    "artKey": "canaleta"
+  },
+  {
+    "id": "canela",
+    "word": "canela",
+    "syllables": [
+      "ca",
+      "ne",
+      "la"
+    ],
+    "artKey": "canela"
+  },
+  {
+    "id": "canoa",
+    "word": "canoa",
+    "syllables": [
+      "ca",
+      "no",
+      "a"
+    ],
+    "artKey": "canoa"
+  },
+  {
+    "id": "capote",
+    "word": "capote",
+    "syllables": [
+      "ca",
+      "po",
+      "te"
+    ],
+    "artKey": "capote"
+  },
+  {
+    "id": "careta",
+    "word": "careta",
+    "syllables": [
+      "ca",
+      "re",
+      "ta"
+    ],
+    "artKey": "careta"
+  },
+  {
+    "id": "casaca",
+    "word": "casaca",
+    "syllables": [
+      "ca",
+      "sa",
+      "ca"
+    ],
+    "artKey": "casaca"
+  },
+  {
+    "id": "caseta",
+    "word": "caseta",
+    "syllables": [
+      "ca",
+      "se",
+      "ta"
+    ],
+    "artKey": "caseta"
+  },
+  {
+    "id": "catalejo",
+    "word": "catalejo",
+    "syllables": [
+      "ca",
+      "ta",
+      "le",
+      "jo"
+    ],
+    "artKey": "catalejo"
+  },
+  {
+    "id": "cocada",
+    "word": "cocada",
+    "syllables": [
+      "co",
+      "ca",
+      "da"
+    ],
+    "artKey": "cocada"
+  },
+  {
+    "id": "colada",
+    "word": "colada",
+    "syllables": [
+      "co",
+      "la",
+      "da"
+    ],
+    "artKey": "colada"
+  },
+  {
+    "id": "colina",
+    "word": "colina",
+    "syllables": [
+      "co",
+      "li",
+      "na"
+    ],
+    "artKey": "colina"
+  },
+  {
+    "id": "comino",
+    "word": "comino",
+    "syllables": [
+      "co",
+      "mi",
+      "no"
+    ],
+    "artKey": "comino"
+  },
+  {
+    "id": "cono",
+    "word": "cono",
+    "syllables": [
+      "co",
+      "no"
+    ],
+    "artKey": "cono"
+  },
+  {
+    "id": "cosido",
+    "word": "cosido",
+    "syllables": [
+      "co",
+      "si",
+      "do"
+    ],
+    "artKey": "cosido"
+  },
+  {
+    "id": "cubeta",
+    "word": "cubeta",
+    "syllables": [
+      "cu",
+      "be",
+      "ta"
+    ],
+    "artKey": "cubeta"
+  },
+  {
+    "id": "cuco",
+    "word": "cuco",
+    "syllables": [
+      "cu",
+      "co"
+    ],
+    "artKey": "cuco"
+  },
+  {
+    "id": "cúpula",
+    "word": "cúpula",
+    "syllables": [
+      "cú",
+      "pu",
+      "la"
+    ],
+    "artKey": "cúpula"
+  },
+  {
+    "id": "curita",
+    "word": "curita",
+    "syllables": [
+      "cu",
+      "ri",
+      "ta"
+    ],
+    "artKey": "curita"
+  },
+  {
+    "id": "quesera",
+    "word": "quesera",
+    "syllables": [
+      "que",
+      "se",
+      "ra"
+    ],
+    "artKey": "quesera"
+  },
+  {
+    "id": "quínoa",
+    "word": "quínoa",
+    "syllables": [
+      "quí",
+      "no",
+      "a"
+    ],
+    "artKey": "quínoa"
+  },
+  {
+    "id": "gajo",
+    "word": "gajo",
+    "syllables": [
+      "ga",
+      "jo"
+    ],
+    "artKey": "gajo"
+  },
+  {
+    "id": "galope",
+    "word": "galope",
+    "syllables": [
+      "ga",
+      "lo",
+      "pe"
+    ],
+    "artKey": "galope"
+  },
+  {
+    "id": "ganado",
+    "word": "ganado",
+    "syllables": [
+      "ga",
+      "na",
+      "do"
+    ],
+    "artKey": "ganado"
+  },
+  {
+    "id": "garabato",
+    "word": "garabato",
+    "syllables": [
+      "ga",
+      "ra",
+      "ba",
+      "to"
+    ],
+    "artKey": "garabato"
+  },
+  {
+    "id": "garaje",
+    "word": "garaje",
+    "syllables": [
+      "ga",
+      "ra",
+      "je"
+    ],
+    "artKey": "garaje"
+  },
+  {
+    "id": "gorila",
+    "word": "gorila",
+    "syllables": [
+      "go",
+      "ri",
+      "la"
+    ],
+    "artKey": "gorila"
+  },
+  {
+    "id": "gotera",
+    "word": "gotera",
+    "syllables": [
+      "go",
+      "te",
+      "ra"
+    ],
+    "artKey": "gotera"
+  },
+  {
+    "id": "guedeja",
+    "word": "guedeja",
+    "syllables": [
+      "gue",
+      "de",
+      "ja"
+    ],
+    "artKey": "guedeja"
+  },
+  {
+    "id": "guía",
+    "word": "guía",
+    "syllables": [
+      "guí",
+      "a"
+    ],
+    "artKey": "guía"
+  },
+  {
+    "id": "guiñapo",
+    "word": "guiñapo",
+    "syllables": [
+      "gui",
+      "ña",
+      "po"
+    ],
+    "artKey": "guiñapo"
+  },
+  {
+    "id": "guiño",
+    "word": "guiño",
+    "syllables": [
+      "gui",
+      "ño"
+    ],
+    "artKey": "guiño"
+  },
+  {
+    "id": "guisado",
+    "word": "guisado",
+    "syllables": [
+      "gui",
+      "sa",
+      "do"
+    ],
+    "artKey": "guisado"
+  },
+  {
+    "id": "alameda",
+    "word": "alameda",
+    "syllables": [
+      "a",
+      "la",
+      "me",
+      "da"
+    ],
+    "artKey": "alameda"
+  },
+  {
+    "id": "aleta",
+    "word": "aleta",
+    "syllables": [
+      "a",
+      "le",
+      "ta"
+    ],
+    "artKey": "aleta"
+  },
+  {
+    "id": "aljibe",
+    "word": "aljibe",
+    "syllables": [
+      "al",
+      "ji",
+      "be"
+    ],
+    "artKey": "aljibe"
+  },
+  {
+    "id": "alpaca",
+    "word": "alpaca",
+    "syllables": [
+      "al",
+      "pa",
+      "ca"
+    ],
+    "artKey": "alpaca"
+  },
+  {
+    "id": "elmo",
+    "word": "elmo",
+    "syllables": [
+      "el",
+      "mo"
+    ],
+    "artKey": "elmo"
+  },
+  {
+    "id": "esfera",
+    "word": "esfera",
+    "syllables": [
+      "es",
+      "fe",
+      "ra"
+    ],
+    "artKey": "esfera"
+  },
+  {
+    "id": "espada",
+    "word": "espada",
+    "syllables": [
+      "es",
+      "pa",
+      "da"
+    ],
+    "artKey": "espada"
+  },
+  {
+    "id": "espuma",
+    "word": "espuma",
+    "syllables": [
+      "es",
+      "pu",
+      "ma"
+    ],
+    "artKey": "espuma"
+  },
+  {
+    "id": "estaca",
+    "word": "estaca",
+    "syllables": [
+      "es",
+      "ta",
+      "ca"
+    ],
+    "artKey": "estaca"
+  },
+  {
+    "id": "estufa",
+    "word": "estufa",
+    "syllables": [
+      "es",
+      "tu",
+      "fa"
+    ],
+    "artKey": "estufa"
+  },
+  {
+    "id": "enano",
+    "word": "enano",
+    "syllables": [
+      "e",
+      "na",
+      "no"
+    ],
+    "artKey": "enano"
+  },
+  {
+    "id": "encaje",
+    "word": "encaje",
+    "syllables": [
+      "en",
+      "ca",
+      "je"
+    ],
+    "artKey": "encaje"
+  },
+  {
+    "id": "enfado",
+    "word": "enfado",
+    "syllables": [
+      "en",
+      "fa",
+      "do"
+    ],
+    "artKey": "enfado"
+  },
+  {
+    "id": "enredo",
+    "word": "enredo",
+    "syllables": [
+      "en",
+      "re",
+      "do"
+    ],
+    "artKey": "enredo"
+  },
+  {
+    "id": "ensena",
+    "word": "enseña",
+    "syllables": [
+      "en",
+      "se",
+      "ña"
+    ],
+    "artKey": "ensena"
+  },
+  {
+    "id": "entero",
+    "word": "entero",
+    "syllables": [
+      "en",
+      "te",
+      "ro"
+    ],
+    "artKey": "entero"
+  },
+  {
+    "id": "plano",
+    "word": "plano",
+    "syllables": [
+      "pla",
+      "no"
+    ],
+    "artKey": "plano"
+  },
+  {
+    "id": "plateado",
+    "word": "plateado",
+    "syllables": [
+      "pla",
+      "te",
+      "a",
+      "do"
+    ],
+    "artKey": "plateado"
+  },
+  {
+    "id": "plegado",
+    "word": "plegado",
+    "syllables": [
+      "ple",
+      "ga",
+      "do"
+    ],
+    "artKey": "plegado"
+  },
+  {
+    "id": "aplica",
+    "word": "aplica",
+    "syllables": [
+      "a",
+      "pli",
+      "ca"
+    ],
+    "artKey": "aplica"
+  },
+  {
+    "id": "duplica",
+    "word": "duplica",
+    "syllables": [
+      "du",
+      "pli",
+      "ca"
+    ],
+    "artKey": "duplica"
+  },
+  {
+    "id": "soplo",
+    "word": "soplo",
+    "syllables": [
+      "so",
+      "plo"
+    ],
+    "artKey": "soplo"
+  },
+  {
+    "id": "plumaje",
+    "word": "plumaje",
+    "syllables": [
+      "plu",
+      "ma",
+      "je"
+    ],
+    "artKey": "plumaje"
+  },
+  {
+    "id": "traba",
+    "word": "traba",
+    "syllables": [
+      "tra",
+      "ba"
+    ],
+    "artKey": "traba"
+  },
+  {
+    "id": "trama",
+    "word": "trama",
+    "syllables": [
+      "tra",
+      "ma"
+    ],
+    "artKey": "trama"
+  },
+  {
+    "id": "trepa",
+    "word": "trepa",
+    "syllables": [
+      "tre",
+      "pa"
+    ],
+    "artKey": "trepa"
+  },
+  {
+    "id": "trío",
+    "word": "trío",
+    "syllables": [
+      "trí",
+      "o"
+    ],
+    "artKey": "trío"
+  },
+  {
+    "id": "tripa",
+    "word": "tripa",
+    "syllables": [
+      "tri",
+      "pa"
+    ],
+    "artKey": "tripa"
+  },
+  {
+    "id": "trota",
+    "word": "trota",
+    "syllables": [
+      "tro",
+      "ta"
+    ],
+    "artKey": "trota"
+  },
+  {
+    "id": "trusa",
+    "word": "trusa",
+    "syllables": [
+      "tru",
+      "sa"
+    ],
+    "artKey": "trusa"
+  },
+  {
+    "id": "brebaje",
+    "word": "brebaje",
+    "syllables": [
+      "bre",
+      "ba",
+      "je"
+    ],
+    "artKey": "brebaje"
+  },
+  {
+    "id": "brida",
+    "word": "brida",
+    "syllables": [
+      "bri",
+      "da"
+    ],
+    "artKey": "brida"
+  },
+  {
+    "id": "brocado",
+    "word": "brocado",
+    "syllables": [
+      "bro",
+      "ca",
+      "do"
+    ],
+    "artKey": "brocado"
+  },
+  {
+    "id": "brote",
+    "word": "brote",
+    "syllables": [
+      "bro",
+      "te"
+    ],
+    "artKey": "brote"
+  },
+  {
+    "id": "fuego_refugio",
+    "word": "refugio",
+    "syllables": [
+      "re",
+      "fu",
+      "gio"
+    ],
+    "artKey": "fuego_refugio"
+  },
+  {
+    "id": "válvula",
+    "word": "válvula",
+    "syllables": [
+      "vál",
+      "vu",
+      "la"
+    ],
+    "artKey": "válvula"
   }
 ];
 export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
