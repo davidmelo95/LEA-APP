@@ -24,7 +24,6 @@ export const REVISED_MOTIFS:Record<WorldId,WorldObjectKind[]>={
   "sirenas": [
     "cangrejoRojo",
     "concha",
-    "pez",
     "pezRayado",
     "pezGlobo",
     "estrellaMar",
@@ -32,7 +31,8 @@ export const REVISED_MOTIFS:Record<WorldId,WorldObjectKind[]>={
     "coral",
     "caballitoMar",
     "caracol",
-    "coronaHielo"
+    "coronaHielo",
+    "pez"
   ],
   "bosque": [
     "manzana",
@@ -97,15 +97,15 @@ export const REVISED_MOTIFS:Record<WorldId,WorldObjectKind[]>={
   "milEstrellas": [
     "lamparaDeseos",
     "alfombra",
-    "palacioEstrellas",
     "estrellaDeseo",
-    "farol",
+    "palacioEstrellas",
     "gemaAzul",
     "coronaFloral",
     "luna",
     "moneda",
     "cristalRosa",
-    "varita"
+    "varita",
+    "farol"
   ],
   "oceano": [
     "barcoVela",
