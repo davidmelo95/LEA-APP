@@ -486,6 +486,8 @@ export interface SessionRecord {
   mathChallenge?: {min:number;max:number};
   /** Creative sessions earn rewards but do not measure academic accuracy. */
   assessment?: boolean;
+  /** Examples actually displayed in a completed syllable session (bounded by session history). */
+  practiceExampleIds?: string[];
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
