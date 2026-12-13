@@ -645,8 +645,9 @@ export function App() {
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
 
         let contentEvidenceReady = true;
-        if (meta.levelParams?.targetItemIds && meta.levelParams.targetItemIds.length > 0) {
-          const ev = evaluateLevelContentEvidence(meta.levelParams.targetItemIds, p.itemMastery ?? {}, meta.area);
+        if (meta.levelParams?.targetItemIds?.length && ['mono','numeros','sumas','restas','abc','silabas','escritura'].includes(meta.area)) {
+          const ids=meta.levelParams.targetItemIds.map(id=>meta.area==='escritura'&&id.startsWith('num_')?'trace_'+id:id);
+          const ev = evaluateLevelContentEvidence(ids, p.itemMastery ?? {}, meta.area);
           contentEvidenceReady = ev.ready;
         }
 
@@ -835,7 +836,7 @@ export function App() {
 
         // Number tracing must not teach the recognition engine that a numeral has been identified.
         const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:itemId;
-        const previousItem=p.itemMastery?.[evidenceId];
+        const previousItem=p.itemMastery?.[evidenceId]??(area==='escritura'&&itemId.startsWith('num_')&&p.itemMastery?.[itemId]?.area==='escritura'?{...p.itemMastery[itemId],itemId:evidenceId,category:'writing' as const}:undefined);
         const oldTrace=area==='numeros'&&previousItem?.area==='escritura'&&itemId.startsWith('num_')?{...previousItem,itemId:'trace_'+itemId,category:'writing' as const}:undefined;
         const preservedTrace=oldTrace&&!p.itemMastery?.[oldTrace.itemId]?{[oldTrace.itemId]:oldTrace}:{};
         const currentItem =
