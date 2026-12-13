@@ -329,6 +329,7 @@ interface ExitConfirmModalProps {
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   open,
   worldId,
+  companionId,
   onStay,
   onConfirmExit,
 }) => {
@@ -345,7 +346,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
         className="animate-lea-pop flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl p-5 text-center shadow-lg"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
-        <div className="w-28"><ThematicCompanion worldId={worldId} mood="curious" /></div>
+        <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} mood="curious" decorative /></div>
         <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
         <p className="text-sm font-semibold text-[#595665]">
           Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?

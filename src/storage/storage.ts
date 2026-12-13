@@ -1,3 +1,4 @@
+import { normalizePet, canEquipOutfit } from '../data/pets';
 import {
   ALL_WORLD_IDS,
   BOY_WORLDS,
@@ -98,7 +99,8 @@ export function normalizeProfile(raw: Profile): Profile {
 
   return {
     ...raw,
-    companionId: 'conejitaLuna',
+    companionId: normalizePet(raw.companionId,raw.genderPref),
+    outfitId: raw.outfitId && (raw.outfitId==='auto'||ALL_WORLD_IDS.includes(raw.outfitId)) && canEquipOutfit(raw,raw.outfitId)?raw.outfitId:'auto',
     onboardingCompleted,
     priorityAreas: Array.isArray(raw.priorityAreas) ? raw.priorityAreas : [],
     fixedMechanicMode: Boolean(raw.fixedMechanicMode),
@@ -154,7 +156,8 @@ export function createDefaultProfile(options?: {
     priorityAreas: [],
     fixedMechanicMode: false,
     parentUnlockAllLevels: false,
-    companionId: 'conejitaLuna',
+    companionId: normalizePet(options?.companionId,options?.genderPref),
+    outfitId: 'auto',
     accessoryId: 'none',
     unlockedAccessories: ['none'],
     difficultyMode: 'auto',

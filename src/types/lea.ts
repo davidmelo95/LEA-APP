@@ -132,7 +132,12 @@ export type CompanionId =
   | 'pirataOlas'
   | 'caballeroValor'
   | 'buhoSabio'
-  | 'zorroExplorador';
+  | 'zorroExplorador'
+  | 'gatitaMiel'
+  | 'ositaNube'
+  | 'perritaLola'
+  | 'leonLeo'
+  | 'perritoTito';
 
 export type CompanionMood =
   | 'idle'
@@ -467,6 +472,8 @@ export interface Profile {
   parentUnlockAllLevels?: boolean;
   companionId: CompanionId;
   accessoryId: CompanionAccessoryId;
+  /** Missing or auto follows the active world. Other values are earned outfits. */
+  outfitId?: 'auto' | WorldId;
   unlockedAccessories: CompanionAccessoryId[];
   difficultyMode: DifficultyMode;
   areaDifficulty: Partial<Record<AreaId, DifficultyMode>>;

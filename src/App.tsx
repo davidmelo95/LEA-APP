@@ -1,3 +1,4 @@
+import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Map as MapIcon } from 'lucide-react';
 import { ACCESSORIES } from './art/CompanionArt';
@@ -1386,6 +1387,7 @@ export function App() {
                     worldId={activeWorldId}
                     mood={companionMood}
                     accessory={activeProfile.accessoryId}
+                    outfitId={activeProfile.outfitId}
                     reducedMotion={activeProfile.accessibility.reducedMotion}
                     onTap={speakHomeGreeting}
                   />
@@ -1510,11 +1512,13 @@ export function App() {
             profile={activeProfile}
             totalStars={totalStars}
             onSelectCompanion={(id: CompanionId) =>
-              updateActiveProfile((p) => ({ ...p, companionId: 'conejitaLuna', updatedAt: Date.now() }))
+              updateActiveProfile((p) => ({ ...p, companionId: normalizePet(id,p.genderPref), updatedAt: Date.now() }))
             }
             onSelectAccessory={(id: CompanionAccessoryId) =>
               updateActiveProfile((p) => ({ ...p, accessoryId: id, updatedAt: Date.now() }))
             }
+            activeWorldId={activeWorldId}
+            onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
             onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
           />
           {renderBottomNav('rewards')}

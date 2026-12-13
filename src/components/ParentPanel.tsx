@@ -1,3 +1,4 @@
+import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldPreferences } from './WorldPreferences';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -316,7 +317,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
       name: clean,
       age: newAge,
       worldPreference: newWorldPref,
-      companionId: newCompanion,
       genderPref: newWorldPref === 'nina' ? 'nina' : newWorldPref === 'nino' ? 'nino' : 'neutro',
       onboardingCompleted: true,
     });
@@ -636,7 +636,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                         onClick={() => onSwitchProfile(p.id)}
                         className="flex flex-1 items-center gap-3 text-left"
                       >
-                        <CompanionArt id={p.companionId} accessory={p.accessoryId} size={48} />
+                        <div className="w-14"><ThematicCompanion worldId="hadas" companionId={p.companionId} accessory={p.accessoryId} outfitId={p.outfitId} decorative reducedMotion /></div>
                         <div>
                           <div className="text-base font-bold text-slate-900">
                             {p.name} {isCurrent && <span className="text-xs text-indigo-600">(Activo)</span>}
@@ -696,7 +696,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <Plus className="h-4 w-4" />
                   Crear perfil
                 </button>
-                <p className="text-xs font-bold text-slate-500 sm:col-span-5">Todos los perfiles cuentan con Luna, la conejita de LEA.</p>
+                <p className="text-xs font-bold text-slate-500 sm:col-span-5">Puedes elegir una de las ocho mascotas en Tesoros.</p>
               </form>
             </section>
 
