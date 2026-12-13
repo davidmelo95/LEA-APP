@@ -399,4 +399,941 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       },
     ],
   },
+  ...[
+  {
+    "id": "pato_pelota",
+    "title": "El pato y la pelota",
+    "subtitle": "Escucha y recuerda",
+    "worldId": "bosque",
+    "coverArt": "pato",
+    "tier": 1,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "El pato juega con una pelota.",
+        "artKeys": [
+          "pato",
+          "pelota"
+        ],
+        "words": [
+          "El",
+          "pato",
+          "juega",
+          "con",
+          "una",
+          "pelota."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "La pelota rueda bajo la mesa.",
+        "artKeys": [
+          "pelota",
+          "mesa"
+        ],
+        "words": [
+          "La",
+          "pelota",
+          "rueda",
+          "bajo",
+          "la",
+          "mesa."
+        ],
+        "question": {
+          "id": "q_pato_pelota_2",
+          "prompt": "¿Dónde quedó la pelota?",
+          "options": [
+            {
+              "id": "mesa",
+              "artKey": "mesa",
+              "label": "Debajo de la mesa",
+              "correct": true
+            },
+            {
+              "id": "cama",
+              "artKey": "cama",
+              "label": "Debajo de la cama",
+              "correct": false
+            },
+            {
+              "id": "silla",
+              "artKey": "silla",
+              "label": "Debajo de la silla",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "Su amiga la rana lo ayuda a sacar la pelota.",
+        "artKeys": [
+          "pato",
+          "rana",
+          "pelota"
+        ],
+        "words": [
+          "Su",
+          "amiga",
+          "la",
+          "rana",
+          "lo",
+          "ayuda",
+          "a",
+          "sacar",
+          "la",
+          "pelota."
+        ],
+        "question": {
+          "id": "q_pato_pelota_3",
+          "prompt": "¿Quién ayudó al pato?",
+          "options": [
+            {
+              "id": "rana",
+              "artKey": "rana",
+              "label": "La rana",
+              "correct": true
+            },
+            {
+              "id": "gato",
+              "artKey": "gato",
+              "label": "El gato",
+              "correct": false
+            },
+            {
+              "id": "oso",
+              "artKey": "oso",
+              "label": "El oso",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "nube_lluvia",
+    "title": "La nube que regó el jardín",
+    "subtitle": "Causas y consecuencias",
+    "worldId": "hadas",
+    "coverArt": "nube",
+    "tier": 1,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Una flor tiene sed. La tierra está seca.",
+        "artKeys": [
+          "flor",
+          "maceta"
+        ],
+        "words": [
+          "Una",
+          "flor",
+          "tiene",
+          "sed.",
+          "La",
+          "tierra",
+          "está",
+          "seca."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "Una nube trae lluvia al jardín.",
+        "artKeys": [
+          "nube",
+          "flor"
+        ],
+        "words": [
+          "Una",
+          "nube",
+          "trae",
+          "lluvia",
+          "al",
+          "jardín."
+        ],
+        "question": {
+          "id": "q_nube_lluvia_2",
+          "prompt": "¿Qué trajo agua a la flor?",
+          "options": [
+            {
+              "id": "nube",
+              "artKey": "nube",
+              "label": "La nube",
+              "correct": true
+            },
+            {
+              "id": "sol",
+              "artKey": "sol",
+              "label": "El sol",
+              "correct": false
+            },
+            {
+              "id": "luna",
+              "artKey": "luna",
+              "label": "La luna",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "La flor se abre y llega una mariposa.",
+        "artKeys": [
+          "flor",
+          "mariposa"
+        ],
+        "words": [
+          "La",
+          "flor",
+          "se",
+          "abre",
+          "y",
+          "llega",
+          "una",
+          "mariposa."
+        ],
+        "question": {
+          "id": "q_nube_lluvia_3",
+          "prompt": "¿Quién visitó la flor?",
+          "options": [
+            {
+              "id": "mariposa",
+              "artKey": "mariposa",
+              "label": "La mariposa",
+              "correct": true
+            },
+            {
+              "id": "rana",
+              "artKey": "rana",
+              "label": "La rana",
+              "correct": false
+            },
+            {
+              "id": "pato",
+              "artKey": "pato",
+              "label": "El pato",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "memo_mochila",
+    "title": "La mochila de Memo",
+    "subtitle": "Recuerda objetos y acciones",
+    "worldId": "plataformas",
+    "coverArt": "mochila",
+    "tier": 2,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Memo mete un mapa y una lupa en su mochila.",
+        "artKeys": [
+          "mochila",
+          "mapa",
+          "lupa"
+        ],
+        "words": [
+          "Memo",
+          "mete",
+          "un",
+          "mapa",
+          "y",
+          "una",
+          "lupa",
+          "en",
+          "su",
+          "mochila."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "En el camino mira una semilla con su lupa.",
+        "artKeys": [
+          "semilla",
+          "lupa"
+        ],
+        "words": [
+          "En",
+          "el",
+          "camino",
+          "mira",
+          "una",
+          "semilla",
+          "con",
+          "su",
+          "lupa."
+        ],
+        "question": {
+          "id": "q_memo_mochila_2",
+          "prompt": "¿Qué usó para mirar la semilla?",
+          "options": [
+            {
+              "id": "lupa",
+              "artKey": "lupa",
+              "label": "La lupa",
+              "correct": true
+            },
+            {
+              "id": "mapa",
+              "artKey": "mapa",
+              "label": "El mapa",
+              "correct": false
+            },
+            {
+              "id": "dado",
+              "artKey": "dado",
+              "label": "El dado",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "Al volver, guarda el mapa junto a la lupa.",
+        "artKeys": [
+          "mapa",
+          "lupa",
+          "mochila"
+        ],
+        "words": [
+          "Al",
+          "volver,",
+          "guarda",
+          "el",
+          "mapa",
+          "junto",
+          "a",
+          "la",
+          "lupa."
+        ],
+        "question": {
+          "id": "q_memo_mochila_3",
+          "prompt": "¿Dónde guardó sus cosas al salir?",
+          "options": [
+            {
+              "id": "mochila",
+              "artKey": "mochila",
+              "label": "En la mochila",
+              "correct": true
+            },
+            {
+              "id": "copa",
+              "artKey": "copa",
+              "label": "En la copa",
+              "correct": false
+            },
+            {
+              "id": "cuna",
+              "artKey": "cuna",
+              "label": "En la cuna",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "dino_nido",
+    "title": "El nido de la amistad",
+    "subtitle": "Orden y comprensión",
+    "worldId": "dinosaurios",
+    "coverArt": "dino",
+    "tier": 2,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Un dinosaurio ve un nido vacío junto a un árbol.",
+        "artKeys": [
+          "dino",
+          "nido",
+          "pino"
+        ],
+        "words": [
+          "Un",
+          "dinosaurio",
+          "ve",
+          "un",
+          "nido",
+          "vacío",
+          "junto",
+          "a",
+          "un",
+          "árbol."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "Busca una rama y la coloca cerca del nido.",
+        "artKeys": [
+          "rama",
+          "nido"
+        ],
+        "words": [
+          "Busca",
+          "una",
+          "rama",
+          "y",
+          "la",
+          "coloca",
+          "cerca",
+          "del",
+          "nido."
+        ],
+        "question": {
+          "id": "q_dino_nido_2",
+          "prompt": "¿Qué encontró el dinosaurio?",
+          "options": [
+            {
+              "id": "rama",
+              "artKey": "rama",
+              "label": "Una rama",
+              "correct": true
+            },
+            {
+              "id": "dado",
+              "artKey": "dado",
+              "label": "Un dado",
+              "correct": false
+            },
+            {
+              "id": "rosa",
+              "artKey": "rosa",
+              "label": "Una rosa",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "Un pájaro vuelve al nido y descansa sobre la rama.",
+        "artKeys": [
+          "pajaro",
+          "rama",
+          "nido"
+        ],
+        "words": [
+          "Un",
+          "pájaro",
+          "vuelve",
+          "al",
+          "nido",
+          "y",
+          "descansa",
+          "sobre",
+          "la",
+          "rama."
+        ],
+        "question": {
+          "id": "q_dino_nido_3",
+          "prompt": "¿Quién volvió al nido?",
+          "options": [
+            {
+              "id": "pajaro",
+              "artKey": "pajaro",
+              "label": "El pájaro",
+              "correct": true
+            },
+            {
+              "id": "gato",
+              "artKey": "gato",
+              "label": "El gato",
+              "correct": false
+            },
+            {
+              "id": "conejo",
+              "artKey": "conejo",
+              "label": "El conejo",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "regalo_oso",
+    "title": "El regalo del oso",
+    "subtitle": "Motivos y emociones",
+    "worldId": "hielo",
+    "coverArt": "oso",
+    "tier": 3,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Hace frío. Un oso encuentra una bufanda junto a una roca.",
+        "artKeys": [
+          "oso",
+          "bufanda",
+          "roca"
+        ],
+        "words": [
+          "Hace",
+          "frío.",
+          "Un",
+          "oso",
+          "encuentra",
+          "una",
+          "bufanda",
+          "junto",
+          "a",
+          "una",
+          "roca."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "El oso ve a un conejo que tiembla y le ofrece la bufanda.",
+        "artKeys": [
+          "oso",
+          "conejo",
+          "bufanda"
+        ],
+        "words": [
+          "El",
+          "oso",
+          "ve",
+          "a",
+          "un",
+          "conejo",
+          "que",
+          "tiembla",
+          "y",
+          "le",
+          "ofrece",
+          "la",
+          "bufanda."
+        ],
+        "question": {
+          "id": "q_regalo_oso_2",
+          "prompt": "¿Por qué le ofreció la bufanda?",
+          "options": [
+            {
+              "id": "bufanda",
+              "artKey": "bufanda",
+              "label": "Porque tenía frío",
+              "correct": true
+            },
+            {
+              "id": "sopa",
+              "artKey": "sopa",
+              "label": "Porque tenía hambre",
+              "correct": false
+            },
+            {
+              "id": "pelota",
+              "artKey": "pelota",
+              "label": "Porque quería jugar",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "El conejo agradece el regalo y los dos descansan.",
+        "artKeys": [
+          "conejo",
+          "oso"
+        ],
+        "words": [
+          "El",
+          "conejo",
+          "agradece",
+          "el",
+          "regalo",
+          "y",
+          "los",
+          "dos",
+          "descansan."
+        ],
+        "question": {
+          "id": "q_regalo_oso_3",
+          "prompt": "¿Quién recibió la bufanda?",
+          "options": [
+            {
+              "id": "conejo",
+              "artKey": "conejo",
+              "label": "El conejo",
+              "correct": true
+            },
+            {
+              "id": "oso",
+              "artKey": "oso",
+              "label": "El oso",
+              "correct": false
+            },
+            {
+              "id": "gato",
+              "artKey": "gato",
+              "label": "El gato",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "espacio_planeta",
+    "title": "La nave y el planeta",
+    "subtitle": "Pistas y decisiones",
+    "worldId": "espacio",
+    "coverArt": "nave",
+    "tier": 3,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Una nave viaja hacia un planeta con un anillo brillante.",
+        "artKeys": [
+          "nave",
+          "planeta_vocab"
+        ],
+        "words": [
+          "Una",
+          "nave",
+          "viaja",
+          "hacia",
+          "un",
+          "planeta",
+          "con",
+          "un",
+          "anillo",
+          "brillante."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "La tripulante mira el mapa antes de acercarse al planeta.",
+        "artKeys": [
+          "mapa",
+          "planeta_vocab"
+        ],
+        "words": [
+          "La",
+          "tripulante",
+          "mira",
+          "el",
+          "mapa",
+          "antes",
+          "de",
+          "acercarse",
+          "al",
+          "planeta."
+        ],
+        "question": {
+          "id": "q_espacio_planeta_2",
+          "prompt": "¿Qué consultó antes de acercarse?",
+          "options": [
+            {
+              "id": "mapa",
+              "artKey": "mapa",
+              "label": "El mapa",
+              "correct": true
+            },
+            {
+              "id": "trompo",
+              "artKey": "trompo",
+              "label": "El trompo",
+              "correct": false
+            },
+            {
+              "id": "guitarra",
+              "artKey": "guitarra",
+              "label": "La guitarra",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "Observa el anillo desde lejos y regresa con un dibujo.",
+        "artKeys": [
+          "planeta_vocab",
+          "dibujo",
+          "casa"
+        ],
+        "words": [
+          "Observa",
+          "el",
+          "anillo",
+          "desde",
+          "lejos",
+          "y",
+          "regresa",
+          "con",
+          "un",
+          "dibujo."
+        ],
+        "question": {
+          "id": "q_espacio_planeta_3",
+          "prompt": "¿Qué trajo de vuelta?",
+          "options": [
+            {
+              "id": "dibujo",
+              "artKey": "dibujo",
+              "label": "Un dibujo",
+              "correct": true
+            },
+            {
+              "id": "roca",
+              "artKey": "roca",
+              "label": "Una roca",
+              "correct": false
+            },
+            {
+              "id": "nube",
+              "artKey": "nube",
+              "label": "Una nube",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "gato_libro",
+    "title": "El libro que compartieron",
+    "subtitle": "Escucha y recuerda detalles",
+    "worldId": "biblioteca",
+    "coverArt": "libro",
+    "tier": 1,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Un gato abre un libro junto a una mesa.",
+        "artKeys": [
+          "gato",
+          "libro",
+          "mesa"
+        ],
+        "words": [
+          "Un",
+          "gato",
+          "abre",
+          "un",
+          "libro",
+          "junto",
+          "a",
+          "una",
+          "mesa."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "En el libro encuentra un dibujo de una luna.",
+        "artKeys": [
+          "libro",
+          "luna"
+        ],
+        "words": [
+          "En",
+          "el",
+          "libro",
+          "encuentra",
+          "un",
+          "dibujo",
+          "de",
+          "una",
+          "luna."
+        ],
+        "question": {
+          "id": "q_gato_libro_2",
+          "prompt": "¿Qué dibujo encontró?",
+          "options": [
+            {
+              "id": "luna",
+              "artKey": "luna",
+              "label": "La luna",
+              "correct": true
+            },
+            {
+              "id": "sol",
+              "artKey": "sol",
+              "label": "El sol",
+              "correct": false
+            },
+            {
+              "id": "flor",
+              "artKey": "flor",
+              "label": "La flor",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "El gato invita a un pato a mirar el libro.",
+        "artKeys": [
+          "gato",
+          "pato",
+          "libro"
+        ],
+        "words": [
+          "El",
+          "gato",
+          "invita",
+          "a",
+          "un",
+          "pato",
+          "a",
+          "mirar",
+          "el",
+          "libro."
+        ],
+        "question": {
+          "id": "q_gato_libro_3",
+          "prompt": "¿A quién invitó?",
+          "options": [
+            {
+              "id": "pato",
+              "artKey": "pato",
+              "label": "Al pato",
+              "correct": true
+            },
+            {
+              "id": "oso",
+              "artKey": "oso",
+              "label": "Al oso",
+              "correct": false
+            },
+            {
+              "id": "rana",
+              "artKey": "rana",
+              "label": "A la rana",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "sirena_medusa",
+    "title": "La visita de la medusa",
+    "subtitle": "Detalles y amistad bajo el mar",
+    "worldId": "sirenas",
+    "coverArt": "medusa",
+    "tier": 2,
+    "pages": [
+      {
+        "id": "p1",
+        "fullText": "Una medusa nada cerca de una estrella de mar.",
+        "artKeys": [
+          "medusa",
+          "estrella"
+        ],
+        "words": [
+          "Una",
+          "medusa",
+          "nada",
+          "cerca",
+          "de",
+          "una",
+          "estrella",
+          "de",
+          "mar."
+        ]
+      },
+      {
+        "id": "p2",
+        "fullText": "Un delfín llega y la invita a nadar.",
+        "artKeys": [
+          "medusa",
+          "delfin"
+        ],
+        "words": [
+          "Un",
+          "delfín",
+          "llega",
+          "y",
+          "la",
+          "invita",
+          "a",
+          "nadar."
+        ],
+        "question": {
+          "id": "q_sirena_medusa_2",
+          "prompt": "¿Quién llegó?",
+          "options": [
+            {
+              "id": "delfin",
+              "artKey": "delfin",
+              "label": "El delfín",
+              "correct": true
+            },
+            {
+              "id": "ballena",
+              "artKey": "ballena",
+              "label": "La ballena",
+              "correct": false
+            },
+            {
+              "id": "rana",
+              "artKey": "rana",
+              "label": "La rana",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "p3",
+        "fullText": "Nadan juntos hasta ver un pez y vuelven a la estrella.",
+        "artKeys": [
+          "medusa",
+          "delfin",
+          "estrella"
+        ],
+        "words": [
+          "Nadan",
+          "juntos",
+          "hasta",
+          "ver",
+          "un",
+          "pez",
+          "y",
+          "vuelven",
+          "a",
+          "la",
+          "estrella."
+        ],
+        "question": {
+          "id": "q_sirena_medusa_3",
+          "prompt": "¿A dónde volvieron?",
+          "options": [
+            {
+              "id": "estrella",
+              "artKey": "estrella",
+              "label": "A la estrella",
+              "correct": true
+            },
+            {
+              "id": "luna",
+              "artKey": "luna",
+              "label": "A la luna",
+              "correct": false
+            },
+            {
+              "id": "casa",
+              "artKey": "casa",
+              "label": "A la casa",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+] as InteractiveStory[],
 ];
