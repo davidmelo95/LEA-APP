@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Lock, Check, Sparkles } from 'lucide-react';
 import {
   ACCESSORIES,
-  COMPANIONS,
-  CompanionArt,
-  CompanionCategory,
+
 } from '../art/CompanionArt';
+import { ThematicCompanion } from '../art/ThematicCompanion';
 import { StarGlyphIcon } from '../art/CategoryIcons';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import {
@@ -50,7 +49,6 @@ export const RewardsAlbum: React.FC<Props> = ({
   onPreviewWorld,
 }) => {
   const [sectionTab, setSectionTab] = useState<'tesoros' | 'amigos'>('tesoros');
-  const [companionCat, setCompanionCat] = useState<'todos' | CompanionCategory>('todos');
   const [worldFilter, setWorldFilter] = useState<'todos' | 'nina' | 'nino'>('todos');
   const [selectedWorldId, setSelectedWorldId] = useState<WorldId>('hadas');
   const [moodIdx, setMoodIdx] = useState(0);
@@ -58,13 +56,6 @@ export const RewardsAlbum: React.FC<Props> = ({
   const unlockedSet = new Set(profile.unlockedRewardIds ?? []);
   const totalUnlocked = unlockedSet.size;
   const previewMood = PREVIEW_MOODS[moodIdx];
-  const currentCompanion = COMPANIONS.find((c) => c.id === profile.companionId) ?? COMPANIONS[0];
-
-  const visibleCompanions =
-    companionCat === 'todos'
-      ? COMPANIONS
-      : COMPANIONS.filter((c) => c.category === companionCat);
-
   const visibleWorlds =
     worldFilter === 'todos'
       ? WORLD_LIST
@@ -264,84 +255,12 @@ export const RewardsAlbum: React.FC<Props> = ({
           style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
         >
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-            <button
-              type="button"
-              onClick={(e) => {
-                setMoodIdx((moodIdx + 1) % PREVIEW_MOODS.length);
-                audioEngine.playSfx('sparkle');
-                emitEffectFromElement(e.currentTarget, 'celebrate', 'stars');
-              }}
-              className="flex shrink-0 flex-col items-center rounded-2xl p-4 transition-transform active:scale-95"
-              style={{ backgroundColor: currentCompanion.bgTint }}
-            >
-              <CompanionArt
-                id={profile.companionId}
-                accessory={profile.accessoryId}
-                mood={previewMood}
-                size={112}
-                className="animate-lea-bob"
-              />
-              <span className="mt-2 text-base font-extrabold">{currentCompanion.name}</span>
-              <span className="text-xs font-semibold text-[#595665]">{currentCompanion.role}</span>
-            </button>
-
+            <div className="flex shrink-0 flex-col items-center rounded-2xl bg-[#f0e5fa] p-4">
+              <ThematicCompanion worldId={selectedWorld.id} accessory={profile.accessoryId} mood={previewMood} reducedMotion={profile.accessibility.reducedMotion} onTap={()=>{setMoodIdx((moodIdx+1)%PREVIEW_MOODS.length);audioEngine.playSfx('sparkle');}} />
+              <span className="mt-2 text-base font-extrabold">Luna</span>
+              <span className="text-xs font-semibold text-[#595665]">Tu compañera de aventuras</span>
+            </div>
             <div className="w-full flex-1 space-y-4">
-              <div>
-                <div className="mb-2 flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      { id: 'todos', label: `Todos (${COMPANIONS.length})` },
-                      { id: 'fantasia', label: 'Fantasía' },
-                      { id: 'animales', label: 'Animales' },
-                      { id: 'heroes', label: 'Héroes' },
-                      { id: 'exploradores', label: 'Exploradores' },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        audioEngine.playSfx('pop');
-                        setCompanionCat(tab.id);
-                      }}
-                      className="min-h-9 rounded-xl px-3 py-1 text-xs font-extrabold"
-                      style={{
-                        backgroundColor: companionCat === tab.id ? 'var(--lea-accent)' : '#efeaf5',
-                        color: companionCat === tab.id ? '#ffffff' : 'var(--lea-ink)',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  {visibleCompanions.map((c) => {
-                    const selected = profile.companionId === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        data-avatar-option={c.id}
-                        onClick={(e) => {
-                          audioEngine.playSfx('sparkle');
-                          emitEffectFromElement(e.currentTarget, 'tap', 'fairyDust');
-                          audioEngine.playSequence([{ text: `¡Hola! Soy ${c.name}, ${c.role}.` }]);
-                          onSelectCompanion(c.id);
-                        }}
-                        className="flex flex-col items-center rounded-2xl bg-white p-2 text-center transition-transform active:scale-95"
-                        style={{
-                          boxShadow: selected ? '0 0 0 3px var(--lea-accent)' : '0 2px 0 rgba(60,53,85,0.1)',
-                        }}
-                      >
-                        <CompanionArt id={c.id} size={46} mood={selected ? 'happy' : 'idle'} />
-                        <span className="mt-1 truncate text-xs font-extrabold">{c.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               <div>
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-[#595665]">
                   Accesorios para tu acompañante

@@ -26,7 +26,7 @@ import { VOICE_PACK_LIST } from '../audio/voiceCatalog';
 import { audioEngine } from '../audio/audioEngine';
 import { getAdaptiveReviewItems, getPracticeSuggestions } from '../engine/adaptive';
 import { createDefaultProfile, parseBackupJson } from '../storage/storage';
-import { COMPANIONS, CompanionArt } from '../art/CompanionArt';
+import { CompanionArt } from '../art/CompanionArt';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import {
   AreaId,
@@ -223,7 +223,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState(6);
   const [newWorldPref, setNewWorldPref] = useState<WorldPreferenceGroup>('todas');
-  const [newCompanion, setNewCompanion] = useState<Profile['companionId']>('coral');
+  const newCompanion: Profile['companionId'] = 'conejitaLuna';
 
   const [audioNotice, setAudioNotice] = useState<string | null>(() => audioEngine.getNotice().message);
 
@@ -695,21 +695,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <Plus className="h-4 w-4" />
                   Crear perfil
                 </button>
-                <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
-                  <span className="text-xs font-bold text-slate-500">Acompañante inicial:</span>
-                  {COMPANIONS.slice(0, 10).map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setNewCompanion(c.id)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold ${
-                        newCompanion === c.id ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600'
-                      }`}
-                    >
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
+                <p className="text-xs font-bold text-slate-500 sm:col-span-5">Todos los perfiles cuentan con Luna, la conejita de LEA.</p>
               </form>
             </section>
 

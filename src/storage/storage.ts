@@ -98,6 +98,7 @@ export function normalizeProfile(raw: Profile): Profile {
 
   return {
     ...raw,
+    companionId: 'conejitaLuna',
     onboardingCompleted,
     priorityAreas: Array.isArray(raw.priorityAreas) ? raw.priorityAreas : [],
     fixedMechanicMode: Boolean(raw.fixedMechanicMode),
@@ -153,7 +154,7 @@ export function createDefaultProfile(options?: {
     priorityAreas: [],
     fixedMechanicMode: false,
     parentUnlockAllLevels: false,
-    companionId: options?.companionId ?? 'coral',
+    companionId: 'conejitaLuna',
     accessoryId: 'none',
     unlockedAccessories: ['none'],
     difficultyMode: 'auto',

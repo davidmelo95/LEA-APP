@@ -828,3 +828,5 @@
 @media(prefers-reduced-motion:reduce){[class*="lea-scenery-"]{animation:none!important}}
 
 @media (orientation: landscape) { [data-testid="active-gameplay-stage"] { max-width: 1000px; width: 100%; } }
+
+.lea-alphabet-card { background:#fff; }
