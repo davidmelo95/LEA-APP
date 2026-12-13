@@ -130,7 +130,7 @@ for (const worldId of ALL_WORLD_IDS) {
       });
   // Preserve every reward ID and category. Refresh the illustration/name of generic slots.
   const motifs=REVISED_MOTIFS[worldId];
-  if(motifs&&!custom){list.forEach((reward,i)=>{const kind=motifs[i];reward.objectKind=kind;reward.name=motifLabel(kind).replace(/^./,c=>c.toUpperCase());reward.article=/^(hada|flor|estrella|ala|concha|luciérnaga|rosa|vela|tetera|lámpara|flecha|diana|casa|araña|telaraña|carta|armadura|tubería|cometa|puerta|grúa|excavadora|rana|palmera|nube|gema|corona|llave|medalla|moneda|capa|batería|hoja|perla|campanilla|mariposa|brújula)/i.test(reward.name)?'una nueva':'un nuevo';});}
+  if(motifs&&!custom){list.forEach((reward,i)=>{const kind=motifs[i];reward.objectKind=kind;reward.name=motifLabel(kind).replace(/^./,c=>c.toUpperCase());reward.article=/^(copa|bandera|pagoda|hada|flor|estrella|ala|concha|luciérnaga|rosa|vela|tetera|lámpara|flecha|diana|casa|araña|telaraña|carta|armadura|tubería|cometa|puerta|grúa|excavadora|rana|palmera|nube|gema|corona|llave|medalla|moneda|capa|batería|hoja|perla|campanilla|mariposa|brújula)/i.test(reward.name)?'una nueva':'un nuevo';});}
   // Keep unique existing custom prizes, but give the two newly requested creatures their own slots.
   if(worldId==='hadas'){list[6]={...list[6],name:'Hada azul',objectKind:'hadaAzul',article:'una nueva'};list[7]={...list[7],name:'Hada verde y amarilla',objectKind:'hadaVerde',article:'una nueva'};}
   if(worldId==='sirenas'){list[6]={...list[6],name:'Cangrejo rojo',objectKind:'cangrejoRojo',article:'un nuevo'};list[8]={...list[8],name:'Pez globo',objectKind:'pezGlobo',article:'un nuevo'};list[4]={...list[4],name:'Pez rayado',objectKind:'pezRayado',article:'un nuevo'};}

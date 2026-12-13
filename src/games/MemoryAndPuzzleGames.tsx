@@ -1,5 +1,7 @@
+import { DEFAULT_AIDS,canRequestVisual,continuousVisual,extraAudio,visualHint } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
-import { RevisedWorldTerrain } from '../art/RevisedWorldScenes';
+import { ACTORS, RevisedWorldTerrain } from '../art/RevisedWorldScenes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Volume2 } from 'lucide-react';
 import { EduIllustration } from '../art/EduIllustration';
@@ -44,6 +46,7 @@ interface MemoryProps {
   difficulty: ConcreteDifficulty;
   memoryPairsOverride?: number;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onSessionDone?: (stats: { pairs: number; attempts: number; wrongFlips: number; usedHint: boolean }) => void;
@@ -63,6 +66,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   difficulty,
   memoryPairsOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onSessionDone,
@@ -76,8 +80,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     memoryPairsOverride ?? (difficulty <= 1 ? 3 : difficulty === 2 ? 4 : difficulty === 3 ? 6 : 8);
 
   const cards = useMemo<MemoryCardData[]>(
-    () => generateMemoryDeck(canonicalVariant, requestedPairs, world.objects),
-    [canonicalVariant, requestedPairs, world.objects],
+    () => generateMemoryDeck(canonicalVariant, requestedPairs, world.objects,Math.random,difficulty),
+    [canonicalVariant, requestedPairs, world.objects,difficulty],
   );
   const actualPairCount = Math.floor(cards.length / 2);
 
@@ -89,6 +93,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   const [locked, setLocked] = useState(false);
   const [hintPairId, setHintPairId] = useState<string | null>(null);
   const missedPairsRef = useRef<Set<string>>(new Set());
+  const aidedPairsRef=useRef(new Set<string>());
+  const autonomousPairsRef=useRef(0);
 
   useEffect(() => {
     setFlipped([]);
@@ -99,6 +105,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     setLocked(false);
     setHintPairId(null);
     missedPairsRef.current = new Set();
+    aidedPairsRef.current=new Set();autonomousPairsRef.current=0;
     const prompt = VARIANT_PROMPT[canonicalVariant];
     onPromptChange(prompt);
     const items =
@@ -111,10 +118,11 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   }, [cards]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestVisual(learningAids)) {
       setUsedHint(true);
       const remaining = cards.find((c) => !matched.includes(c.pairId));
       if (remaining) {
+        aidedPairsRef.current.add(remaining.pairId);
         setHintPairId(remaining.pairId);
         onCompanionMood('encourage');
         window.setTimeout(() => setHintPairId(null), 2000);
@@ -123,10 +131,17 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
+  useEffect(()=>{
+    if(wrongFlips>0&&visualHint(learningAids,wrongFlips)){
+      const remaining=cards.find(c=>!matched.includes(c.pairId));
+      if(remaining){aidedPairsRef.current.add(remaining.pairId);setUsedHint(true);setHintPairId(remaining.pairId);const timer=window.setTimeout(()=>setHintPairId(null),2000);return ()=>window.clearTimeout(timer);}
+    }
+  },[wrongFlips]);
+
   const speakCard = (card: MemoryCardData) => {
     if (card.clipFile) {
       audioEngine.playImmediateClip({ clipFile: card.clipFile, text: card.spokenText });
-    } else if (card.kind === 'audio' || card.kind === 'text') {
+    } else if (card.kind === 'audio' || card.kind === 'text' || card.kind==='letterArt') {
       audioEngine.playImmediateClip({ text: card.spokenText });
     }
   };
@@ -137,6 +152,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     emitEffectFromEvent(e, 'tap', world.particleType);
     if (card.kind === 'audio') {
       speakCard(card);
+    }else if(extraAudio(learningAids,wrongFlips)&&card.kind!=='object'){
+      aidedPairsRef.current.add(card.pairId);setUsedHint(true);speakCard(card);
     }
 
     const nextFlipped = [...flipped, card.uid];
@@ -157,8 +174,10 @@ export const MemoryGame: React.FC<MemoryProps> = ({
         emitEffectFromEvent(e, 'celebrate', world.particleType, {
           label: `${nextMatched.length}/${actualPairCount}`,
         });
-        const wasFirstTry = !missedPairsRef.current.has(first.pairId) && hintPairId !== first.pairId;
-        onAttemptLog?.(true, first.pairId, wasFirstTry, undefined, hintPairId === first.pairId);
+        const wasAssisted=aidedPairsRef.current.has(first.pairId);
+        const wasFirstTry = !missedPairsRef.current.has(first.pairId) && !wasAssisted;
+        if(wasFirstTry)autonomousPairsRef.current++;
+        onAttemptLog?.(true, first.pairId, wasFirstTry, undefined, wasAssisted);
         if (card.kind !== 'audio') {
           speakCard(card);
         }
@@ -175,8 +194,9 @@ export const MemoryGame: React.FC<MemoryProps> = ({
               25,
               Math.min(100, Math.round((actualPairCount / Math.max(actualPairCount, nextAttempts)) * 100)),
             );
-            const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
-            onGameComplete?.(stars, acc, actualPairCount);
+            const autonomous=Math.round(100*autonomousPairsRef.current/Math.max(1,actualPairCount));
+            const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
+            onGameComplete?.(stars, autonomous, actualPairCount);
           }
         }, 440);
       } else {
@@ -364,10 +384,11 @@ const PuzzleMasterIllustration: React.FC<{
   viewBox: string;
   className?: string;
   faded?: boolean;
-}> = ({ worldId, viewBox, className = 'h-full w-full', faded = false }) => {
+  composition?:number;
+}> = ({ worldId, viewBox, className = 'h-full w-full', faded = false, composition=0 }) => {
   const world = WORLDS[worldId];
   const backdropUrl = getWorldBackdrop(worldId, false);
-  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([30,455,210,50,440,250][i])+' '+([20,25,95,245,250,285][i])+')'}><WorldObjectArt kind={kind} size={i===2?100:95}/></g>)}</svg>;
+  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{ACTORS[worldId].map(([kind,x,y,size],i)=>{const px=Math.max(6,Math.min(594-size,x*6-size/2+((i+composition)%3-1)*composition*4));const py=Math.max(4,Math.min(396-size,y*4-size/2));return <g key={i} transform={'translate('+px+' '+py+')'}><WorldObjectArt kind={kind} size={size}/></g>;})}</svg>;
   return (
     <svg
       viewBox={viewBox}
@@ -456,6 +477,8 @@ const PuzzleMasterIllustration: React.FC<{
         <polygon points="98,28 112,12 126,28 112,50" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
       </g>
 
+      {/* Foreground motifs vary per game, but all pieces share this exact composition. */}
+      {world.objects.map((_,i)=>world.objects[(i+composition*3)%world.objects.length]).slice(0,3).map((kind,i)=><g key={kind} transform={'translate('+[210,290,370][i]+' '+[300,325,295][i]+')'}><WorldObjectArt kind={kind} size={60}/></g>)}
       {/* Upper-center bright star accents */}
       <polygon points="210,55 216,70 232,72 220,82 223,98 210,90 197,98 200,82 188,72 204,70" fill="#fde047" />
       <polygon points="435,212 440,224 453,225 443,234 446,247 435,240 424,247 427,234 417,225 430,224" fill="#fef08a" />
@@ -468,6 +491,7 @@ interface PuzzleProps {
   difficulty: ConcreteDifficulty;
   puzzlePiecesOverride?: 2 | 4 | 6 | 9 | 12 | 16 | 25 | 36;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onSessionDone?: (stats: { pieces: number; mistakes: number; usedHint: boolean }) => void;
@@ -486,6 +510,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   difficulty,
   puzzlePiecesOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onSessionDone,
@@ -498,6 +523,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     puzzlePiecesOverride ??
     (difficulty <= 1 ? 4 : difficulty === 2 ? 6 : difficulty === 3 ? 9 : difficulty === 4 ? 12 : 16);
 
+  const composition=useMemo(()=>Math.floor(Math.random()*4),[worldId,targetPieces]);
   const puzzleSpec = useMemo(() => generatePuzzlePieces(targetPieces), [targetPieces]);
   const { cols, rows, total, ordered } = puzzleSpec;
 
@@ -512,6 +538,8 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   const [hintSlot, setHintSlot] = useState<number | null>(null);
   const [justSnappedSlot, setJustSnappedSlot] = useState<number | null>(null);
   const missedPiecesRef = useRef<Set<number>>(new Set());
+  const aidedPiecesRef=useRef(new Set<number>());
+  const autonomousPiecesRef=useRef(0);
 
   useEffect(() => {
     const fresh = generatePuzzlePieces(targetPieces);
@@ -524,6 +552,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     setUsedHint(false);
     setHintSlot(null);
     missedPiecesRef.current = new Set();
+    aidedPiecesRef.current=new Set();autonomousPiecesRef.current=0;
     onPromptChange(`Arma la imagen: ${world.puzzleTitle} (${fresh.total} piezas).`);
     const items = [
       {
@@ -537,14 +566,15 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   }, [worldId, targetPieces]);
 
   useEffect(() => {
-    if (hintSignal > 0 && selectedPiece !== null) {
+    if (hintSignal > 0 && selectedPiece !== null && canRequestVisual(learningAids)) {
       setUsedHint(true);
+      aidedPiecesRef.current.add(selectedPiece);
       setHintSlot(selectedPiece);
       onCompanionMood('encourage');
       window.setTimeout(() => setHintSlot(null), 2200);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hintSignal, selectedPiece]);
+  }, [hintSignal]);
 
   // Paginate piece tray on larger puzzles (12, 16, 25, 36) so it NEVER overflows any screen
   const perPage = fit.useTwoColumn
@@ -582,8 +612,11 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
       audioEngine.playSfx('snap');
       if (e) emitEffectFromEvent(e, 'snap', world.particleType);
       onCompanionMood('celebrate');
-      const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && hintSlot !== slotIdx;
-      onAttemptLog?.(true, `puzzle_${worldId}_${total}_${slotIdx + 1}`, wasFirstTry, undefined, hintSlot === slotIdx);
+      const wasAssisted=showGhostGuide||aidedPiecesRef.current.has(slotIdx);
+      if(wasAssisted)aidedPiecesRef.current.add(slotIdx);
+      const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && !wasAssisted;
+      if(wasFirstTry)autonomousPiecesRef.current++;
+      onAttemptLog?.(true, `puzzle_${worldId}_${total}_${slotIdx + 1}`, wasFirstTry, undefined, wasAssisted);
 
       if (nextTray.length === 0) {
         const p = pickMotivationalPhrase('finNivel', true);
@@ -593,12 +626,14 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         window.setTimeout(() => {
           onSessionDone?.({ pieces: total, mistakes, usedHint });
           const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
-          const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
-          onGameComplete?.(stars, acc, total);
+          const autonomous=Math.round(100*autonomousPiecesRef.current/Math.max(1,total));
+          const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
+          onGameComplete?.(stars, autonomous, total);
         }, 520);
       }
     } else {
       setMistakes((m) => m + 1);
+      if(extraAudio(learningAids,mistakes+1))void audioEngine.playSequence([{text:'Observa los bordes y los colores de la pieza.'}]);
       missedPiecesRef.current.add(pieceToPlace);
       setWrongSlot(slotIdx);
       onCompanionMood('encourage');
@@ -610,7 +645,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   };
 
   // Faint ghost guide only on difficulty 1 (or when preview toggle is active); NO numbers on pieces!
-  const showGhostGuide = difficulty <= 1 || showPreview;
+  const showGhostGuide = continuousVisual(learningAids,mistakes,showPreview);
   const placedCount = total - trayPieces.length;
 
   return (
@@ -629,8 +664,12 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           </span>
           <button
             type="button"
+            disabled={!canRequestVisual(learningAids)}
             onClick={() => {
               audioEngine.playSfx('pop');
+              if(!canRequestVisual(learningAids))return;
+              setUsedHint(true);
+              if(!showPreview)for(const piece of trayPieces)aidedPiecesRef.current.add(piece);
               setShowPreview((v) => !v);
             }}
             className="lea-btn-tactile flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-indigo-700 shadow"
@@ -680,10 +719,10 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
                   }`}
                 >
                   {pieceIdx !== null ? (
-                    <PuzzleMasterIllustration worldId={worldId} viewBox={vb} />
+                    <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} />
                   ) : (
                     <>
-                      {showGhostGuide && <PuzzleMasterIllustration worldId={worldId} viewBox={vb} faded />}
+                      {showGhostGuide && <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} faded />}
                       <span
                         className="pointer-events-none absolute inset-0 border border-dashed border-white/80"
                         aria-hidden="true"
@@ -766,7 +805,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
                     : 'border-white bg-white shadow'
                 }`}
               >
-                <PuzzleMasterIllustration worldId={worldId} viewBox={vb} />
+                <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} />
               </button>
             );
           })}

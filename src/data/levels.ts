@@ -1,3 +1,4 @@
+import { SYLLABLE_FAMILIES } from './curriculum';
 import { AreaId, ConcreteDifficulty, LevelStatus, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface AdventureArea {
@@ -18,8 +19,15 @@ export interface LevelParams {
   numberRange?: [number, number];
   /** Max total for addition/subtraction */
   mathMax?: number;
+  /** Lower total/minuend in an advanced symbolic challenge. */
+  mathMin?: number;
+  /** Child creates a sentence by choosing compatible subject, verb and object. */
+  phraseCompose?: boolean;
   /** Exact allowed syllable families for mono / words / phrases */
   allowedFamilies?: string[];
+  /** Explicit sentence pool for practice with mastered syllables only */
+  allowedPhraseIds?: string[];
+  phraseOrderOnly?: boolean;
   /** Specific letter keys for alphabet levels */
   allowedLetters?: string[];
   /** Max word tier */
@@ -278,13 +286,13 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'Palabras con T', description: 'pato · moto · tela', objective: 'Construir palabras de 2 sílabas con T.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T'], wordMaxTier: 2, targetItemIds: ['pato', 'moto', 'tela', 'lata'] } },
       { title: 'Palabras de 3 sílabas', description: 'tomate · pelota · maleta', objective: 'Ordenar 3 sílabas con familias ya aprendidas.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T'], wordMaxTier: 2, targetItemIds: ['tomate', 'pelota', 'maleta', 'paloma'] } },
       { title: 'Palabras con N', description: 'luna · mono · mano', objective: 'Construir palabras con la familia N.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], wordMaxTier: 2, targetItemIds: ['luna', 'mono', 'mano', 'nota'] } },
-      { title: 'Frases con M, P, S, L, N', description: 'El sapo ve la luna', objective: 'Leer oraciones cortas decodificables y comprenderlas.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sopa_mesa', 'phrase_sapo_salta', 'phrase_pato_pelota'] } },
+      { title: 'Frases con M, P, S, L, N', description: 'Pepe usa la pala', objective: 'Leer oraciones cortas decodificables y comprenderlas.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_exp_usa_memo_pala', 'phrase_exp_pasa_lola_pelota', 'phrase_exp_toma_tito_sopa'] } },
       { title: 'Palabras con D', description: 'dedo · dado · nido', objective: 'Armar palabras de 2 y 3 sílabas con D.', difficulty: 3, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], wordMaxTier: 3, targetItemIds: ['dedo', 'dado', 'nido', 'moneda'] } },
-      { title: 'Frases de 4 palabras', description: 'El mono toma su mapa', objective: 'Comprender frases completas de 4 a 5 palabras.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
+      { title: 'Frases de 4 palabras', description: 'Mi mono toma la pelota', objective: 'Comprender frases completas de 4 a 5 palabras.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['phrase_new_mono_toma_pelota', 'phrase_exp_mide_dani_mesa', 'phrase_exp_pide_lola_paleta'] } },
       { title: 'Palabras con F, B y V', description: 'nube · foca · vaca', objective: 'Ampliar vocabulario con F, B, V y C.', difficulty: 3, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C'], wordMaxTier: 3, targetItemIds: ['nube', 'foca', 'casa', 'vaca'] } },
       { title: 'Palabras con R, G y Ñ', description: 'gato · piña · sirena', objective: 'Construir palabras con R suave, G y Ñ.', difficulty: 4, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], wordMaxTier: 4, targetItemIds: ['gato', 'pina', 'corona', 'sirena'] } },
-      { title: 'Comprensión avanzada', description: 'Frases largas', objective: 'Leer oraciones con R, G, C y F y elegir su sentido.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
-      { title: 'Palabras de 4 sílabas y trabadas', description: 'mariposa · plato · elefante', objective: 'Armar palabras largas y sílabas complejas.', difficulty: 5, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ', 'PL'], wordMaxTier: 5, targetItemIds: ['plato', 'mariposa', 'elefante'] } },
+      { title: 'Comprensión avanzada', description: 'Frases largas', objective: 'Leer oraciones con R, G, C y F y elegir su sentido.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_exp_decora_lola_casa', 'phrase_exp_mira_tito_nube', 'phrase_exp_lava_dani_ropa'] } },
+      { title: 'Palabras de 4 sílabas y trabadas', description: 'mariposa · plato · trineo', objective: 'Armar palabras largas con todas las familias ya dominadas.', difficulty: 5, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'J', 'Ñ', 'CH', 'INV', 'PL', 'TR', 'BR'], wordMaxTier: 5, targetItemIds: ['plato', 'mariposa', 'trineo'] } },
     ],
 
     abc: [
@@ -526,7 +534,29 @@ export function getLevelStatus(
  * prioritizes practiced/needs_review stages, priority areas from onboarding, weak recent mastery,
  * and balanced progression across core areas.
  */
-export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
+/** Find an unmet reading prerequisite without revoking any earned levels. */
+export function getReadingPrerequisite(level: AdventureLevel, profile: Profile): AdventureLevel | undefined {
+  if (profile.parentUnlockAllLevels || level.area!=='silabas') return undefined;
+  const families=level.params.allowedFamilies ?? [];
+  const missing=families.filter(f=>{
+    const entries=SYLLABLE_FAMILIES[f]??[];
+    return !entries.length || !entries.every(s=>{
+      const e=profile.itemMastery?.[s.syllable];
+      return e?.category==='syllable' && e.firstTryCorrect>=2 && e.recentMastery>=70;
+    });
+  });
+  if(!missing.length) return undefined;
+  const levels=getLevelsForArea('mono');
+  const done=new Set(profile.completedLevels??[]);
+  const matching=levels.filter(l=>l.params.allowedFamilies?.some(f=>missing.includes(f)));
+  const target=matching.find(l=>!done.has(l.id))??matching[0];
+  if(!target)return undefined;
+  const chosen=levels.find(l=>!done.has(l.id)&&l.stageNumber<=target.stageNumber&&isLevelUnlocked(l,profile.completedLevels??[],profile))??target;
+  const needed=(chosen.params.allowedFamilies??[]).flatMap(f=>SYLLABLE_FAMILIES[f]??[]).filter(s=>{const e=profile.itemMastery?.[s.syllable];return e?.category!=='syllable'||e.firstTryCorrect<2||e.recentMastery<70;}).map(s=>s.syllable);
+  return needed.length?{...chosen,params:{...chosen.params,targetItemIds:needed}}:chosen;
+}
+
+function getNextLearningTarget(profile: Profile): AdventureLevel {
   const done = new Set(profile.completedLevels ?? []);
   const practiced = new Set(profile.practicedLevels ?? []);
   const priorityAreas = new Set(profile.priorityAreas ?? []);
@@ -540,6 +570,16 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
     return needsReview ?? ADVENTURE_LEVELS[0];
   }
 
+  // Resume the last explicitly chosen curriculum area before balancing unrelated areas.
+  const last=profile.sessions?.[profile.sessions.length-1];
+  if(last){
+    const goal=last.returnToLevelId?getLevelById(last.returnToLevelId):undefined;
+    if(goal?.area==='silabas'&&!done.has(goal.id)&&isLevelUnlocked(goal,profile.completedLevels??[],profile))return goal;
+    const current=last.levelId?getLevelById(last.levelId):undefined;
+    const same=(current&&!done.has(current.id)&&isLevelUnlocked(current,profile.completedLevels??[],profile)?current:undefined)
+      ?? unlockedPending.find(l=>l.area===last.area);
+    if(same)return same;
+  }
   const scored = unlockedPending.map((lv) => {
     const sk = profile.skills[lv.skillId];
     const completedInArea = (profile.completedLevels ?? []).filter((id) =>
@@ -558,4 +598,14 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
 
   scored.sort((a, b) => b.score - a.score);
   return scored[0].lv;
+}
+
+/** A guided detour has a named destination, so it never becomes an unrelated new path. */
+export function getGuidedRecommendation(profile: Profile): {level: AdventureLevel;returnToLevelId?:string} {
+  const goal=getNextLearningTarget(profile);
+  const prerequisite=getReadingPrerequisite(goal,profile);
+  return prerequisite?{level:prerequisite,returnToLevelId:goal.id}:{level:goal};
+}
+export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
+  return getGuidedRecommendation(profile).level;
 }

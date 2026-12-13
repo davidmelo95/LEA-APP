@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const base='http://127.0.0.1:4173';
@@ -171,10 +171,123 @@ try{
    await page.locator('[data-parent-tab="'+tab+'"]').click();assert.ok(!(await page.locator('[data-testid="parent-redesign"]').innerText()).includes('img_w_'));await page.screenshot({path:'ui-audit/padres-'+tab+'.png'});await page.getByRole('button',{name:'Todos los ajustes'}).click();
   }
  });
- for(const world of worldIds)await check('Mundo '+world,async()=>{
-  await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();
+ await check('Ayudas por materia persistentes y conteo autónomo o guiado',async()=>{
+  const openParent=async()=>{
+    await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
+    const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+    const numbers=(await gate.locator('label[for="adult-math-input"]').innerText()).match(/\d+/g).map(Number);
+    await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+    await page.locator('[data-parent-tab="aprendizaje"]').click();
+    await page.locator('[data-learning-aids]').waitFor();
+  };
+  const startCount=async()=>{await home();await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);const stage=page.locator('[data-game-stage="count"]');await stage.waitFor();return stage;};
+  await openParent();assert.equal(await page.locator('[data-aid-area]').count(),11);
+  await page.locator('select[data-aid-audio="numeros"]').selectOption('independent');
+  await page.locator('select[data-aid-visual="numeros"]').selectOption('minimal');
+  await page.locator('select[data-aid-audio="mono"]').selectOption('guided');
+  await page.screenshot({path:'ui-audit/ayudas-por-materia.png'});
+  const independent=await startCount();
+  assert.equal(await independent.getAttribute('data-count-audio-enabled'),'false');
+  assert.equal(await independent.getAttribute('data-count-total-visible'),'false');
+  await independent.locator('.lea-obj-btn').first().click();
+  assert.ok(!(await independent.locator('.lea-feedback-bar').innerText()).match(/Contados:\s*\d/));
+  assert.equal(await independent.locator('.lea-obj-hit').count(),0);
+  await page.screenshot({path:'ui-audit/conteo-autonomo.png'});
+  await openParent();
+  assert.equal(await page.locator('select[data-aid-audio="mono"]').inputValue(),'guided');
+  assert.equal(await page.locator('select[data-aid-visual="numeros"]').inputValue(),'minimal');
+  await page.locator('select[data-aid-audio="numeros"]').selectOption('guided');
+  await page.locator('select[data-aid-visual="numeros"]').selectOption('guided');
+  const guided=await startCount();
+  assert.equal(await guided.getAttribute('data-count-audio-enabled'),'true');
+  assert.equal(await guided.getAttribute('data-count-total-visible'),'true');
+  await guided.locator('.lea-obj-btn').first().click();
+  assert.match(await guided.locator('.lea-feedback-bar').innerText(),/Contados:\s*1/);
+  await page.screenshot({path:'ui-audit/conteo-guiado.png'});
+  await openParent();await click('Restablecer ayudas recomendadas');await home();
+ });
+ const visualReport=JSON.parse(await readFile('ui-audit/auditoria-grafica.json','utf8'));
+ report.worldGeometry=[];
+ for(const world of worldIds)await check('Mundo '+world+' · escenarios, actividades y tesoros',async()=>{
+  const catalog=visualReport.worlds.find(w=>w.id===world);assert.ok(catalog);
+  await page.setViewportSize({width:390,height:844});await home(world);
+  await page.locator('[data-world-terrain="'+world+'"]').waitFor();
+  await page.addStyleTag({content:'.lea-theme-actor,.lea-theme-actor *{animation:none!important;transition:none!important}'});
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
-  await page.screenshot({path:'ui-audit/mundo-'+world+'.png'});
+  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+   await page.setViewportSize({width,height});
+   const geometry=await page.locator('[data-theme-actor]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {kind:n.getAttribute('data-theme-actor'),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
+   assert.equal(geometry.length,catalog.actors.length);
+   assert.ok(geometry.every(g=>g.width>0&&g.height>0&&g.left>=-1&&g.top>=-1&&g.right<=width+1&&g.bottom<=height+1),JSON.stringify(geometry));
+   report.worldGeometry.push({world,width,height,actors:geometry});
+   assert.equal(await page.locator('[data-missing-world-art],[data-missing-illustration]').count(),0);
+   await page.screenshot({path:'ui-audit/mundo-'+world+'-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
+  const count=page.locator('[data-game-stage="count"]');await count.waitFor();
+  const objects=await count.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-world-art')));
+  assert.ok(objects.length>0&&objects.every(k=>catalog.activities.includes(k)),JSON.stringify(objects));
+  await page.screenshot({path:'ui-audit/actividad-'+world+'.png'});
+  await home(world);await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('[data-reward-card="'+world+'_r1"]').waitFor();
+  const rewards=await page.locator('[data-reward-card]').evaluateAll(nodes=>nodes.map(n=>({id:n.getAttribute('data-reward-card'),kind:n.querySelector('[data-world-art]')?.getAttribute('data-world-art')})));
+  assert.deepEqual(rewards,catalog.rewards.map(r=>({id:r.id,kind:r.kind})));
+  await page.screenshot({path:'ui-audit/tesoros-'+world+'.png'});
+ });
+ await check('Hojas de contacto: geometría real de los dibujos SVG',async()=>{
+  const sheet=await browser.newPage({viewport:{width:1120,height:900},deviceScaleFactor:1});
+  report.illustrationBounds=[];
+  try{
+   const files=(await readdir('ui-audit')).filter(f=>/^(vocabulario|motivos)-\d+\.html$/.test(f)).sort();
+   assert.equal(files.length,17);
+   for(const file of files){
+    await sheet.setContent(await readFile('ui-audit/'+file,'utf8'));
+    const boxes=await sheet.locator('.tile svg').evaluateAll(nodes=>nodes.map(svg=>{const b=svg.getBBox();return {key:svg.getAttribute('data-art-key')||svg.getAttribute('data-world-art'),x:b.x,y:b.y,width:b.width,height:b.height};}));
+    assert.ok(boxes.length>0&&boxes.every(b=>Number.isFinite(b.width)&&b.width>0&&b.height>0),file);
+    assert.equal(await sheet.locator('[data-missing-illustration],[data-missing-world-art]').count(),0);
+    report.illustrationBounds.push({file,drawings:boxes.length,outsideViewBox:boxes.filter(b=>b.x<-2||b.y<-2||b.x+b.width>66||b.y+b.height>66)});
+    await sheet.screenshot({path:'ui-audit/'+file.replace('.html','.png'),fullPage:true});
+   }
+  }finally{await sheet.close();}
+ });
+ await check('Monosílabos: variedad contextual y objetivos de familia conservados',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
+  const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
+  assert.equal(await stage.getAttribute('data-target-syllable'),'ma');
+  assert.ok(['complete','wordSound'].includes(await stage.getAttribute('data-practice-style')));
+  assert.ok(await stage.locator('[data-practice-example]').count());
+  const choices=await stage.locator('[data-answer-option]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-answer-option')));
+  assert.ok(choices.every(s=>['ma','me','mi','mo','mu'].includes(s)));
+  await page.screenshot({path:'ui-audit/monosilabo-ma-contexto.png'});
+ });
+ await check('Composición creativa y retos matemáticos: acceso con evidencia previa',async()=>{
+  await home();
+  // Synthetic fixture only in the isolated browser of this CI run.
+  await page.evaluate(()=>{
+   const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));
+   const p=db.profiles.find(p=>p.id===db.activeProfileId);
+   const now=Date.now()+10000;
+   p.itemMastery={...p.itemMastery};
+   for(const family of 'mpsltnd')for(const vowel of 'aeiou'){
+    const id=family+vowel;
+    p.itemMastery[id]={itemId:id,category:'syllable',area:'mono',skillId:'read_syllables',attempts:3,correct:3,firstTryCorrect:3,assistedCorrect:0,recentAutonomous:[true,true,true],historicalMastery:100,recentMastery:100,mastery:100,confusions:{},lastPracticedAt:now,nextReviewAt:now+60000};
+   }
+   p.completedLevels=[...new Set([...(p.completedLevels??[]),...Array.from({length:15},(_,i)=>'sumas_lv_'+(i+1)),...Array.from({length:15},(_,i)=>'numeros_lv_'+(i+1))])];
+   p.advancedMathSuccesses={sumas_30:2,sumas_50:2};p.updatedAt=now;db.updatedAt=now;
+   localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
+  });
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await click(/Crear mi propia oración/);
+  const composer=page.locator('[data-game-stage="sentenceCompose"]');await composer.waitFor();
+  for(let i=0;i<3;i++)await composer.locator('button.lea-tile-3d').first().click();
+  assert.ok(await composer.getByRole('button',{name:'Escuchar y terminar mi oración'}).isEnabled());
+  await page.screenshot({path:'ui-audit/crea-oracion.png'});
+  await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);
+  await click(/Hasta 100/);await page.getByTestId('magical-star-stage').waitFor();
+  await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
  });
 }finally{
  await browser.close();

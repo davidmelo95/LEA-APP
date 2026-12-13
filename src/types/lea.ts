@@ -352,7 +352,22 @@ export type WorldObjectKind =
   | 'ranaVerde'
   | 'nenufarRosa'
   | 'palmera'
-  | 'casitaArquera';
+  | 'casitaArquera'
+  | 'palacioHielo'
+  | 'munecoNieve'
+  | 'pagodaFlor'
+  | 'florCerezo'
+  | 'candelabroReal'
+  | 'relojMedianoche'
+  | 'autoCarrera'
+  | 'banderaMeta'
+  | 'copaCampeon'
+  | 'balonCampeon'
+  | 'astronautaAmigo'
+  | 'roverLunar'
+  | 'buzoAmigo'
+  | 'pulpoAmigo'
+  | 'palacioEstrellas';
 
 export type WorldParticleKind =
   | 'bubbles'
@@ -479,6 +494,15 @@ export interface SessionRecord {
   area: AreaId;
   levelId?: string;
   gameType: string;
+  /** Optional practice scope; legacy sessions without it remain valid. */
+  monoMode?: {type:'random'|'family'|'single';value?:string};
+  /** Guided reading goal to return to after targeted prerequisite practice. */
+  returnToLevelId?: string;
+  mathChallenge?: {min:number;max:number};
+  /** Creative sessions earn rewards but do not measure academic accuracy. */
+  assessment?: boolean;
+  /** Examples actually displayed in a completed syllable session (bounded by session history). */
+  practiceExampleIds?: string[];
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
@@ -525,6 +549,10 @@ export interface RewardProgress {
   goalId?: string;
 }
 
+export type AudioAidMode='independent'|'adaptive'|'guided';
+export type VisualAidMode='minimal'|'onDemand'|'adaptive'|'guided';
+export interface LearningAids { audio:AudioAidMode; visual:VisualAidMode; }
+
 export interface Profile {
   id: string;
   name: string;
@@ -542,6 +570,7 @@ export interface Profile {
   unlockedAccessories: CompanionAccessoryId[];
   difficultyMode: DifficultyMode;
   areaDifficulty: Partial<Record<AreaId, DifficultyMode>>;
+  learningAids?:Partial<Record<AreaId,LearningAids>>;
   sessionLength: 4 | 6 | 8;
   audio: AudioSettings;
   accessibility: AccessibilitySettings;
@@ -554,6 +583,8 @@ export interface Profile {
   practicedLevels?: string[];
   completedLevels: string[];
   totalStarsEarned?: number;
+  /** Persistent successful challenge counts, independent of the last 80 sessions. */
+  advancedMathSuccesses?: Record<string,number>;
   collectibles: Record<WorldId, number>;
   unlockedRewardIds?: string[];
   recentAttempts: AttemptRecord[];

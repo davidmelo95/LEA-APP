@@ -1,0 +1,69 @@
+# Historial de cambios de LEA
+
+## 13 de diciembre de 2026 — plan integral autorizado (Anexo L)
+- CI del PR #6 previo aprobada; ampliar de manera incremental sin fusionar revisiones no comprobadas.
+- Continuidad de Inicio por área/familia, refuerzo con retorno al objetivo de lectura, selección adaptativa con evidencia y menor repetición.
+- +69 palabras (150 totales), +59 SVG originales, +267 oraciones (311 totales). Composición propia guiada y retos matemáticos opcionales hasta 100.
+- Pruebas unitarias y navegador ampliadas. Pendiente nueva CI, 350 palabras, auditoría visual, nube y aceptación física.
+
+
+Registro acumulativo por bloque y PR. No confundir fechas de registro con fechas de cada commit. El historial Git conserva los cambios granulares; esta síntesis inicial no pretende reconstruir conversaciones ausentes ni cada commit antiguo. Las decisiones completas están en LEA_ESPECIFICACION.md y la evidencia en LEA_CUMPLIMIENTO.md y LEA_AUDITORIA_CIERRE.md.
+
+## En curso — revisión física y refuerzo pedagógico (13 de diciembre de 2026)
+- Anexo K: correcciones de escenarios, hadas/sirenas/palacio, barra inferior negra, estados de propiedad, continuidad por contenido, formación guiada de oraciones, variedad y progresión.
+- 20 palabras adicionales con ilustraciones existentes y 16 frases adicionales; pruebas nuevas de continuidad, sílabas, catálogo, anclaje y operaciones. CI y aceptación física pendientes. Nube consultada, no implementada.
+
+## Continuidad documental (PR #5, CI exitosa, fusión pendiente) (13 de diciembre de 2026)
+- Propietario aprueba memoria portable para cambiar de IA sin perder el hilo: AGENTS.md, LEA_ESTADO_ACTUAL.md, LEA_PENDIENTES.md y este historial.
+- Actualizar README y enlaces de continuidad; preservar historial, añadir evidencia de CI de main tras PR #4. Sin cambios funcionales ni audio.
+- Actualizar estado de integración y evidencia al comprobar PR/CI; no afirmar aprobación física.
+
+## 13 de diciembre de 2026 — renovación UX y mundos (PR #4)
+- Merge 01945553f33cda8e4acd11303ba572433bba5db2; head de421eae9903dca4eeb828ec4932bc238567a05c.
+- 25 ambientes rediseñados, 50 motivos compartidos, siete ambientes sin renovación; motivos de océano y torre según preferencias del propietario; arte en recompensas, juegos y personalización.
+- Atuendo manual independiente, nuevo Dino, vestidor/casita persistentes y edición de ocho zonas, panel parental de siete secciones con etiquetas, tienda opcional de 2–4 estrellas y saldo histórico separado.
+- Actualización theme-color e inset; no garantía universal de barra nativa Android. Sin cambio de MP3 originales ni motor musical.
+- Anexo I. CI de rama 49147688854 y CI de main 49148432961 exitosas; aceptación física pendiente.
+
+## Bloque anterior — audio, mascotas y motivación (PR #3)
+- Merge 08ddd184e3f6fa8ac82396acf31b448bdfe7e0c4.
+- Catálogo Muse ampliado, exportación de faltantes, cache y selector persistente de mundos, ABC blanco, aviso offline discreto.
+- Luna única fue una etapa intermedia; ocho mascotas y vestuario persistente (370cb21), Aventura/Tesoros ilustrados (8d99795).
+- 96 prendas, 64 muebles, 40 trofeos, 16 álbumes, ocho misiones, biblioteca progresiva, combinación de seis prendas y color; próxima aventura hacia regalo. Anexos F–H. Conservación de niveles, IDs y audios.
+
+## Bloque anterior — correcciones de uso y auditoría (PR #2)
+- Merge 3df3b1ce5c1e49c2cb2a1ab20c7b51cf843655e8.
+- Entornos enriquecidos, avatar elegido, reducción de movimiento, instrucciones, condiciones de premios, trazos, estrellas numéricas y corrección de altura en Chromium.
+- Pruebas de 12 tamaños, trazos, estrellas y galería de 32 mundos; auditoría detallada. Anexos D–E.
+
+## Base histórica — LEA 2.0 y versión clásica
+- Migración de aplicación clásica HTML a PWA modular, 11 áreas, 165 niveles, 32 mundos, adaptación local, progreso y respaldo, dos voces Muse con 1260 MP3. Consultar LEA_DESARROLLO.md y Git para detalles; cifras de pruebas históricas no acreditan HEAD.
+- Diseño de referencia LEA_diseno_aprobado.html, criterios pedagógicos y visuales en la especificación. No recuperar requisitos sustituidos.
+
+## Cómo registrar cambios
+Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pruebas y pendientes. No inventar fechas ni marcar propuestas como aprobadas.
+
+
+## 13 de diciembre de 2026 — variedad por objetivo (Anexo M)
+- +220 contextos ilustrados, +163 SVG, +106 palabras decodificables; 256 decodificables/370 vocablos contextuales únicos/311 oraciones.
+- Práctica silábica contextual con rotación y persistencia de ejemplos, segmentación exacta, dominio por familia; fonología oral ampliada y rangos numéricos consistentes.
+- Pruebas y reporte de cobertura por tema incorporados; pendiente comprobar CI del head final, completar 244 palabras y auditoría de las otras áreas, revisión física, mundos y nube.
+
+
+## 13 de diciembre de 2026: Anexo N
+- Variedad generativa en memoria y lógica, 100 sílabas y palabras cortas trazables, 4 composiciones de rompecabezas por mundo y 8 cuentos nuevos con 16 preguntas.
+- Pruebas nuevas y reporte cognitivo; verificar CI exacta, revisión física y pendientes de vocabulario, mundos y nube.
+
+
+## 13 de diciembre de 2026: Anexo O
+- Ayudas auditivas y visuales permanentes e independientes por perfil y 11 materias; conteo autónomo por omisión, registro de apoyos y normalización de respaldos. Pruebas de reglas y navegador; revisión física pendiente.
+
+
+## 13 de diciembre de 2026: Anexo P
+- Meta de 500 palabras estrictamente decodificables y 617 vocablos ilustrados totales; +247 dibujos, 100 sílabas con contexto real.
+- Ejemplos corregidos, ELEFANTE sólo oral, nivel avanzado con las 20 familias y repaso de sílabas pendientes. Reporte de cobertura separado por objetivo; revisión humana y CI final pendientes.
+
+
+## 13 de diciembre de 2026: Anexo Q
+- 32 mundos integrados en sistema de motivos compartidos, 15 SVG temáticos nuevos, gema de ámbar explícita, posiciones corregidas, rompecabezas con motivos en entorno apropiado y 320 tesoros conservados.
+- Auditoría real de 617 vocablos y 628 claves educativas; exportación de 17 hojas de contacto y reporte gráfico. Validación exacta del último SHA e inspección física pendientes.

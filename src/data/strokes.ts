@@ -1,3 +1,5 @@
+import { ALL_SYLLABLES, WORDS } from './curriculum';
+
 export interface TracePoint {
   x: number; // normalized 0..100
   y: number; // normalized 0..100
@@ -90,7 +92,7 @@ const S_N: TracePoint[][] = [
  * - All 27 Spanish letters including Ñ (27)
  * - Syllables (4) & Simple words (3)
  */
-export const TRACE_GUIDES: TraceGuide[] = [
+const BASE_TRACE_GUIDES: TraceGuide[] = [
   // ---- 1. PRE-WRITING MOTOR STROKES (6) ----
   {
     id: 'linea_horizontal',
@@ -439,6 +441,31 @@ export const TRACE_GUIDES: TraceGuide[] = [
   { id: 'pal_SOL', label: 'SOL', spokenText: 'Traza la palabra sol', clipFile: 'word_sol.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_S, S_O, S_L]) },
   { id: 'pal_LUNA', label: 'LUNA', spokenText: 'Traza la palabra luna', clipFile: 'word_luna.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_L, S_U, S_N, S_A]) },
 ];
+
+/** Compose real uppercase stroke guides, retaining all original IDs and paths. */
+const letterGuides=new Map(BASE_TRACE_GUIDES.filter(g=>g.category==='letras').map(g=>[g.label,g.strokes]));
+const existingIds=new Set(BASE_TRACE_GUIDES.map(g=>g.id));
+function buildTextTrace(label:string):TracePoint[][]|undefined{
+  const chars=Array.from(label.toUpperCase());
+  const strokes=chars.map(c=>letterGuides.get(c.replace(/[ÁÉÍÓÚ]/g,v=>v.normalize('NFD')[0])));
+  if(strokes.some(s=>!s))return undefined;
+  // Add the written accent to the corresponding character instead of silently removing it.
+  const complete=strokes.map((s,i)=>/[ÁÉÍÓÚ]/.test(chars[i])?[...s!,[{x:50,y:12},{x:62,y:3}]]:s!);
+  return combineLetterStrokes(complete);
+}
+const addedSyllables:TraceGuide[]=ALL_SYLLABLES.flatMap(s=>{
+  const label=s.syllable.toUpperCase(),id='sil_'+label;
+  if(existingIds.has(id))return [];
+  const strokes=buildTextTrace(label);
+  return strokes?[{id,label,spokenText:'Traza la sílaba '+s.syllable,category:'silabas',difficulty:s.tier<=2?3:4,strokes}]:[];
+});
+const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2).flatMap(w=>{
+  const label=w.word.toUpperCase(),id='pal_'+label;
+  if(existingIds.has(id))return [];
+  const strokes=buildTextTrace(label);
+  return strokes?[{id,label,spokenText:'Traza la palabra '+w.word.toLowerCase(),category:'palabras',difficulty:label.length<=3?4:5,strokes}]:[];
+});
+export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
 
 /**
  * Tolerant coverage evaluator for young children (4-8 years).

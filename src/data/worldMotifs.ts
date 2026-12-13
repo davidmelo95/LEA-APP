@@ -1,6 +1,14 @@
 import type {WorldId,WorldObjectKind} from '../types/lea';
 /** One shared collection of motifs for environments, games and rewards. */
-export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
+export const REVISED_MOTIFS:Record<WorldId,WorldObjectKind[]>={
+  hielo: ["palacioHielo","munecoNieve","cristal","pinguino","copo","coronaHielo","gemaAzul","espejoHielo","bufanda","estrellaDeseo","varita","nubeSuave"],
+  guerreraDragon: ["dragonAmigo","pagodaFlor","florCerezo","farolChino","abanico","gemaMagica","pergamino","huevoMagico","banderin","llaveDorada","florMagica","medalla","campanilla"],
+  baile: ["candelabroReal","relojMedianoche","zapatoCristal","coronaHielo","cristalRosa","florMagica","mariposa","espejoHielo","estrellaDeseo","perla","varita","campanilla"],
+  velocidad: ["autoCarrera","banderaMeta","auto","rayo","moneda","medalla","banderin","cascoObra","engraje","bateria","estrellaPlat","nubeSuave"],
+  campeones: ["copaCampeon","balonCampeon","medalla","moneda","estrellaPlat","florPlat","banderin","concha","rayo","brujula","auto","nubeSuave"],
+  espacio: ["astronautaAmigo","roverLunar","planeta","cohete","estrellaFugaz","luna","satelite","telescopio","bateria","brujula","estrellaDeseo","gemaAzul"],
+  submarinos: ["submarino","buzoAmigo","pulpoAmigo","pez","coral","perla","estrellaMar","caballitoMar","brujula","concha","caracol","bateria"],
+
   "hadas": [
     "hadaAzul",
     "hadaVerde",
@@ -23,7 +31,8 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
     "coral",
     "caballitoMar",
     "caracol",
-    "coronaHielo"
+    "coronaHielo",
+    "pez"
   ],
   "bosque": [
     "manzana",
@@ -89,13 +98,14 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
     "lamparaDeseos",
     "alfombra",
     "estrellaDeseo",
-    "farol",
+    "palacioEstrellas",
     "gemaAzul",
     "coronaFloral",
     "luna",
     "moneda",
     "cristalRosa",
-    "varita"
+    "varita",
+    "farol"
   ],
   "oceano": [
     "barcoVela",
@@ -303,6 +313,22 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
   ]
 };
 export const MOTIF_LABELS:Partial<Record<WorldObjectKind,string>>={
+  palacioHielo: "Palacio de hielo",
+  munecoNieve: "Muñeco de nieve",
+  pagodaFlor: "Pagoda de flores",
+  florCerezo: "Flor de cerezo",
+  candelabroReal: "Candelabro del salón",
+  relojMedianoche: "Reloj de medianoche",
+  autoCarrera: "Auto de carreras",
+  banderaMeta: "Bandera de meta",
+  copaCampeon: "Copa de campeón",
+  balonCampeon: "Balón de juego",
+  astronautaAmigo: "Astronauta",
+  roverLunar: "Vehículo lunar",
+  buzoAmigo: "Buzo explorador",
+  pulpoAmigo: "Pulpo sonriente",
+  palacioEstrellas: "Palacio de las estrellas",
+
   "hadaAzul": "Hada azul",
   "hadaVerde": "Hada verde y amarilla",
   "cangrejoRojo": "Cangrejo rojo",

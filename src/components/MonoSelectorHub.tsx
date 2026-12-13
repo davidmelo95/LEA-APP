@@ -5,6 +5,8 @@ import {
   EXPANDED_FAMILY_KEYS,
   SYLLABLE_FAMILIES,
 } from '../data/curriculum';
+import { getSyllableExamples } from '../engine/syllablePractice';
+import type { ItemMastery } from '../types/lea';
 import { audioEngine } from '../audio/audioEngine';
 
 export interface MonoLaunchSelection {
@@ -15,6 +17,7 @@ export interface MonoLaunchSelection {
 
 interface Props {
   onStart: (selection: MonoLaunchSelection) => void;
+  itemMastery?:Record<string,ItemMastery>;
 }
 
 const FAMILY_COLORS: Record<string, string> = {
@@ -33,7 +36,9 @@ const FAMILY_COLORS: Record<string, string> = {
   TR: '#d97706',
 };
 
-export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
+export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => {
+  const mastered=(s:string)=>itemMastery[s]?.category==='syllable'&&itemMastery[s].firstTryCorrect>=2&&itemMastery[s].recentMastery>=70;
+  const familyInfo=(key:string)=>{const items=SYLLABLE_FAMILIES[key];return {examples:new Set(items.flatMap(s=>getSyllableExamples(s.syllable).map(w=>w.id))).size,mastered:items.filter(s=>mastered(s.syllable)).length,total:items.length};};
   const [mechanic, setMechanic] = useState<'monoListen' | 'monoBubbles' | 'monoComplete'>('monoListen');
 
   return (
@@ -82,7 +87,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
           <div>
             <div className="text-2xl font-bold sm:text-3xl">¡De todo un poco!</div>
             <div className="text-sm font-semibold text-white/90 sm:text-base">
-              Todas las sílabas mezcladas con voz natural
+              Mezcla de sílabas con dificultad adaptativa
             </div>
           </div>
         </div>
@@ -100,6 +105,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
           {CORE_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#8b5cf6';
+            const info=familyInfo(famKey);
             return (
               <div
                 key={famKey}
@@ -123,6 +129,8 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
                   </div>
                   <button
                     type="button"
+                    data-mono-family={famKey}
+                    aria-label={'Jugar familia '+famKey}
                     onClick={() => {
                       audioEngine.playSfx('pop');
                       onStart({ type: 'family', value: famKey, mechanic });
@@ -135,15 +143,18 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
                   </button>
                 </div>
 
+                <div className="text-xs font-semibold text-slate-600" data-family-progress={famKey}>{info.mastered} de {info.total} sílabas dominadas · {info.examples} palabras para escuchar</div>
                 <div className="grid grid-cols-5 gap-2">
                   {items.map((item) => (
                     <button
                       key={item.syllable}
                       type="button"
+                      data-mono-syllable={item.syllable}
+                      data-mono-mastered={mastered(item.syllable)}
                       onClick={() => {
                         audioEngine.playImmediateClip({
                           clipFile: item.clipFile,
-                          text: `${item.syllable}, de ${item.word}`,
+                          text: item.syllable,
                         });
                         onStart({ type: 'single', value: item.syllable, mechanic });
                       }}
@@ -169,6 +180,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
           {EXPANDED_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#6366f1';
+            const info=familyInfo(famKey);
             return (
               <div
                 key={famKey}
@@ -179,6 +191,8 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
                   <span className="text-lg font-bold text-slate-800">Familia {famKey}</span>
                   <button
                     type="button"
+                    data-mono-family={famKey}
+                    aria-label={'Jugar familia '+famKey}
                     onClick={() => {
                       audioEngine.playSfx('pop');
                       onStart({ type: 'family', value: famKey, mechanic });
@@ -190,14 +204,17 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart }) => {
                     Jugar
                   </button>
                 </div>
+                <div className="text-xs font-semibold text-slate-600" data-family-progress={famKey}>{info.mastered} de {info.total} sílabas dominadas · {info.examples} palabras para escuchar</div>
                 <div className="grid grid-cols-5 gap-1.5">
                   {items.map((item) => (
                     <button
                       key={item.syllable}
                       type="button"
+                      data-mono-syllable={item.syllable}
+                      data-mono-mastered={mastered(item.syllable)}
                       onClick={() => {
                         audioEngine.playImmediateClip({
-                          text: `${item.syllable}, de ${item.word}`,
+                          text: item.syllable,
                         });
                         onStart({ type: 'single', value: item.syllable, mechanic });
                       }}

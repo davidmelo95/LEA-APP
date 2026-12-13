@@ -43,9 +43,9 @@ export const WorldStage: React.FC<Props> = ({
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if(meta) meta.content = world.palette.accent;
-    document.documentElement.style.backgroundColor = world.palette.accent;
-    document.body.style.backgroundColor = world.palette.accent;
-    document.documentElement.style.setProperty('--lea-system-color',world.palette.accent);
+    document.documentElement.style.backgroundColor = '#000000';
+    document.body.style.backgroundColor = '#000000';
+    document.documentElement.style.setProperty('--lea-system-color','#000000');
   }, [world.palette.accent]);
 
   const cssVars: React.CSSProperties = {

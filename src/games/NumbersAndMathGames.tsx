@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,extraAudio,continuousVisual,visualHint,canRequestAid,canRequestVisual } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { pickWorldObjectForRound, WORLDS } from '../data/worlds';
@@ -49,6 +51,7 @@ export interface RoundOutcome {
   firstTry: boolean;
   assisted: boolean;
   responseMs: number;
+  practiceExampleIds?: string[];
 }
 
 interface Props {
@@ -57,6 +60,7 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal: number;
+  learningAids?:LearningAids;
   reducedMotion?: boolean;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
@@ -88,6 +92,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   roundNumber,
   difficulty,
   hintSignal,
+  learningAids=DEFAULT_AIDS,
   reducedMotion = false,
   itemMastery,
   levelParams,
@@ -129,7 +134,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   // Scope session history per curriculum slice so deduplication works across alternating mechanics
   const rangeTag = levelParams?.numberRange ? `${levelParams.numberRange[0]}_${levelParams.numberRange[1]}` : '';
-  const dedupScopeKey = `${kind === 'addition' ? 'add' : kind === 'subtraction' ? 'sub' : 'num'}_${difficulty}_${rangeTag}_${levelParams?.mathMax ?? ''}`;
+  const dedupScopeKey = `${kind === 'addition' ? 'add' : kind === 'subtraction' ? 'sub' : 'num'}_${difficulty}_${rangeTag}_${levelParams?.mathMax ?? ''}_${levelParams?.mathMin??''}`;
   const prevScopeRef = useRef(dedupScopeKey);
   if (prevScopeRef.current !== dedupScopeKey) {
     resetSessionHistory(sessionHistoryRef.current);
@@ -187,7 +192,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               },
             }
           : ctx;
-      const generated = generateCountRound(difficulty, world.objects, Math.random, effectiveCtx);
+      const generated = generateCountRound(difficulty, world.objects, Math.random, {...effectiveCtx,numberItemKind:kind==='count'?'count':'num'});
       recordSessionSignature(sessionHistoryRef.current, generated.itemId);
       roundData = {
         itemId: generated.itemId,
@@ -218,11 +223,11 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
     if (kind === 'count') {
       onPromptChange('¿Cuántos objetos hay en total?');
-      const items = [{ clipFile: 'inst_count.mp3', text: 'Toca cada objeto uno por uno y cuenta conmigo.' }];
+      const items = learningAids.audio==='guided'?[{ clipFile: 'inst_count.mp3', text: 'Toca cada objeto uno por uno y cuenta conmigo.' }]:[{text:'Cuenta los objetos y elige cuántos hay.'}];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'findNumber') {
-      onPromptChange(`Toca el número ${numberToSpanish(roundData.target)}.`);
+      onPromptChange(learningAids.visual==='guided'?`Toca el número ${numberToSpanish(roundData.target)}.`:'Escucha y elige el número.');
       const items =
         roundNumber === 1
           ? [
@@ -233,7 +238,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'bubbles') {
-      onPromptChange(`Toca la burbuja con el número ${roundData.target}.`);
+      onPromptChange(learningAids.visual==='guided'?`Toca la burbuja con el número ${roundData.target}.`:'Escucha y atrapa la burbuja correcta.');
       const items =
         roundNumber === 1
           ? [
@@ -244,7 +249,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'stars') {
-      onPromptChange(`Atrapa la estrella del número ${roundData.target}.`);
+      onPromptChange(learningAids.visual==='guided'?`Atrapa la estrella del número ${roundData.target}.`:'Escucha y atrapa la estrella correcta.');
       const items = [{ clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' }, { clipFile: numberClip(roundData.target), text: numberToSpanish(roundData.target), contentType: 'number' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
@@ -285,18 +290,23 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   }, [cacheKey]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setErrors((prev) => Math.max(prev, 2));
       const hintPhrase = pickMotivationalPhrase('pista', false);
-      setFeedbackText('Mira el número destacado y cuenta despacito.');
+      setFeedbackText(canRequestVisual(learningAids)?'Mira la pista y cuenta despacito.':'Escucha la instrucción y vuelve a intentarlo.');
       onCompanionMood('encourage');
-      void audioEngine.playSequence([{ text: hintPhrase.text }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: hintPhrase.text }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
-  const scaffolding = getErrorScaffolding(errors);
+  const [requestedAid,setRequestedAid]=useState(false);
+  useEffect(()=>setRequestedAid(false),[cacheKey]);
+  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids))setRequestedAid(true);},[hintSignal]);
+  const scaffolding = {...getErrorScaffolding(errors),showHint:visualHint(learningAids,errors,requestedAid)};
+  const spokenCount=extraAudio(learningAids,errors)||(requestedAid&&learningAids.audio!=='independent');
+  const showCountTotal=continuousVisual(learningAids,errors,requestedAid);
+  const markCounted=learningAids.visual==='guided'||learningAids.visual==='adaptive'||(learningAids.visual==='onDemand'&&requestedAid);
 
   const handleCountTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked || countedIndices.includes(idx)) return;
@@ -304,10 +314,11 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     setCountedIndices(next);
 
     const n = next.length;
-    setFeedbackText(`Contados: ${n}`);
+    setFeedbackText(showCountTotal?`Contados: ${n}`:'Sigue contando.');
+    if(spokenCount||showCountTotal)setAssisted(true);
     audioEngine.playSfx('count');
-    emitEffectFromEvent(e, 'pop', world.particleType, { label: String(n) });
-    void audioEngine.enqueueClip({
+    emitEffectFromEvent(e, 'pop', world.particleType, showCountTotal?{ label: String(n) }:undefined);
+    if(spokenCount)void audioEngine.enqueueClip({
       clipFile: numberClip(n),
       text: numberToSpanish(n),
       contentType: 'number',
@@ -315,7 +326,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
     if (n === roundData.target) {
       onCompanionMood('curious');
-      setFeedbackText(`Contados: ${n} · ¡Toca el número!`);
+      setFeedbackText(showCountTotal?`Contados: ${n} · ¡Toca el número!`:'¡Toca el número!');
       const q = [{ clipFile: 'count_q.mp3', text: '¿Cuántos contaste en total? Toca el número correcto.' }];
       audioEngine.setLastPrompt(q);
       void audioEngine.enqueueClip(q[0]);
@@ -327,17 +338,18 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     const next = [...gatheredIndices, globalIdx];
     setGatheredIndices(next);
     const n = next.length;
-    setFeedbackText(`Contados: ${n}`);
+    setFeedbackText(showCountTotal?`Contados: ${n}`:'Sigue contando.');
+    if(spokenCount||showCountTotal)setAssisted(true);
     audioEngine.playSfx('count');
-    emitEffectFromEvent(e, 'pop', world.particleType, { label: String(n) });
-    void audioEngine.enqueueClip({
+    emitEffectFromEvent(e, 'pop', world.particleType, showCountTotal?{ label: String(n) }:undefined);
+    if(spokenCount)void audioEngine.enqueueClip({
       clipFile: numberClip(n),
       text: numberToSpanish(n),
       contentType: 'number',
     });
     if (n === roundData.a + roundData.b) {
       onCompanionMood('curious');
-      setFeedbackText(`Contados: ${n} · ¡Toca la respuesta!`);
+      setFeedbackText(showCountTotal?`Contados: ${n} · ¡Toca la respuesta!`:'¡Toca la respuesta!');
     }
   };
 
@@ -351,11 +363,12 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       setRemovedIndices((prev) => {
         if (prev.includes(idx)) return prev;
         const next = [...prev, idx];
-        setFeedbackText(`Quitados: ${next.length} de ${roundData.b}`);
+        setFeedbackText(showCountTotal?`Quitados: ${next.length} de ${roundData.b}`:'Quita los objetos que indica la resta.');
+        if(showCountTotal)setAssisted(true);
         if (next.length === roundData.b) {
           onCompanionMood('curious');
           setFeedbackText(`Quitaste ${roundData.b}. ¿Cuántos quedaron?`);
-          void audioEngine.playSequence([
+          if(spokenCount)void audioEngine.playSequence([
             { text: `¡Muy bien! Quitaste ${numberToSpanish(roundData.b)}. ¿Cuántos quedaron?` },
           ]);
         }
@@ -368,7 +381,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const handleAnswer = (val: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked) return;
     const wasFirstTry = errors === 0;
-    const wasAssisted = assisted || scaffolding.showHint;
+    const wasAssisted = assisted || scaffolding.showHint || (learningAids.visual==='guided'&&['findNumber','bubbles','stars'].includes(kind));
 
     if (val === roundData.target) {
       setLocked(true);
@@ -399,6 +412,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       const nextErrors = errors + 1;
       setErrors(nextErrors);
       setWrongChoice(val);
+      if(kind==='count')setCountedIndices([]);
+      if(kind==='addition')setGatheredIndices([]);
       setFeedbackText('Intenta contar los objetos otra vez.');
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
@@ -406,9 +421,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       onAttemptLog(false, roundData.itemId, false, `num_${val}`, false);
 
       const errPhrase =
-        nextErrors >= 2 ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
+        extraAudio(learningAids,nextErrors) ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
       void audioEngine.playSequence([
-        { clipFile: numberClip(val), text: numberToSpanish(val), contentType: 'number' },
+        ...(extraAudio(learningAids,nextErrors)?[{ clipFile: numberClip(val), text: numberToSpanish(val), contentType: 'number' as const }]:[]),
         { clipFile: errPhrase.clipFile, text: errPhrase.text },
       ]);
       window.setTimeout(() => setWrongChoice(null), 550);
@@ -473,6 +488,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       <div
         className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="count"
+        data-aid-audio={learningAids.audio} data-aid-visual={learningAids.visual} data-count-total-visible={showCountTotal} data-count-audio-enabled={spokenCount}
       >
         <div className="lea-count-field">
           <div
@@ -486,8 +502,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                   key={idx}
                   type="button"
                   onClick={(e) => handleCountTap(idx, e)}
-                  aria-label={isCounted ? `Objeto contado` : `Contar objeto ${idx + 1}`}
-                  className={`lea-obj-btn ${isCounted ? 'lea-obj-hit' : ''}`}
+                  aria-label={markCounted&&isCounted?'Objeto contado':'Contar objeto'}
+                  className={`lea-obj-btn ${markCounted&&isCounted ? 'lea-obj-hit' : ''}`}
                   style={{ animationDelay: `${-(idx % 3)}s` }}
                 >
                   <WorldObjectArt kind={roundData.objKind} size={objSize} />
@@ -506,7 +522,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   /* ---- 2. FIND NUMBER ---- */
   if (kind === 'findNumber') {
-    const showVisualDots = difficulty <= 2 && roundData.target <= 10;
+    const showVisualDots = showCountTotal && difficulty <= 2 && roundData.target <= 10;
     const visualObjSize = fitObjects(roundData.target);
     return (
       <div
@@ -591,7 +607,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                     type="button"
                     onClick={(e) => handleGatherTap(i, e)}
                     aria-label={`Contar objeto ${i + 1}`}
-                    className={`lea-obj-btn ${hit ? 'lea-obj-hit' : ''}`}
+                    className={`lea-obj-btn ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
                     style={{ animationDelay: `${-(i % 3)}s` }}
                   >
                     <WorldObjectArt kind={roundData.objKind} size={objSize} />
@@ -614,7 +630,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                     type="button"
                     onClick={(e) => handleGatherTap(globalIdx, e)}
                     aria-label={`Contar objeto ${globalIdx + 1}`}
-                    className={`lea-obj-btn ${hit ? 'lea-obj-hit' : ''}`}
+                    className={`lea-obj-btn ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
                     style={{ animationDelay: `${-((i + 1) % 3)}s` }}
                   >
                     <WorldObjectArt kind={roundData.objKind} size={objSize} />

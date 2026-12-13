@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,visualHint,canRequestAid,extraAudio } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
 import { EduIllustration } from '../art/EduIllustration';
@@ -7,7 +9,7 @@ import { INTERACTIVE_STORIES, InteractiveStory } from '../data/stories';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
-import { generateLogicRound, LogicRound } from '../engine/exerciseGenerator';
+import { generateLogicRound, LogicRound, shuffle } from '../engine/exerciseGenerator';
 import { getDynamicObjectSize, useViewportFit } from '../hooks/useViewportFit';
 import { CompanionMood, ConcreteDifficulty, LogicKind, WorldId } from '../types/lea';
 import { RoundOutcome } from './NumbersAndMathGames';
@@ -20,6 +22,7 @@ interface LogicProps {
   difficulty: ConcreteDifficulty;
   logicKindOverride?: LogicKind;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
@@ -94,6 +97,7 @@ export const LogicGame: React.FC<LogicProps> = ({
   difficulty,
   logicKindOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -139,16 +143,15 @@ export const LogicGame: React.FC<LogicProps> = ({
   }, [roundNumber, worldId, logicKindOverride]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setErrors((e) => Math.max(e, 2));
       onCompanionMood('encourage');
-      audioEngine.playSequence([{ text: 'Mira con calma la opción que brilla de color dorado.' }]);
+      if(learningAids.audio!=='independent')audioEngine.playSequence([{ text: learningAids.visual==='minimal'?'Observa con calma y vuelve a intentarlo.':'Mira con calma la opción que brilla de color dorado.' }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
-  const showHint = errors >= 2;
+  const showHint = visualHint(learningAids,errors,assisted);
 
   const completeRound = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     const wasFirstTry = errors === 0;
@@ -180,7 +183,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     emitEffectFromEvent(e, 'encourage', world.particleType);
     onAttemptLog(false, round!.itemId, false, id, false);
     const p = pickMotivationalPhrase('error', true);
-    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,errors+1)?[{text:'Observa las opciones con calma y vuelve a escuchar la pregunta.'}]:[])]);
     window.setTimeout(() => setBadId(null), 460);
   };
 
@@ -313,7 +316,7 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   /* 4. SEQUENCE (SMALLEST TO LARGEST) */
   if (round.kind === 'sequence' && round.orderItems) {
-    const nextExpected = pickedSeqIds.length + 1;
+    const nextExpected = [...round.orderItems].sort((a,b)=>a.value-b.value)[pickedSeqIds.length]?.value;
     const objSz = fit.isUltraCompactHeight ? 24 : 32;
     return (
       <div
@@ -609,14 +612,14 @@ export const LogicGame: React.FC<LogicProps> = ({
               const startY = 30 + idx * 60;
               const endY = p.reachesGoal ? goalY : idx === 0 ? 155 : 22;
               const midX = 80 + idx * 24;
-              const d = p.reachesGoal
-                ? `M 8 ${startY} C ${midX} ${startY}, ${midX} ${goalY}, 205 ${goalY}`
-                : `M 8 ${startY} C ${midX} ${startY}, ${midX - 20} ${endY}, 155 ${endY}`;
+              const turns=difficulty>=4?3:1;
+              const bend=idx===1?20:idx===0?42:138;
+              const d=turns===3?`M 8 ${startY} C 42 ${startY}, 48 ${bend}, 78 ${bend} S 112 ${180-bend}, 138 ${180-bend} S 173 ${endY}, ${p.reachesGoal?205:174} ${endY}`:`M 8 ${startY} C ${midX} ${startY}, ${midX-20} ${endY}, ${p.reachesGoal?205:174} ${endY}`;
               return (
                 <g key={p.id}>
-                  <path d={d} fill="none" stroke={p.color} strokeWidth="7" strokeLinecap="round" strokeDasharray={p.reachesGoal ? undefined : '10 6'} />
+                  <path d={d} fill="none" stroke={p.color} strokeWidth="7" strokeLinecap="round" />
                   {!p.reachesGoal && (
-                    <circle cx="155" cy={endY} r="6" fill="#94a3b8" />
+                    <circle cx="174" cy={endY} r="6" fill="#94a3b8" />
                   )}
                 </g>
               );
@@ -685,6 +688,8 @@ export const LogicPatternGame = LogicGame;
 
 interface StoryProps {
   storyId?: string;
+  learningAids?:LearningAids;
+  hintSignal?:number;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onWorldChange?: (worldId: WorldId) => void;
@@ -700,6 +705,8 @@ interface StoryProps {
 
 export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   storyId,
+  learningAids=DEFAULT_AIDS,
+  hintSignal=0,
   onPromptChange,
   onCompanionMood,
   onWorldChange,
@@ -712,11 +719,13 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   );
   const [pageIdx, setPageIdx] = useState(0);
   const [activeWordIdx, setActiveWordIdx] = useState<number | null>(null);
-  const [slowMode, setSlowMode] = useState(false);
+  const [slowMode, setSlowMode] = useState(learningAids.audio==='guided');
+  const [questionAid,setQuestionAid]=useState(false);
   const [answeredQuestion, setAnsweredQuestion] = useState(false);
   const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
   const [questionErrorsOnPage, setQuestionErrorsOnPage] = useState(0);
   const storyStatsRef = useRef({ questionsTotal: 0, firstTryCorrect: 0, totalWrong: 0 });
+  const questionOrderRef=useRef(new Map<string,NonNullable<InteractiveStory['pages'][number]['question']>['options']>());
   const highlightTimersRef = useRef<number[]>([]);
 
   const clearWordTimers = () => {
@@ -728,7 +737,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
     clearWordTimers();
     const rate = isSlow ? 0.78 : 1.0;
     const msPerWord = isSlow ? 520 : 340;
-    page.words.forEach((_, idx) => {
+    if(learningAids.visual==='guided'||(learningAids.visual!=='minimal'&&isSlow))page.words.forEach((_, idx) => {
       const t = window.setTimeout(() => setActiveWordIdx(idx), idx * msPerWord);
       highlightTimersRef.current.push(t);
     });
@@ -761,10 +770,18 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       setAnsweredQuestion(false);
       setWrongOptionId(null);
       setQuestionErrorsOnPage(0);
+      setQuestionAid(false);
       narratePage(page, slowMode);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStory, pageIdx]);
+
+  useEffect(()=>{
+    if(hintSignal>0&&selectedStory&&canRequestAid(learningAids)){
+      setQuestionAid(true);
+      if(learningAids.audio!=='independent')narratePage(selectedStory.pages[pageIdx],true);
+    }
+  },[hintSignal]);
 
   if (!selectedStory) {
     return (
@@ -799,6 +816,9 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   }
 
   const page = selectedStory.pages[pageIdx];
+  const questionKey=selectedStory.id+'_'+page.id;
+  if(page.question&&!questionOrderRef.current.has(questionKey))questionOrderRef.current.set(questionKey,shuffle(page.question.options));
+  const questionOptions=questionOrderRef.current.get(questionKey)??[];
   const isLast = pageIdx === selectedStory.pages.length - 1;
   const worldParticle = WORLDS[selectedStory.worldId].particleType;
 
@@ -926,7 +946,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
               <span>{page.question.prompt}</span>
             </button>
             <div className="flex flex-wrap justify-center gap-2">
-              {page.question.options.map((opt) => {
+              {questionOptions.map((opt) => {
                 const isBad = wrongOptionId === opt.id;
                 return (
                   <button
@@ -935,10 +955,11 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                     data-answer-option={opt.id}
                     onClick={(e) => {
                       if (opt.correct) {
-                        const wasFirstTry = questionErrorsOnPage === 0;
+                        const wasAssisted=questionAid||visualHint(learningAids,questionErrorsOnPage);
+                        const wasFirstTry = questionErrorsOnPage === 0&&!wasAssisted;
                         storyStatsRef.current.questionsTotal += 1;
                         if (wasFirstTry) storyStatsRef.current.firstTryCorrect += 1;
-                        onAttemptLog?.(true, page.question!.id, wasFirstTry, undefined, false);
+                        onAttemptLog?.(true, page.question!.id, wasFirstTry, undefined, wasAssisted);
                         setAnsweredQuestion(true);
                         onCompanionMood('celebrate');
                         audioEngine.playSfx('ding');
@@ -954,14 +975,14 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                         audioEngine.playSfx('wrong');
                         emitEffectFromEvent(e, 'encourage', worldParticle);
                         const p = pickMotivationalPhrase('error', true);
-                        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+                        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,questionErrorsOnPage+1)?[{text:page.question!.prompt}]:[])]);
                         window.setTimeout(() => setWrongOptionId(null), 500);
                       }
                     }}
                     className={`lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold ${
                       isBad
                         ? 'animate-lea-shake bg-rose-100 text-rose-800'
-                        : 'bg-white text-teal-900'
+                        : opt.correct&&visualHint(learningAids,questionErrorsOnPage,questionAid)?'bg-amber-100 ring-4 ring-amber-400 text-slate-900':'bg-white text-teal-900'
                     }`}
                   >
                     <EduIllustration artKey={opt.artKey} size={32} />

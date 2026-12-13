@@ -1,3 +1,4 @@
+import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
 import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
@@ -13,6 +14,9 @@ import {
   PlayTriangleIcon,
   StarGlyphIcon,
 } from './art/CategoryIcons';
+import { creativeSentencePool } from './components/SentenceComposer';
+import { ADVANCED_MATH_RANGES, advancedMathStatus } from './engine/advancedMath';
+import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
@@ -40,7 +44,7 @@ import {
   AdventureLevel,
   ALL_AREAS,
   didMasterLevel,
-  getNextRecommendedLevel,
+  getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
 import { pickNextWorldReward } from './data/rewardsCatalog';
@@ -105,6 +109,7 @@ interface ActivePlayMeta {
   logicKindOverride?: LogicKind;
   storyId?: string;
   levelId?: string;
+  returnToLevelId?: string;
   levelParams?: LevelParams;
   levelDifficultyOverride?: ConcreteDifficulty;
 }
@@ -314,10 +319,11 @@ export function App() {
     return Math.max(activeProfile.totalStarsEarned ?? 0, areaTotal, sessionTotal);
   }, [activeProfile]);
 
-  const recommendedLevel = useMemo(
-    () => getNextRecommendedLevel(activeProfile),
-    [activeProfile],
-  );
+  const lastSession=activeProfile.sessions?.[activeProfile.sessions.length-1];
+  const lastMonoMode=lastSession?.area==='mono'&&!lastSession.levelId?lastSession.monoMode:undefined;
+  const resumeMono=lastMonoMode && (lastMonoMode.type==='family'&&Boolean(SYLLABLE_FAMILIES[lastMonoMode.value??'']) || lastMonoMode.type==='single'&&Object.values(SYLLABLE_FAMILIES).some(f=>f.some(s=>s.syllable===lastMonoMode.value)));
+  const recommendedPlan=useMemo(()=>getGuidedRecommendation(activeProfile),[activeProfile]);
+  const recommendedLevel=recommendedPlan.level;
 
   // Attempt audio automatically, then retry after a genuine user gesture (Android autoplay policy).
   useEffect(() => {
@@ -500,8 +506,8 @@ export function App() {
   );
 
   const launchLevel = useCallback(
-    (level: AdventureLevel) => {
-      const meta = buildPlayMetaFromLevel(level);
+    (level: AdventureLevel, returnToLevelId?: string) => {
+      const meta = {...buildPlayMetaFromLevel(level),returnToLevelId};
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
         if (story && activeProfile.worldRotation.autoRotate && getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId)) {
@@ -518,7 +524,7 @@ export function App() {
   const launchAdaptiveReview = useCallback(() => {
     const reviewItems = getAdaptiveReviewItems(activeProfile);
     if (reviewItems.length === 0) {
-      launchLevel(recommendedLevel);
+      launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
       return;
     }
     const top = reviewItems[0];
@@ -578,7 +584,7 @@ export function App() {
         mathKind: 'findNum',
       });
     }
-  }, [activeProfile, launchLevel, launchPlayMeta, recommendedLevel]);
+  }, [activeProfile, launchLevel, launchPlayMeta, recommendedLevel, recommendedPlan.returnToLevelId]);
 
   const openArea = useCallback(
     (areaId: AreaId) => {
@@ -612,7 +618,7 @@ export function App() {
   );
 
   const finishSession = useCallback(
-    (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number) => {
+    (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number, practiceExampleIds: string[] = []) => {
       const now = Date.now();
       const durationSec = Math.max(5, Math.round((now - sessionStartRef.current) / 1000));
       const worldUsed = activeWorldId;
@@ -634,12 +640,12 @@ export function App() {
           contentEvidenceReady = ev.ready;
         }
 
-        const { updated: updatedSkill } = applySessionOutcomeToSkill(
+        const updatedSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
           currentSkill,
           autonomousAccuracy,
           now,
           contentEvidenceReady,
-        );
+        ).updated;
 
         const nextCollectibles = {
           ...p.collectibles,
@@ -659,7 +665,7 @@ export function App() {
 
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
-          meta.levelId && mastered && !prevCompleted.includes(meta.levelId)
+          meta.levelId && mastered && (meta.area !== 'mono' || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
             ? [...prevCompleted, meta.levelId]
             : prevCompleted;
 
@@ -691,7 +697,12 @@ export function App() {
             id: `sess_${now}`,
             timestamp: now,
             area: meta.area,
-            gameType: meta.primaryMechanic,
+            gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.primaryMechanic,
+            assessment:!meta.levelParams?.phraseCompose,
+            practiceExampleIds:practiceExampleIds.length?Array.from(new Set(practiceExampleIds)).slice(0,40):undefined,
+            monoMode: meta.area==='mono'?meta.monoMode:undefined,
+            returnToLevelId:meta.returnToLevelId,
+            mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -709,8 +720,11 @@ export function App() {
           ]),
         );
 
+        const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
+        if(meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
         const nextProfile: Profile = {
           ...p,
+          advancedMathSuccesses,
           skills: { ...p.skills, [meta.skillId]: updatedSkill },
           areaStars: nextAreaStars,
           completedLevels: nextCompletedLevels,
@@ -748,6 +762,8 @@ export function App() {
           area: meta.area,
           mechanic: meta.primaryMechanic,
           levelId: meta.levelId,
+          returnToLevelId:meta.returnToLevelId,
+          fixedMechanic:(meta.levelParams?.mathMax??0)>20,
           difficulty: effDiff,
         },
         updatedProfileSnapshot,
@@ -764,7 +780,7 @@ export function App() {
       audioEngine.playSequence(announcement.items);
 
       const statusNote =
-        meta.levelId && !mastered
+        meta.levelParams?.phraseCompose?'¡Creaste tus propias oraciones!':meta.levelId && !updatedProfileSnapshot.completedLevels?.includes(meta.levelId)
           ? `¡Muy bien practicado! (${autonomousAccuracy}% — sigamos practicando para dominar este nivel)`
           : `${meta.title} · ${WORLDS[worldUsed].name}`;
 
@@ -861,9 +877,10 @@ export function App() {
       if (round >= targetRounds) {
         const autonomousHits = nextOutcomes.filter((o) => o.firstTry && !o.assisted).length;
         const autonomousPct = Math.round((autonomousHits / nextOutcomes.length) * 100);
-        const stars = computeSessionStars(autonomousPct);
-        finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length);
+        const stars = activePlayMeta.levelParams?.phraseCompose?3:computeSessionStars(autonomousPct);
+        finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length,nextOutcomes.flatMap(o=>o.practiceExampleIds??[]));
       } else {
+        setHintSignal(0);
         setRound((r) => r + 1);
       }
     },
@@ -881,10 +898,12 @@ export function App() {
         resolveEffectiveDifficulty(activeProfile, activePlayMeta.area, activePlayMeta.skillId)
       : 1;
 
+  const numericParams=activePlayMeta?.area==='numeros'&&!activePlayMeta.levelParams?.numberRange?{...activePlayMeta.levelParams,targetItemIds:activePlayMeta.levelParams?.targetItemIds??[],numberRange:[1,activePlayMeta.primaryMechanic==='count'?(currentDifficulty<=1?5:currentDifficulty<=2?8:10):([5,10,20,50,100][currentDifficulty-1])] as [number,number]}:activePlayMeta?.levelParams;
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
-      Boolean(activeProfile.fixedMechanicMode) ||
+      Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
+      (activePlayMeta.gameFamily==='logic' && activePlayMeta.levelId!=='logica_lv_15') ||
       activePlayMeta.literacyKind === 'abcExplore' ||
       activePlayMeta.gameFamily === 'memory' ||
       activePlayMeta.gameFamily === 'puzzle' ||
@@ -894,8 +913,9 @@ export function App() {
       fixedMechanicMode: isFixed,
       difficulty: currentDifficulty,
       hasAllowedFamilies: Boolean(activePlayMeta.levelParams?.allowedFamilies?.length),
+      numericMax:numericParams?.numberRange?.[1],
     });
-  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar]);
+  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1]]);
 
   const activeRoundPlan = roundPlans[Math.max(0, Math.min(round - 1, roundPlans.length - 1))];
 
@@ -1412,7 +1432,10 @@ export function App() {
                 onClick={() => {
                   musicEngine.unlockAndStart();
                   audioEngine.playSfx('sparkle');
-                  launchLevel(recommendedLevel);
+                  if(resumeMono&&lastMonoMode){
+                    const kind:LiteracyGameKind=lastSession?.gameType==='monoComplete'?'monoComplete':lastSession?.gameType==='monoBubbles'?'monoBubbles':'monoListen';
+                    launchPlayMeta({area:'mono',skillId:'read_syllables',title:'Seguir con '+lastMonoMode.value,gameFamily:'literacy',primaryMechanic:kind,literacyKind:kind,monoMode:lastMonoMode});
+                  }else launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
                 }}
                 className="lea-resume-btn mt-2"
               >
@@ -1422,7 +1445,7 @@ export function App() {
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
                   <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
-                    {recommendedAreaInfo.title} · Nivel {recommendedLevel.stageNumber}
+                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
                   </small>
                 </span>
                 <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
@@ -1560,7 +1583,9 @@ export function App() {
               </button>
             }
           />
+          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card mb-3 flex flex-col gap-2 p-3"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length+' combinaciones':'Aprende más sílabas para crear tus oraciones'}</button></section> })()}
           <MonoSelectorHub
+            itemMastery={activeProfile.itemMastery}
             onStart={(sel: MonoLaunchSelection) => {
               launchPlayMeta({
                 area: 'mono',
@@ -1760,6 +1785,11 @@ export function App() {
             </div>
           )}
 
+          {(router.view.area==='sumas'||router.view.area==='restas')&&(()=>{
+            const area=router.view.area;
+            const kind:MathGameKind=area==='sumas'?'sumStars':'subStars';
+            return <section className="lea-card mt-3 flex flex-col gap-2 p-3"><h3 className="font-extrabold">Retos de cálculo avanzado</h3><p className="text-xs">Se desbloquean al dominar los números y las operaciones anteriores.</p>{ADVANCED_MATH_RANGES.map((range,index)=>{const status=advancedMathStatus(activeProfile,area,index);return <button key={range.max} type="button" disabled={!status.available} data-earned={status.available} className="lea-collection-secondary text-left" onClick={()=>launchPlayMeta({area,skillId:area==='sumas'?'math_add':'math_sub',title:'Reto hasta '+range.max,gameFamily:'math',primaryMechanic:kind,mathKind:kind,levelDifficultyOverride:5,levelParams:{mathMin:range.min,mathMax:range.max,targetItemIds:[]}})}><strong>Hasta {range.max}</strong><span className="block text-xs">{status.reason}</span></button>})}</section>;
+          })()}
           {router.view.area === 'abc' && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {(
@@ -2011,8 +2041,9 @@ export function App() {
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
             onReplayAudio={() => audioEngine.replayPrompt()}
-            showHintBtn
+            showHintBtn={canRequestAid(getLearningAids(activeProfile,activePlayMeta.area))}
             onHint={() => {
+              if(!canRequestAid(getLearningAids(activeProfile,activePlayMeta.area)))return;
               audioEngine.playSfx('sparkle');
               setCompanionMood('encourage');
               setHintSignal((h) => h + 1);
@@ -2050,9 +2081,10 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
-                levelParams={activePlayMeta.levelParams}
+                levelParams={numericParams}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
                 onRoundComplete={handleRoundComplete}
@@ -2072,12 +2104,17 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'literacy' && activePlayMeta.literacyKind && (
               <LiteracyGames
+                key={sessionKeyRef.current}
+                recentPracticeExampleIds={(activeProfile.sessions??[]).filter(s=>s.area==='mono').slice(-8).flatMap(s=>s.practiceExampleIds??[])}
+                practiceSessionIndex={activeProfile.rewardProgress?.sessionsByArea?.mono??0}
+                allowPracticeVariants={!activeProfile.fixedMechanicMode}
                 reducedMotion={activeProfile.accessibility.reducedMotion}
                 kind={(activeRoundPlan?.mechanic as LiteracyGameKind) ?? activePlayMeta.literacyKind}
                 monoMode={activePlayMeta.monoMode}
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
@@ -2105,6 +2142,7 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
@@ -2127,9 +2165,11 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'memory' && activePlayMeta.memoryVariant && (
               <MemoryMatchGame
+                key={sessionKeyRef.current}
                 variant={activePlayMeta.memoryVariant}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 memoryPairsOverride={activePlayMeta.memoryPairsOverride}
                 onPromptChange={setPromptText}
@@ -2153,9 +2193,11 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'puzzle' && (
               <PuzzleGame
+                key={sessionKeyRef.current}
                 difficulty={activePlayMeta.puzzleDifficultyOverride ?? currentDifficulty}
                 puzzlePiecesOverride={activePlayMeta.puzzlePiecesOverride}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
@@ -2178,9 +2220,11 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'logic' && (
               <LogicPatternGame
+                key={sessionKeyRef.current}
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
                 onPromptChange={setPromptText}
@@ -2202,6 +2246,9 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'story' && activePlayMeta.storyId && (
               <InteractiveStoryGame
+                key={sessionKeyRef.current}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
+                hintSignal={hintSignal}
                 storyId={activePlayMeta.storyId}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
@@ -2242,13 +2289,28 @@ export function App() {
           showCompanion={activeProfile.accessibility.showCompanion}
           subtitle={sessionResult.subtitle}
           reducedMotion={activeProfile.accessibility.reducedMotion}
-          nextLevelTitle={sessionResult.continuation.label}
+          nextLevelTitle={sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
           onNextLevel={() => {
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
-              launchLevel(nextAction.level);
+              launchLevel(nextAction.level,nextAction.returnToLevelId);
             } else {
-              launchPlayMeta(buildMetaFromAction(nextAction), true);
+              const next = buildMetaFromAction(nextAction);
+              const previous = sessionResult.lastMeta;
+              // A free-practice continuation retains the exact selected family, syllable,
+              // writing category, story, memory variant and puzzle parameters.
+              if (nextAction.area === previous.area && !nextAction.level) {
+                launchPlayMeta({
+                  ...previous,
+                  primaryMechanic: (previous.levelParams?.mathMax??0)>20?previous.primaryMechanic:nextAction.mechanic,
+                  mathKind: previous.gameFamily === 'math' ? ((previous.levelParams?.mathMax??0)>20?previous.mathKind:nextAction.mechanic as MathGameKind) : previous.mathKind,
+                  literacyKind: previous.gameFamily === 'literacy' ? nextAction.mechanic as LiteracyGameKind : previous.literacyKind,
+                  logicKindOverride: previous.gameFamily === 'logic' ? nextAction.mechanic as LogicKind : previous.logicKindOverride,
+                  levelDifficultyOverride: previous.levelDifficultyOverride,
+                }, true);
+              } else {
+                launchPlayMeta(next, true);
+              }
             }
           }}
           onPlayAgain={() => launchPlayMeta(sessionResult.lastMeta, true)}

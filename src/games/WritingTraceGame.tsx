@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,canRequestVisual,canRequestAid,visualHint,extraAudio } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
 import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advanceTraceCheckpoint } from '../data/strokes';
@@ -16,6 +18,7 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal?: number;
+  learningAids?:LearningAids;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
   onPromptChange: (text: string) => void;
@@ -43,6 +46,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   roundNumber,
   difficulty,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   itemMastery,
   levelParams,
   onPromptChange,
@@ -57,6 +61,8 @@ export const WritingTraceGame: React.FC<Props> = ({
   const isDrawingRef = useRef(false);
   const traceCursorRef = useRef({ stroke: 0, point: 0 });
   const completionRef = useRef(false);
+  const failedGesturesRef=useRef(0);
+  const gestureStartRef=useRef('');
   const drawnSegmentsRef = useRef<DrawnSegment[]>([]);
   const roundTraceRef = useRef<Map<number, TraceGuide>>(new Map());
   const lastSparkleAtRef = useRef(0);
@@ -81,16 +87,19 @@ export const WritingTraceGame: React.FC<Props> = ({
       const exact = TRACE_GUIDES.filter((t) => allowed.has(t.id));
       if (exact.length > 0) pool = exact;
     }
-    const activePool = pool.length > 0 ? pool : TRACE_GUIDES;
+    // A category stays fixed even if the current difficulty has no entries.
+    const sameCategory=TRACE_GUIDES.filter(t=>!activeCat||t.category===activeCat);
+    const activePool = pool.length > 0 ? pool : sameCategory.length?sameCategory:TRACE_GUIDES;
     const usedIds = new Set(Array.from(roundTraceRef.current.values()).map((t) => t.id));
     const unused = activePool.filter((t) => !usedIds.has(t.id));
     const candidates = unused.length > 0 ? unused : activePool;
     const sorted = [...candidates].sort((a, b) => {
       const mA = itemMastery?.[a.id]?.mastery ?? 45;
       const mB = itemMastery?.[b.id]?.mastery ?? 45;
-      return mA - mB;
+      return mA - mB || (itemMastery?.[a.id]?.lastPracticedAt??0)-(itemMastery?.[b.id]?.lastPracticedAt??0);
     });
-    trace = sorted[0];
+    const weakest=sorted.filter(t=>(itemMastery?.[t.id]?.mastery??45)===(itemMastery?.[sorted[0].id]?.mastery??45));
+    trace = weakest[Math.floor(Math.random()*weakest.length)]??sorted[0];
     roundTraceRef.current.set(roundNumber, trace);
   }
 
@@ -98,8 +107,8 @@ export const WritingTraceGame: React.FC<Props> = ({
   const totalCheckpoints = checkpoints.reduce((n,s)=>n+s.length,0);
 
   // Progressive guide styling by difficulty (wide glowing -> medium dashed -> thin dotted -> faint copy)
-  const guideWidth = guideGlow ? 20 : difficulty <= 1 ? 18 : difficulty === 2 ? 15 : difficulty === 3 ? 11 : 7;
-  const guideOpacity = guideGlow ? 0.95 : difficulty <= 2 ? 0.85 : difficulty === 3 ? 0.65 : 0.42;
+  const guideWidth=guideGlow||learningAids.visual==='guided'?20:learningAids.visual==='minimal'?5:difficulty<=2?15:9;
+  const guideOpacity=guideGlow||learningAids.visual==='guided'?0.95:learningAids.visual==='minimal'?0.25:0.55;
 
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -141,7 +150,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.restore();
 
       // Orientation arrow
-      if (stroke.length >= 2) {
+      if (stroke.length >= 2 && (guideGlow||learningAids.visual==='guided')) {
         const x0 = stroke[0].x / 100;
         const y0 = stroke[0].y / 100;
         const x1 = stroke[1].x / 100;
@@ -163,7 +172,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       }
 
       // Only show the active stroke's marker; overlapping starts cannot conceal number 1.
-      if (sIdx !== traceCursorRef.current.stroke) return;
+      if (sIdx !== traceCursorRef.current.stroke||learningAids.visual==='minimal') return;
       const sx = stroke[0].x / 100;
       const sy = stroke[0].y / 100;
       ctx.save();
@@ -201,12 +210,13 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.stroke();
       ctx.restore();
     }
-  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty]);
+  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty,learningAids.visual]);
 
   useEffect(() => {
     startTimeRef.current = Date.now();
     isDrawingRef.current = false;
     traceCursorRef.current = { stroke: 0, point: 0 };
+    failedGesturesRef.current=0;
     completionRef.current = false;
     drawnSegmentsRef.current = [];
     setProgressPct(0);
@@ -215,9 +225,9 @@ export const WritingTraceGame: React.FC<Props> = ({
     setGuideGlow(false);
     setDemoDot(null);
     onCompanionMood('idle');
-    onPromptChange(`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
+    onPromptChange(learningAids.visual==='minimal'?`Traza ${trace!.label} siguiendo el modelo.`:`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
     const items = [
-      { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+      learningAids.visual==='minimal'?{text:'Traza la figura siguiendo el modelo.'}:{ clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
       { clipFile: trace!.clipFile, text: trace!.spokenText },
     ];
     audioEngine.setLastPrompt(items);
@@ -231,11 +241,11 @@ export const WritingTraceGame: React.FC<Props> = ({
   }, [redrawCanvas, fit.width, fit.height]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setGuideGlow(true);
+      if(canRequestVisual(learningAids))setGuideGlow(true);
       onCompanionMood('encourage');
-      void audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: learningAids.visual==='minimal'?'Observa el modelo y sigue el trazo con calma.':`Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
       window.setTimeout(() => setGuideGlow(false), 2600);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,6 +253,8 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   // Animated demonstration dot following the exact stroke path
   const playStrokeDemo = () => {
+    if(!canRequestVisual(learningAids))return;
+    setAssisted(true);
     audioEngine.playSfx('sparkle');
     const pts = trace!.strokes.flat();
     if (pts.length === 0) return;
@@ -292,14 +304,15 @@ export const WritingTraceGame: React.FC<Props> = ({
       onCompanionMood('celebrate');
       audioEngine.playSfx('traceDone');
       emitEffect({ x: clientX, y: clientY, style: 'celebrate', worldParticle: world.particleType, label: `★ ${trace!.label}` });
-      onAttemptLog(true, trace!.id, !assisted, undefined, assisted);
+      const wasAssisted=assisted||learningAids.visual==='guided';
+      onAttemptLog(true, trace!.id, !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase('acierto', true);
       void audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
         window.setTimeout(() => {
           onRoundComplete({
             itemId: trace!.id,
-            firstTry: !assisted,
-            assisted,
+            firstTry: !wasAssisted,
+            assisted:wasAssisted,
             responseMs: Date.now() - startTimeRef.current,
           });
         }, 420);
@@ -312,6 +325,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     if (!canvas) return;
     canvas.setPointerCapture(e.pointerId);
     isDrawingRef.current = true;
+    gestureStartRef.current=traceCursorRef.current.stroke+':'+traceCursorRef.current.point;
     const { nx, ny, clientX, clientY } = getPointerPos(e);
     drawnSegmentsRef.current.push({ color: inkColor, points: [{ nx, ny }] });
     redrawCanvas();
@@ -342,6 +356,11 @@ export const WritingTraceGame: React.FC<Props> = ({
       cursor.stroke++; cursor.point = 0;
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
       else redrawCanvas();
+      failedGesturesRef.current=0;
+    }else if(gestureStartRef.current===cursor.stroke+':'+cursor.point){
+      const misses=++failedGesturesRef.current;
+      if(visualHint(learningAids,misses)){setAssisted(true);setGuideGlow(true);window.setTimeout(()=>setGuideGlow(false),2600);}
+      if(extraAudio(learningAids,misses)){setAssisted(true);void audioEngine.playSequence([{text:'Observa el inicio del trazo y sigue el modelo despacio.'}]);}
     }
   };
 
@@ -460,6 +479,7 @@ export const WritingTraceGame: React.FC<Props> = ({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
+            disabled={!canRequestVisual(learningAids)}
             onClick={playStrokeDemo}
             className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-sky-100 px-3 text-xs sm:text-sm font-black text-sky-900"
           >

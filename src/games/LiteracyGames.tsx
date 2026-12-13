@@ -1,5 +1,8 @@
+import { DEFAULT_AIDS,extraAudio,visualHint,canRequestAid } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
+import { SentenceComposer, creativeSentencePool } from '../components/SentenceComposer';
 import { EduIllustration } from '../art/EduIllustration';
 import {
   ALPHABET,
@@ -9,12 +12,14 @@ import {
   SYLLABLE_FAMILIES,
   SyllableEntry,
   WordEntry,
+  DECODABLE_PHRASES,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { WORLDS } from '../data/worlds';
 import { audioEngine } from '../audio/audioEngine';
 import { getErrorScaffolding } from '../engine/adaptive';
+import { makeSyllablePractice, practiceStyleForRound, describePosition, type PracticeRound } from '../engine/syllablePractice';
 import { emitEffectFromEvent } from '../engine/effectsBus';
 import {
   AdaptiveGenContext,
@@ -55,9 +60,13 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal: number;
+  learningAids?:LearningAids;
   reducedMotion?: boolean;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
+  recentPracticeExampleIds?: string[];
+  practiceSessionIndex?: number;
+  allowPracticeVariants?: boolean;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
@@ -75,6 +84,7 @@ type GeneratedLiteracyRound =
       type: 'monoListen' | 'monoBubbles' | 'monoComplete';
       target: SyllableEntry;
       choices: SyllableEntry[];
+      practice: PracticeRound;
     }
   | { type: 'buildWord'; word: WordEntry; tiles: { s: string; id: number }[] }
   | { type: 'phonological'; entry: PhonologicalEntry }
@@ -117,9 +127,13 @@ export const LiteracyGames: React.FC<Props> = ({
   roundNumber,
   difficulty,
   hintSignal,
+  learningAids=DEFAULT_AIDS,
   reducedMotion = false,
   itemMastery,
   levelParams,
+  recentPracticeExampleIds=[],
+  practiceSessionIndex=0,
+  allowPracticeVariants=true,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -129,6 +143,7 @@ export const LiteracyGames: React.FC<Props> = ({
   const fit = useViewportFit();
   const startTimeRef = useRef(Date.now());
   const sessionHistoryRef = useRef(createSessionHistory());
+  const practiceExamplesRef=useRef<string[]>([]);
   const roundCacheRef = useRef<Map<string, GeneratedLiteracyRound>>(new Map());
 
   const [errors, setErrors] = useState(0);
@@ -153,10 +168,12 @@ export const LiteracyGames: React.FC<Props> = ({
   const prevScopeRef = useRef(dedupScopeKey);
   if (prevScopeRef.current !== dedupScopeKey) {
     resetSessionHistory(sessionHistoryRef.current);
+    practiceExamplesRef.current=[];
     roundCacheRef.current.clear();
     prevScopeRef.current = dedupScopeKey;
   } else if (roundNumber === 1 && !roundCacheRef.current.has(`${kind}_r1`)) {
     resetSessionHistory(sessionHistoryRef.current);
+    practiceExamplesRef.current=[];
     roundCacheRef.current.clear();
   }
 
@@ -171,13 +188,12 @@ export const LiteracyGames: React.FC<Props> = ({
     };
 
     if (kind === 'monoListen' || kind === 'monoBubbles' || kind === 'monoComplete') {
-      const { target, options } = generateAdaptiveSyllableRound(difficulty, monoMode, Math.random, ctx);
-      recordSessionSignature(sessionHistoryRef.current, target.syllable);
-      roundData = {
-        type: kind,
-        target,
-        choices: options,
-      };
+      const {target,options}=generateAdaptiveSyllableRound(difficulty,monoMode,Math.random,ctx);
+      const style=practiceStyleForRound(kind,roundNumber,practiceSessionIndex,allowPracticeVariants);
+      const practice=makeSyllablePractice(target,options,style,practiceExamplesRef.current,recentPracticeExampleIds,itemMastery);
+      practiceExamplesRef.current.push(...practice.exampleIds);
+      recordSessionSignature(sessionHistoryRef.current,target.syllable);
+      roundData={type:kind,target,choices:options,practice};
     } else if (kind === 'buildWord') {
       const { word, syllableChoices } = generateWordRound(difficulty, Math.random, ctx);
       recordSessionSignature(sessionHistoryRef.current, word.id);
@@ -192,15 +208,10 @@ export const LiteracyGames: React.FC<Props> = ({
       roundData = { type: 'phonological', entry };
     } else if (kind === 'phraseRead') {
       const data = generatePhraseRound(difficulty, Math.random, ctx);
-      recordSessionSignature(sessionHistoryRef.current, data.entry.id);
+      if(!levelParams?.phraseCompose)recordSessionSignature(sessionHistoryRef.current, data.entry.id);
       // Cycle cleanly across all 3 pedagogical phrase modes (§21)
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
-      const mode: PhraseMode =
-        difficulty <= 1
-          ? roundNumber % 2 === 1
-            ? 'listen_comprehend'
-            : 'read_comprehend'
-          : modes[(roundNumber - 1) % modes.length];
+      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : modes[(roundNumber - 1) % modes.length];
       roundData = {
         type: 'phraseRead',
         mode,
@@ -241,7 +252,13 @@ export const LiteracyGames: React.FC<Props> = ({
     setActivePhraseWord(null);
     onCompanionMood('idle');
 
-    if (roundData.type === 'monoListen') {
+    if ((roundData.type==='monoListen'||roundData.type==='monoComplete')&&roundData.practice.style!=='listen') {
+      const practice=roundData.practice;
+      const prompt=practice.style==='imageChoice'?'¿Qué dibujo empieza con '+roundData.target.syllable+'?':practice.style==='complete'?'¿Qué sílaba falta en la palabra?':'Escucha la palabra. ¿Qué sílaba oyes '+describePosition(practice.example!)+'?';
+      onPromptChange(prompt);
+      const items=[{text:prompt,contentType:'instruction' as const},...(practice.example?[{text:practice.example.word,contentType:'word' as const}]:[])];
+      audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);
+    } else if (roundData.type === 'monoListen'||roundData.type === 'monoComplete') {
       onPromptChange('Escucha con atención y toca la sílaba que suena.');
       const items =
         roundNumber === 1
@@ -263,14 +280,6 @@ export const LiteracyGames: React.FC<Props> = ({
           : [{ clipFile: roundData.target.clipFile, text: roundData.target.syllable, contentType: 'syllable' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
-    } else if (roundData.type === 'monoComplete') {
-      onPromptChange(`Mira el dibujo de ${roundData.target.word}. ¿Qué sílaba falta?`);
-      const items = [
-        { clipFile: 'inst_mono_complete.mp3', text: 'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?' },
-        { text: roundData.target.word, contentType: 'word' as const },
-      ];
-      audioEngine.setLastPrompt(items);
-      void audioEngine.playSequence(items);
     } else if (roundData.type === 'buildWord') {
       onPromptChange('Escucha la palabra y toca sus sílabas en orden.');
       const items =
@@ -289,9 +298,9 @@ export const LiteracyGames: React.FC<Props> = ({
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phraseRead') {
       // ALWAYS speak the exact specific comprehension question (§21)
-      const spokenItems = buildPhraseSpokenSequence(roundData.entry, roundData.mode);
+      const spokenItems = levelParams?.phraseCompose?[{text:'Crea tu propia oración. Elige quién, qué hace y con qué objeto.',contentType:'instruction' as const}]:buildPhraseSpokenSequence(roundData.entry, roundData.mode);
       onPromptChange(
-        roundData.mode === 'read_with_me'
+        levelParams?.phraseCompose?'Crea tu propia oración':roundData.mode === 'read_with_me'
           ? `Ordena la frase: "${roundData.entry.phrase}"`
           : roundData.entry.questionPrompt,
       );
@@ -341,17 +350,16 @@ export const LiteracyGames: React.FC<Props> = ({
   }, [cacheKey]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setErrors((e) => Math.max(e, 2));
       const p = pickMotivationalPhrase('pista', false);
       onCompanionMood('encourage');
-      void audioEngine.playSequence([{ text: p.text }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: p.text }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
-  const scaffolding = getErrorScaffolding(errors);
+  const scaffolding = {...getErrorScaffolding(errors),showHint:visualHint(learningAids,errors,assisted)};
   const compact = fit.isUltraCompactHeight || fit.isCompactHeight;
 
   const judgeChoice = (
@@ -384,6 +392,7 @@ export const LiteracyGames: React.FC<Props> = ({
           window.setTimeout(() => {
             onRoundComplete({
               itemId: targetId,
+              practiceExampleIds: 'practice' in roundData?roundData.practice.exampleIds:undefined,
               firstTry: wasFirstTry && !wasAssisted,
               assisted: wasAssisted,
               responseMs: Date.now() - startTimeRef.current,
@@ -398,9 +407,9 @@ export const LiteracyGames: React.FC<Props> = ({
       audioEngine.playSfx('wrong');
       emitEffectFromEvent(e, 'encourage', world.particleType);
       onAttemptLog(false, targetId, false, chosenId, false);
-      const errP = nextErr >= 2 ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
+      const errP = extraAudio(learningAids,nextErr) ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
       void audioEngine.playSequence([
-        { clipFile: spokenClip, text: spokenText, contentType },
+        ...(extraAudio(learningAids,nextErr)?[{ clipFile: spokenClip, text: spokenText, contentType }]:[]),
         { clipFile: errP.clipFile, text: errP.text },
       ]);
       window.setTimeout(() => setBadKey(null), 480);
@@ -410,6 +419,7 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
+    const oralPractice=entry.id.startsWith('practice_');
     const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
 
     return (
@@ -432,7 +442,7 @@ export const LiteracyGames: React.FC<Props> = ({
         >
           <EduIllustration artKey={entry.promptArt} size={fit.artSize} />
           <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
-            <span>{entry.promptWord}</span>
+            {!oralPractice&&<span>{entry.promptWord}</span>}
             <Volume2 className="h-4 w-4 text-sky-600" />
           </div>
         </button>
@@ -444,10 +454,11 @@ export const LiteracyGames: React.FC<Props> = ({
             const isBad = badKey === opt.id;
             const isHint = scaffolding.showHint && isCorrect;
             return (
+              <div key={opt.id} className="flex flex-col items-center gap-1">
               <button
-                key={opt.id}
                 type="button"
                 data-answer-option={opt.id}
+                aria-label={opt.label}
                 onClick={(e) =>
                   judgeChoice(isCorrect ? entry.id : opt.id, entry.id, undefined, opt.spoken, e, 'word')
                 }
@@ -468,7 +479,7 @@ export const LiteracyGames: React.FC<Props> = ({
                 {opt.artKey ? (
                   <>
                     <EduIllustration artKey={opt.artKey} size={optArtSize} />
-                    <span className="text-sm font-black sm:text-base">{opt.label}</span>
+                    {!oralPractice&&<span className="text-sm font-black sm:text-base">{opt.label}</span>}
                   </>
                 ) : (
                   <>
@@ -481,6 +492,8 @@ export const LiteracyGames: React.FC<Props> = ({
                   </>
                 )}
               </button>
+              {oralPractice&&opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="flex h-10 min-w-12 items-center justify-center rounded-xl bg-white/90" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2 className="h-5 w-5 text-violet-600"/></button>}
+              </div>
             );
           })}
         </div>
@@ -490,6 +503,16 @@ export const LiteracyGames: React.FC<Props> = ({
 
   /* ---- 0B. LECTURA DE FRASES CORTAS (3 MODOS REALES + PREGUNTA ESPECÍFICA HABLADA §21) ---- */
   if (roundData.type === 'phraseRead') {
+    if(levelParams?.phraseCompose){
+      const entries=creativeSentencePool(DECODABLE_PHRASES.filter(p=>levelParams.allowedPhraseIds?.includes(p.id)));
+      const unused=entries.filter(p=>!sessionHistoryRef.current.usedKeys.has(p.id));
+      return <SentenceComposer key={cacheKey} entries={unused.length?unused:entries} onComplete={entry=>{
+        recordSessionSignature(sessionHistoryRef.current,entry.id);
+        onCompanionMood('celebrate');
+        // Creative choices are rewarded, not misrepresented as a scored reading assessment.
+        onRoundComplete({itemId:entry.id,firstTry:false,assisted:true,responseMs:Date.now()-startTimeRef.current});
+      }}/>;
+    }
     const { entry, options, mode, shuffledWords } = roundData;
     const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
 
@@ -711,52 +734,35 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 1. MONO LISTEN (Open Living World) ---- */
-  if (roundData.type === 'monoListen') {
-    const { target, choices } = roundData;
-    return (
-      <div
-        className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4"
-        data-game-stage="monoListen"
-      >
-        <div className="lea-syllable-options flex w-full flex-wrap items-center justify-center gap-2 sm:gap-4">
-          {choices.map((s) => {
-            const isGood = goodKey === s.syllable;
-            const isBad = badKey === s.syllable;
-            const isHint = scaffolding.showHint && s.syllable === target.syllable;
-            return (
-              <button
-                key={s.syllable}
-                type="button"
-                data-answer-option={s.syllable}
-                onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-                className={`lea-tile-3d lea-syllable-card flex flex-col items-center justify-center gap-1.5 rounded-3xl ${
-                  fit.isUltraCompactHeight
-                    ? 'min-h-22 px-2 py-1'
-                    : 'min-h-28 px-2 py-3'
-                } ${
-                  isGood
-                    ? '!bg-emerald-500 !text-white !border-emerald-300'
-                    : isBad
-                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
-                      : isHint
-                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'text-slate-800'
-                }`}
-              >
-                <span className={`${fit.isUltraCompactHeight ? 'text-3xl' : 'text-4xl sm:text-6xl'} font-black`}>
-                  {s.syllable}
-                </span>
-                <div className="flex flex-col items-center gap-1 text-sm font-extrabold sm:text-lg">
-                  <EduIllustration artKey={s.artKey} size={fit.isUltraCompactHeight ? 36 : fit.isNarrowWidth ? 48 : 64} />
-                  <span>{s.word}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
+  /* ---- Contextual syllable practice. All variants retain the same syllable target. ---- */
+  if(roundData.type==='monoListen'||roundData.type==='monoComplete'){
+    const {target,choices,practice}=roundData;
+    const example=practice.example;
+    const cue=practice.style==='imageChoice';
+    const complete=practice.style==='complete'&&example;
+    const sound=practice.style==='wordSound'&&example;
+    const compactArt=fit.isUltraCompactHeight?38:fit.isNarrowWidth?54:72;
+    const tone=(id:string)=>goodKey===id?'!bg-emerald-500 !text-white !border-emerald-300':badKey===id?'animate-lea-shake !bg-rose-100 text-rose-800':scaffolding.showHint&&id===target.syllable?'animate-lea-hint !bg-amber-100 ring-4 ring-amber-400 text-slate-900':'text-slate-800';
+    return <div className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden p-2 ${fit.useTwoColumn&&!cue?'flex-row items-center justify-around gap-2':'flex-col items-center justify-center gap-2'}`} data-game-stage={roundData.type} data-practice-style={practice.style} data-target-syllable={target.syllable}>
+      {cue&&<div className="lea-cloud-banner flex items-center justify-center gap-2 px-4 py-2">
+        <span className="text-3xl font-black text-slate-800">{target.syllable.toUpperCase()}</span>
+        <button type="button" aria-label="Escuchar la sílaba" onClick={()=>void audioEngine.playSequence([{clipFile:target.clipFile,text:target.syllable,contentType:'syllable'}])}><Volume2 className="h-6 w-6 text-violet-600"/></button>
+      </div>}
+      {(sound||complete)&&example&&<div className="flex shrink-0 flex-col items-center gap-1.5" data-practice-example={example.id}>
+        <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={compactArt}/><Volume2 className="h-5 w-5 text-violet-600"/></button>
+        {complete?<div className="lea-cloud-banner flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
+          {example.syllables.map((syllable,index)=><span key={index} className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xl font-black ${index===example.position?'border-2 border-dashed border-purple-400 bg-purple-50 text-purple-600':'bg-slate-100 text-slate-800'}`}>{index===example.position?(goodKey?syllable.toUpperCase():'?'):syllable.toUpperCase()}</span>)}
+        </div>:<div className="flex flex-col items-center gap-1"><div className="flex gap-1" aria-label={describePosition(example)}>{example.syllables.map((_,index)=><span key={index} className={`h-5 w-7 rounded-md border-2 ${index===example.position?'border-violet-500 bg-violet-200':'border-slate-300 bg-white/80'}`}/>)}</div><span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span></div>}
+      </div>}
+      {cue?<div className="flex w-full flex-wrap items-center justify-center gap-2">
+        {practice.imageOptions?.map(({syllable,example:word})=><div key={syllable.syllable} className="flex flex-col items-center gap-1" data-practice-example={word.id}>
+          <button type="button" data-answer-option={syllable.syllable} aria-label={'Elegir dibujo: '+word.word} onClick={e=>judgeChoice(syllable.syllable,target.syllable,undefined,word.word,e,'word')} className={`lea-tile-3d rounded-2xl p-2 ${tone(syllable.syllable)}`}><EduIllustration artKey={word.artKey} size={compactArt}/></button>
+          <button type="button" aria-label={'Escuchar '+word.word} onClick={()=>void audioEngine.playSequence([{text:word.word,contentType:'word'}])} className="flex h-10 min-w-12 items-center justify-center rounded-xl bg-white/90"><Volume2 className="h-5 w-5 text-violet-600"/></button>
+        </div>)}
+      </div>:<div className="lea-syllable-options flex w-full flex-wrap items-center justify-center gap-2">
+        {choices.map(s=><button type="button" key={s.syllable} data-answer-option={s.syllable} onClick={e=>judgeChoice(s.syllable,target.syllable,s.clipFile,s.syllable,e,'syllable')} className={`lea-tile-3d lea-syllable-card flex min-h-16 min-w-20 items-center justify-center rounded-2xl px-4 py-2 text-3xl font-black sm:text-4xl ${tone(s.syllable)}`}>{s.syllable}</button>)}
+      </div>}
+    </div>;
   }
 
   /* ---- 2. MONO BUBBLES (Real Iridescent Drifting Soap Bubbles §17) ---- */
@@ -788,72 +794,6 @@ export const LiteracyGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 3. MONO COMPLETE WORD ---- */
-  if (roundData.type === 'monoComplete') {
-    const { target, choices } = roundData;
-    const remainder = target.word.slice(target.syllable.length).toUpperCase();
-    return (
-      <div
-        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
-          fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3 px-2'
-            : 'flex-col items-center justify-center gap-4 px-2'
-        }`}
-        data-game-stage="monoComplete"
-      >
-        <div className="flex flex-col items-center gap-2.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              emitEffectFromEvent(e, 'tap', world.particleType);
-              void audioEngine.playSequence([{ text: target.word, contentType: 'word' }]);
-            }}
-            aria-label={`Escuchar la palabra ${target.word}`}
-            className="lea-tile-3d flex items-center justify-center rounded-3xl p-3.5"
-          >
-            <EduIllustration artKey={target.artKey} size={fit.artSize} />
-          </button>
-
-          <div className="lea-cloud-banner flex items-center gap-2 px-4 py-2">
-            <span className="flex h-13 min-w-16 items-center justify-center rounded-2xl border-4 border-dashed border-purple-400 bg-purple-50 px-3 text-2xl font-black text-purple-600 sm:h-15 sm:text-3xl">
-              {goodKey ? goodKey.toUpperCase() : '?'}
-            </span>
-            <span className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 px-4 text-2xl font-black text-slate-800 sm:h-15 sm:text-3xl">
-              {remainder}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          {choices.map((s) => {
-            const isGood = goodKey === s.syllable;
-            const isBad = badKey === s.syllable;
-            const isHint = scaffolding.showHint && s.syllable === target.syllable;
-            return (
-              <button
-                key={s.syllable}
-                type="button"
-                data-answer-option={s.syllable}
-                onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-                className={`lea-tile-3d flex min-h-16 min-w-20 items-center justify-center rounded-2xl px-5 text-3xl font-black sm:min-h-20 sm:min-w-24 sm:text-4xl ${
-                  isGood
-                    ? '!bg-emerald-500 !text-white !border-emerald-300'
-                    : isBad
-                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
-                      : isHint
-                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'text-slate-800'
-                }`}
-              >
-                {s.syllable}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
   /* ---- 4. BUILD WORD BY SYLLABLES ---- */
   if (roundData.type === 'buildWord') {
     const { word, tiles } = roundData;
@@ -861,7 +801,7 @@ export const LiteracyGames: React.FC<Props> = ({
 
     const handleTileTap = (tile: { s: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
       if (locked || usedTileIds.includes(tile.id)) return;
-      const cleanSil = tile.s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const cleanSil = tile.s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
       const clipFile = cleanSil.includes('ñ') ? `sil_${cleanSil.replace('ñ', 'nn')}.mp3` : `sil_${cleanSil}.mp3`;
       const wasFirstTry = errors === 0;
       const wasAssisted = assisted || scaffolding.showHint;

@@ -1,4 +1,8 @@
 import { ConcreteDifficulty } from '../types/lea';
+import { EXPANDED_WORDS } from './vocabularyExpansion';
+import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS } from './practiceVocabulary';
+import { buildPracticePhonology } from './practicePhonology';
+import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 
 export interface AlphabetEntry {
   letter: string;
@@ -124,7 +128,7 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   M: [
     { syllable: 'ma', family: 'M', word: 'mano', artKey: 'mano', clipFile: 'sil_ma.mp3', tier: 1 },
     { syllable: 'me', family: 'M', word: 'melón', artKey: 'melon', clipFile: 'sil_me.mp3', tier: 1 },
-    { syllable: 'mi', family: 'M', word: 'miel', artKey: 'miel', clipFile: 'sil_mi.mp3', tier: 1 },
+    { syllable: 'mi', family: 'M', word: 'mimo', artKey: 'mimo', clipFile: 'sil_mi.mp3', tier: 1 },
     { syllable: 'mo', family: 'M', word: 'mono', artKey: 'mono', clipFile: 'sil_mo.mp3', tier: 1 },
     { syllable: 'mu', family: 'M', word: 'muñeca', artKey: 'muneca', clipFile: 'sil_mu.mp3', tier: 1 },
   ],
@@ -133,14 +137,14 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
     { syllable: 'pe', family: 'P', word: 'perro', artKey: 'perro', clipFile: 'sil_pe.mp3', tier: 1 },
     { syllable: 'pi', family: 'P', word: 'piña', artKey: 'pina', clipFile: 'sil_pi.mp3', tier: 1 },
     { syllable: 'po', family: 'P', word: 'pollo', artKey: 'pollo', clipFile: 'sil_po.mp3', tier: 1 },
-    { syllable: 'pu', family: 'P', word: 'puerta', artKey: 'puerta', clipFile: 'sil_pu.mp3', tier: 1 },
+    { syllable: 'pu', family: 'P', word: 'puma', artKey: 'puma', clipFile: 'sil_pu.mp3', tier: 1 },
   ],
   S: [
     { syllable: 'sa', family: 'S', word: 'sapo', artKey: 'sapo', clipFile: 'sil_sa.mp3', tier: 1 },
-    { syllable: 'se', family: 'S', word: 'serpiente', artKey: 'serpiente', clipFile: 'sil_se.mp3', tier: 1 },
+    { syllable: 'se', family: 'S', word: 'seda', artKey: 'seda', clipFile: 'sil_se.mp3', tier: 1 },
     { syllable: 'si', family: 'S', word: 'silla', artKey: 'silla', clipFile: 'sil_si.mp3', tier: 1 },
-    { syllable: 'so', family: 'S', word: 'sol', artKey: 'sol', clipFile: 'sil_so.mp3', tier: 1 },
-    { syllable: 'su', family: 'S', word: 'suéter', artKey: 'sueter', clipFile: 'sil_su.mp3', tier: 1 },
+    { syllable: 'so', family: 'S', word: 'sopa', artKey: 'sopa', clipFile: 'sil_so.mp3', tier: 1 },
+    { syllable: 'su', family: 'S', word: 'sudadera', artKey: 'sudadera', clipFile: 'sil_su.mp3', tier: 1 },
   ],
   L: [
     { syllable: 'la', family: 'L', word: 'lápiz', artKey: 'lapiz', clipFile: 'sil_la.mp3', tier: 2 },
@@ -151,7 +155,7 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   ],
   T: [
     { syllable: 'ta', family: 'T', word: 'taco', artKey: 'taco', clipFile: 'sil_ta.mp3', tier: 2 },
-    { syllable: 'te', family: 'T', word: 'taza', artKey: 'taza', clipFile: 'sil_te.mp3', tier: 2 },
+    { syllable: 'te', family: 'T', word: 'tela', artKey: 'tela', clipFile: 'sil_te.mp3', tier: 2 },
     { syllable: 'ti', family: 'T', word: 'tigre', artKey: 'tigre', clipFile: 'sil_ti.mp3', tier: 2 },
     { syllable: 'to', family: 'T', word: 'tomate', artKey: 'tomate', clipFile: 'sil_to.mp3', tier: 2 },
     { syllable: 'tu', family: 'T', word: 'tulipán', artKey: 'tulipan', clipFile: 'sil_tu.mp3', tier: 2 },
@@ -175,13 +179,13 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   F: [
     { syllable: 'fa', family: 'F', word: 'faro', artKey: 'faro', tier: 3 },
     { syllable: 'fe', family: 'F', word: 'feria', artKey: 'feria', tier: 3 },
-    { syllable: 'fi', family: 'F', word: 'fiesta', artKey: 'fiesta', tier: 3 },
+    { syllable: 'fi', family: 'F', word: 'ficha', artKey: 'ficha', tier: 3 },
     { syllable: 'fo', family: 'F', word: 'foca', artKey: 'foca', tier: 3 },
-    { syllable: 'fu', family: 'F', word: 'fuego', artKey: 'fuego', tier: 3 },
+    { syllable: 'fu', family: 'F', word: 'fuga', artKey: 'fuga', tier: 3 },
   ],
   B: [
     { syllable: 'ba', family: 'B', word: 'ballena', artKey: 'ballena', tier: 3 },
-    { syllable: 'be', family: 'B', word: 'bebé', artKey: 'nene', tier: 3 },
+    { syllable: 'be', family: 'B', word: 'bebé', artKey: 'bebe_vocab', tier: 3 },
     { syllable: 'bi', family: 'B', word: 'bici', artKey: 'bici', tier: 3 },
     { syllable: 'bo', family: 'B', word: 'bota', artKey: 'bota', tier: 3 },
     { syllable: 'bu', family: 'B', word: 'búho', artKey: 'buho', tier: 3 },
@@ -189,20 +193,20 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   V: [
     { syllable: 'va', family: 'V', word: 'vaca', artKey: 'vaca', tier: 3 },
     { syllable: 've', family: 'V', word: 'vela', artKey: 'vela', tier: 3 },
-    { syllable: 'vi', family: 'V', word: 'violín', artKey: 'violin', tier: 3 },
-    { syllable: 'vo', family: 'V', word: 'volcán', artKey: 'volcan', tier: 3 },
-    { syllable: 'vu', family: 'V', word: 'vuelo', artKey: 'vuelo', tier: 3 },
+    { syllable: 'vi', family: 'V', word: 'víbora', artKey: 'vibora', tier: 3 },
+    { syllable: 'vo', family: 'V', word: 'volante', artKey: 'volante', tier: 3 },
+    { syllable: 'vu', family: 'V', word: 'válvula', artKey: 'válvula', tier: 3 },
   ],
   R: [
     { syllable: 'ra', family: 'R', word: 'rana', artKey: 'rana', tier: 3 },
     { syllable: 're', family: 'R', word: 'reloj', artKey: 'reloj', tier: 3 },
-    { syllable: 'ri', family: 'R', word: 'río', artKey: 'ola', tier: 3 },
-    { syllable: 'ro', family: 'R', word: 'rosa', artKey: 'flor', tier: 3 },
-    { syllable: 'ru', family: 'R', word: 'rueda', artKey: 'rueda', tier: 3 },
+    { syllable: 'ri', family: 'R', word: 'río', artKey: 'rio_vocab', tier: 3 },
+    { syllable: 'ro', family: 'R', word: 'rosa', artKey: 'rosa', tier: 3 },
+    { syllable: 'ru', family: 'R', word: 'ruta', artKey: 'ruta', tier: 3 },
   ],
   J: [
     { syllable: 'ja', family: 'J', word: 'jarra', artKey: 'jarra', tier: 3 },
-    { syllable: 'je', family: 'J', word: 'jengibre', artKey: 'jengibre', tier: 3 },
+    { syllable: 'je', family: 'J', word: 'jefe', artKey: 'jefe', tier: 3 },
     { syllable: 'ji', family: 'J', word: 'jirafa', artKey: 'jirafa', tier: 3 },
     { syllable: 'jo', family: 'J', word: 'joya', artKey: 'joya', tier: 3 },
     { syllable: 'ju', family: 'J', word: 'jugo', artKey: 'jugo', tier: 3 },
@@ -210,14 +214,14 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   Ñ: [
     { syllable: 'ña', family: 'Ñ', word: 'piña', artKey: 'pina', clipFile: 'sil_nna.mp3', tier: 4 },
     { syllable: 'ñe', family: 'Ñ', word: 'muñeca', artKey: 'muneca', clipFile: 'sil_nne.mp3', tier: 4 },
-    { syllable: 'ñi', family: 'Ñ', word: 'niñita', artKey: 'nene', clipFile: 'sil_nni.mp3', tier: 4 },
+    { syllable: 'ñi', family: 'Ñ', word: 'niñita', artKey: 'ninita_vocab', clipFile: 'sil_nni.mp3', tier: 4 },
     { syllable: 'ño', family: 'Ñ', word: 'moño', artKey: 'mono_lazo', clipFile: 'sil_nno.mp3', tier: 4 },
-    { syllable: 'ñu', family: 'Ñ', word: 'ñandú', artKey: 'nandu', clipFile: 'sil_nnu.mp3', tier: 4 },
+    { syllable: 'ñu', family: 'Ñ', word: 'ñu', artKey: 'nu_animal', clipFile: 'sil_nnu.mp3', tier: 4 },
   ],
   CH: [
     { syllable: 'cha', family: 'CH', word: 'chaleco', artKey: 'chaleco', tier: 4 },
-    { syllable: 'che', family: 'CH', word: 'chef', artKey: 'chef', tier: 4 },
-    { syllable: 'chi', family: 'CH', word: 'chico', artKey: 'nene', tier: 4 },
+    { syllable: 'che', family: 'CH', word: 'chelo', artKey: 'chelo', tier: 4 },
+    { syllable: 'chi', family: 'CH', word: 'chico', artKey: 'chico', tier: 4 },
     { syllable: 'cho', family: 'CH', word: 'chocolate', artKey: 'chocolate', tier: 4 },
     { syllable: 'chu', family: 'CH', word: 'churro', artKey: 'churro', tier: 4 },
   ],
@@ -228,7 +232,7 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
     { syllable: 'co', family: 'C', word: 'copa', artKey: 'copa', tier: 4 },
     { syllable: 'cu', family: 'C', word: 'cuna', artKey: 'cuna', tier: 4 },
     { syllable: 'que', family: 'C', word: 'queso', artKey: 'queso', tier: 4 },
-    { syllable: 'qui', family: 'C', word: 'quince', artKey: 'quince', tier: 4 },
+    { syllable: 'qui', family: 'C', word: 'quimono', artKey: 'quimono', tier: 4 },
   ],
   G: [
     { syllable: 'ga', family: 'G', word: 'gato', artKey: 'gato', tier: 4 },
@@ -241,30 +245,30 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   // Stage 4: Inverse & closed syllables
   INV: [
     { syllable: 'al', family: 'INV', word: 'almohada', artKey: 'almohada', tier: 4 },
-    { syllable: 'el', family: 'INV', word: 'elote', artKey: 'elote', tier: 4 },
+    { syllable: 'el', family: 'INV', word: 'elfo', artKey: 'elfo', tier: 4 },
     { syllable: 'es', family: 'INV', word: 'estrella', artKey: 'estrella', tier: 4 },
     { syllable: 'en', family: 'INV', word: 'ensalada', artKey: 'ensalada', tier: 4 },
-    { syllable: 'un', family: 'INV', word: 'uno', artKey: 'uno', tier: 4 },
+    { syllable: 'un', family: 'INV', word: 'ungüento', artKey: 'unguento', tier: 4 },
   ],
 
   // Stage 5: Complex consonant clusters (trabadas)
   PL: [
     { syllable: 'pla', family: 'PL', word: 'plato', artKey: 'plato', tier: 5 },
     { syllable: 'ple', family: 'PL', word: 'cumple', artKey: 'cumple', tier: 5 },
-    { syllable: 'pli', family: 'PL', word: 'pliego', artKey: 'pliego', tier: 5 },
+    { syllable: 'pli', family: 'PL', word: 'plisado', artKey: 'plisado', tier: 5 },
     { syllable: 'plo', family: 'PL', word: 'diploma', artKey: 'diploma', tier: 5 },
     { syllable: 'plu', family: 'PL', word: 'pluma', artKey: 'pluma', tier: 5 },
   ],
   TR: [
     { syllable: 'tra', family: 'TR', word: 'traje', artKey: 'traje', tier: 5 },
-    { syllable: 'tre', family: 'TR', word: 'tren', artKey: 'tren', tier: 5 },
+    { syllable: 'tre', family: 'TR', word: 'trébol', artKey: 'trebol', tier: 5 },
     { syllable: 'tri', family: 'TR', word: 'trigo', artKey: 'trigo', tier: 5 },
-    { syllable: 'tro', family: 'TR', word: 'trompo', artKey: 'trompo', tier: 5 },
+    { syllable: 'tro', family: 'TR', word: 'trono', artKey: 'trono', tier: 5 },
     { syllable: 'tru', family: 'TR', word: 'truco', artKey: 'truco', tier: 5 },
   ],
   BR: [
     { syllable: 'bra', family: 'BR', word: 'brazo', artKey: 'brazo', tier: 5 },
-    { syllable: 'bre', family: 'BR', word: 'brisa', artKey: 'brisa', tier: 5 },
+    { syllable: 'bre', family: 'BR', word: 'brecha', artKey: 'brecha', tier: 5 },
     { syllable: 'bri', family: 'BR', word: 'brillo', artKey: 'brillo', tier: 5 },
     { syllable: 'bro', family: 'BR', word: 'brocha', artKey: 'brocha', tier: 5 },
     { syllable: 'bru', family: 'BR', word: 'brújula', artKey: 'brujula', tier: 5 },
@@ -280,7 +284,7 @@ export const SYLLABLE_MAP: Record<string, SyllableEntry> = Object.fromEntries(
 );
 
 /**
- * 61 pedagogically graded decodable Spanish words with 100% EXACT word ↔ illustration correspondence.
+ * Stable vocabulary catalog, including legacy oral-only words. Guided reading uses DECODABLE_WORDS.
  */
 export const WORDS: WordEntry[] = [
   // Only M + vowels
@@ -359,12 +363,42 @@ export const WORDS: WordEntry[] = [
   { id: 'plato', word: 'PLATO', syllables: ['pla', 'to'], requiredFamilies: ['PL', 'T'], artKey: 'plato', tier: 5 },
   { id: 'mariposa', word: 'MARIPOSA', syllables: ['ma', 'ri', 'po', 'sa'], requiredFamilies: ['M', 'R', 'P', 'S'], artKey: 'mariposa', tier: 5 },
   { id: 'elefante', word: 'ELEFANTE', syllables: ['e', 'le', 'fan', 'te'], requiredFamilies: ['L', 'F', 'N', 'T'], artKey: 'elefante', tier: 5 },
+
+  // Additional illustrated vocabulary; existing IDs and assets preserved.
+  { id: 'ola', word: 'OLA', syllables: ["o","la"], requiredFamilies: ["L"], artKey: 'ola', tier: 1 },
+  { id: 'taco', word: 'TACO', syllables: ["ta","co"], requiredFamilies: ["T","C"], artKey: 'taco', tier: 3 },
+  { id: 'gota', word: 'GOTA', syllables: ["go","ta"], requiredFamilies: ["G","T"], artKey: 'gota', tier: 3 },
+  { id: 'copa', word: 'COPA', syllables: ["co","pa"], requiredFamilies: ["C","P"], artKey: 'copa', tier: 3 },
+  { id: 'cuna', word: 'CUNA', syllables: ["cu","na"], requiredFamilies: ["C","N"], artKey: 'cuna', tier: 3 },
+  { id: 'bota', word: 'BOTA', syllables: ["bo","ta"], requiredFamilies: ["B","T"], artKey: 'bota', tier: 3 },
+  { id: 'lobo', word: 'LOBO', syllables: ["lo","bo"], requiredFamilies: ["L","B"], artKey: 'lobo', tier: 3 },
+  { id: 'uva', word: 'UVA', syllables: ["u","va"], requiredFamilies: ["V"], artKey: 'uva', tier: 3 },
+  { id: 'rana', word: 'RANA', syllables: ["ra","na"], requiredFamilies: ["R","N"], artKey: 'rana', tier: 4 },
+  { id: 'jirafa', word: 'JIRAFA', syllables: ["ji","ra","fa"], requiredFamilies: ["J","R","F"], artKey: 'jirafa', tier: 4 },
+  { id: 'abeja', word: 'ABEJA', syllables: ["a","be","ja"], requiredFamilies: ["B","J"], artKey: 'abeja', tier: 4 },
+  { id: 'gusano', word: 'GUSANO', syllables: ["gu","sa","no"], requiredFamilies: ["G","S","N"], artKey: 'gusano', tier: 4 },
+  { id: 'elote', word: 'ELOTE', syllables: ["e","lo","te"], requiredFamilies: ["L","T"], artKey: 'elote', tier: 2 },
+  { id: 'queso', word: 'QUESO', syllables: ["que","so"], requiredFamilies: ["C","S"], artKey: 'queso', tier: 3 },
+  { id: 'jugo', word: 'JUGO', syllables: ["ju","go"], requiredFamilies: ["J","G"], artKey: 'jugo', tier: 4 },
+  { id: 'ducha', word: 'DUCHA', syllables: ["du","cha"], requiredFamilies: ["D","CH"], artKey: 'ducha', tier: 4 },
+  { id: 'muneca', word: 'MUÑECA', syllables: ["mu","ñe","ca"], requiredFamilies: ["M","Ñ","C"], artKey: 'muneca', tier: 4 },
+  { id: 'pluma', word: 'PLUMA', syllables: ["plu","ma"], requiredFamilies: ["PL","M"], artKey: 'pluma', tier: 5 },
+  { id: 'brocha', word: 'BROCHA', syllables: ["bro","cha"], requiredFamilies: ["BR","CH"], artKey: 'brocha', tier: 5 },
+  { id: 'chocolate', word: 'CHOCOLATE', syllables: ["cho","co","la","te"], requiredFamilies: ["CH","C","L","T"], artKey: 'chocolate', tier: 5 },
+  ...EXPANDED_WORDS,
+  ...PRACTICE_DECODABLE_WORDS,
 ];
 
+/** The existing ELEFANTE entry is preserved for oral exercises and historic IDs;
+ * FAN is not in the 100 taught syllables. Never require it in guided decoding. */
+export const DECODABLE_WORDS=WORDS.filter(w=>w.syllables.every(raw=>{
+  const s=raw.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+  return /^[aeiou]$/.test(s)||Object.hasOwn(SYLLABLE_MAP,s);
+}));
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
   const allowed = new Set(allowedFamilies);
-  const exact = WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));
-  return exact.length > 0 ? exact : WORDS.slice(0, 6);
+  const exact = DECODABLE_WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));
+  return exact;
 }
 
 /**
@@ -553,6 +587,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     ],
     tier: 4,
   },
+  ...buildPracticePhonology(WORDS,PRACTICE_WORDS),
 ];
 
 export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
@@ -957,4 +992,57 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     ],
     tier: 5,
   },
+  // Short controlled sentences for early word ordering.
+  { id: 'phrase_new_mi_mama_mima', phrase: "Mi mamá me mima.", words: ["Mi","mamá","me","mima."], requiredFamilies: ["M"], questionPrompt: "¿Quién me mima?", correctArt: 'mama', correctLabel: "Mi mamá", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_mama_ama', phrase: "Mamá me ama.", words: ["Mamá","me","ama."], requiredFamilies: ["M"], questionPrompt: "¿Quién me ama?", correctArt: 'mama', correctLabel: "Mamá", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_papa_me_mima', phrase: "Papá me mima.", words: ["Papá","me","mima."], requiredFamilies: ["P","M"], questionPrompt: "¿Quién me mima?", correctArt: 'papa', correctLabel: "Papá", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_mi_papa_me_ama', phrase: "Mi papá me ama.", words: ["Mi","papá","me","ama."], requiredFamilies: ["M","P"], questionPrompt: "¿Quién me ama?", correctArt: 'papa', correctLabel: "Mi papá", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_mi_mesa', phrase: "Mamá usa mi mesa.", words: ["Mamá","usa","mi","mesa."], requiredFamilies: ["M","S"], questionPrompt: "¿Qué usa mamá?", correctArt: 'mesa', correctLabel: "Mesa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_mi_sopa', phrase: "Mi mamá me pasa sopa.", words: ["Mi","mamá","me","pasa","sopa."], requiredFamilies: ["M","S","P"], questionPrompt: "¿Qué me pasa mamá?", correctArt: 'sopa', correctLabel: "Sopa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_mama_amasa', phrase: "Mamá amasa.", words: ["Mamá","amasa."], requiredFamilies: ["M","S"], questionPrompt: "¿Quién amasa?", correctArt: 'mama', correctLabel: "Mamá", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 1 },
+  { id: 'phrase_new_pepe_usa_pala', phrase: "Pepe usa la pala.", words: ["Pepe","usa","la","pala."], requiredFamilies: ["P","S","L"], questionPrompt: "¿Qué usa Pepe?", correctArt: 'pala', correctLabel: "Pala", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 2 },
+  { id: 'phrase_new_lola_toma_sopa', phrase: "Lola toma sopa.", words: ["Lola","toma","sopa."], requiredFamilies: ["L","T","M","S","P"], questionPrompt: "¿Qué toma Lola?", correctArt: 'sopa', correctLabel: "Sopa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 2 },
+  { id: 'phrase_new_tito_usa_moto', phrase: "Tito usa su moto.", words: ["Tito","usa","su","moto."], requiredFamilies: ["T","S","M"], questionPrompt: "¿Qué usa Tito?", correctArt: 'moto', correctLabel: "Moto", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 2 },
+  { id: 'phrase_new_lola_toma_tomate', phrase: "Lola toma tomate.", words: ["Lola","toma","tomate."], requiredFamilies: ["L","T","M"], questionPrompt: "¿Qué toma Lola?", correctArt: 'tomate', correctLabel: "Tomate", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 2 },
+  { id: 'phrase_new_nina_toma_mapa', phrase: "Nena toma su mapa.", words: ["Nena","toma","su","mapa."], requiredFamilies: ["N","T","M","S","P"], questionPrompt: "¿Qué toma Nena?", correctArt: 'mapa', correctLabel: "Mapa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 2 },
+  { id: 'phrase_new_mono_toma_pelota', phrase: "Mi mono toma la pelota.", words: ["Mi","mono","toma","la","pelota."], requiredFamilies: ["M","N","T","L","P"], questionPrompt: "¿Qué toma Mono?", correctArt: 'pelota', correctLabel: "Pelota", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
+  { id: 'phrase_new_dame_dado', phrase: "Dame mi dado.", words: ["Dame","mi","dado."], requiredFamilies: ["D","M"], questionPrompt: "¿Qué pide?", correctArt: 'dado', correctLabel: "Dado", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
+  { id: 'phrase_new_dame_maleta', phrase: "Dame la maleta.", words: ["Dame","la","maleta."], requiredFamilies: ["D","M","L","T"], questionPrompt: "¿Qué pide?", correctArt: 'maleta', correctLabel: "Maleta", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
+  { id: 'phrase_new_mi_gato_toma', phrase: "Mi gato toma sopa.", words: ["Mi","gato","toma","sopa."], requiredFamilies: ["M","G","T","S","P"], questionPrompt: "¿Qué toma mi gato?", correctArt: 'sopa', correctLabel: "Sopa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 4 },
+  ...EXPANDED_SENTENCES,
 ];
+
+/** Explicit syllable evidence for guided sentence practice. Only controlled CV/vowel sentences are admitted. */
+export const GUIDED_SENTENCE_SYLLABLES: Record<string,string[]> = {
+  ...EXPANDED_SENTENCE_SYLLABLES,
+  phrase_mi_mama:['mi','ma','me'],
+  phrase_new_mi_mama_mima:['mi','ma','me'],
+  phrase_new_mama_ama:['ma','me'],
+  phrase_new_papa_me_mima:['pa','me','mi','ma'],
+  phrase_new_mi_papa_me_ama:['mi','pa','me','ma'],
+  phrase_new_mi_mesa:['ma','sa','mi','me'],
+  phrase_new_mi_sopa:['mi','ma','me','pa','sa','so'],
+  phrase_new_mama_amasa:['ma','sa'],
+  phrase_new_pepe_usa_pala:['pe','sa','pa','la'],
+  phrase_new_lola_toma_sopa:['lo','la','to','ma','so','pa'],
+  phrase_new_tito_usa_moto:['ti','to','sa','su','mo'],
+  phrase_new_lola_toma_tomate:['lo','la','to','ma','te'],
+  phrase_new_nina_toma_mapa:['ne','na','to','ma','su','pa'],
+  phrase_new_mono_toma_pelota:['mi','mo','no','to','ma','la','pe','lo','ta'],
+  phrase_new_dame_dado:['da','me','mi','do'],
+  phrase_new_dame_maleta:['da','me','la','ma','le','ta'],
+  phrase_new_mi_gato_toma:['mi','ga','to','ma','so','pa'],
+};
+/** Controlled pool for a curricular scope; never fall back to unknown families. */
+export function getControlledPhrasePool(families: string[], difficulty: ConcreteDifficulty) {
+  const allowed=new Set(families);
+  const pool=DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]&&p.requiredFamilies.every(f=>allowed.has(f)));
+  const tiered=pool.filter(p=>p.tier<=difficulty);
+  return tiered.length?tiered:pool;
+}
+export function getGuidedSentences(mastery: Record<string,import('../types/lea').ItemMastery> = {}) {
+  return DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]?.every(s=>{
+    const evidence=mastery[s];
+    return evidence?.category==='syllable' && evidence.firstTryCorrect>=2 && evidence.recentMastery>=70;
+  }));
+}

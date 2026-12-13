@@ -1,0 +1,87 @@
+# LEA: pendientes y criterios de aceptación
+
+Corte 13 de diciembre de 2026; base funcional 01945553f33cda8e4acd11303ba572433bba5db2. Prioridad propuesta para el relevo; no implica nuevas funcionalidades aprobadas. Un pendiente sólo se cierra con evidencia pertinente y, cuando corresponda, aceptación del propietario.
+
+## P0 — revisión de la última entrega en dispositivo físico
+- [ ] Sincronizar versión actual de main en Google AI Studio o entorno local y comprobar que Android ejecuta esa versión (evitar caché PWA antigua; respaldar progreso antes de operaciones de almacenamiento).
+- [ ] Barra inferior de gestos/botones Android: comparar temas claros/oscuros, navegador e instalación PWA; registrar modelo/versión y captura. Mantener contraste y áreas seguras, sin prometer control nativo si el sistema no lo admite.
+- [ ] Avatar manual con seis prendas, cambio de mundo, celebración y recarga: sin superposición automática ni pérdida de ropa; conjunto fijo conserva el elegido.
+- [ ] Dino y demás mascotas: aprobación visual, proporción, animación y legibilidad en móvil/tablet.
+- [ ] Vestidor/casita: vista previa siempre útil al seleccionar, ocho zonas tocables, controles sin taparse, persistencia al recargar, ninguna pérdida de artículos.
+- [ ] Océano y torre: barco/vela, flores, cerdito, olas, conchas, estrellas; torre visible, camaleón verde animado, luciérnagas y faroles amarillos; revisar los 25 ambientes según Anexo I y comprobar que motivos aparecen en actividades y recompensas pertinentes. Inspeccionar galería completa de 32 mundos y capturas CI. Revisar que los otros siete no sufran regresiones.
+- [ ] Panel parental: siete tareas accesibles, textos comprensibles e imágenes de memorama, sin claves internas visibles.
+- [ ] Tienda: compras de 2–4 estrellas, sin saldo negativo/doble cobro, total histórico intacto, desbloqueos gratuitos conservados y respaldo/restauración de propiedad.
+
+## P1 — voz, offline y experiencia pedagógica
+- [ ] Exportar inventario actual de Muse desde Padres > Voz o npx tsx scripts/export-muse-pending.ts; contar faltantes reales en ambas voces, incluir nombres nuevos de motivos/premios. No asumir que los 1260 originales cubren todas las frases.
+- [ ] Grabar faltantes en Muse con voz y nombres exactos, integrar sin tocar originales, ejecutar node scripts/sync-muse-manifest.mjs y CI; auditar pronunciación de Leah, OSO, instrucciones, conteos y premios al oído. No usar generadores sustitutos.
+- [ ] Descargar cada voz, comprobar modo avión físico e instalación PWA en celular/tablet Android; guardar/recargar progreso y probar exportación/importación JSON. Registrar fallos y versión.
+- [ ] Comprobar trazo con dedo, ABC de 27 letras simultáneas, navegación y botón atrás; tamaños, instrucciones de letra inicial, manipulables, estrellas y avance de dificultad. Prueba de usabilidad infantil supervisada, sin certificar aprendizaje acelerado.
+- [ ] Evaluar música, volumen independiente, atenuación al hablar y continuidad de mundo/sonido durante las seis rondas.
+- [ ] Revisar calidad gráfica, contraste, rendimiento y balance de motivación mediante uso real. No afirmar aceptación artística por aprobar CI.
+
+## P2 — mantenimiento y evidencia
+- [ ] Mantener documentos y matriz de auditoría vigentes cuando cambien requisitos; vincular evidencia al SHA exacto. Consolidar contradicciones históricas sin borrar decisiones anteriores.
+- [ ] Verificar CI de cualquier cambio posterior; la última versión funcional ya superó 49148432961 (tipos, pruebas, build y Chromium). No es pendiente repetir esa ejecución salvo nueva modificación.
+- [ ] Registrar nuevas peticiones del propietario con criterio de aceptación, estado y evidencia, sin inventar preferencias.
+
+## Cerrado en código / pendiente de aceptación
+PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel parental, saldo separado y tienda. CI posterior aprobada; pendientes P0 son validación física, no afirmación de defectos demostrados.
+
+## Plantilla para próximos pendientes
+- [ ] ID/fecha, petición y alcance; prioridad; criterio de aceptación; SHA/PR y estado (propuesto, aprobado, en curso, implementado, verificado auto, aceptado físicamente o bloqueado); evidencia y siguiente acción.
+
+
+## Nueva lista de aceptación del Anexo K (pendiente de validar)
+- [ ] Revisar en Android bosque, arquera, deseos y océano en vertical/horizontal: suelo, agua y orillas, sin figuras suspendidas; revisar hadas, corales/burbujas y palacio con cúpulas/arcos. Las coordenadas modificadas y pruebas unitarias no certifican visualmente la escena.
+- [ ] Confirmar negro inferior nativo donde el sistema lo permita; distinguir barra propia de LEA de navegación Android.
+- [ ] Verificar ganado/no ganado/equipado en vestidor, casita, conjuntos, tesoros, estampitas, trofeos y cuentos; contraste y botones táctiles.
+- [ ] Probar terminar sesión de sílaba individual y familia, presionar Continuar y comprobar que mantiene selección, metadatos, alcance y nivel adecuado; repetir en matemáticas, escritura, memorama y cuentos. No recomendar otra área por defecto.
+- [ ] Probar desbloqueo de oraciones guiadas con evidencia autónoma de cada sílaba, formación por fichas y lectura audible. Revisar pronunciaciones pendientes. Probar progresión de dominios y familias entre áreas; no convertir práctica libre explícita en bloqueo arbitrario.
+- [ ] Ampliar todavía más vocabulario ilustrado, fraseo, operaciones y mecánicas con deduplicación entre sesiones, dificultad medible y cobertura de prerrequisitos; establecer métricas y probar sin aburrimiento ni saltos de contenido. Lo añadido ahora es una primera ampliación, no objetivo terminado.
+- [ ] Investigar/decidir sincronización opcional, privacidad de perfiles infantiles, reglas de seguridad, conflictos simultáneos y límites del plan gratuito; no habilitar servicios hasta decisión del propietario. Firebase Spark: https://firebase.google.com/docs/firestore/quotas ; Drive: https://developers.google.com/workspace/drive/api/guides/appdata .
+
+
+## Etapas autorizadas (Anexo L): estado y siguientes pasos
+- [x] Validación anterior PR #6: 49153383511, éxito para dbf67126; nuevas revisiones requieren CI propia.
+- [ ] Motor acumulativo: continuidad entre sesiones, retorno al objetivo, alcance estricto y prioridad de evidencia implementados en rama; comprobar integración y cobertura de todas las áreas, revisar objetivos no alcanzables y evitar bucles de refuerzo. Comprobar progreso y retorno tras recarga/actualización.
+- [ ] Vocabulario: 150/500, faltan 350 palabras únicas ilustradas, semánticamente claras y silabeadas. No contar sinónimos/diminutivos únicamente para rellenar; comprobar dificultad y audio.
+- [x] Meta cuantitativa inicial de oraciones: 311/300 en catálogo (267 nuevas por matriz curada); pendiente revisión humana, variedad sintáctica, distractores, pronunciación y comprensión.
+- [ ] Retos hasta 100: universo teórico 9,900 operaciones; verificar UI móvil, exactitud, audio y desbloqueos, no usar visuales masivas. Composición propia guiada por elecciones y no evaluada: verificar usabilidad, separación de métricas y persistencia.
+- [ ] Auditar individualmente 32 mundos (capturas CI + observación humana de terreno, agua, altura, perspectiva, movimiento, contraste y motivos); no dar estética por aprobada sólo por CI.
+- [ ] Firebase Spark autorizado como objetivo, no configurado: diseño de reglas por UID, autenticación de adulto, respaldo cifrado en tránsito, resolución de conflictos de progreso y premios, exclusión de datos sensibles innecesarios, uso dentro de cuota y pruebas offline. Requiere proyecto/configuración por el propietario; nunca habilitar pago obligatorio.
+- [ ] Integración final: comprobar CI exacta, revisar diff/audio y respaldos, fusionar cambios validados; prueba física Android, audio Muse faltante, offline y experiencia infantil. No afirmar terminadas las seis etapas.
+
+
+## Anexo M: variedad real dentro de cada tema
+- [ ] Objetivo 500 palabras decodificables ilustradas: 256/500, faltan 244. Banco contextual oral 370 vocablos únicos; no sumar ambos bancos como si fueran disjuntos.
+- [ ] Cobertura por sílaba: las siete familias base tienen >=3 ejemplos por sílaba, M >=7. Reforzar brechas medidas (fu, vu, ñi, ñu, el, un, ple, pli, plo, plu, tra). Para casos raros mantener práctica aislada si no existen palabras concretas fiables; no inventar ni tratar diptongos como sílabas simples.
+- [ ] Probar práctica repetida M/P/etc., ejemplo no repetido si hay alternativa, respuesta de misma familia, hueco sin letras futuras y persistencia de historial. Validar semántica de 163 nuevos SVG en teléfono y escuchar nuevas locuciones. Revisión de rimas y segmentación por humano.
+- [ ] Auditar por tema y nivel: leer reporte cobertura-pedagogica.json generado en CI; verificar variedad de las 11 áreas, ampliar trazos/escritura, memoramas, rompecabezas, lógica y cuentos donde haya brechas. Separar cantidad de mecanismos y cantidad de ejercicios únicos; matemáticas dentro del rango enseñado y exactitud de itemId count/num.
+- [ ] Verificar CI final del PR #6, incluida nueva prueba de navegador y reporte. No cerrar el incremento antes de esa evidencia ni fusionar una revisión no validada. La prueba física sigue aparte.
+
+
+## Anexo N: variedad cognitiva
+- [ ] CI exacta nueva de memoria/lógica/escritura/rompecabezas/cuentos; revisar reporte y pruebas cognitiveVariety.test.ts, incluidos rangos y asociaciones correctas.
+- [ ] Prueba móvil: trazos de 2–5 caracteres, precisión, galerías de memoria/sombras, caminos y secuencias, rompecabezas con cada composición, lectura y preguntas de 8 cuentos añadidos. No equiparar variación de objetos con nuevos escenarios pintados.
+- [ ] Escritura guiada por objetivo acumulativo y letras minúsculas completas; revisar secuencias temporales y laberinto real como posibles mejoras de alcance. Los mecanismos actuales ampliados no agotan todas las modalidades.
+- [ ] Mantener 256/500 palabras decodificables (faltan 244), brechas silábicas Anexo M, locuciones nuevas, auditoría de 32 mundos y Firebase. No marcar todo como terminado.
+
+
+## Anexo O: ayudas persistentes
+- [ ] Validar CI exacta con learningAids.test.ts y navegador, comprobando cambios de perfil y recarga. Escuchar en Android conteo sin voz acumulativa vs guiado; comprobar visual mínima sin contador ni etiqueta, independiente de volumen. Verificar que pistas y guía se contabilicen como asistencia, y que instrucciones esenciales y audio de reconocimiento permanezcan.
+- [ ] Revisar físicamente escritura con modelo tenue, apoyo tras atasco, lectura, cuentos, memoria y rompecabezas; distinguir ayuda que revela solución y feedback neutral. Sin configuración por sesión. Mantener pendientes M/N y nube.
+
+
+## Anexo P: seguimiento de la meta de vocabulario
+- [x] Recuento estático de 500 palabras estrictamente decodificables únicas y 617 contextos ilustrados únicos. No sumar los bancos; ELEFANTE permanece oral por FAN. CI de código dd7090e73c47f6109838ac5ab020de0e58018b83 pasó pruebas y compilación; comprobar CI exacta posterior.
+- [x] 100 objetivos silábicos con contexto real y ejemplos representativos corregidos; 247 nuevas ilustraciones registradas. Se mantienen todos los archivos Muse originales.
+- [ ] Validación integral de la revisión final, pruebas en Android, revisión semántica de vocabulario y calidad de ilustraciones/locuciones. Revisar brechas vu, ñi, ñu, el, un; aceptar escasez lingüística sin inventar ejemplos. Verificar recuperación de sílabas faltantes y nivel avanzado.
+- [ ] Siguiente bloque: auditoría gráfica de los 32 mundos, con posiciones apropiadas de actores y motivos, y revisión física; después sincronización Google/Firebase opcional, límites gratuitos, seguridad y respaldo local. Fusionar únicamente SHA validado. No se necesita configurar Firebase todavía.
+
+
+## Anexo Q: auditoría gráfica
+- [x] Verificación de renderizado de 617 palabras / 628 claves educativas sin faltantes según CI anterior. Revisar semántica, tamaño y estilo en hojas de contacto.
+- [x] Integración de 32 mundos en catálogo compartido; 15 nuevos motivos, gemaAmbar explícita, actividades adicionales y 320 tesoros con IDs conservados. Corregir cualquier regresión visual identificada.
+- [ ] Confirmar CI del head final, revisar reporte auditoria-grafica.json, geometría y capturas (32 mundos × 3 tamaños, conteo y álbum por mundo, 17 hojas). Las pruebas de existencia y geometría no reemplazan inspección de las capturas ni prueba física Android.
+- [ ] Siguiente bloque: sincronización Google/Firebase opcional y gratuita, respaldo local y seguridad; locuciones pendientes de Muse. Fusionar sólo SHA validado.
