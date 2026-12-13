@@ -28,3 +28,20 @@ jobs:
       - name: Compilar producción
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npm run build
+      - name: Instalar Chromium para pruebas de navegador
+        if: ${{ success() }}
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Verificación visual y táctil simulada
+        if: ${{ success() }}
+        run: |
+          npm exec vite preview -- --host 127.0.0.1 --port 4173 > /tmp/lea-preview.log 2>&1 &
+          node scripts/verify-ui.mjs
+      - name: Capturas y reporte
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lea-auditoria-visual
+          path: ui-audit/
+          if-no-files-found: warn

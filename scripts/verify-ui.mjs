@@ -1,0 +1,71 @@
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const base='http://127.0.0.1:4173';
+const worldIds=['sirenas','hielo','hadas','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas','oceano','arquera','deseos','reinoDragones','heroes','trueno','estrellasGuardianes','detectives','legendarios','velocidad','robots','plataformas','campeones','espacio','juguetes','dinosaurios','monstruos','submarinos','construccion','ninja','caballeros','criaturas'];
+const sizes=[[320,568],[360,640],[390,844],[412,915],[640,360],[844,390],[768,1024],[1024,768],[800,1280],[1280,800],[1440,900],[1920,1080]];
+const report={checks:[],errors:[],missing:[]};
+await mkdir('ui-audit',{recursive:true});
+for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{} await new Promise(r=>setTimeout(r,500));}
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+page.setDefaultTimeout(8000);
+page.on('pageerror',e=>report.errors.push(e.message));
+page.on('response',r=>{if(r.status()===404&&!r.url().endsWith('/favicon.ico'))report.missing.push(r.url());});
+const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});console.log('OK',name);}catch(e){report.checks.push({name,ok:false,error:String(e)});console.error('FAIL',name,String(e));}};
+const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
+const click=async(name)=>page.getByRole('button',{name}).first().click();
+try{
+ await check('Abecedario: navegación y 27 letras',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Abecedario/);await click(/Explorar las 27 letras/);
+  await page.locator('[data-game-stage="abcExplore"]').waitFor();
+  assert.equal(await page.locator('.lea-alphabet-card').count(),27);
+ });
+ if(await page.locator('[data-game-stage="abcExplore"]').count()){
+  for(const [width,height] of sizes)await check('Abecedario '+width+'x'+height,async()=>{
+   await page.setViewportSize({width,height});await page.waitForTimeout(120);
+   const bounds=await page.locator('.lea-alphabet-card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height};}));
+   await page.screenshot({path:'ui-audit/abc-'+width+'x'+height+'.png'});
+   assert.equal(bounds.length,27);
+   assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.r<=width+1&&b.b<=height+1&&b.w>0&&b.h>0),JSON.stringify(bounds.filter(b=>b.b>height+1||b.r>width+1||b.w<=0||b.h<=0)));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'hay scroll vertical');
+  });
+ }
+ await page.setViewportSize({width:390,height:844});
+ await check('Trazo: no terminar antes del final',async()=>{
+  await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
+  const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
+  const strokes=JSON.parse(await stage.getAttribute('data-trace-strokes'));
+  const canvas=stage.locator('canvas');const rect=await canvas.boundingBox();assert.ok(rect);
+  const xy=p=>[rect.x+rect.width*p.x/100,rect.y+rect.height*p.y/100];
+  const first=strokes[0];await page.mouse.move(...xy(first[0]));await page.mouse.down();
+  await page.mouse.move(...xy(first[1]),{steps:20});
+  assert.ok(Number(await stage.getAttribute('data-trace-progress'))<100);
+  for(const p of first.slice(2))await page.mouse.move(...xy(p),{steps:24});
+  assert.ok(Number(await stage.getAttribute('data-trace-progress'))<100,'éxito antes de levantar dedo');
+  await page.mouse.up();
+  for(const stroke of strokes.slice(1)){await page.mouse.move(...xy(stroke[0]));await page.mouse.down();for(const p of stroke.slice(1))await page.mouse.move(...xy(p),{steps:30});await page.mouse.up();}
+  assert.equal(await stage.getAttribute('data-trace-progress'),'100');
+  await page.screenshot({path:'ui-audit/trazo.png'});
+ });
+ await check('Estrellas: sin recorte',async()=>{
+  await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);await click(/Estrellas de suma/);
+  const stage=page.getByTestId('magical-star-stage');await stage.waitFor();
+  await page.waitForTimeout(400);
+  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=2);
+  const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
+  assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
+  await page.screenshot({path:'ui-audit/estrellas.png'});
+ });
+ for(const world of worldIds)await check('Mundo '+world,async()=>{
+  await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();
+  const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
+  await page.screenshot({path:'ui-audit/mundo-'+world+'.png'});
+ });
+}finally{
+ await browser.close();
+ await writeFile('ui-audit/reporte.json',JSON.stringify(report,null,2));
+}
+console.log(JSON.stringify(report,null,2));
+if(report.checks.some(c=>!c.ok)||report.errors.length||report.missing.length)process.exitCode=1;
