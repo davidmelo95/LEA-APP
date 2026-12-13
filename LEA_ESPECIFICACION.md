@@ -2,7 +2,7 @@
 
 **Aprender a leer, escribir y contar jugando**  
 **Repositorio:** https://github.com/davidmelo95/LEA-APP  
-**Versión del documento:** 2.0  
+**Versión del documento:** 2.0 (anexos A–I y protocolo de continuidad)  
 **Ubicación recomendada:** raíz del repositorio (`LEA_ESPECIFICACION.md`)
 
 Este documento define la visión, requisitos, prioridades, criterios de aceptación y estrategia de implementación de LEA. Es la referencia para cualquier desarrollador o asistente de IA que continúe el proyecto. Los requisitos son objetivos de desarrollo, no una afirmación de que ya estén implementados.
@@ -21,7 +21,7 @@ El resultado debe ser software funcional, no una maqueta, una presentación ni u
 
 ## 2. Proyecto existente y reglas de conservación
 
-Repositorio: `davidmelo95/lea_app`, rama principal `main`.
+Repositorio vigente: `davidmelo95/LEA-APP`, rama principal `main` (la denominación anterior era histórica).
 
 Archivos identificados en la revisión inicial:
 
@@ -667,3 +667,8 @@ Economía: totalStarsEarned sigue siendo acumulado histórico y el saldo resta s
 ### Escenarios e identidad de objetos
 
 Renovación de 25 mundos con la misma familia vectorial, motivos visibles alrededor y encima de la mascota, sin sobreponer controles. Cada mundo mantiene diez objetos de actividad y diez tesoros con los IDs originales. Los motivos nuevos se reutilizan en matemáticas, memorama, lógica y rompecabezas, tesoros, estampitas y emblemas de prendas/muebles cuando corresponda; nunca sustituir la ilustración semántica de una palabra/letra por un adorno. Se revisan hadas (azul y verde/amarilla), sirenas (cangrejo rojo, peces, conchas), bosque (manzanas, conejitos, cervatillos), biblioteca (estantes, vela y tetera animadas, rosa), torre (torre, camaleón, luciérnagas y faroles amarillos), lago (ranita y nenúfares), sueños (rosas cayendo), mil estrellas (palacio integrado, tapetes, lámpara), océano (vela crema, barquito café, cerdito blanco con manchas, flores rosa suave, conchas, olas y estrellas), arquera (flechas en ambos sentidos, casa y diana), dragones (paisaje de fantasía asiática), héroes arácnidos (atardecer, arañas, telarañas y planeador), trueno (montañas, templo, guerrero nórdico, casco, martillo y rayos), guardianes (planetas y naves distribuidos), detectives (noche, murciélagos y cartas), legendarios (ciudad y héroe volador original), armaduras (laboratorio), plataformas (hongos café/crema, tuberías verdes, estrellas saltando), juguetes (juguetería), dinosaurios (volcán, voladores y dinosaurios terrestres variados), monstruos (fábrica con puertas y criaturas), construcción (grúas, excavadoras y edificios en proceso), ninja (bambú, azul/verde, templo), caballeros (piedra, caballos, caballeros y dragones), criaturas mágicas (grupo niña, unicornios y fantasía). Las referencias son conceptuales; diseño original, sin logos, nombres ni diseños oficiales dentro del juego. 15 mundos niña y 17 niño. Los siete mundos no solicitados conservan sus composiciones previas. 50 motivos vectoriales originales incorporados. Se conservan los audios MP3 y música; los nombres renovados pueden necesitar grabaciones nuevas, no producidas en esta etapa.
+
+
+## Anexo J. Continuidad independiente de la IA (13 de diciembre de 2026)
+
+Por aprobación del propietario, mantener la memoria del proyecto en GitHub. [AGENTS.md](AGENTS.md) define el protocolo de trabajo; [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md) resume decisiones vigentes y punto de relevo; [LEA_PENDIENTES.md](LEA_PENDIENTES.md) registra aceptación y prioridades; [CHANGELOG.md](CHANGELOG.md) conserva el historial. Cada cambio debe actualizar los documentos afectados en el mismo bloque, distinguir decisiones aprobadas de propuestas y pruebas de aceptación física, y conservar requisitos sustituidos como historia. Los anexos D–I tienen precedencia cronológica para conflictos de producto; G sustituye F en mascotas e I modifica H sólo respecto de la tienda opcional. No se introducen cambios funcionales en este anexo.
