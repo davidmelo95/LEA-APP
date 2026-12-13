@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,canRequestVisual,continuousVisual } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
 import { RevisedWorldTerrain } from '../art/RevisedWorldScenes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +46,7 @@ interface MemoryProps {
   difficulty: ConcreteDifficulty;
   memoryPairsOverride?: number;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onSessionDone?: (stats: { pairs: number; attempts: number; wrongFlips: number; usedHint: boolean }) => void;
@@ -63,6 +66,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   difficulty,
   memoryPairsOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onSessionDone,
@@ -111,7 +115,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   }, [cards]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestVisual(learningAids)) {
       setUsedHint(true);
       const remaining = cards.find((c) => !matched.includes(c.pairId));
       if (remaining) {
@@ -471,6 +475,7 @@ interface PuzzleProps {
   difficulty: ConcreteDifficulty;
   puzzlePiecesOverride?: 2 | 4 | 6 | 9 | 12 | 16 | 25 | 36;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onSessionDone?: (stats: { pieces: number; mistakes: number; usedHint: boolean }) => void;
@@ -489,6 +494,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   difficulty,
   puzzlePiecesOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onSessionDone,
@@ -541,7 +547,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   }, [worldId, targetPieces]);
 
   useEffect(() => {
-    if (hintSignal > 0 && selectedPiece !== null) {
+    if (hintSignal > 0 && selectedPiece !== null && canRequestVisual(learningAids)) {
       setUsedHint(true);
       setHintSlot(selectedPiece);
       onCompanionMood('encourage');
@@ -586,8 +592,9 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
       audioEngine.playSfx('snap');
       if (e) emitEffectFromEvent(e, 'snap', world.particleType);
       onCompanionMood('celebrate');
-      const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && hintSlot !== slotIdx;
-      onAttemptLog?.(true, `puzzle_${worldId}_${total}_${slotIdx + 1}`, wasFirstTry, undefined, hintSlot === slotIdx);
+      const wasAssisted=showGhostGuide||usedHint||hintSlot===slotIdx;
+      const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && !wasAssisted;
+      onAttemptLog?.(true, `puzzle_${worldId}_${total}_${slotIdx + 1}`, wasFirstTry, undefined, wasAssisted);
 
       if (nextTray.length === 0) {
         const p = pickMotivationalPhrase('finNivel', true);
@@ -597,8 +604,9 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         window.setTimeout(() => {
           onSessionDone?.({ pieces: total, mistakes, usedHint });
           const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
-          const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
-          onGameComplete?.(stars, acc, total);
+          const autonomous=showGhostGuide||usedHint?0:acc;
+          const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
+          onGameComplete?.(stars, autonomous, total);
         }, 520);
       }
     } else {
@@ -614,7 +622,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   };
 
   // Faint ghost guide only on difficulty 1 (or when preview toggle is active); NO numbers on pieces!
-  const showGhostGuide = difficulty <= 1 || showPreview;
+  const showGhostGuide = continuousVisual(learningAids,mistakes,showPreview);
   const placedCount = total - trayPieces.length;
 
   return (
@@ -633,8 +641,11 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           </span>
           <button
             type="button"
+            disabled={!canRequestVisual(learningAids)}
             onClick={() => {
               audioEngine.playSfx('pop');
+              if(!canRequestVisual(learningAids))return;
+              setUsedHint(true);
               setShowPreview((v) => !v);
             }}
             className="lea-btn-tactile flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-indigo-700 shadow"
