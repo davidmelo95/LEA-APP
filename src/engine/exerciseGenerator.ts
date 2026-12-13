@@ -5,7 +5,7 @@ import {
   DECODABLE_PHRASES,
   DecodablePhraseEntry,
   getWordsForFamilies,
-  GUIDED_SENTENCE_SYLLABLES,
+  getControlledPhrasePool,
   numberClip,
   numberToSpanish,
   PHONOLOGICAL_EXERCISES,
@@ -316,6 +316,7 @@ export function generateWordRound(
   } else {
     pool = WORDS.filter((w) => w.tier <= difficulty);
   }
+  if(!pool.length && ctx?.levelParams?.allowedFamilies?.length) throw new Error('No hay palabras decodificables para las familias seleccionadas');
   const activePool = pool.length > 0 ? pool : WORDS.slice(0, 10);
 
   const selection = selectAdaptiveItem(
@@ -423,11 +424,12 @@ export function generatePhraseRound(
   if (ctx?.levelParams?.allowedPhraseIds?.length) {
     const ids = new Set(ctx.levelParams.allowedPhraseIds);
     const filtered = DECODABLE_PHRASES.filter(p=>ids.has(p.id));
-    if(filtered.length) pool=filtered;
+    if(!filtered.length) throw new Error('No hay oraciones disponibles en el alcance elegido');
+    pool=filtered;
   } else if (ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0) {
-    const allowed = new Set(ctx.levelParams.allowedFamilies);
-    const filtered = DECODABLE_PHRASES.filter((p) => GUIDED_SENTENCE_SYLLABLES[p.id] && p.requiredFamilies.every((f) => allowed.has(f)) && p.tier<=difficulty);
-    if (filtered.length > 0) pool = filtered;
+    const filtered=getControlledPhrasePool(ctx.levelParams.allowedFamilies,difficulty);
+    if(!filtered.length) throw new Error('No hay oraciones decodificables para las familias seleccionadas');
+    pool=filtered;
   } else {
     const filtered = DECODABLE_PHRASES.filter((p) => p.tier <= difficulty);
     if (filtered.length > 0) pool = filtered;
