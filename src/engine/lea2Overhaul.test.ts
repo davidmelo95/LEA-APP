@@ -261,7 +261,7 @@ test('ROMPECABEZAS: split-image grids cover 2, 4, 6, 9, 12, 16, 25, 36 pieces cl
   }
 });
 
-test('LOGIC (11 mechanics), PHRASES (28 + spoken questionPrompt), WRITING (65 guides), STORIES (8 stories)', () => {
+test('LOGIC (11 mechanics), PHRASES (28 + spoken questionPrompt), WRITING (65 guides), STORIES (16 stories)', () => {
   assert.equal(ALL_LOGIC_KINDS.length, 11);
   for (const kind of ALL_LOGIC_KINDS) {
     const round = generateLogicRound(2, SAMPLE_OBJECTS, kind);
@@ -278,7 +278,7 @@ test('LOGIC (11 mechanics), PHRASES (28 + spoken questionPrompt), WRITING (65 gu
   }
 
   assert.ok(TRACE_GUIDES.length >= 65, `Expected >= 65 writing trace guides, got ${TRACE_GUIDES.length}`);
-  assert.equal(INTERACTIVE_STORIES.length, 8);
+  assert.equal(INTERACTIVE_STORIES.length, 16);
   const storyIds = new Set(INTERACTIVE_STORIES.map((s) => s.id));
   for (const lv of ADVENTURE_LEVELS.filter((l) => l.area === 'cuentos' && l.mechanic === 'story')) {
     assert.ok(lv.params.storyId && storyIds.has(lv.params.storyId), `Missing story ${lv.params.storyId}`);
