@@ -126,7 +126,7 @@ export function planSessionRoundMechanics(
       cycle = ['abcFind', 'abcBubbles', 'abcPicture', 'abcFind', 'abcCase', 'abcFind'];
     }
   } else if (area === 'silabas') {
-    if (primaryMechanic === 'buildWord' && diff >= 2) {
+    if (primaryMechanic === 'buildWord' && diff >= 2 && !options?.hasAllowedFamilies) {
       cycle = ['buildWord', 'buildWord', 'buildWord', 'phraseRead', 'buildWord', 'buildWord'];
     } else {
       cycle = [primaryMechanic];
