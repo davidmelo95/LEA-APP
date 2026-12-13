@@ -201,7 +201,7 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   const summary = getAudioCoverageSummary();
   assert.equal(summary.totalCatalogClips, catalog.length);
   assert.ok(summary.recordedToAuditCount > 0);
-  assert.ok(summary.pendingCount > 0);
+  assert.equal(summary.pendingCount, 0);
 });
 
 test('generateCountRound, generateMathOpRound, phonological and phrase rounds stay valid across difficulties', () => {

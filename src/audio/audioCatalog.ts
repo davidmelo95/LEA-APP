@@ -8,7 +8,6 @@ import {
 } from '../data/curriculum';
 import { MOTIVATIONAL_PHRASES } from '../data/phrases';
 import { INTERACTIVE_STORIES } from '../data/stories';
-import { RECORDED_FEMENINA_CLIPS } from './voiceCatalog';
 
 export type AudioClipStatus = 'grabado_por_auditar' | 'pendiente';
 
@@ -45,8 +44,10 @@ export interface AudioCatalogEntry {
   status: AudioClipStatus;
 }
 
-function statusFor(fileName: string): AudioClipStatus {
-  return RECORDED_FEMENINA_CLIPS.has(fileName) ? 'grabado_por_auditar' : 'pendiente';
+function statusFor(_fileName: string): AudioClipStatus {
+  // Mujer y Hombre (voces juveniles) tienen el paquete completo grabado;
+  // quedan marcados por auditar al oído.
+  return 'grabado_por_auditar';
 }
 
 /**
@@ -117,7 +118,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   // 3. Syllables across all 20 families
   for (const [famKey, list] of Object.entries(SYLLABLE_FAMILIES)) {
     for (const s of list) {
-      const clean = s.syllable.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const clean = s.syllable.toLowerCase().replace(/ñ/g, 'nn').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const fileName = s.clipFile ?? `sil_${clean}.mp3`;
       entries.push({
         id: `sil_${clean}`,
@@ -267,3 +268,28 @@ export function getAudioCoverageSummary() {
     byCategory,
   };
 }
+
+/**
+ * Archivos grabados disponibles en los paquetes completos Mujer y Hombre
+ * (mismo catálogo, distinta carpeta por voz). Derivado del catálogo para
+ * que nunca se desincronice de él.
+ */
+export const RECORDED_CLIP_FILES: ReadonlySet<string> = new Set(
+  buildFullAudioCatalog().map((e) => e.fileName),
+);
+
+/**
+ * spokenText exacto -> clip, solo cuando el match es inequívoco:
+ * si el mismo texto apunta a archivos distintos, se omite (no adivinar).
+ */
+export const CLIP_BY_EXACT_SPOKEN_TEXT: ReadonlyMap<string, string> = (() => {
+  const byText = new Map<string, string | null>();
+  for (const e of buildFullAudioCatalog()) {
+    const prev = byText.get(e.spokenText);
+    if (prev === undefined) byText.set(e.spokenText, e.fileName);
+    else if (prev !== e.fileName) byText.set(e.spokenText, null);
+  }
+  const out = new Map<string, string>();
+  for (const [text, file] of byText) if (file) out.set(text, file);
+  return out;
+})();

@@ -1,5 +1,9 @@
 import { AudioSettings, VoiceId } from '../types/lea';
-import { RECORDED_FEMENINA_CLIPS, VOICE_PACKS } from './voiceCatalog';
+import { VOICE_PACKS } from './voiceCatalog';
+import { CLIP_BY_EXACT_SPOKEN_TEXT, RECORDED_CLIP_FILES } from './audioCatalog';
+
+/** Voces con paquete MP3 grabado completo; Niño/Niña siguen con TTS español. */
+const RECORDED_VOICE_IDS: ReadonlySet<VoiceId> = new Set(['femenina-natural', 'masculina']);
 
 export type SpeechContentType = 'instruction' | 'letter' | 'syllable' | 'word' | 'number' | 'math' | 'phrase' | 'story';
 
@@ -189,7 +193,7 @@ class LeaAudioEngine {
 
     for (const item of items) {
       if (token !== this.playToken) return;
-      const playedRecorded = await this.tryPlayRecordedClip(item.clipFile, token, rateOverride);
+      const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride);
       if (!playedRecorded && token === this.playToken) {
         await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType);
       }
@@ -200,16 +204,29 @@ class LeaAudioEngine {
     this.playSequence([item]).catch(() => {});
   }
 
+  private resolveRecordedClip(item: SpeechItem): string | undefined {
+    if (!RECORDED_VOICE_IDS.has(this.settings.voiceId)) return undefined;
+    const exact = CLIP_BY_EXACT_SPOKEN_TEXT.get(item.text);
+    // Sin clipFile: solo match exacto e inequívoco contra el catálogo.
+    // Con clipFile de sílaba cuyo texto exacto apunta a otra sílaba
+    // (p. ej. "ña" con sil_na.mp3), manda el texto exacto (sil_nna.mp3).
+    if (exact && (!item.clipFile || (item.clipFile.startsWith('sil_') && exact.startsWith('sil_')))) {
+      return exact;
+    }
+    if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
+    return undefined;
+  }
+
   private async tryPlayRecordedClip(
-    clipFile: string | undefined,
+    item: SpeechItem,
     token: number,
     rateOverride?: number,
   ): Promise<boolean> {
-    if (!clipFile || typeof window === 'undefined') return false;
-    if (this.settings.voiceId !== 'femenina-natural') return false;
-    if (!RECORDED_FEMENINA_CLIPS.has(clipFile)) return false;
+    if (typeof window === 'undefined') return false;
+    const clipFile = this.resolveRecordedClip(item);
+    if (!clipFile) return false;
 
-    const url = `${VOICE_PACKS['femenina-natural'].basePath}/${clipFile}`;
+    const url = `${VOICE_PACKS[this.settings.voiceId].basePath}/${clipFile}`;
 
     return new Promise<boolean>((resolve) => {
       if (token !== this.playToken) {
@@ -266,7 +283,7 @@ class LeaAudioEngine {
       this.setNotice({
         hasSpanishTtsVoice: false,
         message:
-          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los 138 audios grabados en español y se bloquea el inglés.',
+          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los audios grabados en español y se bloquea el inglés.',
       });
       return;
     }
@@ -299,15 +316,15 @@ class LeaAudioEngine {
     voiceId: VoiceId,
     onProgress?: (loaded: number, total: number) => void,
   ): Promise<{ cached: number; total: number }> {
-    if (voiceId !== 'femenina-natural' || typeof caches === 'undefined') {
+    if (!RECORDED_VOICE_IDS.has(voiceId) || typeof caches === 'undefined') {
       return { cached: 0, total: 0 };
     }
-    const files = Array.from(RECORDED_FEMENINA_CLIPS);
+    const files = Array.from(RECORDED_CLIP_FILES);
     const cache = await caches.open('lea-voice-clips-v2');
     let cached = 0;
 
     for (const file of files) {
-      const url = `${VOICE_PACKS['femenina-natural'].basePath}/${file}`;
+      const url = `${VOICE_PACKS[voiceId].basePath}/${file}`;
       try {
         const existing = await cache.match(url);
         if (!existing) {

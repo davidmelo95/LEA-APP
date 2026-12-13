@@ -209,7 +209,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [tab, setTab] = useState<ParentTab>('progreso');
   const [cachedCount, setCachedCount] = useState(0);
   const [downloadingVoice, setDownloadingVoice] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: 138 });
+  const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: 630 });
   const [importStatus, setImportStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   // New profile form
@@ -232,8 +232,10 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
   const handleDownloadOfflineVoice = async () => {
     setDownloadingVoice(true);
-    setDownloadProgress({ loaded: 0, total: 138 });
-    const res = await audioEngine.downloadVoicePackOffline('femenina-natural', (loaded, total) => {
+    setDownloadProgress({ loaded: 0, total: 630 });
+    const offlineVoiceId =
+      activeProfile.audio.voiceId === 'masculina' ? 'masculina' : 'femenina-natural';
+    const res = await audioEngine.downloadVoicePackOffline(offlineVoiceId, (loaded, total) => {
       setDownloadProgress({ loaded, total });
     });
     setCachedCount(res.cached);
@@ -829,7 +831,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                             audioEngine.configure(nextAudio);
                             audioEngine.playSequence([
                               {
-                                clipFile: pack.id === 'femenina-natural' ? 'hello.mp3' : undefined,
+                                clipFile: pack.id === 'femenina-natural' || pack.id === 'masculina' ? 'hello.mp3' : undefined,
                                 text: `¡Hola ${activeProfile.name}! Vamos a jugar y aprender juntos.`,
                               },
                             ]);
@@ -919,11 +921,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                     Voz natural sin internet (Offline)
                   </h3>
                   <p className="mt-1 text-xs text-slate-600">
-                    Guarda los 138 clips MP3 reales de la voz Maestra en la memoria de la tablet
+                    Guarda los 630 clips MP3 reales de la voz juvenil seleccionada (Mujer u Hombre) en la memoria de la tablet
                     para jugar en viajes o sin Wi-Fi.
                   </p>
                   <p className="mt-2 text-xs font-bold text-emerald-700">
-                    Clips guardados en caché: {cachedCount} / 138
+                    Clips guardados en caché: {cachedCount} / 630
                   </p>
                 </div>
 
@@ -936,7 +938,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <HardDriveDownload className="h-4 w-4" />
                   {downloadingVoice
                     ? `Descargando ${downloadProgress.loaded}/${downloadProgress.total}...`
-                    : 'Descargar voz offline (138 clips)'}
+                    : 'Descargar voz offline (630 clips)'}
                 </button>
               </div>
             </section>

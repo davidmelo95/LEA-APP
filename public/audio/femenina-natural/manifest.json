@@ -1,120 +1,120 @@
 {
   "voiceId": "femenina-natural",
   "language": "es-MX",
-  "count": 138,
-  "totalBytes": 6394476,
+  "count": 630,
+  "totalBytes": 34590523,
   "clips": [
     {
       "file": "abc_a.mp3",
-      "bytes": 43902
+      "bytes": 46974
     },
     {
       "file": "abc_b.mp3",
-      "bytes": 48510
+      "bytes": 48894
     },
     {
       "file": "abc_c.mp3",
-      "bytes": 45822
-    },
-    {
-      "file": "abc_d.mp3",
-      "bytes": 46974
-    },
-    {
-      "file": "abc_e.mp3",
-      "bytes": 48510
-    },
-    {
-      "file": "abc_f.mp3",
-      "bytes": 40062
-    },
-    {
-      "file": "abc_g.mp3",
-      "bytes": 41214
-    },
-    {
-      "file": "abc_h.mp3",
-      "bytes": 44670
-    },
-    {
-      "file": "abc_i.mp3",
-      "bytes": 44670
-    },
-    {
-      "file": "abc_j.mp3",
-      "bytes": 43902
-    },
-    {
-      "file": "abc_k.mp3",
-      "bytes": 44670
-    },
-    {
-      "file": "abc_l.mp3",
-      "bytes": 43902
-    },
-    {
-      "file": "abc_m.mp3",
-      "bytes": 40062
-    },
-    {
-      "file": "abc_n.mp3",
-      "bytes": 46590
-    },
-    {
-      "file": "abc_nn.mp3",
-      "bytes": 45822
-    },
-    {
-      "file": "abc_o.mp3",
-      "bytes": 45054
-    },
-    {
-      "file": "abc_p.mp3",
-      "bytes": 43902
-    },
-    {
-      "file": "abc_q.mp3",
-      "bytes": 45054
-    },
-    {
-      "file": "abc_r.mp3",
-      "bytes": 45822
-    },
-    {
-      "file": "abc_s.mp3",
-      "bytes": 44670
-    },
-    {
-      "file": "abc_t.mp3",
-      "bytes": 44670
-    },
-    {
-      "file": "abc_u.mp3",
-      "bytes": 43902
-    },
-    {
-      "file": "abc_v.mp3",
-      "bytes": 42750
-    },
-    {
-      "file": "abc_w.mp3",
-      "bytes": 47742
-    },
-    {
-      "file": "abc_x.mp3",
       "bytes": 49662
     },
     {
-      "file": "abc_y.mp3",
-      "bytes": 41214
+      "file": "abc_d.mp3",
+      "bytes": 49662
     },
     {
-      "file": "abc_z.mp3",
+      "file": "abc_e.mp3",
+      "bytes": 53118
+    },
+    {
+      "file": "abc_f.mp3",
+      "bytes": 48894
+    },
+    {
+      "file": "abc_g.mp3",
+      "bytes": 48894
+    },
+    {
+      "file": "abc_h.mp3",
+      "bytes": 50814
+    },
+    {
+      "file": "abc_i.mp3",
+      "bytes": 48126
+    },
+    {
+      "file": "abc_j.mp3",
+      "bytes": 50814
+    },
+    {
+      "file": "abc_k.mp3",
       "bytes": 46974
     },
     {
+      "file": "abc_l.mp3",
+      "bytes": 46974
+    },
+    {
+      "file": "abc_m.mp3",
+      "bytes": 48126
+    },
+    {
+      "file": "abc_n.mp3",
+      "bytes": 54654
+    },
+    {
+      "file": "abc_nn.mp3",
+      "bytes": 48894
+    },
+    {
+      "file": "abc_o.mp3",
+      "bytes": 48894
+    },
+    {
+      "file": "abc_p.mp3",
+      "bytes": 48894
+    },
+    {
+      "file": "abc_q.mp3",
+      "bytes": 48126
+    },
+    {
+      "file": "abc_r.mp3",
+      "bytes": 47358
+    },
+    {
+      "file": "abc_s.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "abc_t.mp3",
+      "bytes": 49662
+    },
+    {
+      "file": "abc_u.mp3",
+      "bytes": 49662
+    },
+    {
+      "file": "abc_v.mp3",
+      "bytes": 48126
+    },
+    {
+      "file": "abc_w.mp3",
+      "bytes": 53118
+    },
+    {
+      "file": "abc_x.mp3",
+      "bytes": 58494
+    },
+    {
+      "file": "abc_y.mp3",
+      "bytes": 46206
+    },
+    {
+      "file": "abc_z.mp3",
+      "bytes": 51582
+    },
+    {
       "file": "count_q.mp3",
-      "bytes": 68862
+      "bytes": 80382
     },
     {
       "file": "hello.mp3",
@@ -122,439 +122,2407 @@
     },
     {
       "file": "inst_abc_explore.mp3",
-      "bytes": 73854
+      "bytes": 89982
     },
     {
       "file": "inst_abc_picture.mp3",
-      "bytes": 85374
+      "bytes": 76158
     },
     {
       "file": "inst_catch.mp3",
-      "bytes": 75774
+      "bytes": 58110
     },
     {
       "file": "inst_count.mp3",
-      "bytes": 93054
+      "bytes": 101886
     },
     {
       "file": "inst_find_num.mp3",
-      "bytes": 62334
+      "bytes": 61566
+    },
+    {
+      "file": "inst_memory.mp3",
+      "bytes": 79614
     },
     {
       "file": "inst_mono_choose.mp3",
-      "bytes": 106110
+      "bytes": 72702
     },
     {
       "file": "inst_mono_complete.mp3",
-      "bytes": 87294
+      "bytes": 94974
     },
     {
       "file": "inst_mono_listen.mp3",
-      "bytes": 67710
+      "bytes": 69246
+    },
+    {
+      "file": "inst_phonological.mp3",
+      "bytes": 99582
+    },
+    {
+      "file": "inst_phrase_read.mp3",
+      "bytes": 106110
+    },
+    {
+      "file": "inst_puzzle.mp3",
+      "bytes": 111486
     },
     {
       "file": "inst_word_build.mp3",
-      "bytes": 81150
+      "bytes": 78078
+    },
+    {
+      "file": "inst_writing.mp3",
+      "bytes": 96126
     },
     {
       "file": "num_1.mp3",
-      "bytes": 28542
+      "bytes": 30078
     },
     {
       "file": "num_10.mp3",
-      "bytes": 33150
+      "bytes": 33534
     },
     {
-      "file": "num_2.mp3",
+      "file": "num_100.mp3",
       "bytes": 32382
     },
     {
-      "file": "num_3.mp3",
-      "bytes": 31230
+      "file": "num_11.mp3",
+      "bytes": 32766
     },
     {
-      "file": "num_4.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "num_5.mp3",
-      "bytes": 31614
-    },
-    {
-      "file": "num_6.mp3",
-      "bytes": 33150
-    },
-    {
-      "file": "num_7.mp3",
-      "bytes": 31614
-    },
-    {
-      "file": "num_8.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "num_9.mp3",
-      "bytes": 31230
-    },
-    {
-      "file": "praise1.mp3",
-      "bytes": 40062
-    },
-    {
-      "file": "praise2.mp3",
-      "bytes": 38910
-    },
-    {
-      "file": "praise3.mp3",
-      "bytes": 52734
-    },
-    {
-      "file": "praise4.mp3",
-      "bytes": 58494
-    },
-    {
-      "file": "sel_a.mp3",
-      "bytes": 56574
-    },
-    {
-      "file": "sel_b.mp3",
-      "bytes": 62334
-    },
-    {
-      "file": "sel_c.mp3",
-      "bytes": 56574
-    },
-    {
-      "file": "sel_d.mp3",
-      "bytes": 58494
-    },
-    {
-      "file": "sel_e.mp3",
-      "bytes": 61182
-    },
-    {
-      "file": "sel_f.mp3",
-      "bytes": 59262
-    },
-    {
-      "file": "sel_g.mp3",
-      "bytes": 54654
-    },
-    {
-      "file": "sel_h.mp3",
-      "bytes": 63102
-    },
-    {
-      "file": "sel_i.mp3",
-      "bytes": 60414
-    },
-    {
-      "file": "sel_j.mp3",
-      "bytes": 63102
-    },
-    {
-      "file": "sel_k.mp3",
-      "bytes": 59262
-    },
-    {
-      "file": "sel_l.mp3",
-      "bytes": 61182
-    },
-    {
-      "file": "sel_m.mp3",
-      "bytes": 58110
-    },
-    {
-      "file": "sel_n.mp3",
-      "bytes": 62334
-    },
-    {
-      "file": "sel_nn.mp3",
-      "bytes": 63102
-    },
-    {
-      "file": "sel_o.mp3",
-      "bytes": 59262
-    },
-    {
-      "file": "sel_p.mp3",
-      "bytes": 51582
-    },
-    {
-      "file": "sel_q.mp3",
-      "bytes": 58110
-    },
-    {
-      "file": "sel_r.mp3",
-      "bytes": 65022
-    },
-    {
-      "file": "sel_s.mp3",
-      "bytes": 60030
-    },
-    {
-      "file": "sel_t.mp3",
-      "bytes": 54270
-    },
-    {
-      "file": "sel_u.mp3",
-      "bytes": 56574
-    },
-    {
-      "file": "sel_v.mp3",
-      "bytes": 63102
-    },
-    {
-      "file": "sel_w.mp3",
-      "bytes": 61950
-    },
-    {
-      "file": "sel_x.mp3",
-      "bytes": 66174
-    },
-    {
-      "file": "sel_y.mp3",
-      "bytes": 65022
-    },
-    {
-      "file": "sel_z.mp3",
-      "bytes": 61182
-    },
-    {
-      "file": "sil_da.mp3",
-      "bytes": 28542
-    },
-    {
-      "file": "sil_de.mp3",
-      "bytes": 29694
-    },
-    {
-      "file": "sil_di.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "sil_do.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_du.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "sil_la.mp3",
-      "bytes": 27390
-    },
-    {
-      "file": "sil_le.mp3",
-      "bytes": 28542
-    },
-    {
-      "file": "sil_li.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_lo.mp3",
-      "bytes": 26622
-    },
-    {
-      "file": "sil_lu.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "sil_ma.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_me.mp3",
-      "bytes": 37374
-    },
-    {
-      "file": "sil_mi.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_mo.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "sil_mu.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_na.mp3",
-      "bytes": 36222
-    },
-    {
-      "file": "sil_ne.mp3",
-      "bytes": 29310
-    },
-    {
-      "file": "sil_ni.mp3",
-      "bytes": 29694
-    },
-    {
-      "file": "sil_no.mp3",
-      "bytes": 27390
-    },
-    {
-      "file": "sil_nu.mp3",
-      "bytes": 34302
-    },
-    {
-      "file": "sil_pa.mp3",
-      "bytes": 23934
-    },
-    {
-      "file": "sil_pe.mp3",
-      "bytes": 27390
-    },
-    {
-      "file": "sil_pi.mp3",
-      "bytes": 27774
-    },
-    {
-      "file": "sil_po.mp3",
-      "bytes": 45054
-    },
-    {
-      "file": "sil_pu.mp3",
+      "file": "num_12.mp3",
       "bytes": 33534
     },
     {
-      "file": "sil_sa.mp3",
-      "bytes": 28542
+      "file": "num_13.mp3",
+      "bytes": 31614
     },
     {
-      "file": "sil_se.mp3",
-      "bytes": 30462
+      "file": "num_14.mp3",
+      "bytes": 35838
     },
     {
-      "file": "sil_si.mp3",
-      "bytes": 33534
+      "file": "num_15.mp3",
+      "bytes": 32382
     },
     {
-      "file": "sil_so.mp3",
-      "bytes": 34302
+      "file": "num_16.mp3",
+      "bytes": 38526
     },
     {
-      "file": "sil_su.mp3",
-      "bytes": 26622
+      "file": "num_17.mp3",
+      "bytes": 38526
     },
     {
-      "file": "sil_ta.mp3",
-      "bytes": 23934
+      "file": "num_18.mp3",
+      "bytes": 38526
     },
     {
-      "file": "sil_te.mp3",
-      "bytes": 25470
-    },
-    {
-      "file": "sil_ti.mp3",
-      "bytes": 24702
-    },
-    {
-      "file": "sil_to.mp3",
-      "bytes": 30462
-    },
-    {
-      "file": "sil_tu.mp3",
+      "file": "num_19.mp3",
       "bytes": 39294
     },
     {
-      "file": "sum_1_1.mp3",
-      "bytes": 60030
+      "file": "num_2.mp3",
+      "bytes": 32766
     },
     {
-      "file": "sum_1_2.mp3",
+      "file": "num_20.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "num_21.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "num_22.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_23.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_24.mp3",
+      "bytes": 37758
+    },
+    {
+      "file": "num_25.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_26.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "num_27.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "num_28.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_29.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_3.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "num_30.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "num_31.mp3",
+      "bytes": 36990
+    },
+    {
+      "file": "num_32.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_33.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_34.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_35.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "num_36.mp3",
+      "bytes": 48126
+    },
+    {
+      "file": "num_37.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_38.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_39.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_4.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "num_40.mp3",
+      "bytes": 36990
+    },
+    {
+      "file": "num_41.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "num_42.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_43.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_44.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_45.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_46.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_47.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_48.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_49.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "num_5.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "num_50.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "num_51.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_52.mp3",
+      "bytes": 45438
+    },
+    {
+      "file": "num_53.mp3",
+      "bytes": 47358
+    },
+    {
+      "file": "num_54.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_55.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_56.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_57.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_58.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_59.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_6.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "num_60.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "num_61.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_62.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_63.mp3",
+      "bytes": 46974
+    },
+    {
+      "file": "num_64.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_65.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "num_66.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_67.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_68.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "num_69.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_7.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "num_70.mp3",
+      "bytes": 37758
+    },
+    {
+      "file": "num_71.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "num_72.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "num_73.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_74.mp3",
+      "bytes": 46974
+    },
+    {
+      "file": "num_75.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_76.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_77.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_78.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_79.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_8.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "num_80.mp3",
+      "bytes": 35838
+    },
+    {
+      "file": "num_81.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "num_82.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "num_83.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "num_84.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_85.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "num_86.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_87.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "num_88.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "num_89.mp3",
+      "bytes": 41982
+    },
+    {
+      "file": "num_9.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "num_90.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "num_91.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "num_92.mp3",
+      "bytes": 45438
+    },
+    {
+      "file": "num_93.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_94.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_95.mp3",
+      "bytes": 46206
+    },
+    {
+      "file": "num_96.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_97.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "num_98.mp3",
+      "bytes": 46974
+    },
+    {
+      "file": "num_99.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "phono_phoneme_l.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phono_phoneme_m.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phono_phoneme_p.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phono_phoneme_s.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phono_rhyme_gato.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phono_rhyme_luna.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phono_rhyme_mano.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phono_rhyme_pala.mp3",
       "bytes": 58494
     },
     {
-      "file": "sum_1_4.mp3",
-      "bytes": 60030
+      "file": "phono_rhyme_sopa.mp3",
+      "bytes": 64254
     },
     {
-      "file": "sum_2_2.mp3",
-      "bytes": 53502
+      "file": "phono_sylcount_mariposa.mp3",
+      "bytes": 119166
     },
     {
-      "file": "sum_2_3.mp3",
-      "bytes": 55422
+      "file": "phono_sylcount_mesa.mp3",
+      "bytes": 93438
     },
     {
-      "file": "sum_2_5.mp3",
-      "bytes": 54654
+      "file": "phono_sylcount_sol.mp3",
+      "bytes": 99582
     },
     {
-      "file": "sum_3_3.mp3",
+      "file": "phono_sylcount_tomate.mp3",
+      "bytes": 106110
+    },
+    {
+      "file": "phrase_ac_10.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "phrase_ac_11.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_ac_12.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_ac_13.mp3",
+      "bytes": 50430
+    },
+    {
+      "file": "phrase_ac_14.mp3",
+      "bytes": 56574
+    },
+    {
+      "file": "phrase_ac_15.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_ac_16.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_ac_17.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_ac_18.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_ac_19.mp3",
       "bytes": 58110
     },
     {
-      "file": "sum_3_4.mp3",
-      "bytes": 60414
+      "file": "phrase_ac_20.mp3",
+      "bytes": 46206
     },
     {
-      "file": "sum_4_3.mp3",
-      "bytes": 60414
+      "file": "phrase_ac_21.mp3",
+      "bytes": 71934
     },
     {
-      "file": "sum_4_5.mp3",
-      "bytes": 61182
+      "file": "phrase_ac_22.mp3",
+      "bytes": 56574
     },
     {
-      "file": "sum_5_3.mp3",
-      "bytes": 59262
+      "file": "phrase_ac_23.mp3",
+      "bytes": 68478
     },
     {
-      "file": "sum_5_5.mp3",
+      "file": "phrase_ac_24.mp3",
+      "bytes": 54654
+    },
+    {
+      "file": "phrase_ac_25.mp3",
       "bytes": 60030
     },
     {
-      "file": "tryagain.mp3",
-      "bytes": 63102
+      "file": "phrase_ac_26.mp3",
+      "bytes": 65406
     },
     {
-      "file": "win.mp3",
-      "bytes": 63870
+      "file": "phrase_ac_27.mp3",
+      "bytes": 68478
     },
     {
-      "file": "word_dedo.mp3",
+      "file": "phrase_ac_28.mp3",
+      "bytes": 58494
+    },
+    {
+      "file": "phrase_ac_29.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_ac_30.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_ac_5.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "phrase_ac_6.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_ac_7.mp3",
+      "bytes": 59262
+    },
+    {
+      "file": "phrase_ac_8.mp3",
+      "bytes": 58110
+    },
+    {
+      "file": "phrase_ac_9.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_ca_1.mp3",
+      "bytes": 89982
+    },
+    {
+      "file": "phrase_ca_10.mp3",
+      "bytes": 80382
+    },
+    {
+      "file": "phrase_ca_11.mp3",
+      "bytes": 87678
+    },
+    {
+      "file": "phrase_ca_12.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_ca_13.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_ca_14.mp3",
+      "bytes": 77310
+    },
+    {
+      "file": "phrase_ca_2.mp3",
+      "bytes": 90750
+    },
+    {
+      "file": "phrase_ca_3.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_ca_4.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_ca_5.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_ca_6.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_ca_7.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_ca_8.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_ca_9.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_cu_1.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_cu_10.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phrase_cu_11.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_cu_12.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_cu_13.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_cu_2.mp3",
+      "bytes": 81534
+    },
+    {
+      "file": "phrase_cu_3.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phrase_cu_4.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_cu_5.mp3",
+      "bytes": 80382
+    },
+    {
+      "file": "phrase_cu_6.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_cu_7.mp3",
+      "bytes": 84990
+    },
+    {
+      "file": "phrase_cu_8.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_cu_9.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_do_1.mp3",
+      "bytes": 95358
+    },
+    {
+      "file": "phrase_do_10.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_do_11.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_do_12.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_do_13.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "phrase_do_14.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_do_15.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_do_16.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_do_17.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_do_18.mp3",
+      "bytes": 80382
+    },
+    {
+      "file": "phrase_do_19.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_do_2.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_do_20.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phrase_do_3.mp3",
+      "bytes": 82302
+    },
+    {
+      "file": "phrase_do_4.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_do_5.mp3",
+      "bytes": 81534
+    },
+    {
+      "file": "phrase_do_6.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_do_7.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phrase_do_8.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_do_9.mp3",
+      "bytes": 91518
+    },
+    {
+      "file": "phrase_er_10.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_er_11.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_er_12.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_er_13.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_er_14.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_er_15.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phrase_er_16.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_er_17.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_er_18.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_er_19.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_er_2.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phrase_er_20.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_er_21.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_er_22.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phrase_er_3.mp3",
+      "bytes": 81534
+    },
+    {
+      "file": "phrase_er_4.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_er_5.mp3",
+      "bytes": 55806
+    },
+    {
+      "file": "phrase_er_6.mp3",
+      "bytes": 80766
+    },
+    {
+      "file": "phrase_er_7.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_er_8.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_er_9.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_es_1.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_es_10.mp3",
+      "bytes": 77310
+    },
+    {
+      "file": "phrase_es_11.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_es_12.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_es_13.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_es_14.mp3",
+      "bytes": 61566
+    },
+    {
+      "file": "phrase_es_15.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_es_16.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_es_17.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_es_18.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_es_19.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_es_2.mp3",
+      "bytes": 77310
+    },
+    {
+      "file": "phrase_es_20.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_es_3.mp3",
+      "bytes": 94206
+    },
+    {
+      "file": "phrase_es_4.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_es_5.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_es_6.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "phrase_es_7.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_es_8.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phrase_es_9.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_fn_10.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phrase_fn_11.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_fn_12.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_fn_13.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_fn_14.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_fn_15.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_fn_16.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_fn_17.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_fn_18.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phrase_fn_19.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_fn_2.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_fn_20.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_fn_21.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_fn_22.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_fn_3.mp3",
+      "bytes": 77310
+    },
+    {
+      "file": "phrase_fn_4.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_fn_5.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phrase_fn_6.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "phrase_fn_7.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_fn_8.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_fn_9.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_gato_casa.mp3",
+      "bytes": 57342
+    },
+    {
+      "file": "phrase_mariposa_flor.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "phrase_mi_mama.mp3",
+      "bytes": 55806
+    },
+    {
+      "file": "phrase_mono_mapa.mp3",
+      "bytes": 50430
+    },
+    {
+      "file": "phrase_pa_1.mp3",
+      "bytes": 58110
+    },
+    {
+      "file": "phrase_pa_10.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_pa_11.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_pa_12.mp3",
+      "bytes": 54654
+    },
+    {
+      "file": "phrase_pa_13.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_pa_14.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pa_15.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "phrase_pa_16.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pa_17.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_pa_18.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_pa_19.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_pa_2.mp3",
+      "bytes": 59262
+    },
+    {
+      "file": "phrase_pa_20.mp3",
+      "bytes": 55038
+    },
+    {
+      "file": "phrase_pa_3.mp3",
+      "bytes": 57342
+    },
+    {
+      "file": "phrase_pa_4.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_pa_5.mp3",
+      "bytes": 56574
+    },
+    {
+      "file": "phrase_pa_6.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_pa_7.mp3",
+      "bytes": 60030
+    },
+    {
+      "file": "phrase_pa_8.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "phrase_pa_9.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_pato_pelota.mp3",
+      "bytes": 59262
+    },
+    {
+      "file": "phrase_pi_1.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_pi_10.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_pi_11.mp3",
+      "bytes": 82302
+    },
+    {
+      "file": "phrase_pi_12.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pi_13.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_pi_14.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pi_15.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_pi_16.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_pi_17.mp3",
+      "bytes": 81534
+    },
+    {
+      "file": "phrase_pi_18.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_pi_2.mp3",
+      "bytes": 79614
+    },
+    {
+      "file": "phrase_pi_3.mp3",
+      "bytes": 58110
+    },
+    {
+      "file": "phrase_pi_4.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_pi_5.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_pi_6.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_pi_7.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_pi_8.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_pi_9.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_pr_1.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_pr_10.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pr_11.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_pr_12.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_pr_13.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_pr_14.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_pr_15.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pr_16.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "phrase_pr_17.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_pr_18.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_pr_2.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_pr_3.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_pr_4.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_pr_5.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_pr_6.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_pr_7.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_pr_8.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_pr_9.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_ra_1.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "phrase_ra_10.mp3",
+      "bytes": 61566
+    },
+    {
+      "file": "phrase_ra_11.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_ra_12.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_ra_13.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_ra_14.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_ra_15.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_ra_16.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_ra_17.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "phrase_ra_18.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_ra_19.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "phrase_ra_2.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_ra_20.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "phrase_ra_3.mp3",
+      "bytes": 59262
+    },
+    {
+      "file": "phrase_ra_4.mp3",
+      "bytes": 71166
+    },
+    {
+      "file": "phrase_ra_5.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_ra_6.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_ra_7.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "phrase_ra_8.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_ra_9.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_re_1.mp3",
+      "bytes": 73854
+    },
+    {
+      "file": "phrase_re_10.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_re_11.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_re_12.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "phrase_re_13.mp3",
+      "bytes": 60030
+    },
+    {
+      "file": "phrase_re_14.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_re_15.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_re_16.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_re_17.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "phrase_re_18.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_re_19.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "phrase_re_2.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_re_20.mp3",
+      "bytes": 73086
+    },
+    {
+      "file": "phrase_re_3.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_re_4.mp3",
+      "bytes": 61566
+    },
+    {
+      "file": "phrase_re_5.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phrase_re_6.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_re_7.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "phrase_re_8.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "phrase_re_9.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "phrase_rg_10.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "phrase_rg_11.mp3",
+      "bytes": 78078
+    },
+    {
+      "file": "phrase_rg_12.mp3",
+      "bytes": 76542
+    },
+    {
+      "file": "phrase_rg_13.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_rg_14.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_rg_15.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_rg_16.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_rg_17.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_rg_18.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_rg_2.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_rg_3.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "phrase_rg_4.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "phrase_rg_5.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "phrase_rg_6.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "phrase_rg_7.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "phrase_rg_8.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "phrase_rg_9.mp3",
+      "bytes": 57342
+    },
+    {
+      "file": "phrase_sapo_salta.mp3",
+      "bytes": 58110
+    },
+    {
+      "file": "phrase_sirena_corona.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "phrase_sopa_mesa.mp3",
+      "bytes": 59262
+    },
+    {
+      "file": "praise1.mp3",
+      "bytes": 58494
+    },
+    {
+      "file": "praise2.mp3",
+      "bytes": 51582
+    },
+    {
+      "file": "praise3.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "praise4.mp3",
+      "bytes": 52350
+    },
+    {
+      "file": "sel_a.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "sel_b.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "sel_c.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "sel_d.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "sel_e.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "sel_f.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "sel_g.mp3",
+      "bytes": 58494
+    },
+    {
+      "file": "sel_h.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "sel_i.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "sel_j.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "sel_k.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "sel_l.mp3",
+      "bytes": 60030
+    },
+    {
+      "file": "sel_m.mp3",
+      "bytes": 61566
+    },
+    {
+      "file": "sel_n.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "sel_nn.mp3",
+      "bytes": 68478
+    },
+    {
+      "file": "sel_o.mp3",
+      "bytes": 64254
+    },
+    {
+      "file": "sel_p.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "sel_q.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "sel_r.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "sel_s.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "sel_t.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "sel_u.mp3",
+      "bytes": 60798
+    },
+    {
+      "file": "sel_v.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "sel_w.mp3",
+      "bytes": 69246
+    },
+    {
+      "file": "sel_x.mp3",
+      "bytes": 71934
+    },
+    {
+      "file": "sel_y.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "sel_z.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "sil_al.mp3",
       "bytes": 29310
     },
     {
+      "file": "sil_ba.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_be.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_bi.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_bo.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_bra.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_bre.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_bri.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_bro.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "sil_bru.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_bu.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_ca.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "sil_cha.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_che.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "sil_chi.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_cho.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_chu.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_co.mp3",
+      "bytes": 27390
+    },
+    {
+      "file": "sil_cu.mp3",
+      "bytes": 28158
+    },
+    {
+      "file": "sil_da.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "sil_de.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "sil_di.mp3",
+      "bytes": 35070
+    },
+    {
+      "file": "sil_do.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_du.mp3",
+      "bytes": 46206
+    },
+    {
+      "file": "sil_el.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_en.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_es.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_fa.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_fe.mp3",
+      "bytes": 37758
+    },
+    {
+      "file": "sil_fi.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_fo.mp3",
+      "bytes": 35070
+    },
+    {
+      "file": "sil_fu.mp3",
+      "bytes": 27390
+    },
+    {
+      "file": "sil_ga.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_go.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_gu.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_gue.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_gui.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_ja.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_je.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_ji.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_jo.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_ju.mp3",
+      "bytes": 41214
+    },
+    {
+      "file": "sil_la.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_le.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "sil_li.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_lo.mp3",
+      "bytes": 27390
+    },
+    {
+      "file": "sil_lu.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_ma.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_me.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_mi.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "sil_mo.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_mu.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_na.mp3",
+      "bytes": 43902
+    },
+    {
+      "file": "sil_ne.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_ni.mp3",
+      "bytes": 27390
+    },
+    {
+      "file": "sil_nna.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "sil_nne.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_nni.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_nno.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_nnu.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_no.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_nu.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_pa.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_pe.mp3",
+      "bytes": 44670
+    },
+    {
+      "file": "sil_pi.mp3",
+      "bytes": 26622
+    },
+    {
+      "file": "sil_pla.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_ple.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_pli.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_plo.mp3",
+      "bytes": 28158
+    },
+    {
+      "file": "sil_plu.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_po.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_pu.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_que.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "sil_qui.mp3",
+      "bytes": 39294
+    },
+    {
+      "file": "sil_ra.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_re.mp3",
+      "bytes": 42750
+    },
+    {
+      "file": "sil_ri.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "sil_ro.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_ru.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_sa.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "sil_se.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_si.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_so.mp3",
+      "bytes": 38526
+    },
+    {
+      "file": "sil_su.mp3",
+      "bytes": 28158
+    },
+    {
+      "file": "sil_ta.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_te.mp3",
+      "bytes": 27390
+    },
+    {
+      "file": "sil_ti.mp3",
+      "bytes": 26622
+    },
+    {
+      "file": "sil_to.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "sil_tra.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "sil_tre.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_tri.mp3",
+      "bytes": 26622
+    },
+    {
+      "file": "sil_tro.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_tru.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_tu.mp3",
+      "bytes": 40446
+    },
+    {
+      "file": "sil_un.mp3",
+      "bytes": 28542
+    },
+    {
+      "file": "sil_va.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "sil_ve.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "sil_vi.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "sil_vo.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "sil_vu.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "story_dado_dinosaurio_p1.mp3",
+      "bytes": 48805
+    },
+    {
+      "file": "story_dado_dinosaurio_p2.mp3",
+      "bytes": 88446
+    },
+    {
+      "file": "story_luna_y_sapo_p1.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "story_luna_y_sapo_p2.mp3",
+      "bytes": 74622
+    },
+    {
+      "file": "story_luna_y_sapo_p3.mp3",
+      "bytes": 72702
+    },
+    {
+      "file": "story_mariposa_faro_p1.mp3",
+      "bytes": 76158
+    },
+    {
+      "file": "story_mariposa_faro_p2.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "story_mono_mapa_p1.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "story_mono_mapa_p2.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "story_mono_mapa_p3.mp3",
+      "bytes": 75390
+    },
+    {
+      "file": "story_sirena_perla_p1.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "story_sirena_perla_p2.mp3",
+      "bytes": 78846
+    },
+    {
+      "file": "sum_1_1.mp3",
+      "bytes": 65406
+    },
+    {
+      "file": "sum_1_2.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "sum_1_4.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "sum_2_2.mp3",
+      "bytes": 58494
+    },
+    {
+      "file": "sum_2_3.mp3",
+      "bytes": 70398
+    },
+    {
+      "file": "sum_2_5.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "sum_3_3.mp3",
+      "bytes": 61950
+    },
+    {
+      "file": "sum_3_4.mp3",
+      "bytes": 62718
+    },
+    {
+      "file": "sum_4_3.mp3",
+      "bytes": 65022
+    },
+    {
+      "file": "sum_4_5.mp3",
+      "bytes": 66942
+    },
+    {
+      "file": "sum_5_3.mp3",
+      "bytes": 63486
+    },
+    {
+      "file": "sum_5_5.mp3",
+      "bytes": 66174
+    },
+    {
+      "file": "tryagain.mp3",
+      "bytes": 67710
+    },
+    {
+      "file": "win.mp3",
+      "bytes": 69630
+    },
+    {
+      "file": "word_ama.mp3",
+      "bytes": 29310
+    },
+    {
+      "file": "word_banana.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "word_casa.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "word_corona.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "word_dado.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_dama.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_dedo.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "word_dona.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_elefante.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "word_faro.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_foca.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_gato.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "word_lana.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "word_lata.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_lima.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_loma.mp3",
+      "bytes": 35070
+    },
+    {
       "file": "word_luna.mp3",
-      "bytes": 30462
+      "bytes": 31614
+    },
+    {
+      "file": "word_lupa.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "word_maleta.mp3",
+      "bytes": 36222
+    },
+    {
+      "file": "word_mama.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_mano.mp3",
+      "bytes": 32766
     },
     {
       "file": "word_mapa.mp3",
-      "bytes": 30462
+      "bytes": 32382
+    },
+    {
+      "file": "word_mariposa.mp3",
+      "bytes": 39678
+    },
+    {
+      "file": "word_masa.mp3",
+      "bytes": 33534
     },
     {
       "file": "word_mesa.mp3",
-      "bytes": 33150
+      "bytes": 33534
+    },
+    {
+      "file": "word_mimo.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_moneda.mp3",
+      "bytes": 34302
     },
     {
       "file": "word_mono.mp3",
-      "bytes": 30462
+      "bytes": 32766
+    },
+    {
+      "file": "word_moto.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_mula.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "word_nene.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "word_nido.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_nota.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "word_nube.mp3",
+      "bytes": 35070
+    },
+    {
+      "file": "word_nudo.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "word_oso.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_pala.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_paloma.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_papa.mp3",
+      "bytes": 29310
     },
     {
       "file": "word_pato.mp3",
-      "bytes": 27774
+      "bytes": 30078
+    },
+    {
+      "file": "word_pelo.mp3",
+      "bytes": 29310
     },
     {
       "file": "word_pelota.mp3",
-      "bytes": 31230
+      "bytes": 32382
+    },
+    {
+      "file": "word_pepino.mp3",
+      "bytes": 34302
+    },
+    {
+      "file": "word_peso.mp3",
+      "bytes": 32382
+    },
+    {
+      "file": "word_pina.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "word_pipa.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "word_piso.mp3",
+      "bytes": 30846
+    },
+    {
+      "file": "word_plato.mp3",
+      "bytes": 31614
+    },
+    {
+      "file": "word_pomo.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_puma.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_sala.mp3",
+      "bytes": 32766
+    },
+    {
+      "file": "word_saludo.mp3",
+      "bytes": 34302
     },
     {
       "file": "word_sapo.mp3",
-      "bytes": 31230
+      "bytes": 32382
+    },
+    {
+      "file": "word_sirena.mp3",
+      "bytes": 32766
     },
     {
       "file": "word_sopa.mp3",
-      "bytes": 29694
+      "bytes": 33534
+    },
+    {
+      "file": "word_suma.mp3",
+      "bytes": 33534
+    },
+    {
+      "file": "word_tapa.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_tela.mp3",
+      "bytes": 30078
     },
     {
       "file": "word_tomate.mp3",
-      "bytes": 30462
+      "bytes": 32766
+    },
+    {
+      "file": "word_tuna.mp3",
+      "bytes": 30078
+    },
+    {
+      "file": "word_vaca.mp3",
+      "bytes": 33534
     }
   ]
 }

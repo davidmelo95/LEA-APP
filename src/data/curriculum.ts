@@ -208,11 +208,11 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
     { syllable: 'ju', family: 'J', word: 'jugo', artKey: 'jugo', tier: 3 },
   ],
   Ñ: [
-    { syllable: 'ña', family: 'Ñ', word: 'piña', artKey: 'pina', tier: 4 },
-    { syllable: 'ñe', family: 'Ñ', word: 'muñeca', artKey: 'muneca', tier: 4 },
-    { syllable: 'ñi', family: 'Ñ', word: 'niñita', artKey: 'nene', tier: 4 },
-    { syllable: 'ño', family: 'Ñ', word: 'moño', artKey: 'mono_lazo', tier: 4 },
-    { syllable: 'ñu', family: 'Ñ', word: 'ñandú', artKey: 'nandu', tier: 4 },
+    { syllable: 'ña', family: 'Ñ', word: 'piña', artKey: 'pina', clipFile: 'sil_nna.mp3', tier: 4 },
+    { syllable: 'ñe', family: 'Ñ', word: 'muñeca', artKey: 'muneca', clipFile: 'sil_nne.mp3', tier: 4 },
+    { syllable: 'ñi', family: 'Ñ', word: 'niñita', artKey: 'nene', clipFile: 'sil_nni.mp3', tier: 4 },
+    { syllable: 'ño', family: 'Ñ', word: 'moño', artKey: 'mono_lazo', clipFile: 'sil_nno.mp3', tier: 4 },
+    { syllable: 'ñu', family: 'Ñ', word: 'ñandú', artKey: 'nandu', clipFile: 'sil_nnu.mp3', tier: 4 },
   ],
   CH: [
     { syllable: 'cha', family: 'CH', word: 'chaleco', artKey: 'chaleco', tier: 4 },
