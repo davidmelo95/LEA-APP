@@ -1,6 +1,6 @@
-import { nextWearable, progressFor } from '../data/motivation';
+import { nextWearable, progressFor, WARDROBE } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
-import type { Profile } from '../types/lea';
+import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
 import { Lightbulb, RotateCcw } from 'lucide-react';
 import { ListenSpeakerIcon } from '../art/CategoryIcons';
@@ -180,6 +180,7 @@ export const InstructionBanner: React.FC<PromptBannerProps> = ({
 
 interface ResultProps {
   rewardProfile?: Profile;
+  newWearableIds?: string[];
   onOpenRewards?:()=>void;
   stars: 1 | 2 | 3;
   worldId: WorldId;
@@ -206,7 +207,7 @@ const CONFETTI_COLORS = ['#e7b34d', '#d98ab9', '#88b995', '#87aed6', '#b79bd5', 
  */
 export const SessionResultCard: React.FC<ResultProps> = ({
   stars,
-  rewardProfile,onOpenRewards,
+  rewardProfile,onOpenRewards,newWearableIds,
   worldId,
   unlockedReward,
   isNewReward = true,
@@ -222,6 +223,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   const announcement = buildStarRewardAnnouncement(stars, unlockedReward, isNewReward);
   const rewardArtKind = unlockedReward?.objectKind ?? world.rewardObject;
   const rewardTitle = unlockedReward?.name ?? world.rewardName;
+  const newGift=WARDROBE.find(a=>newWearableIds?.includes(a.id));
   const nextGift=rewardProfile?nextWearable(rewardProfile,worldId):undefined;
   const giftProgress=nextGift&&rewardProfile?progressFor(rewardProfile,nextGift.rule):undefined;
 
@@ -286,7 +288,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         <p className="mt-0.5 text-xs font-semibold text-[#595665]">{subtitle}</p>
       </div>
 
-      {nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
+      {newGift?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-earned-wearable"><WearableIcon item={newGift}/><div className="flex-1 text-left"><strong>¡Nueva prenda! {newGift.name}</strong><span className="block text-xs">{(newWearableIds?.length??1)>1?'Y '+((newWearableIds?.length??1)-1)+' más · ':''}Ya está en tu vestidor.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
       {/* Primary & secondary actions */}
       <div className="mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
         {onNextLevel && (
@@ -328,6 +330,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 };
 
 interface ExitConfirmModalProps {
+  wardrobe?: WardrobeSelection;
   outfitId?: 'auto'|WorldId;
   accessoryId?: CompanionAccessoryId;
   worldId: WorldId;
@@ -343,7 +346,7 @@ interface ExitConfirmModalProps {
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   open,
   worldId,
-  companionId, outfitId, accessoryId,
+  companionId, outfitId, accessoryId, wardrobe,
   onStay,
   onConfirmExit,
 }) => {
@@ -360,7 +363,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
         className="animate-lea-pop flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl p-5 text-center shadow-lg"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
-        <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} outfitId={outfitId} accessory={accessoryId} mood="curious" decorative /></div>
+        <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} outfitId={outfitId} accessory={accessoryId} wardrobe={wardrobe} mood="curious" decorative /></div>
         <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
         <p className="text-sm font-semibold text-[#595665]">
           Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?

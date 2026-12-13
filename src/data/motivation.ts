@@ -104,7 +104,7 @@ export function normalizeRewardProgress(p:Profile):RewardProgress {
  const rp:RewardProgress={sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{}};
  const merged={...p,rewardProgress:rp};
  rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>isEarned(merged,a)).map(a=>a.id)])];
- const w=raw?.wardrobe??{};for(const slot of SLOTS){const selected=w[slot.id];const item=WARDROBE.find(a=>a.id===selected?.id&&a.slot===slot.id);if(item&&isEarned(merged,item))rp.wardrobe[slot.id]={id:item.id,color:selected.color===1||selected.color===2?selected.color:0}}
+ const w=raw?.wardrobe??{};for(const slot of SLOTS){const selected=w[slot.id];const item=WARDROBE.find(a=>a.id===selected?.id&&a.slot===slot.id);if(selected&&item&&isEarned(merged,item))rp.wardrobe[slot.id]={id:item.id,color:selected.color===1||selected.color===2?selected.color:0}}
  if(!raw){const item=legacy.find(a=>a.legacy===p.accessoryId||(p.accessoryId==='estrella'&&a.legacy==='medalla'));if(item){rp.earnedIds=[...new Set([...rp.earnedIds,item.id])];rp.wardrobe[item.slot]={id:item.id,color:0}}}
  for(const slot of ROOM_SLOTS){const item=FURNITURE.find(a=>a.id===raw?.room?.[slot.id]&&a.slot===slot.id);if(item&&isEarned(merged,item))rp.room[slot.id]=item.id}
  if(WARDROBE.some(a=>a.id===raw?.goalId&&!isEarned(merged,a)))rp.goalId=raw?.goalId;
@@ -115,7 +115,7 @@ export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,st
  const next={...old,sessionsByArea:{...old.sessionsByArea,[area]:areaProgress(before,area)+1},storyIds:[...new Set([...old.storyIds,...(storyId?[storyId]:[])])]};
  return normalizeRewardProgress({...after,rewardProgress:next});
 }
-export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');return [...local,...general,...locked].sort((a,b)=>{const x=progressFor(p,a.rule),y=progressFor(p,b.rule);return y.value/y.target-x.value/x.target})[0]}
+export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressFor(p,a.rule),y=progressFor(p,b.rule);return y.value/y.target-x.value/x.target})[0]}
 export function equipWearable(p:Profile,id:string,color:0|1|2=0):RewardProgress {
  const rp=normalizeRewardProgress(p);const item=WARDROBE.find(a=>a.id===id);if(item&&isEarned({...p,rewardProgress:rp},item))rp.wardrobe={...rp.wardrobe,[item.slot]:{id,color}};return rp;
 }

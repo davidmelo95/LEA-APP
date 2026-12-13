@@ -1,4 +1,4 @@
-import { finishRewardProgress, normalizeRewardProgress, equipWearable, WARDROBE, FURNITURE, isEarned, nextWearable } from './data/motivation';
+import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Map as MapIcon } from 'lucide-react';
@@ -116,6 +116,7 @@ interface SessionResultState {
   isNewReward: boolean;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
+  newWearableIds?: string[];
 }
 
 function buildPlayMetaFromLevel(level: AdventureLevel): ActivePlayMeta {
@@ -774,6 +775,7 @@ export function App() {
         isNewReward: pickedReward.isNew,
         lastMeta: meta,
         continuation,
+        newWearableIds:WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile],
@@ -2226,6 +2228,7 @@ export function App() {
         <SessionResultCard
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
+          newWearableIds={sessionResult.newWearableIds}
           onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
@@ -2255,6 +2258,7 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        wardrobe={activeProfile.rewardProgress?.wardrobe}
         outfitId={activeProfile.outfitId}
         accessoryId={activeProfile.accessoryId}
         worldId={activeWorldId}
