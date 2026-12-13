@@ -116,6 +116,7 @@ export function useLeaRouter({
         stackRef.current = [...stackRef.current.slice(-24), nextView];
         syncHistoryGuard(nextView, 'push');
       }
+      viewRef.current = nextView;
       setView(nextView);
     },
     [syncHistoryGuard],
@@ -124,7 +125,7 @@ export function useLeaRouter({
   const computeBackTarget = useCallback((current: ViewState): ViewState => {
     // Check explicit stack first (skipping identical kind+area if needed)
     if (stackRef.current.length > 1) {
-      const prev = stackRef.current[stackRef.current.length - 2];
+      const prev = [...stackRef.current.slice(0,-1)].reverse().find(v=>JSON.stringify(v)!==JSON.stringify(current));
       if (prev && prev.kind !== 'onboarding') {
         return prev;
       }
@@ -148,12 +149,10 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
-      if (stackRef.current.length > 1) {
-        stackRef.current = stackRef.current.slice(0, -1);
-      } else {
-        stackRef.current = [target];
-      }
-      syncHistoryGuard(target, 'replace');
+      const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
+      stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
+      syncHistoryGuard(target, 'push');
+      viewRef.current = target;
       setView(target);
     },
     [computeBackTarget, syncHistoryGuard],
@@ -170,7 +169,8 @@ export function useLeaRouter({
       }
       audioEngine.stopAll();
       stackRef.current = [target];
-      syncHistoryGuard(target, 'replace');
+      syncHistoryGuard(target, 'push');
+      viewRef.current = target;
       setView(target);
     },
     [syncHistoryGuard],
@@ -194,12 +194,10 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
-      if (stackRef.current.length > 1) {
-        stackRef.current = stackRef.current.slice(0, -1);
-      } else {
-        stackRef.current = [target];
-      }
+      const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
+      stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
       syncHistoryGuard(target,'push');
+      viewRef.current = target;
       setView(target);
     };
 

@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    --lea-font-display: ui-rounded, 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+    --lea-font-display: ui-rounded, 'Nunito', system-ui, -apple-system, sans-serif;
     --lea-font-body: ui-rounded, 'Nunito', system-ui, -apple-system, sans-serif;
     --lea-ink: #463356;
     --lea-ink-strong: #332740;
@@ -933,3 +933,10 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-audio-pill-small{width:100%;max-width:110px;min-width:0;padding:5px 3px;gap:3px;font-size:11px;white-space:nowrap;}
 .lea-audio-pill-small svg{width:14px;height:14px}
 @media(max-width:360px),(max-height:480px){.lea-audio-pill-small{font-size:10px;min-height:32px;padding:4px 2px;gap:2px}.lea-audio-pill-small svg{width:12px;height:12px}}
+
+/* Ajustes de la prueba física de diciembre: sólo controles solicitados. */
+.lea-audio-pill,.lea-audio-pill-small{width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:0;flex:none;gap:0}
+.lea-audio-pill svg{width:19px;height:19px}
+[data-game-stage="count"] .lea-obj-btn,[data-game-stage="findNumber"] .lea-island>span{background:#fffdf5;border:1px solid #d4cebf;border-radius:10px;box-shadow:0 1px 3px #50455a18}
+[data-game-stage="count"] .lea-obj-hit{background:#dcebdc;border-color:#91b398}
+@media(max-height:480px){[data-game-stage="phonological"]{gap:8px}.lea-audio-pill,.lea-audio-pill-small{height:30px;min-height:30px;width:30px;min-width:30px}}

@@ -1,3 +1,4 @@
+import { WorldObjectArt } from './WorldObjectArt';
 import { RevisedWorldScene } from './RevisedWorldScenes';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
 import React from 'react';
@@ -384,6 +385,8 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
           </g></g>
           <ellipse cx="195" cy="560" rx="137" ry="50" fill="#d8b9d3" opacity=".65"/>
           <ellipse cx="195" cy="560" rx="121" ry="39" fill="none" stroke="#f9edf5" strokeWidth="3"/>
+          <g transform="translate(130 181)"><rect x="-13" y="-30" width="26" height="78" rx="10" fill="#99765d" stroke="#c6a36b" strokeWidth="3"/><circle cy="-10" r="16" fill="#fff3d9" stroke="#b98c58" strokeWidth="3"/><path d="M0 -10V-22" stroke="#68584c" strokeWidth="2.8" strokeLinecap="round"/><circle cy="-10" r="2" fill="#68584c"/><text y="-23" textAnchor="middle" fontSize="5" fill="#68584c">12</text><rect x="-7" y="11" width="14" height="27" rx="7" fill="#e2c9a8"/><path d="M0 12V29" stroke="#937344" strokeWidth="2"/><circle cy="31" r="5" fill="#e3b96c"/></g>
+          <g transform="translate(166 602)"><WorldObjectArt kind="zapatoCristal" size={58}/></g>
         </g>
       );
 

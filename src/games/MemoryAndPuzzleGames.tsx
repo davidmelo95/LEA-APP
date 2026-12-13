@@ -336,11 +336,6 @@ export const MemoryGame: React.FC<MemoryProps> = ({
                       <span className="lea-audio-pill">
                         <Volume2 className="h-5 w-5" />
                       </span>
-                      {!dense && (
-                        <span className="text-[10px] font-extrabold text-amber-900 sm:text-xs">
-                          Escucha
-                        </span>
-                      )}
                     </div>
                   )}
                   {card.kind === 'text' && card.label && (

@@ -426,7 +426,7 @@ export const LiteracyGames: React.FC<Props> = ({
         className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
           fit.useTwoColumn
             ? 'flex-row items-center justify-around gap-3 px-2'
-            : 'flex-col items-center justify-center gap-2 px-1'
+            : 'flex-col items-center justify-center gap-4 px-1'
         }`}
         data-game-stage="phonological"
       >
@@ -443,7 +443,7 @@ export const LiteracyGames: React.FC<Props> = ({
           <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
             <span className="lea-picture-label">{entry.promptWord}</span>
           </div>
-          <span className="lea-audio-pill"><Volume2/> Escuchar</span>
+          <span className="lea-audio-pill"><Volume2/></span>
         </button>
 
         <div className="grid w-full max-w-sm min-w-0 grid-cols-3 items-start gap-1.5 sm:gap-3">
@@ -491,7 +491,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   </>
                 )}
               </button>
-              {opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="lea-audio-pill lea-audio-pill-small" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2/> Escuchar</button>}
+              {opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="lea-audio-pill lea-audio-pill-small" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2/></button>}
               </div>
             );
           })}
@@ -610,7 +610,7 @@ export const LiteracyGames: React.FC<Props> = ({
               aria-label="Escuchar frase completa"
               className="lea-audio-pill"
             >
-              <Volume2/> Escuchar
+              <Volume2/>
             </button>
           </div>
 
@@ -745,10 +745,10 @@ export const LiteracyGames: React.FC<Props> = ({
     return <div className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden p-2 ${fit.useTwoColumn&&!cue?'flex-row items-center justify-around gap-2':'flex-col items-center justify-center gap-2'}`} data-game-stage={roundData.type} data-practice-style={practice.style} data-target-syllable={target.syllable}>
       {cue&&<div className="lea-cloud-banner flex items-center justify-center gap-2 px-4 py-2">
         <span className="text-3xl font-black text-slate-800">{target.syllable.toUpperCase()}</span>
-        <button type="button" className="lea-audio-pill" aria-label="Escuchar la sílaba" onClick={()=>void audioEngine.playSequence([{clipFile:target.clipFile,text:target.syllable,contentType:'syllable'}])}><Volume2/> Escuchar</button>
+        <button type="button" className="lea-audio-pill" aria-label="Escuchar la sílaba" onClick={()=>void audioEngine.playSequence([{clipFile:target.clipFile,text:target.syllable,contentType:'syllable'}])}><Volume2/></button>
       </div>}
       {(sound||complete)&&example&&<div className="flex shrink-0 flex-col items-center gap-1.5" data-practice-example={example.id}>
-        <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={compactArt}/><span className="lea-picture-label">{example.word}</span><span className="lea-audio-pill"><Volume2/> Escuchar</span></button>
+        <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={compactArt}/><span className="lea-picture-label">{example.word}</span><span className="lea-audio-pill"><Volume2/></span></button>
         {complete?<div className="lea-cloud-banner flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
           {example.syllables.map((syllable,index)=><span key={index} className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xl font-black ${index===example.position?'border-2 border-dashed border-purple-400 bg-purple-50 text-purple-600':'bg-slate-100 text-slate-800'}`}>{index===example.position?(goodKey?syllable.toUpperCase():'?'):syllable.toUpperCase()}</span>)}
         </div>:<div className="flex flex-col items-center gap-1"><div className="flex gap-1" aria-label={describePosition(example)}>{example.syllables.map((_,index)=><span key={index} className={`h-5 w-7 rounded-md border-2 ${index===example.position?'border-violet-500 bg-violet-200':'border-slate-300 bg-white/80'}`}/>)}</div><span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span></div>}
@@ -756,7 +756,7 @@ export const LiteracyGames: React.FC<Props> = ({
       {cue?<div className="flex w-full flex-wrap items-center justify-center gap-2">
         {practice.imageOptions?.map(({syllable,example:word})=><div key={syllable.syllable} className="flex flex-col items-center gap-1" data-practice-example={word.id}>
           <button type="button" data-answer-option={syllable.syllable} aria-label={'Elegir dibujo: '+word.word} onClick={e=>judgeChoice(syllable.syllable,target.syllable,undefined,word.word,e,'word')} className={`lea-tile-3d flex flex-col items-center rounded-2xl p-2 ${tone(syllable.syllable)}`}><EduIllustration artKey={word.artKey} size={compactArt}/><span className="lea-picture-label">{word.word}</span></button>
-          <button type="button" aria-label={'Escuchar '+word.word} onClick={()=>void audioEngine.playSequence([{text:word.word,contentType:'word'}])} className="lea-audio-pill"><Volume2/> Escuchar</button>
+          <button type="button" aria-label={'Escuchar '+word.word} onClick={()=>void audioEngine.playSequence([{text:word.word,contentType:'word'}])} className="lea-audio-pill"><Volume2/></button>
         </div>)}
       </div>:<div className="lea-syllable-options flex w-full flex-wrap items-center justify-center gap-2">
         {choices.map(s=><button type="button" key={s.syllable} data-answer-option={s.syllable} onClick={e=>judgeChoice(s.syllable,target.syllable,s.clipFile,s.syllable,e,'syllable')} className={`lea-tile-3d lea-syllable-card flex min-h-16 min-w-20 items-center justify-center rounded-2xl px-4 py-2 text-3xl font-black sm:text-4xl ${tone(s.syllable)}`}>{s.syllable}</button>)}
@@ -878,7 +878,7 @@ export const LiteracyGames: React.FC<Props> = ({
             }`}
           >
             <EduIllustration artKey={word.artKey} size={fit.artSize} />
-            <span className="lea-picture-label">{word.word}</span><span className="lea-audio-pill"><Volume2/> Escuchar</span>
+            <span className="lea-picture-label">{word.word}</span><span className="lea-audio-pill"><Volume2/></span>
           </button>
 
           <div className="lea-cloud-banner flex flex-wrap justify-center gap-2 px-4 py-2">

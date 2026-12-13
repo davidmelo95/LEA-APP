@@ -7,15 +7,15 @@ import {ORGANIC_ART_KEYS} from '../art/OrganicCardArt';
 import {RENDERED_ILLUSTRATION_KEYS} from '../art/EduIllustration';
 import {eduMarkup} from '../art/visualAudit';
 
-test('Regresión visual: archivos de escenarios exactamente iguales al commit aprobado anterior al Anexo Q',()=>{
+test('Regresión visual: archivos de escenarios fijados a la revisión solicitada; arte no editado conserva referencia anterior al Anexo Q',()=>{
  const snapshots={
-  "src/art/RevisedWorldScenes.tsx": "307886d7511fb089411acc168a801199067af77f",
-  "src/art/WorldMotifArt.tsx": "7b663c6f26d3df2726c28f68388e5a603b40d568",
+  "src/art/RevisedWorldScenes.tsx": "3091934d0d2741bbd6aedfaab51fed656ac218ed",
+  "src/art/WorldMotifArt.tsx": "ed3f1e5ed634a6ab82ec5a65ad66f9d1e8223135",
   "src/art/WorldObjectArt.tsx": "4aeebcf6c96a3259be9cbbd04c062ff997a8b671",
-  "src/data/worldMotifs.ts": "053b2b169ba99de9f071f2cd679dcef2b6229b8e",
-  "src/data/worlds.ts": "ab8c82c1b3a8796c62581668ce43b849f51a49db",
-  "src/data/rewardsCatalog.ts": "86eb10cdf1d0fafefdbb9acd032fb545a0dd6e2c",
-  "src/art/WorldScenes32.tsx": "05a6885ee1ad6b55199cb65a3e998258be6476af"
+  "src/data/worldMotifs.ts": "1f9bab1944d2edc040227ba570d341cfcadc8d92",
+  "src/data/worlds.ts": "265a5aa8372a56cbef0189ebb5667f12861e4c1f",
+  "src/data/rewardsCatalog.ts": "2932046971d58bebc5388c1fa8c8a1d462b3d9f3",
+  "src/art/WorldScenes32.tsx": "730584a331d50fd6db117ea4bc546c434b74f991"
 };
  for(const [file,expected] of Object.entries(snapshots)){
   const buffer=readFileSync(file);
@@ -36,3 +36,7 @@ test('Redibujos orgánicos mantienen las claves del banco y producen formas real
   assert.match(eduMarkup(key),/<(?:path|ellipse)\b/);
  }
 });
+
+import { WORLDS } from '../data/worlds';
+import { ACTORS } from '../art/RevisedWorldScenes';
+ test('Fútbol conserva ID histórico y los actores solicitados están presentes',()=>{assert.equal(WORLDS.ninja.name,'Estadio de Fútbol');assert.equal(WORLDS.ninja.id,'ninja');assert.ok(WORLDS.ninja.objects.includes('balonCampeon'));assert.ok(ACTORS.oceano?.some(a=>a[0]==='cerditoManchas'));assert.ok(ACTORS.oceano?.some(a=>a[0]==='florTropical'&&a[4]==='fall'));assert.ok(ACTORS.sirenas?.some(a=>a[0]==='sirenaPelirroja'));});

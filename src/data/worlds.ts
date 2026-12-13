@@ -1057,38 +1057,38 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
   },
   ninja: {
     id: 'ninja',
-    name: 'Aventura Ninja Infantil',
-    shortName: 'Ninja',
+    name: 'Estadio de Fútbol',
+    shortName: 'Fútbol',
     musicTheme: 'palace',
     group: 'nino',
     palette: {
-      skyTop: '#eedce8',
-      skyBottom: '#f4e7f0',
+      skyTop: '#c9e3ee',
+      skyBottom: '#e1efe3',
       surfaceTint: '#fffdf7',
-      accent: '#9c4c6b',
-      accentDark: '#4a2942',
+      accent: '#4e8c72',
+      accentDark: '#345d4c',
       secondary: '#e5be62',
-      textOnSky: '#4a2942',
-      cardBorder: '#dec1d5',
-      badgeBg: '#f6eaf2',
+      textOnSky: '#345d4c',
+      cardBorder: '#c1d9c6',
+      badgeBg: '#e6f1e7',
       isDarkSky: false,
-      ink: '#4a2942',
-      soft: '#f4e7f0',
-      sky: '#eedce8',
-      hills: ['#d5c4d6', '#b9abc3', '#9d94ae'],
-      land: '#c8b8cc',
-      edge: '#a694ab',
-      cloth: '#b86c8a',
+      ink: '#345d4c',
+      soft: '#e1efe3',
+      sky: '#c9e3ee',
+      hills: ['#b9d6bf', '#a1c8a8', '#80ad8d'],
+      land: '#a4c9aa',
+      edge: '#83b08f',
+      cloth: '#729eaa',
     },
     objects: [
       'pergamino', 'farolChino', 'estrellaHeroe', 'luna', 'medalla',
       'abanico', 'hojaMagica', 'banderin', 'campanilla', 'brujula',
     ],
-    rewardName: 'Pergamino ninja',
-    rewardObject: 'pergamino',
-    particleType: 'petals',
-    ambientLabel: 'Pétalos al viento',
-    puzzleTitle: 'Templo de bambú',
+    rewardName: 'Balón de fútbol',
+    rewardObject: 'balonCampeon',
+    particleType: 'stars',
+    ambientLabel: 'Celebración en la cancha',
+    puzzleTitle: 'Estadio de fútbol',
     sceneFamily: 'adventure',
   },
   caballeros: {
@@ -1174,15 +1174,13 @@ const retints:Partial<Record<WorldId,Partial<WorldTheme['palette']>>>={
  detectives:{sky:'#596b99',skyTop:'#596b99',skyBottom:'#8190b0',accent:'#465a7c',soft:'#e4eaf3',isDarkSky:true,cloth:'#6b83a4'},
  trueno:{sky:'#8599b4',accent:'#4e6888',soft:'#e1e9ef',cloth:'#728fa9'},
  legendarios:{sky:'#b4d8e9',skyTop:'#b4d8e9',skyBottom:'#e4f0f5',accent:'#416b9c',soft:'#e3edf7',ink:'#2d4261',cloth:'#83a9cf'},
- ninja:{sky:'#aec7cc',skyTop:'#aec7cc',skyBottom:'#d5e3df',accent:'#496c79',accentDark:'#304853',secondary:'#d7b478',textOnSky:'#304853',cardBorder:'#a8c0c2',badgeBg:'#deebe9',ink:'#304853',soft:'#e1ebea',hills:['#a5c0b5','#87aaa0','#6c9487'],land:'#9bb8aa',edge:'#718e89',cloth:'#6b8e9a'},
  caballeros:{sky:'#b6c9cf',skyTop:'#b6c9cf',skyBottom:'#dbe4e4',accent:'#526e88',accentDark:'#314a5b',secondary:'#d5b576',textOnSky:'#314a5b',cardBorder:'#b1c4cc',badgeBg:'#e2ebec',ink:'#314a5b',soft:'#e4edeb',cloth:'#7f9cac'},
  criaturas:{sky:'#e5d9ef',skyTop:'#e5d9ef',skyBottom:'#f4e5ee',accent:'#8b69a4',accentDark:'#513c68',secondary:'#df9eb7',textOnSky:'#513c68',cardBorder:'#d9c6e7',badgeBg:'#f1e5f5',ink:'#513c68',soft:'#f3e7f5',hills:['#d7c7e7','#bad8c1','#a0c5aa'],land:'#a8cbb1',edge:'#8aac96',cloth:'#ba9bcf'}
 };
 for(const [id,palette] of Object.entries(retints))Object.assign(WORLDS[id as WorldId].palette,palette);
 WORLDS.trueno.sceneFamily='adventure';
 WORLDS.legendarios.puzzleTitle='Ciudad del héroe volador';
-WORLDS.ninja.particleType='leaves';
-WORLDS.ninja.ambientLabel='Bambú al viento';
+
 export const ALL_WORLD_IDS = Object.keys(WORLDS) as WorldId[];
 export const WORLD_LIST: WorldTheme[] = ALL_WORLD_IDS.map((id) => WORLDS[id]);
 export const GIRL_WORLDS = ALL_WORLD_IDS.filter((id) => WORLDS[id].group === 'nina');
