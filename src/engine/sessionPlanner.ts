@@ -228,7 +228,7 @@ export function getPostSessionContinuation(
       if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile)) {
         // Gentle reinforcement with alternate mechanic or same level with visual help
         const alts = NEXT_MECHANIC_BY_AREA[current.area] ?? [current.mechanic];
-        const altMechanic = ['mono','numeros','sumas','restas'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
+        const altMechanic = ['mono'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
         return {
           kind: 'reinforce_alt',
           label: `Reforzar: ${MECHANIC_LABELS[altMechanic] ?? current.title}`,
