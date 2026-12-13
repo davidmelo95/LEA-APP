@@ -182,3 +182,20 @@ test('La composición libre guiada permite múltiples resultados compatibles, no
   assert.ok(new Set(pool.map(p=>p.words[0])).size>1);
   assert.ok(new Set(pool.map(p=>p.words[1])).size>1);
 });
+
+
+test('El nivel avanzado permite las 500 palabras y el repaso de prerrequisitos se enfoca en la sílaba que falta',()=>{
+  const p=createDefaultProfile();
+  p.completedLevels=getLevelsForArea('mono').map(l=>l.id);
+  const advanced=getLevelsForArea('silabas').find(l=>l.title==='Palabras de 4 sílabas y trabadas')!;
+  assert.ok(advanced);
+  assert.equal(getWordsForFamilies(advanced.params.allowedFamilies??[]).length,500);
+  for(const entries of Object.values(SYLLABLE_FAMILIES))for(const {syllable} of entries){
+    if(syllable==='vu')continue;
+    p.itemMastery[syllable]={...createInitialItemMastery(syllable,'syllable','mono','read_syllables'),attempts:2,firstTryCorrect:2,correct:2,recentMastery:100,mastery:100};
+  }
+  const detour=getReadingPrerequisite(advanced,p);
+  assert.deepEqual(detour?.params.targetItemIds,['vu']);
+  const round=generateAdaptiveSyllableRound(3,undefined,()=>0.2,{levelParams:detour!.params,itemMastery:p.itemMastery});
+  assert.equal(round.target.syllable,'vu');
+});
