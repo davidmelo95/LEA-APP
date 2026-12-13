@@ -1075,6 +1075,7 @@ export function App() {
         aria-current={activeTab === 'settings' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
+          router.armOverlay();
           setShowAdultGate(true);
         }}
       >
@@ -1380,7 +1381,7 @@ export function App() {
             <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
 
             <div className="flex items-center gap-2">
-              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => setShowWorldPreview(true)}>
+              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => {router.armOverlay();setShowWorldPreview(true);}}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg><span className="text-[9px] font-bold leading-none">Mundos</span>
               </button>
               <button
