@@ -71,3 +71,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 ## Anexo O: ayudas persistentes
 - [ ] Validar CI exacta con learningAids.test.ts y navegador, comprobando cambios de perfil y recarga. Escuchar en Android conteo sin voz acumulativa vs guiado; comprobar visual mínima sin contador ni etiqueta, independiente de volumen. Verificar que pistas y guía se contabilicen como asistencia, y que instrucciones esenciales y audio de reconocimiento permanezcan.
 - [ ] Revisar físicamente escritura con modelo tenue, apoyo tras atasco, lectura, cuentos, memoria y rompecabezas; distinguir ayuda que revela solución y feedback neutral. Sin configuración por sesión. Mantener pendientes M/N y nube.
+
+
+## Anexo P: seguimiento de la meta de vocabulario
+- [x] Recuento estático de 500 palabras estrictamente decodificables únicas y 617 contextos ilustrados únicos. No sumar los bancos; ELEFANTE permanece oral por FAN. CI de código dd7090e73c47f6109838ac5ab020de0e58018b83 pasó pruebas y compilación; comprobar CI exacta posterior.
+- [x] 100 objetivos silábicos con contexto real y ejemplos representativos corregidos; 247 nuevas ilustraciones registradas. Se mantienen todos los archivos Muse originales.
+- [ ] Validación integral de la revisión final, pruebas en Android, revisión semántica de vocabulario y calidad de ilustraciones/locuciones. Revisar brechas vu, ñi, ñu, el, un; aceptar escasez lingüística sin inventar ejemplos. Verificar recuperación de sílabas faltantes y nivel avanzado.
+- [ ] Siguiente bloque: auditoría gráfica de los 32 mundos, con posiciones apropiadas de actores y motivos, y revisión física; después sincronización Google/Firebase opcional, límites gratuitos, seguridad y respaldo local. Fusionar únicamente SHA validado. No se necesita configurar Firebase todavía.
