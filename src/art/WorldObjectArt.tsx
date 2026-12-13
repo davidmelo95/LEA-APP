@@ -740,7 +740,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
       case 'gemaAmbar':
       default:
         return (
-          <g>
+          <g data-missing-world-art={kind}>
             <polygon points="32,8 50,24 44,52 20,52 14,24" fill="#e9b866" stroke="#c49446" strokeWidth="2.2" strokeLinejoin="round" />
             <polygon points="32,8 50,24 32,32 14,24" fill="#fae5a8" opacity="0.82" />
           </g>
@@ -755,6 +755,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
       viewBox="0 0 64 64"
       className={className}
       aria-hidden="true"
+      data-world-art={kind}
     >
       {renderShape()}
     </svg>
