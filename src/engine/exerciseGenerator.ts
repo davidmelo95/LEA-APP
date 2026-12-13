@@ -31,6 +31,7 @@ export type MemoryVariant = CanonicalMemoryVariant;
 
 export interface AdaptiveGenContext {
   itemMastery?: Record<string, ItemMastery>;
+  numberItemKind?: 'count'|'num';
   excludeItemIds?: string[];
   levelParams?: LevelParams;
   now?: number;
@@ -85,11 +86,12 @@ export function generateCountRound(
   };
   const [min, max] = ctx?.levelParams?.numberRange ?? defaultRanges[difficulty];
   const candidates: number[] = [];
+  const itemKind=ctx?.numberItemKind??'count';
   for (let n = min; n <= max; n++) candidates.push(n);
 
   const selection = selectAdaptiveItem(
     candidates,
-    (n) => `count_${n}`,
+    (n) => `${itemKind}_${n}`,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
@@ -99,13 +101,13 @@ export function generateCountRound(
   const distractors: number[] = [];
   for (const conf of selection.confusedDistractorIds) {
     const parsed = Number(conf.replace(/^(count_|num_)/, ''));
-    if (!Number.isNaN(parsed) && parsed !== target && parsed >= 1 && !distractors.includes(parsed)) {
+    if (!Number.isNaN(parsed) && parsed !== target && parsed >= 1 && parsed<=max && !distractors.includes(parsed)) {
       distractors.push(parsed);
     }
   }
 
   const nearbyPool: number[] = [];
-  for (let n = Math.max(1, target - 4); n <= Math.max(max, target + 4); n++) {
+  for (let n = Math.max(1, target - 4); n <= max; n++) {
     if (n !== target && !distractors.includes(n)) nearbyPool.push(n);
   }
   while (distractors.length < optionCount - 1 && nearbyPool.length > 0) {
@@ -119,7 +121,7 @@ export function generateCountRound(
     objectKind: pickRandom(worldObjects, rng),
     spokenTarget: numberToSpanish(target),
     clipFile: numberClip(target),
-    itemId: `count_${target}`,
+    itemId: `${itemKind}_${target}`,
   };
 }
 
@@ -204,7 +206,7 @@ export function generateMathOpRound(
   const answer = op === 'add' ? a + b : a - b;
   const optionCount = difficulty <= 2 ? 3 : 4;
   const distractorPool: number[] = [];
-  for (let n = Math.max(0, answer - 4); n <= Math.min(100,Math.max(maxTotal, answer + 4)); n++) {
+  for (let n = Math.max(0, answer - 4); n <= maxTotal; n++) {
     if (n !== answer) distractorPool.push(n);
   }
   const distractors = sampleUnique(distractorPool, optionCount - 1, undefined, rng);
