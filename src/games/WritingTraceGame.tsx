@@ -357,7 +357,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
       else redrawCanvas();
       failedGesturesRef.current=0;
-    }else {
+    }else if(cursor.point >= (strokePoints?.length??Infinity) || gestureStartRef.current===cursor.stroke+':'+cursor.point || !strokePoints?.some(p=>Math.hypot(nx*100-p.x,ny*100-p.y)<=16)) {
       // Revert only the rejected gesture, retaining completed strokes and earlier ink.
       drawnSegmentsRef.current.pop();
       const [stroke,point]=gestureStartRef.current.split(':').map(Number);
