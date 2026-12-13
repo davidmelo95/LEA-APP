@@ -8,9 +8,9 @@ export const WorldPreferences:React.FC<{settings:WorldRotationSettings;onChange:
  const eligible=getEligibleWorlds(settings);
  const groups=[{id:'nina',label:'Niña · Fantasía'},{id:'nino',label:'Niño · Aventuras'},{id:'todas',label:'Todos'},{id:'personalizado',label:'Elegir mis mundos'}] as const;
  const pick=(id:WorldId)=>{
-  const selected=settings.customSelected.includes(id);
+  const selected=settings.customSelected.includes(id)&&!settings.excluded.includes(id);
   if(selected&&settings.customSelected.length===1)return;
-  onChange({...settings,preference:'personalizado',autoRotate:true,fixedWorldId:null,customSelected:selected?settings.customSelected.filter(w=>w!==id):[...settings.customSelected,id],excluded:settings.excluded.filter(w=>w!==id)});
+  onChange({...settings,preference:'personalizado',autoRotate:true,fixedWorldId:null,customSelected:selected?settings.customSelected.filter(w=>w!==id):[...new Set([...settings.customSelected,id])],excluded:settings.excluded.filter(w=>w!==id)});
  };
  return <div className="space-y-3 text-[#332740]" data-testid="world-preferences">
   <p className="text-sm font-bold">¿Qué mundos quieres visitar?</p>

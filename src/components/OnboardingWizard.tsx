@@ -96,8 +96,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     audioEngine.playSfx('sparkle');
     void audioEngine.playSequence([
       {
-        clipFile: 'praise_1.mp3',
-        text: '¡Excelente! Vamos a aprender jugando juntos.',
+        clipFile: 'hello.mp3',
+        text: '¡Hola! Elige un juego para aprender y divertirte.',
         contentType: 'instruction',
       },
     ]);

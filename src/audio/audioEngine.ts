@@ -144,7 +144,7 @@ export function buildStarRewardAnnouncement(
     return {
       starHeadline,
       fullSpokenText,
-      items: [{text:'¡Felicidades!'},{text:starHeadline},{text:`¡Conseguiste ${'${reward.article}'} ${'${lowerName}'}!`}],
+      items: [{text:'¡Felicidades!'},{text:starHeadline},{text:`¡Conseguiste ${reward.article} ${lowerName}!`}],
     };
   }
 
@@ -442,7 +442,8 @@ class LeaAudioEngine {
       return exact;
     }
     if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
-    return exact;
+    const supplemental=supplementalClipFile(item.text);
+    return RECORDED_CLIP_FILES.has(supplemental)?supplemental:undefined;
   }
 
   private async tryPlayRecordedClip(

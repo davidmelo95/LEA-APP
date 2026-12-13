@@ -1,3 +1,4 @@
+import { MUSE_RECORDED_FILES } from './recordedFiles';
 import { VoiceId } from '../types/lea';
 
 export interface VoicePackInfo {
@@ -34,12 +35,12 @@ export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
     description: 'Voz femenina natural, alegre y clara en español mexicano (630 audios grabados).',
     language: 'es-MX',
     priorityOrder: 1,
-    recordedClipsCount: 630,
+    recordedClipsCount: MUSE_RECORDED_FILES.size,
     approxSizeMb: 34,
     cacheName: 'lea-voice-femenina-v3',
     status: 'completo',
     statusNote:
-      'Paquete completo: 630 archivos MP3 en español latinoamericano (~34 MB) + respaldo TTS en español solo para textos fuera del catálogo.',
+      'Grabaciones de Muse en español latinoamericano. Las locuciones faltantes usan respaldo de voz española del dispositivo.',
     basePath: './audio/femenina-natural',
     ttsPitch: 1.0,
     ttsRateOffset: -0.04,
@@ -65,12 +66,12 @@ export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
     description: 'Voz masculina natural, amable y clara en español mexicano (630 audios grabados).',
     language: 'es-MX',
     priorityOrder: 2,
-    recordedClipsCount: 630,
+    recordedClipsCount: MUSE_RECORDED_FILES.size,
     approxSizeMb: 34,
     cacheName: 'lea-voice-masculina-v3',
     status: 'completo',
     statusNote:
-      'Paquete completo: 630 archivos MP3 en español latinoamericano (~34 MB) + respaldo TTS en español solo para textos fuera del catálogo.',
+      'Grabaciones de Muse en español latinoamericano. Las locuciones faltantes usan respaldo de voz española del dispositivo.',
     basePath: './audio/masculina',
     ttsPitch: 0.96,
     ttsRateOffset: -0.05,

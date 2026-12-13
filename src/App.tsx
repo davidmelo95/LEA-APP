@@ -271,6 +271,7 @@ export function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
+  const manualWorldSettingsRef=useRef(false);
   const [previewWorldId, setPreviewWorldId] = useState<WorldId | null>(null);
   const [showWorldPreview, setShowWorldPreview] = useState(false);
 
@@ -463,7 +464,7 @@ export function App() {
       if (previewWorldId) {
         setActiveWorldId(previewWorldId);
         setPreviewWorldId(null);
-      } else if (shouldRotate && !query.worldId) {
+      } else if (shouldRotate && (!query.worldId||manualWorldSettingsRef.current)) {
         rotateWorld();
       }
       setSessionResult(null);
@@ -499,7 +500,7 @@ export function App() {
       const meta = buildPlayMetaFromLevel(level);
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
-        if (story && getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId)) {
+        if (story && activeProfile.worldRotation.autoRotate && getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId)) {
           setActiveWorldId(story.worldId);
           launchPlayMeta(meta, false);
           return;
@@ -962,7 +963,7 @@ export function App() {
             setActiveWorldId(pick.nextWorldId);
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
-          onClose={() => { const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoHome(true); }}
+          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoHome(true); }}
         />
         <OfflineIndicator />
       </>
@@ -1348,7 +1349,7 @@ export function App() {
 
             <div className="flex items-center gap-2">
               <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => setShowWorldPreview(true)}>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg><span className="text-[9px] font-bold leading-none">Mundos</span>
               </button>
               <button
                 type="button"
@@ -1452,9 +1453,9 @@ export function App() {
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
-            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
+            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
             <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(getQueryOverride().worldId ?? selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
             <div className="lea-preview-list">
               {Object.values(WORLDS).map((item) => (
                 <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
@@ -1957,7 +1958,7 @@ export function App() {
                   key={story.id}
                   type="button"
                   onClick={() => {
-                    const allowed=getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId);
+                    const allowed=activeProfile.worldRotation.autoRotate&&getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId);
                     if(allowed) setActiveWorldId(story.worldId);
                     launchPlayMeta(
                       {

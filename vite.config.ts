@@ -1,3 +1,4 @@
+import { MUSE_RECORDED_FILES } from './src/audio/recordedFiles';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -75,7 +76,7 @@ export default defineConfig({
             options: {
               cacheName: 'lea-voice-femenina-v3',
               expiration: {
-                maxEntries: 750,
+                maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),
                 maxAgeSeconds: 60 * 60 * 24 * 365,
               },
               cacheableResponse: {
@@ -89,7 +90,7 @@ export default defineConfig({
             options: {
               cacheName: 'lea-voice-masculina-v3',
               expiration: {
-                maxEntries: 750,
+                maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),
                 maxAgeSeconds: 60 * 60 * 24 * 365,
               },
               cacheableResponse: {

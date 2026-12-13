@@ -950,10 +950,10 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                           >
                             <HardDriveDownload className="h-4 w-4" />
                             {cached >= pack.recordedClipsCount
-                              ? 'Verificar caché offline (630/630)'
+                              ? `Verificar caché offline (${pack.recordedClipsCount}/${pack.recordedClipsCount})`
                               : cached > 0
-                                ? `Continuar descarga (${cached}/630)`
-                                : 'Descargar esta voz offline (630 MP3)'}
+                                ? `Continuar descarga (${cached}/${pack.recordedClipsCount})`
+                                : `Descargar esta voz offline (${pack.recordedClipsCount} MP3)`}
                           </button>
                         )}
                       </div>

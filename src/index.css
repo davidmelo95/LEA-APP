@@ -830,3 +830,5 @@
 @media (orientation: landscape) { [data-testid="active-gameplay-stage"] { max-width: 1000px; width: 100%; } }
 
 .lea-alphabet-card { background:#fff; }
+
+.lea-preview-trigger{display:flex;flex-direction:column;gap:2px;min-width:44px;}
