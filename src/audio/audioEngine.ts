@@ -244,9 +244,12 @@ export class SpeechQueueController {
             currentToken,
             next.rateOverride ?? next.item.rateOverride,
             (fn) => {
-              this.cancelCurrent = fn;
+              if(currentToken===this.token)this.cancelCurrent = fn;
+              else fn();
             },
           );
+        } catch {
+          // A failed clip must not stall subsequent speech or leave rejected promises.
         } finally {
           this.cancelCurrent = null;
           next.resolve();
