@@ -35,7 +35,7 @@ test('Redibujos de fase 3 mantienen catálogo y formas distinguibles',()=>{
  const shapes=keys.map(key=>{
   assert.ok(ORGANIC_ART_KEYS.has(key),key);
   assert.ok(ILLUSTRATION_CATALOG[key]?.available,key);
-  const markup=eduMarkup(key);assert.match(markup,/<path\\b/);assert.ok(!markup.includes('data-missing-illustration'),key);
+  const markup=eduMarkup(key);assert.match(markup,/<path\b/);assert.ok(!markup.includes('data-missing-illustration'),key);
   return markup.slice(markup.indexOf('>')+1);
  });
  assert.equal(new Set(shapes).size,keys.length);
