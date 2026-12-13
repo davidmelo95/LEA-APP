@@ -258,7 +258,10 @@ export function generateSyllableChoices(
   rng: () => number = Math.random,
   confusedIds: string[] = [],
 ): SyllableEntry[] {
-  const fullPool = pool.length >= optionCount ? pool : (SYLLABLE_FAMILIES[target.family] ?? pool);
+  // In Latin American Spanish B and V are homophones; never put identical spoken syllables in competition.
+  const equivalent=(s:SyllableEntry)=>s.syllable!==target.syllable&&s.syllable.replace(/^v/,'b')===target.syllable.replace(/^v/,'b');
+  const safePool=pool.filter(s=>!equivalent(s));
+  const fullPool = safePool.length >= optionCount ? safePool : (SYLLABLE_FAMILIES[target.family] ?? safePool).filter(s=>!equivalent(s));
   const distractors: SyllableEntry[] = [];
 
   for (const cid of confusedIds) {
