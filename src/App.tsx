@@ -44,6 +44,7 @@ import {
   AdventureLevel,
   ALL_AREAS,
   didMasterLevel,
+  isCompletionBasedArea,
   getReadingPrerequisite,
   getGuidedRecommendation,
   LevelParams,
@@ -634,7 +635,8 @@ export function App() {
       const worldUsed = activeWorldId;
       hasActiveProgressRef.current = false;
 
-      const mastered = didMasterLevel(autonomousAccuracy);
+      const boardCompleted=isCompletionBasedArea(meta.area)&&totalItems>0;
+      const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const pickedReward = pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []);
@@ -835,7 +837,7 @@ export function App() {
         });
 
         // Number tracing must not teach the recognition engine that a numeral has been identified.
-        const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:itemId;
+        const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:area==='cuentos'&&/^(phrase_|listen_phrase_|order_phrase_)/.test(itemId)?'story_'+itemId:itemId;
         const previousItem=p.itemMastery?.[evidenceId]??(area==='escritura'&&itemId.startsWith('num_')&&p.itemMastery?.[itemId]?.area==='escritura'?{...p.itemMastery[itemId],itemId:evidenceId,category:'writing' as const}:undefined);
         const oldTrace=area==='numeros'&&previousItem?.area==='escritura'&&itemId.startsWith('num_')?{...previousItem,itemId:'trace_'+itemId,category:'writing' as const}:undefined;
         const preservedTrace=oldTrace&&!p.itemMastery?.[oldTrace.itemId]?{[oldTrace.itemId]:oldTrace}:{};
