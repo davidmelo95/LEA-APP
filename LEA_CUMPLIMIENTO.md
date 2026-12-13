@@ -1,5 +1,7 @@
 # LEA 2.0 — Auditoría Honesta de Cumplimiento (`LEA_ESPECIFICACION.md` + Revisión Integral)
 
+> **Aviso de vigencia:** las pruebas históricas de este documento no validan el rediseño del commit 86b7d69 ni la rama lea-refinamiento. Consultar la sección final de estado vigente.
+
 Este documento evalúa sección por sección el cumplimiento real de **LEA 2.0** frente a `/LEA_ESPECIFICACION.md` (secciones 1–29 + Anexos A, B y C) y los requisitos de la revisión integral, separando estrictamente **lo verificado de forma automatizada** de **lo que requiere validación presencial en hardware físico y audición humana**.
 
 ### Criterios de clasificación
@@ -54,3 +56,31 @@ Este documento evalúa sección por sección el cumplimiento real de **LEA 2.0**
 2. Descarga completa de un paquete de 630 MP3 desde Panel de Padres sobre Wi-Fi y prueba de juego en modo avión real.
 3. Escucha humana de los audios en uso cotidiano y sesión de juego presencial con una niña de 6 años (incluyendo escritura táctil con el dedo).
 4. Sincronización Git en `https://github.com/davidmelo95/LEA-APP` (el contenedor de ejecución no incluye directorio `.git`).
+
+---
+
+## 3. Estado de la revisión posterior al rediseño (13 de diciembre de 2026)
+
+**Alcance:** base `86b7d69` y cambios de la rama `lea-refinamiento`. La matriz y los resultados de 39 pruebas/12 resoluciones de las secciones anteriores se conservan sólo como historial de una versión anterior. No son evidencia del código actual. El propietario confirmó interrupción de Carbon antes de pruebas. Estado vigente:
+
+| Requisito | Estado | Evidencia / pendiente |
+|---|---|---|
+| Inicio y saludo | Parcial, pendiente visual | Se conservan logo, avatar, saludo oscuro, continuar blanco; CSS compactado. Capturas del propietario confirman scroll excesivo en base. |
+| Barra inferior | Implementado, no probado | CSS fixed, cuatro columnas, iconos 24 px y reserva de espacio en vistas que la muestran. |
+| Submenús | Parcial, no probado | Dimensiones SVG y seis iconos de Lectura; demás submenús necesitan inspección visual. |
+| Preguntas, operaciones y respuestas | Implementación CSS, no probada | Reglas de tamaños y contraste; revisar recortes en altura corta y textos largos. |
+| Manipulables matemáticos | Parcial, no probado | Ajuste por cantidad y espacio estimado; verificar grupos y cantidades altas. |
+| 32 mundos | Parcial | 32 ramas en WorldScenes32, 2 nuevas composiciones dedicadas (hielo y baile); las otras 30 comparten fondo base; calidad/animación no certificada. |
+| Selector de revisión | Parcial | Botón y lista temporal de 32 mundos, retorno automático; faltan miniaturas/filtros/galería, integración parental y validación de navegación. |
+| Permanencia del mundo | Implementación parcial | Rotación al lanzamiento, vista previa temporal; revisar cambios de escena de cuentos, perfiles y álbum. |
+| Avatares | Parcial | Diez familias de vestuario; ThematicCompanion no recibe companionId. |
+| Objetos temáticos | Catálogo presente, calidad pendiente | 10 por mundo; 320 asignaciones, 76 claves distintas y etiquetas de caso; revisar representación. |
+| Recompensas | Parcial | 320 registros; 29 mundos usan plantillas; condición anunciada no siempre coincide con desbloqueo secuencial. |
+| Pronunciación Leah | Ajuste inicial, pendiente oído | Saludo manda Lea a TTS; nombre visible intacto. |
+| Narración de estrellas | Integrada en código, no probada | buildStarRewardAnnouncement y llamada en App; escuchar 1/2/3 y premios. |
+| Música | Integrada en código, no probada | Diez patrones, volumen/ducking; falta escuchar y verificar variedad. |
+| Iconos Android | Parcial | SVG normal/maskable/monochrome referenciados; instalación y compatibilidad Material You sin verificar. |
+| Progreso y offline | Pendiente regresión | No modificar MP3 ni eliminar datos; validar migraciones, respaldo, instalación y modo avión. |
+| Pruebas | NO ejecutadas para esta revisión | Pendiente npm run lint, npm test, npm run build, navegador y hardware físico. |
+
+No declarar entrega definitiva ni fusionar main hasta verificar los cambios. La rama contiene correcciones incrementales, no la totalidad del prompt de refinamiento.
