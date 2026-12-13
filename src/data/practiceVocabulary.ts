@@ -4500,6 +4500,17 @@ export const PRACTICE_WORDS:PracticeWord[]=[
       "ta"
     ],
     "artKey": "sujeta"
+  },
+  {
+    "id": "palomita_maiz",
+    "word": "palomita",
+    "syllables": [
+      "pa",
+      "lo",
+      "mi",
+      "ta"
+    ],
+    "artKey": "palomita_maiz"
   }
 ];
 export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
