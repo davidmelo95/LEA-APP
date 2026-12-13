@@ -306,7 +306,7 @@ export function selectAdaptiveItem<T>(
   const pool = candidates.filter((c) => !exclude.has(getItemId(c)));
   const available = pool.length > 0 ? pool : candidates;
   const preferred=new Set(options?.preferredIds??[]);
-  const focus=available.filter(c=>preferred.has(getItemId(c))&&(itemMasteryMap?.[getItemId(c)]?.recentMastery??0)<70);
+  const focus=available.filter(c=>preferred.has(getItemId(c))&&((itemMasteryMap?.[getItemId(c)]?.recentMastery??0)<70||(itemMasteryMap?.[getItemId(c)]?.firstTryCorrect??0)<2));
   // Cool down recently mastered items across sessions, but never exclude a weak or due item.
   const recent=new Set(Object.values(itemMasteryMap??{}).filter(e=>e.recentMastery>=85&&e.firstTryCorrect>=2&&e.nextReviewAt>now&&Object.keys(e.confusions??{}).length===0).sort((a,b)=>b.lastPracticedAt-a.lastPracticedAt).slice(0,8).map(e=>e.itemId));
   const fresh=available.filter(c=>!recent.has(getItemId(c)));
