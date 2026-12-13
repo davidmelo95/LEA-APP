@@ -1,7 +1,7 @@
 import React from 'react';
 import { Lightbulb, RotateCcw } from 'lucide-react';
 import { ListenSpeakerIcon } from '../art/CategoryIcons';
-import { CompanionArt } from '../art/CompanionArt';
+import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { buildStarRewardAnnouncement } from '../audio/audioEngine';
 import { WORLDS } from '../data/worlds';
@@ -316,6 +316,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 };
 
 interface ExitConfirmModalProps {
+  worldId: WorldId;
   open: boolean;
   companionId: CompanionId;
   onStay: () => void;
@@ -327,7 +328,7 @@ interface ExitConfirmModalProps {
  */
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   open,
-  companionId,
+  worldId,
   onStay,
   onConfirmExit,
 }) => {
@@ -344,7 +345,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
         className="animate-lea-pop flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl p-5 text-center shadow-lg"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
-        <CompanionArt id={companionId} mood="curious" size={82} />
+        <div className="w-28"><ThematicCompanion worldId={worldId} mood="curious" /></div>
         <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
         <p className="text-sm font-semibold text-[#595665]">
           Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?

@@ -75,6 +75,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'lea-voice-femenina-v3',
+              rangeRequests: true,
               expiration: {
                 maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),
                 maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -89,6 +90,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'lea-voice-masculina-v3',
+              rangeRequests: true,
               expiration: {
                 maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),
                 maxAgeSeconds: 60 * 60 * 24 * 365,

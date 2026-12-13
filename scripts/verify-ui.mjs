@@ -28,6 +28,7 @@ try{
    const bounds=await page.locator('.lea-alphabet-card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height};}));
    await page.screenshot({path:'ui-audit/abc-'+width+'x'+height+'.png'});
    assert.equal(bounds.length,27);
+   assert.ok(await page.locator('.lea-alphabet-card').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).backgroundColor==='rgb(255, 255, 255)')),'las tarjetas deben ser blancas');
    assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.r<=width+1&&b.b<=height+1&&b.w>0&&b.h>0),JSON.stringify(bounds.filter(b=>b.b>height+1||b.r>width+1||b.w<=0||b.h<=0)));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'hay scroll vertical');
   });
@@ -66,6 +67,32 @@ try{
   const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas-suma.png'});
+ });
+ await check('Luna y preferencias persistentes de mundos',async()=>{
+  await home();
+  assert.equal(await page.locator('[data-companion-costume] svg').count(),1);
+  await click('Elegir mundos');await page.locator('[data-world-preference="nino"]').click();
+  const boys=worldIds.slice(worldIds.indexOf('heroes'));
+  assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+  await click('Cerrar');
+  await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
+  assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')),'preferencia no persistió');
+  await click('Elegir mundos');await page.locator('[data-world-preference="nina"]').click();
+  const girls=worldIds.slice(0,worldIds.indexOf('heroes'));
+  assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+  await click('Cerrar');await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
+  await page.getByTestId('active-gameplay-stage').waitFor();
+  assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+ });
+ await check('Aviso offline no cubre controles',async()=>{
+  await home();
+  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  const status=page.getByRole('status').filter({hasText:'Modo sin internet activo'});
+  await status.waitFor({state:'attached'});
+  const bounds=await status.boundingBox();
+  assert.ok(!bounds||(bounds.width<=2&&bounds.height<=2),'aviso offline tapa controles');
+  await page.locator('[data-home-category="reading"]').click();
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
  });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();

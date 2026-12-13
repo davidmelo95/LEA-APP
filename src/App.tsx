@@ -2243,6 +2243,7 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        worldId={activeWorldId}
         open={pendingExitTarget !== null}
         companionId={activeProfile.companionId}
         onStay={() => {

@@ -577,7 +577,7 @@ class LeaAudioEngine {
       utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
       utter.pitch = pack.ttsPitch;
 
-      const timer = window.setTimeout(() => done(), CLIP_SAFETY_TIMEOUT_MS);
+      const timer = window.setTimeout(() => { window.speechSynthesis.cancel(); done(); }, CLIP_SAFETY_TIMEOUT_MS);
 
       const done = () => {
         if (settled) return;
@@ -654,8 +654,10 @@ class LeaAudioEngine {
       const url = `${VOICE_PACKS[normalized].basePath}/${file}`;
       try {
         const existing = await cache.match(url);
-        if (!existing) {
-          await cache.add(url);
+        if (!existing || !/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')) {
+          const response=await fetch(url,{cache:'reload',signal});
+          if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un audio MP3 válido');
+          await cache.put(url,response);
         }
         cached++;
       } catch (err: unknown) {
@@ -680,7 +682,7 @@ class LeaAudioEngine {
       const target = normalizeVoiceId(voiceId ?? this.settings.voiceId);
       const cache = await caches.open(getVoiceCacheName(target));
       const keys = await cache.keys();
-      return keys.length;
+      return keys.filter(req=>RECORDED_CLIP_FILES.has(new URL(req.url).pathname.split('/').pop()??'')).length;
     } catch {
       return 0;
     }
