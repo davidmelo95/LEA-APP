@@ -88,3 +88,15 @@ No declarar entrega definitiva ni fusionar main hasta verificar los cambios. La 
 ## 4. Revisión de cierre posterior a observaciones del propietario
 
 La matriz vigente se encuentra en [LEA_AUDITORIA_CIERRE.md](LEA_AUDITORIA_CIERRE.md). Las afirmaciones históricas de esta página no acreditan la rama nueva. En particular, CI aprobó 46 pruebas en a28cd65 y los bloques siguientes de escenarios y accesibilidad superaron CI; las pruebas de navegador se incorporaron después. No se ha certificado aprobación visual, auditiva ni física total.
+
+## 5. Actualización de requisitos: Luna, audio y preferencias
+
+Consultar Anexo F de la especificación. El requisito anterior de elegir 30 avatares queda sustituido por mascota única Luna. Aviso offline sin recuadro persistente, tarjetas ABC blancas, selector de grupo y selección personalizada persistente. El audio conserva respaldo TTS mientras se completa el catálogo de Muse; no declarar voz totalmente natural hasta grabar y verificar los faltantes. La CI exporta inventario de textos pendientes.
+
+## 6. Mascotas y navegación de colección
+
+El Anexo G sustituye la mascota única por ocho animales de la familia visual Luna. Se mantienen niveles, tesoros y accesorios; se agregan conjuntos fijos ganados y elección de mascota. Aventura y Tesoros tienen estructura ilustrada y navegación simplificada. Verificar CI del commit exacto y aceptación visual en Android; no equivale a aprobación artística.
+
+## 7. Motivación ampliada
+
+Anexo H: catálogo de 96 prendas combinables, 64 decoraciones, 40 trofeos, 16 colecciones de estampitas, ocho misiones y biblioteca progresiva. Se conserva el catálogo original de 320 tesoros y 32 conjuntos. Requisitos deterministas, sin caducidad ni gasto. Validación del SHA exacto mediante CI; revisión de arte, ergonomía y equilibrio de desbloqueos con uso real todavía necesaria. Las prendas y muebles comparten formas base con variaciones de color y tema; no afirmar 160 siluetas dibujadas individualmente.

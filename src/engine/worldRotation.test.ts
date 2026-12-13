@@ -58,3 +58,5 @@ test('handles single remaining world gracefully and respects fixed mode', () => 
   const resFixed = selectNextWorld(fixed, 'bosque');
   assert.equal(resFixed.nextWorldId, 'bosque');
 });
+
+ test('group changes cancel fixed mode and never escape the selected pool',async()=>{const {changeWorldPreference}=await import('./worldRotation');const next=changeWorldPreference({...baseSettings,autoRotate:false,fixedWorldId:'hadas',excluded:[...BOY_WORLDS]},'nino');assert.equal(next.autoRotate,true);assert.equal(next.fixedWorldId,null);assert.deepEqual(getEligibleWorlds(next),BOY_WORLDS);for(let i=0;i<40;i++)assert.ok(BOY_WORLDS.includes(selectNextWorld(next).nextWorldId));assert.deepEqual(getEligibleWorlds({...baseSettings,excluded:[...GIRL_WORLDS]}),GIRL_WORLDS);});

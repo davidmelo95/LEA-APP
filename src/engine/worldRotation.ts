@@ -20,9 +20,8 @@ export function getEligibleWorlds(settings: WorldRotationSettings): WorldId[] {
   const filtered = base.filter((id) => !settings.excluded.includes(id));
   if (filtered.length > 0) return filtered;
 
-  // Fallback if all worlds in the group were excluded: use any non-excluded world or default 'sirenas'
-  const anyAvailable = ALL_WORLD_IDS.filter((id) => !settings.excluded.includes(id));
-  return anyAvailable.length > 0 ? anyAvailable : ['sirenas'];
+  // Keep the chosen group even if an older profile excluded every world in it.
+  return base.length ? base : ['hadas'];
 }
 
 /**
@@ -38,7 +37,7 @@ export function selectNextWorld(
   currentWorldId?: WorldId,
   rng: () => number = Math.random,
 ): { nextWorldId: WorldId; updatedHistory: WorldId[] } {
-  if (!settings.autoRotate && settings.fixedWorldId) {
+  if (!settings.autoRotate && settings.fixedWorldId && getEligibleWorlds(settings).includes(settings.fixedWorldId)) {
     return {
       nextWorldId: settings.fixedWorldId,
       updatedHistory: appendHistory(settings.history, settings.fixedWorldId),
@@ -98,4 +97,13 @@ export function selectNextWorld(
 function appendHistory(history: WorldId[], worldId: WorldId): WorldId[] {
   const next = [...history, worldId];
   return next.slice(-24);
+}
+
+/** Changing a group exits fixed/preview mode; old exclusions cannot silently override the new choice. */
+export function changeWorldPreference(settings:WorldRotationSettings, preference:WorldRotationSettings['preference']):WorldRotationSettings {
+  const next={...settings,preference,autoRotate:true,fixedWorldId:null};
+  if(preference==='personalizado' && !next.customSelected.length) next.customSelected=getEligibleWorlds(settings);
+  const base=preference==='nina'?GIRL_WORLDS:preference==='nino'?BOY_WORLDS:preference==='personalizado'?next.customSelected:ALL_WORLD_IDS;
+  if(base.every(id=>next.excluded.includes(id))) next.excluded=next.excluded.filter(id=>!base.includes(id));
+  return next;
 }

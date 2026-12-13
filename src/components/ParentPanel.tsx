@@ -1,3 +1,5 @@
+import { ThematicCompanion } from '../art/ThematicCompanion';
+import { WorldPreferences } from './WorldPreferences';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -26,7 +28,7 @@ import { VOICE_PACK_LIST } from '../audio/voiceCatalog';
 import { audioEngine } from '../audio/audioEngine';
 import { getAdaptiveReviewItems, getPracticeSuggestions } from '../engine/adaptive';
 import { createDefaultProfile, parseBackupJson } from '../storage/storage';
-import { COMPANIONS, CompanionArt } from '../art/CompanionArt';
+import { CompanionArt } from '../art/CompanionArt';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import {
   AreaId,
@@ -223,7 +225,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState(6);
   const [newWorldPref, setNewWorldPref] = useState<WorldPreferenceGroup>('todas');
-  const [newCompanion, setNewCompanion] = useState<Profile['companionId']>('coral');
+  const newCompanion: Profile['companionId'] = 'conejitaLuna';
 
   const [audioNotice, setAudioNotice] = useState<string | null>(() => audioEngine.getNotice().message);
 
@@ -315,7 +317,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
       name: clean,
       age: newAge,
       worldPreference: newWorldPref,
-      companionId: newCompanion,
       genderPref: newWorldPref === 'nina' ? 'nina' : newWorldPref === 'nino' ? 'nino' : 'neutro',
       onboardingCompleted: true,
     });
@@ -635,7 +636,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                         onClick={() => onSwitchProfile(p.id)}
                         className="flex flex-1 items-center gap-3 text-left"
                       >
-                        <CompanionArt id={p.companionId} accessory={p.accessoryId} size={48} />
+                        <div className="w-14"><ThematicCompanion worldId="hadas" companionId={p.companionId} accessory={p.accessoryId} outfitId={p.outfitId} decorative reducedMotion /></div>
                         <div>
                           <div className="text-base font-bold text-slate-900">
                             {p.name} {isCurrent && <span className="text-xs text-indigo-600">(Activo)</span>}
@@ -695,21 +696,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <Plus className="h-4 w-4" />
                   Crear perfil
                 </button>
-                <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
-                  <span className="text-xs font-bold text-slate-500">Acompañante inicial:</span>
-                  {COMPANIONS.slice(0, 10).map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setNewCompanion(c.id)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold ${
-                        newCompanion === c.id ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600'
-                      }`}
-                    >
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
+                <p className="text-xs font-bold text-slate-500 sm:col-span-5">Puedes elegir una de las ocho mascotas en Tesoros.</p>
               </form>
             </section>
 
@@ -855,7 +842,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Voces oficiales en español latinoamericano (2 voces grabadas)
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                LEA utiliza dos paquetes completos de voz humana natural pregrabada (630 MP3 por voz, 1,260 archivos en total). Nunca usa voces en inglés ni voces robóticas artificiales.
+                LEA usa 630 grabaciones de Muse por voz. Si falta una locución o no se puede reproducir, utiliza la voz española del dispositivo; puede sonar sintética.
               </p>
 
               {audioNotice && (
@@ -867,6 +854,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </div>
               )}
 
+              <div className="mb-4 rounded-xl bg-slate-50 p-3 text-sm">
+                <p className="font-bold">Auditoría de audios para Muse</p>
+                <p className="text-xs">Descarga las locuciones pendientes del catálogo y las detectadas durante esta sesión. No contiene grabaciones ni datos de progreso.</p>
+                <button type="button" data-testid="export-missing-audio" className="mt-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white" onClick={()=>{const rows=audioEngine.exportMissingSpeech();const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LEA-audios-pendientes-Muse.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Descargar lista de audios pendientes</button>
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="voice-selector-grid">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;
@@ -958,10 +950,10 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                           >
                             <HardDriveDownload className="h-4 w-4" />
                             {cached >= pack.recordedClipsCount
-                              ? 'Verificar caché offline (630/630)'
+                              ? `Verificar caché offline (${pack.recordedClipsCount}/${pack.recordedClipsCount})`
                               : cached > 0
-                                ? `Continuar descarga (${cached}/630)`
-                                : 'Descargar esta voz offline (630 MP3)'}
+                                ? `Continuar descarga (${cached}/${pack.recordedClipsCount})`
+                                : `Descargar esta voz offline (${pack.recordedClipsCount} MP3)`}
                           </button>
                         )}
                       </div>
@@ -1096,93 +1088,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Los escenarios cambian automáticamente al pasar a una nueva actividad sin alterar el progreso ni la dificultad. Nunca cambian a mitad de un ejercicio.
               </p>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                    Grupo de ambientaciones
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(
-                      [
-                        { id: 'nina', label: `Niña (${WORLD_LIST.filter((w) => w.group === 'nina').length} mundos)` },
-                        { id: 'nino', label: `Niño (${WORLD_LIST.filter((w) => w.group === 'nino').length} mundos)` },
-                        { id: 'todas', label: `Todos (${WORLD_LIST.length} mundos)` },
-                        { id: 'personalizado', label: 'Personalizado' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          onUpdateProfile((p) => ({
-                            ...p,
-                            worldRotation: { ...p.worldRotation, preference: opt.id },
-                            updatedAt: Date.now(),
-                          }))
-                        }
-                        className={`rounded-xl px-3 py-2.5 text-xs font-bold ${
-                          activeProfile.worldRotation.preference === opt.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
-                  <label className="flex cursor-pointer items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-800">
-                      Cambiar mundo automáticamente entre actividades
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={activeProfile.worldRotation.autoRotate}
-                      onChange={(e) =>
-                        onUpdateProfile((p) => ({
-                          ...p,
-                          worldRotation: {
-                            ...p.worldRotation,
-                            autoRotate: e.target.checked,
-                            fixedWorldId: e.target.checked ? null : p.worldRotation.fixedWorldId ?? 'sirenas',
-                          },
-                          updatedAt: Date.now(),
-                        }))
-                      }
-                      className="h-5 w-5 accent-indigo-600"
-                    />
-                  </label>
-
-                  {!activeProfile.worldRotation.autoRotate && (
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-600">
-                        Mundo fijo seleccionado
-                      </label>
-                      <select
-                        value={activeProfile.worldRotation.fixedWorldId ?? 'sirenas'}
-                        onChange={(e) =>
-                          onUpdateProfile((p) => ({
-                            ...p,
-                            worldRotation: {
-                              ...p.worldRotation,
-                              fixedWorldId: e.target.value as WorldId,
-                            },
-                            updatedAt: Date.now(),
-                          }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold"
-                      >
-                        {WORLD_LIST.map((w) => (
-                          <option key={w.id} value={w.id}>{w.name}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-              </div>
-
+              <WorldPreferences settings={activeProfile.worldRotation} onChange={worldRotation=>onUpdateProfile(p=>({...p,worldRotation,updatedAt:Date.now()}))}/>
+              <p className="mt-4 text-sm font-bold">Opciones avanzadas: favoritos y exclusiones</p>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {WORLD_LIST.map((w) => {
                   const isFav = activeProfile.worldRotation.favorites.includes(w.id);

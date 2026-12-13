@@ -1,3 +1,5 @@
+import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
+import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Map as MapIcon } from 'lucide-react';
 import { ACCESSORIES } from './art/CompanionArt';
@@ -56,7 +58,8 @@ import {
   recordAttemptOnSkill,
   resolveEffectiveDifficulty,
 } from './engine/adaptive';
-import { selectNextWorld } from './engine/worldRotation';
+import { selectNextWorld, getEligibleWorlds } from './engine/worldRotation';
+import { WorldPreferences } from './components/WorldPreferences';
 import {
   getPostSessionContinuation,
   planSessionRoundMechanics,
@@ -113,6 +116,7 @@ interface SessionResultState {
   isNewReward: boolean;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
+  newWearableIds?: string[];
 }
 
 function buildPlayMetaFromLevel(level: AdventureLevel): ActivePlayMeta {
@@ -270,6 +274,7 @@ export function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
+  const manualWorldSettingsRef=useRef(false);
   const [previewWorldId, setPreviewWorldId] = useState<WorldId | null>(null);
   const [showWorldPreview, setShowWorldPreview] = useState(false);
 
@@ -391,6 +396,7 @@ export function App() {
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
     const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
+    dbRef.current = stamped;
     setDb(stamped);
     saveDatabase(stamped)
       .then(() => setSaveError(null))
@@ -460,7 +466,8 @@ export function App() {
       // Keep world fixed during the entire session (rounds 1..6); only rotate when starting a new session
       if (previewWorldId) {
         setActiveWorldId(previewWorldId);
-      } else if (shouldRotate && !query.worldId) {
+        setPreviewWorldId(null);
+      } else if (shouldRotate && (!query.worldId||manualWorldSettingsRef.current)) {
         rotateWorld();
       }
       setSessionResult(null);
@@ -496,7 +503,7 @@ export function App() {
       const meta = buildPlayMetaFromLevel(level);
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
-        if (story) {
+        if (story && activeProfile.worldRotation.autoRotate && getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId)) {
           setActiveWorldId(story.worldId);
           launchPlayMeta(meta, false);
           return;
@@ -504,7 +511,7 @@ export function App() {
       }
       launchPlayMeta(meta, true);
     },
-    [launchPlayMeta],
+    [launchPlayMeta, activeProfile.worldRotation],
   );
 
   const launchAdaptiveReview = useCallback(() => {
@@ -716,6 +723,7 @@ export function App() {
           unlockedAccessories,
           updatedAt: now,
         };
+        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId);
         updatedProfileSnapshot = nextProfile;
         return nextProfile;
       });
@@ -767,6 +775,7 @@ export function App() {
         isNewReward: pickedReward.isNew,
         lastMeta: meta,
         continuation,
+        newWearableIds:WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile],
@@ -959,7 +968,7 @@ export function App() {
             setActiveWorldId(pick.nextWorldId);
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
-          onClose={() => handleGoHome(true)}
+          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoHome(true); }}
         />
         <OfflineIndicator />
       </>
@@ -1344,8 +1353,8 @@ export function App() {
             <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
 
             <div className="flex items-center gap-2">
-              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Revisar mundos visuales" title="Revisar mundos visuales" onClick={() => setShowWorldPreview(true)}>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg>
+              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => setShowWorldPreview(true)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg><span className="text-[9px] font-bold leading-none">Mundos</span>
               </button>
               <button
                 type="button"
@@ -1382,6 +1391,8 @@ export function App() {
                     worldId={activeWorldId}
                     mood={companionMood}
                     accessory={activeProfile.accessoryId}
+                    outfitId={activeProfile.outfitId}
+                    wardrobe={activeProfile.rewardProgress?.wardrobe}
                     reducedMotion={activeProfile.accessibility.reducedMotion}
                     onTap={speakHomeGreeting}
                   />
@@ -1449,8 +1460,9 @@ export function App() {
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
-            <p>Vista previa temporal. El mundo elegido se conserva durante la siguiente sesión.</p>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(getQueryOverride().worldId ?? selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
+            <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
             <div className="lea-preview-list">
               {Object.values(WORLDS).map((item) => (
                 <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
@@ -1487,6 +1499,7 @@ export function App() {
             onPlayLevel={launchLevel}
             onStartAdaptiveReview={launchAdaptiveReview}
             onOpenFreePractice={(area) => openArea(area)}
+            onStory={(id)=>{const story=INTERACTIVE_STORIES.find(s=>s.id===id);if(story)launchPlayMeta({area:'cuentos',skillId:'read_stories',title:story.title,gameFamily:'story',primaryMechanic:'story',storyId:id},true);}}
           />
           {renderBottomNav('map')}
         </div>
@@ -1505,12 +1518,15 @@ export function App() {
             profile={activeProfile}
             totalStars={totalStars}
             onSelectCompanion={(id: CompanionId) =>
-              updateActiveProfile((p) => ({ ...p, companionId: id, updatedAt: Date.now() }))
+              updateActiveProfile((p) => ({ ...p, companionId: normalizePet(id,p.genderPref), updatedAt: Date.now() }))
             }
             onSelectAccessory={(id: CompanionAccessoryId) =>
-              updateActiveProfile((p) => ({ ...p, accessoryId: id, updatedAt: Date.now() }))
+              updateActiveProfile((p) => ({ ...p, accessoryId: id, unlockedAccessories:[...new Set([...(p.unlockedAccessories??[]),id])], updatedAt: Date.now() }))
             }
-            onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
+            activeWorldId={activeWorldId}
+            onRewardProgress={(action)=>updateActiveProfile(p=>({...p,rewardProgress:action(p),updatedAt:Date.now()}))}
+            onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
+            onPreviewWorld={(wId: WorldId) => { if(getEligibleWorlds(activeProfile.worldRotation).includes(wId)){setPreviewWorldId(wId);setActiveWorldId(wId);handleGoHome();} }}
           />
           {renderBottomNav('rewards')}
         </div>
@@ -1953,7 +1969,8 @@ export function App() {
                   key={story.id}
                   type="button"
                   onClick={() => {
-                    setActiveWorldId(story.worldId);
+                    const allowed=activeProfile.worldRotation.autoRotate&&getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId);
+                    if(allowed) setActiveWorldId(story.worldId);
                     launchPlayMeta(
                       {
                         area: 'cuentos',
@@ -1963,7 +1980,7 @@ export function App() {
                         primaryMechanic: 'story',
                         storyId: story.id,
                       },
-                      false,
+                      !allowed,
                     );
                   }}
                   className="lea-menu-item flex-col items-center text-center"
@@ -2209,6 +2226,10 @@ export function App() {
       {/* ==================== SESSION CELEBRATION ==================== */}
       {sessionResult && (
         <SessionResultCard
+          outfitId={activeProfile.outfitId}
+          rewardProfile={activeProfile}
+          newWearableIds={sessionResult.newWearableIds}
+          onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}
@@ -2237,6 +2258,10 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        wardrobe={activeProfile.rewardProgress?.wardrobe}
+        outfitId={activeProfile.outfitId}
+        accessoryId={activeProfile.accessoryId}
+        worldId={activeWorldId}
         open={pendingExitTarget !== null}
         companionId={activeProfile.companionId}
         onStay={() => {

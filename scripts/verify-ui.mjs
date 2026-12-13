@@ -28,6 +28,7 @@ try{
    const bounds=await page.locator('.lea-alphabet-card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height};}));
    await page.screenshot({path:'ui-audit/abc-'+width+'x'+height+'.png'});
    assert.equal(bounds.length,27);
+   assert.ok(await page.locator('.lea-alphabet-card').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).backgroundColor==='rgb(255, 255, 255)')),'las tarjetas deben ser blancas');
    assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.r<=width+1&&b.b<=height+1&&b.w>0&&b.h>0),JSON.stringify(bounds.filter(b=>b.b>height+1||b.r>width+1||b.w<=0||b.h<=0)));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'hay scroll vertical');
   });
@@ -66,6 +67,84 @@ try{
   const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas-suma.png'});
+ });
+ await check('Luna y preferencias persistentes de mundos',async()=>{
+  await home();
+  assert.equal(await page.locator('[data-companion-costume] svg').count(),1);
+  await click('Elegir mundos');await page.locator('[data-world-preference="nino"]').click();
+  const boys=worldIds.slice(worldIds.indexOf('heroes'));
+  assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+  await click('Cerrar');
+  await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
+  assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')),'preferencia no persistió');
+  await click('Elegir mundos');await page.locator('[data-world-preference="nina"]').click();
+  const girls=worldIds.slice(0,worldIds.indexOf('heroes'));
+  assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+  await click('Cerrar');await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
+  await page.getByTestId('active-gameplay-stage').waitFor();
+  assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
+ });
+ await check('Aviso offline no cubre controles',async()=>{
+  await home();
+  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  const status=page.getByRole('status').filter({hasText:'Modo sin internet activo'});
+  await status.waitFor({state:'attached'});
+  const bounds=await status.boundingBox();
+  assert.ok(!bounds||(bounds.width<=2&&bounds.height<=2),'aviso offline tapa controles');
+  await page.locator('[data-home-category="reading"]').click();
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ });
+ await check('Aventura: cuatro caminos y etapas de tres niveles',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();
+  await page.getByTestId('adventure-redesign').waitFor();
+  assert.equal(await page.locator('[data-adventure-group]').count(),4);
+  await page.locator('[data-adventure-group="math"]').click();
+  assert.equal(await page.locator('[data-map-area]').count(),3);
+  assert.equal(await page.locator('[data-level-card]').count(),3);
+  await page.getByRole('button',{name:'Siguiente etapa'}).click();
+  assert.equal(await page.locator('[data-level-card]').count(),3);
+  await page.screenshot({path:'ui-audit/aventura.png'});
+ });
+ await check('Tesoros: colecciones, mascotas, vestidor y persistencia',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.getByTestId('treasures-redesign').waitFor();
+  assert.equal(await page.locator('[data-reward-card]').count(),10);
+  await page.getByLabel('Elegir colección de mundo').selectOption('hielo');
+  assert.equal(await page.locator('[data-reward-card]').count(),10);
+  await page.screenshot({path:'ui-audit/tesoros.png'});
+  await page.locator('[data-album-tab="mascotas"]').click();
+  assert.equal(await page.locator('[data-avatar-option]').count(),4);
+  await page.getByRole('button',{name:'Niño',exact:true}).click();
+  assert.equal(await page.locator('[data-avatar-option]').count(),4);
+  await page.screenshot({path:'ui-audit/mascotas-nino.png'});
+  await page.locator('[data-avatar-option="leonLeo"]').click();
+  await page.locator('[data-album-tab="vestidor"]').click();
+  assert.ok(await page.locator('[data-outfit-option="auto"]').count());
+  assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
+  await page.screenshot({path:'ui-audit/vestidor.png'});
+  await home();
+  assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
+  await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('[data-album-tab="mascotas"]').click();
+  await page.getByRole('button',{name:'Niña',exact:true}).click();
+  await page.screenshot({path:'ui-audit/mascotas-nina.png'});
+  await page.locator('[data-avatar-option="conejitaLuna"]').click();
+ });
+ await check('Vestidor ampliado: seis prendas combinadas, colores y persistencia',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
+  await page.getByTestId('wardrobe-expanded').waitFor();assert.equal(await page.locator('[data-wardrobe-slot]').count(),6);
+  for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();}
+  const db=await page.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));const p=db.profiles.find(p=>p.id===db.activeProfileId);
+  assert.equal(Object.keys(p.rewardProgress.wardrobe).length,6);
+  await page.locator('[data-wardrobe-slot="head"]').click();await page.locator('[data-wearable-id][data-earned="false"]').first().click();await page.getByRole('button',{name:'Elegir como próximo regalo'}).click();
+  assert.ok(await page.getByRole('button',{name:'✓ Mi próximo regalo'}).count());
+  await page.screenshot({path:'ui-audit/vestidor-ampliado.png'});
+  await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
+  assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
+  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);await page.screenshot({path:'ui-audit/casita.png'});
+  await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),6);await page.screenshot({path:'ui-audit/trofeos.png'});
+  await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();await page.screenshot({path:'ui-audit/estampitas.png'});
+  await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();

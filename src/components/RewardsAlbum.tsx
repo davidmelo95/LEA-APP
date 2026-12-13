@@ -1,393 +1,68 @@
-import React, { useState } from 'react';
-import { Lock, Check, Sparkles } from 'lucide-react';
-import {
-  ACCESSORIES,
-  COMPANIONS,
-  CompanionArt,
-  CompanionCategory,
-} from '../art/CompanionArt';
-import { StarGlyphIcon } from '../art/CategoryIcons';
-import { WorldObjectArt } from '../art/WorldObjectArt';
-import {
-  getWorldRewards,
-  TOTAL_CATALOG_REWARDS,
-} from '../data/rewardsCatalog';
-import { WORLD_LIST, WORLDS } from '../data/worlds';
-import { audioEngine } from '../audio/audioEngine';
-import { emitEffectFromElement } from '../engine/effectsBus';
-import {
-  CompanionAccessoryId,
-  CompanionId,
-  CompanionMood,
-  Profile,
-  WorldId,
-} from '../types/lea';
+import { NextGift,WardrobePanel,PetRoom,Achievements,Stickers } from './MotivationCollection';
+import type { RewardProgress } from '../types/lea';
+import React,{useState} from 'react';
+import {Lock,Check,ChevronLeft,ChevronRight,Gift,Shirt,PawPrint,House,Trophy,BookOpen} from 'lucide-react';
+import {ACCESSORIES} from '../art/CompanionArt';
+import {ThematicCompanion} from '../art/ThematicCompanion';
+import {StarGlyphIcon,CategoryArtIcon} from '../art/CategoryIcons';
+import {WorldObjectArt} from '../art/WorldObjectArt';
+import {getWorldRewards,TOTAL_CATALOG_REWARDS} from '../data/rewardsCatalog';
+import {WORLD_LIST,WORLDS} from '../data/worlds';
+import {getPet,canEquipOutfit,getOutfitCount,getOutfitReward} from '../data/pets';
+import {PetPicker} from './PetPicker';
+import {audioEngine} from '../audio/audioEngine';
+import {CompanionAccessoryId,CompanionId,Profile,WorldId} from '../types/lea';
 
-interface Props {
-  profile: Profile;
-  totalStars: number;
-  onSelectCompanion: (id: CompanionId) => void;
-  onSelectAccessory: (id: CompanionAccessoryId) => void;
-  onPreviewWorld: (worldId: WorldId) => void;
-}
-
-const PREVIEW_MOODS: CompanionMood[] = [
-  'happy',
-  'celebrate',
-  'surprised',
-  'curious',
-  'thinking',
-  'encourage',
-  'rest',
-  'idle',
-];
-
-export const RewardsAlbum: React.FC<Props> = ({
-  profile,
-  totalStars,
-  onSelectCompanion,
-  onSelectAccessory,
-  onPreviewWorld,
-}) => {
-  const [sectionTab, setSectionTab] = useState<'tesoros' | 'amigos'>('tesoros');
-  const [companionCat, setCompanionCat] = useState<'todos' | CompanionCategory>('todos');
-  const [worldFilter, setWorldFilter] = useState<'todos' | 'nina' | 'nino'>('todos');
-  const [selectedWorldId, setSelectedWorldId] = useState<WorldId>('hadas');
-  const [moodIdx, setMoodIdx] = useState(0);
-
-  const unlockedSet = new Set(profile.unlockedRewardIds ?? []);
-  const totalUnlocked = unlockedSet.size;
-  const previewMood = PREVIEW_MOODS[moodIdx];
-  const currentCompanion = COMPANIONS.find((c) => c.id === profile.companionId) ?? COMPANIONS[0];
-
-  const visibleCompanions =
-    companionCat === 'todos'
-      ? COMPANIONS
-      : COMPANIONS.filter((c) => c.category === companionCat);
-
-  const visibleWorlds =
-    worldFilter === 'todos'
-      ? WORLD_LIST
-      : WORLD_LIST.filter((w) => w.group === worldFilter);
-
-  const selectedWorld = WORLDS[selectedWorldId] ?? WORLDS.hadas;
-  const selectedWorldRewards = getWorldRewards(selectedWorld.id);
-
-  return (
-    <div className="space-y-4 pb-6">
-      {/* Summary Header & Clean Mode Tabs */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
-        style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#f7f2e4] px-3 py-1.5 text-sm font-extrabold">
-            <StarGlyphIcon size={18} />
-            <span className="tabular-nums">{totalStars}</span>
-          </div>
-          <div className="text-sm font-extrabold">
-            {totalUnlocked} / {TOTAL_CATALOG_REWARDS} tesoros
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playSfx('pop');
-              setSectionTab('tesoros');
-            }}
-            className="min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition"
-            style={{
-              backgroundColor: sectionTab === 'tesoros' ? 'var(--lea-accent)' : '#efeaf5',
-              color: sectionTab === 'tesoros' ? '#ffffff' : 'var(--lea-ink)',
-            }}
-          >
-            Tesoros (320)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playSfx('pop');
-              setSectionTab('amigos');
-            }}
-            className="min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition"
-            style={{
-              backgroundColor: sectionTab === 'amigos' ? 'var(--lea-accent)' : '#efeaf5',
-              color: sectionTab === 'amigos' ? '#ffffff' : 'var(--lea-ink)',
-            }}
-          >
-            Amigos y Accesorios
-          </button>
-        </div>
-      </div>
-
-      {/* SECTION 1: 32 WORLDS × 10 COLLECTIBLE REWARDS = 320 TREASURES */}
-      {sectionTab === 'tesoros' && (
-        <>
-          {/* Active World 10-Reward Collection Vitrine */}
-          <section
-            className="rounded-3xl p-4 sm:p-5"
-            style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-extrabold">{selectedWorld.name}</h2>
-                <p className="text-xs font-semibold text-[#595665]">
-                  10 tesoros coleccionables de este mundo ·{' '}
-                  {selectedWorldRewards.filter((r) => unlockedSet.has(r.id)).length}/10 conseguidos
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playSfx('sparkle');
-                  onPreviewWorld(selectedWorld.id);
-                  audioEngine.playSequence([{ text: `¡Visitamos ${selectedWorld.name}!` }]);
-                }}
-                className="min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-extrabold text-white"
-                style={{ backgroundColor: selectedWorld.palette.accent }}
-              >
-                Usar este mundo
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-              {selectedWorldRewards.map((item) => {
-                const isUnlocked = unlockedSet.has(item.id);
-                return (
-                  <div
-                    key={item.id}
-                    className="flex flex-col items-center rounded-2xl p-3 text-center"
-                    style={{
-                      backgroundColor: isUnlocked ? selectedWorld.palette.soft : '#f3f1f6',
-                      opacity: isUnlocked ? 1 : 0.72,
-                    }}
-                  >
-                    <div className={isUnlocked ? '' : 'grayscale opacity-45'}>
-                      <WorldObjectArt kind={item.objectKind} size={46} />
-                    </div>
-                    <span className="mt-1.5 text-xs font-extrabold leading-tight">
-                      {item.name}
-                    </span>
-                    <span className="mt-0.5 text-[10px] font-semibold text-[#595665]">
-                      {isUnlocked ? 'Conseguido' : 'Por descubrir'}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* All 32 Worlds Grid */}
-          <section
-            className="rounded-3xl p-4 sm:p-5"
-            style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold">
-                Explora los {WORLD_LIST.length} mundos mágicos
-              </h3>
-              <div className="flex gap-1.5">
-                {(
-                  [
-                    { id: 'todos', label: `Todos (${WORLD_LIST.length})` },
-                    { id: 'nina', label: 'Fantasía (16)' },
-                    { id: 'nino', label: 'Aventura (16)' },
-                  ] as const
-                ).map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      audioEngine.playSfx('pop');
-                      setWorldFilter(f.id);
-                    }}
-                    className="min-h-9 rounded-xl px-3 py-1 text-xs font-extrabold"
-                    style={{
-                      backgroundColor: worldFilter === f.id ? 'var(--lea-accent)' : '#efeaf5',
-                      color: worldFilter === f.id ? '#ffffff' : 'var(--lea-ink)',
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {visibleWorlds.map((w) => {
-                const wRewards = getWorldRewards(w.id);
-                const unlockedCount = wRewards.filter((r) => unlockedSet.has(r.id)).length;
-                const isSelected = w.id === selectedWorldId;
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    data-world-card={w.id}
-                    onClick={(e) => {
-                      audioEngine.playSfx('sparkle');
-                      emitEffectFromElement(e.currentTarget, 'tap', w.particleType);
-                      setSelectedWorldId(w.id);
-                      onPreviewWorld(w.id);
-                      audioEngine.playSequence([{ text: w.name }]);
-                    }}
-                    className="flex flex-col items-center rounded-2xl p-3 text-center transition-transform active:scale-95"
-                    style={{
-                      backgroundColor: w.palette.soft,
-                      boxShadow: isSelected
-                        ? `0 0 0 3px ${w.palette.accent}`
-                        : `0 3px 0 ${w.palette.edge}55`,
-                      color: w.palette.ink,
-                    }}
-                  >
-                    <WorldObjectArt kind={w.rewardObject} size={48} />
-                    <span className="mt-1.5 text-sm font-extrabold leading-tight">{w.shortName}</span>
-                    <span
-                      className="mt-1.5 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-white"
-                      style={{ backgroundColor: w.palette.accent }}
-                    >
-                      {unlockedCount}/10
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* SECTION 2: 30 AVATARS & 10 UNLOCKABLE ACCESSORIES */}
-      {sectionTab === 'amigos' && (
-        <section
-          className="rounded-3xl p-4 sm:p-5"
-          style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
-        >
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-            <button
-              type="button"
-              onClick={(e) => {
-                setMoodIdx((moodIdx + 1) % PREVIEW_MOODS.length);
-                audioEngine.playSfx('sparkle');
-                emitEffectFromElement(e.currentTarget, 'celebrate', 'stars');
-              }}
-              className="flex shrink-0 flex-col items-center rounded-2xl p-4 transition-transform active:scale-95"
-              style={{ backgroundColor: currentCompanion.bgTint }}
-            >
-              <CompanionArt
-                id={profile.companionId}
-                accessory={profile.accessoryId}
-                mood={previewMood}
-                size={112}
-                className="animate-lea-bob"
-              />
-              <span className="mt-2 text-base font-extrabold">{currentCompanion.name}</span>
-              <span className="text-xs font-semibold text-[#595665]">{currentCompanion.role}</span>
-            </button>
-
-            <div className="w-full flex-1 space-y-4">
-              <div>
-                <div className="mb-2 flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      { id: 'todos', label: `Todos (${COMPANIONS.length})` },
-                      { id: 'fantasia', label: 'Fantasía' },
-                      { id: 'animales', label: 'Animales' },
-                      { id: 'heroes', label: 'Héroes' },
-                      { id: 'exploradores', label: 'Exploradores' },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        audioEngine.playSfx('pop');
-                        setCompanionCat(tab.id);
-                      }}
-                      className="min-h-9 rounded-xl px-3 py-1 text-xs font-extrabold"
-                      style={{
-                        backgroundColor: companionCat === tab.id ? 'var(--lea-accent)' : '#efeaf5',
-                        color: companionCat === tab.id ? '#ffffff' : 'var(--lea-ink)',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  {visibleCompanions.map((c) => {
-                    const selected = profile.companionId === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        data-avatar-option={c.id}
-                        onClick={(e) => {
-                          audioEngine.playSfx('sparkle');
-                          emitEffectFromElement(e.currentTarget, 'tap', 'fairyDust');
-                          audioEngine.playSequence([{ text: `¡Hola! Soy ${c.name}, ${c.role}.` }]);
-                          onSelectCompanion(c.id);
-                        }}
-                        className="flex flex-col items-center rounded-2xl bg-white p-2 text-center transition-transform active:scale-95"
-                        style={{
-                          boxShadow: selected ? '0 0 0 3px var(--lea-accent)' : '0 2px 0 rgba(60,53,85,0.1)',
-                        }}
-                      >
-                        <CompanionArt id={c.id} size={46} mood={selected ? 'happy' : 'idle'} />
-                        <span className="mt-1 truncate text-xs font-extrabold">{c.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-[#595665]">
-                  Accesorios para tu acompañante
-                </p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {ACCESSORIES.map((acc) => {
-                    const unlocked =
-                      totalStars >= acc.unlockStars || profile.unlockedAccessories.includes(acc.id);
-                    const active = profile.accessoryId === acc.id;
-                    return (
-                      <button
-                        key={acc.id}
-                        type="button"
-                        disabled={!unlocked}
-                        onClick={(e) => {
-                          if (!unlocked) return;
-                          audioEngine.playSfx('ding');
-                          emitEffectFromElement(e.currentTarget, 'success', 'stars');
-                          onSelectAccessory(acc.id);
-                        }}
-                        className="flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-extrabold transition"
-                        style={{
-                          backgroundColor: active ? '#f6e7c4' : unlocked ? '#f6f3fa' : '#f1eff4',
-                          opacity: unlocked ? 1 : 0.65,
-                        }}
-                      >
-                        <span>{acc.name}</span>
-                        {active ? (
-                          <Check className="h-4 w-4 shrink-0" />
-                        ) : unlocked ? (
-                          <Sparkles className="h-4 w-4 shrink-0 text-[#d8a645]" />
-                        ) : (
-                          <span className="inline-flex shrink-0 items-center gap-0.5">
-                            <Lock className="h-3.5 w-3.5" />
-                            {acc.unlockStars}★
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-    </div>
-  );
+interface Props{profile:Profile;totalStars:number;activeWorldId:WorldId;onSelectCompanion:(id:CompanionId)=>void;onSelectAccessory:(id:CompanionAccessoryId)=>void;onSelectOutfit:(id:'auto'|WorldId)=>void;onRewardProgress:(fn:(p:Profile)=>RewardProgress)=>void;onPreviewWorld:(id:WorldId)=>void}
+export const RewardsAlbum:React.FC<Props>=({profile,totalStars,activeWorldId,onSelectCompanion,onSelectAccessory,onSelectOutfit,onPreviewWorld,onRewardProgress})=>{
+ const [tab,setTab]=useState<'tesoros'|'vestidor'|'mascotas'|'casita'|'logros'|'estampitas'>('tesoros');
+ const [filter,setFilter]=useState<'todos'|'nina'|'nino'>('todos');
+ const [worldId,setWorldId]=useState<WorldId>(activeWorldId);
+ const [rewardId,setRewardId]=useState<string|null>(null);
+ const [outfitPage,setOutfitPage]=useState(0);
+ const [onlyOwned,setOnlyOwned]=useState(false);
+ const owned=new Set(profile.unlockedRewardIds??[]);
+ const pet=getPet(profile.companionId);
+ const world=WORLDS[worldId];
+ const rewards=getWorldRewards(worldId);
+ const worlds=WORLD_LIST.filter(w=>filter==='todos'||w.group===filter);
+ const currentIndex=worlds.findIndex(w=>w.id===worldId);
+ const chosenReward=rewards.find(r=>r.id===rewardId);
+ const outfitWorlds=WORLD_LIST.filter(w=>!onlyOwned||canEquipOutfit(profile,w.id));
+ const pageCount=Math.max(1,Math.ceil(outfitWorlds.length/6));
+ const page=Math.min(outfitPage,pageCount-1);
+ const count=rewards.filter(r=>owned.has(r.id)).length;
+ const chooseWorld=(id:WorldId)=>{setWorldId(id);setRewardId(null)};
+ const choosePet=(id:CompanionId)=>{onSelectCompanion(id);audioEngine.playSfx('sparkle')};
+ return <div className="lea-collection space-y-3 pb-6" data-testid="treasures-redesign">
+  <section className="lea-collection-hero" style={{background:'#f7e7c7'}}>
+   <div className="lea-hero-art"><CategoryArtIcon kind="gift"/><span className="lea-hero-sparkle">✦</span></div>
+   <div className="flex-1"><h2 className="text-xl font-black">Mi colección</h2><p className="text-sm font-bold">{owned.size}/{TOTAL_CATALOG_REWARDS} tesoros</p><div className="flex items-center gap-1 text-sm font-black"><StarGlyphIcon size={20}/>{totalStars} estrellas</div></div>
+   <div className="w-full lea-progress-track"><i style={{width:Math.min(100,owned.size/TOTAL_CATALOG_REWARDS*100)+'%'}}/></div>
+  </section>
+  <div className="lea-collection-tabs lea-album-tabs" aria-label="Mi colección">{([{id:'tesoros',label:'Tesoros',Icon:Gift},{id:'vestidor',label:'Vestidor',Icon:Shirt},{id:'mascotas',label:'Mascotas',Icon:PawPrint},{id:'casita',label:'Casita',Icon:House},{id:'logros',label:'Trofeos',Icon:Trophy},{id:'estampitas',label:'Estampitas',Icon:BookOpen}] as const).map(t=><button key={t.id} data-album-tab={t.id} type="button" aria-pressed={tab===t.id} onClick={()=>setTab(t.id)}><t.Icon size={23}/>{t.label}</button>)}</div>
+  {tab==='tesoros'&&<NextGift profile={profile} worldId={activeWorldId} onOpen={()=>setTab('vestidor')} onVisitWorld={onPreviewWorld}/>}
+  {tab==='tesoros'&&<section className="lea-collection-panel">
+   <div className="lea-collection-tabs">{(['todos','nina','nino'] as const).map(g=><button key={g} type="button" aria-pressed={filter===g} onClick={()=>{setFilter(g);const first=WORLD_LIST.find(w=>g==='todos'||w.group===g);if(first&&g!=='todos'&&world.group!==g)chooseWorld(first.id)}}>{g==='todos'?'Todos':g==='nina'?'Fantasía':'Aventuras'}</button>)}</div>
+   <div className="lea-world-vitrine" style={{background:world.palette.soft,color:world.palette.ink}}><button type="button" className="lea-collection-small" aria-label="Mundo anterior" onClick={()=>chooseWorld(worlds[(Math.max(0,currentIndex)+worlds.length-1)%worlds.length].id)}><ChevronLeft/></button><div className="flex-1 text-center"><div className="mx-auto w-fit"><WorldObjectArt kind={world.rewardObject} size={72}/></div><h3 className="text-lg font-black leading-tight">{world.name}</h3><span className="text-sm font-bold">{count}/10 conseguidos</span></div><button type="button" className="lea-collection-small" aria-label="Mundo siguiente" onClick={()=>chooseWorld(worlds[(Math.max(0,currentIndex)+1)%worlds.length].id)}><ChevronRight/></button></div>
+   <select className="lea-collection-select" aria-label="Elegir colección de mundo" value={worldId} onChange={e=>chooseWorld(e.target.value as WorldId)}>{worlds.map(w=><option key={w.id} value={w.id}>{w.name} ({getWorldRewards(w.id).filter(r=>owned.has(r.id)).length}/10)</option>)}</select>
+   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{rewards.map(r=><button key={r.id} data-reward-card={r.id} type="button" aria-pressed={rewardId===r.id} onClick={()=>setRewardId(r.id)} className="lea-treasure-tile" style={{background:owned.has(r.id)?world.palette.soft:'#f2eef4'}}><div className={owned.has(r.id)?'':'opacity-50'}><WorldObjectArt kind={r.objectKind} size={60}/></div><strong className="text-xs leading-tight">{r.name}</strong><span className="flex gap-1 items-center text-[10px] font-bold">{owned.has(r.id)?<><Check size={12}/> Ganado</>:<><Lock size={12}/> Por descubrir</>}</span></button>)}</div>
+   {chosenReward&&<div className="rounded-2xl bg-[#f6ebd3] p-3 text-sm"><strong>{chosenReward.name}</strong><p className="text-xs mt-1">{owned.has(chosenReward.id)?'¡Ya es parte de tu colección!':chosenReward.unlockHint}</p>{owned.has(chosenReward.id)&&getOutfitReward(worldId)?.id===chosenReward.id&&<button className="lea-collection-secondary mt-2 w-full" type="button" onClick={()=>{onSelectOutfit(worldId);setTab('vestidor')}}>Probar el conjunto ganado</button>}</div>}
+  </section>}
+  {tab==='mascotas'&&<PetPicker selected={profile.companionId} group={profile.genderPref} onSelect={choosePet}/>}
+  {tab==='casita'&&<PetRoom profile={profile} worldId={activeWorldId} update={onRewardProgress}/>}
+  {tab==='logros'&&<Achievements profile={profile}/>}
+  {tab==='estampitas'&&<Stickers profile={profile}/>}
+  {tab==='vestidor'&&<>
+   <section className="lea-collection-panel" style={{background:pet.bg}}>
+    <div className="lea-dressing-preview"><div className="lea-dressing-mirror"><ThematicCompanion worldId={activeWorldId} companionId={pet.id} accessory={profile.accessoryId} outfitId={profile.outfitId} wardrobe={profile.rewardProgress?.wardrobe} mood="happy" reducedMotion={profile.accessibility.reducedMotion}/></div><div><h3 className="text-lg font-black">{pet.name}</h3><p className="text-xs font-bold">{profile.outfitId&&profile.outfitId!=='auto'?WORLDS[profile.outfitId].shortName:'Ropa del mundo actual'}</p><span className="text-xs">{getOutfitCount(profile)}/32 conjuntos ganados</span></div></div>
+    <button type="button" data-outfit-option="auto" aria-pressed={!profile.outfitId||profile.outfitId==='auto'} className="lea-collection-secondary w-full" onClick={()=>onSelectOutfit('auto')}>Ropa automática según el mundo {(!profile.outfitId||profile.outfitId==='auto')?'✓':''}</button>
+   </section>
+   <section className="lea-collection-panel"><h3 className="font-black text-lg">Mis conjuntos</h3><p className="text-xs">Gana el tesoro indicado para vestirlo en cualquier mundo.</p><div className="lea-collection-tabs"><button type="button" aria-pressed={!onlyOwned} onClick={()=>{setOnlyOwned(false);setOutfitPage(0)}}>Todos</button><button type="button" aria-pressed={onlyOwned} onClick={()=>{setOnlyOwned(true);setOutfitPage(0)}}>Ganados</button></div>
+   {outfitWorlds.length===0&&<p className="rounded-xl bg-[#f3e8f8] p-3 text-sm">Tus conjuntos ganados aparecerán aquí.</p>}
+   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{outfitWorlds.slice(page*6,page*6+6).map(w=>{const unlocked=canEquipOutfit(profile,w.id);return <button key={w.id} data-outfit-option={w.id} aria-pressed={profile.outfitId===w.id} type="button" disabled={!unlocked} onClick={()=>onSelectOutfit(w.id)} className="lea-pet-choice" style={{background:w.palette.soft}}><ThematicCompanion worldId={w.id} companionId={pet.id} outfitId={w.id} decorative reducedMotion/><strong className="text-xs">{w.shortName}</strong><span className="text-[10px] leading-tight">{profile.outfitId===w.id?'✓ Puesto':unlocked?'Disponible': 'Gana: '+getOutfitReward(w.id)?.name}</span></button>})}</div>
+   <div className="flex items-center justify-between"><button className="lea-collection-small" type="button" disabled={page===0} onClick={()=>setOutfitPage(page-1)} aria-label="Conjuntos anteriores"><ChevronLeft/></button><span className="text-xs font-bold">{page+1}/{pageCount}</span><button className="lea-collection-small" type="button" disabled={page>=pageCount-1} onClick={()=>setOutfitPage(page+1)} aria-label="Más conjuntos"><ChevronRight/></button></div></section>
+   <WardrobePanel profile={profile} worldId={activeWorldId} update={onRewardProgress} onVisitWorld={onPreviewWorld}/>
+  </>}
+ </div>;
 };

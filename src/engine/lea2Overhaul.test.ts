@@ -1,3 +1,4 @@
+import { MUSE_RECORDED_FILES } from '../audio/recordedFiles';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,8 +35,8 @@ test('AUDIO INTEGRITY: 630 + 630 Muse MP3 files remain completely intact on disk
   const mascDir = path.resolve(process.cwd(), 'public/audio/masculina');
   const femFiles = fs.readdirSync(femDir).filter((f) => f.endsWith('.mp3'));
   const mascFiles = fs.readdirSync(mascDir).filter((f) => f.endsWith('.mp3'));
-  assert.equal(femFiles.length, 630, `Expected 630 female MP3s, found ${femFiles.length}`);
-  assert.equal(mascFiles.length, 630, `Expected 630 male MP3s, found ${mascFiles.length}`);
+  assert.ok(femFiles.length>=630);assert.deepEqual([...femFiles].sort(),[...MUSE_RECORDED_FILES].sort());
+  assert.ok(mascFiles.length>=630);
   assert.deepEqual([...femFiles].sort(), [...mascFiles].sort(), 'Both voice packs must have matching filenames');
 });
 

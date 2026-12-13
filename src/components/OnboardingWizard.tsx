@@ -1,6 +1,9 @@
+import { PetPicker } from './PetPicker';
+import { normalizePet } from '../data/pets';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Sparkles, Volume2 } from 'lucide-react';
-import { CompanionArt, COMPANIONS } from '../art/CompanionArt';
+import { CompanionArt } from '../art/CompanionArt';
+import { ThematicCompanion } from '../art/ThematicCompanion';
 import { LeaLogo } from '../art/LeaLogo';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { ALL_AREAS } from '../data/levels';
@@ -23,21 +26,6 @@ interface OnboardingWizardProps {
   onSkip: () => void;
 }
 
-const FEATURED_COMPANIONS: CompanionId[] = [
-  'coral',
-  'hadaLila',
-  'unicornioEstrella',
-  'sirenaNube',
-  'gatitoMiel',
-  'mariposaLuz',
-  'chispa',
-  'superRayo',
-  'dino',
-  'astro',
-  'bit',
-  'zorroExplorador',
-];
-
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   profile,
   onComplete,
@@ -51,7 +39,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const [favorites, setFavorites] = useState<WorldId[]>(
     profile.worldRotation.favorites.length > 0 ? profile.worldRotation.favorites : ['hadas', 'sirenas'],
   );
-  const [companionId, setCompanionId] = useState<CompanionId>(profile.companionId ?? 'coral');
+  const [companionId,setCompanionId]=useState<CompanionId>(normalizePet(profile.companionId,profile.genderPref));
   const [voiceId, setVoiceId] = useState<VoiceId>(profile.audio.voiceId ?? 'femenina-natural');
   const [difficultyMode, setDifficultyMode] = useState<DifficultyMode>(profile.difficultyMode ?? 'auto');
   const [priorityAreas, setPriorityAreas] = useState<AreaId[]>(
@@ -65,7 +53,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const stepPrompts: Record<1 | 2 | 3 | 4, string> = {
     1: '¡Hola! Bienvenida a LEA. Vamos a preparar tu aventura mágica.',
     2: 'Elige los mundos mágicos que más te gusten para jugar.',
-    3: 'Escoge tu amigo acompañante y la voz que te guiará.',
+    3: 'Conoce a Luna y elige la voz que te guiará.',
     4: 'Ajusta el ritmo de aprendizaje. Todo puede cambiarse después en el Panel de Padres.',
   };
 
@@ -78,6 +66,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   const handleGenderChange = (next: 'nina' | 'nino' | 'neutro') => {
     setGenderPref(next);
+    setCompanionId(next==='nino'?'dino':'conejitaLuna');
     if (next === 'nina') {
       setWorldGroup('nina');
       setFavorites(['hadas', 'sirenas', 'hielo']);
@@ -93,7 +82,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const toggleFavorite = (id: WorldId) => {
     audioEngine.playSfx('pop');
     setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id].slice(-6),
+      prev.includes(id) ? (worldGroup==='personalizado'&&prev.length===1?prev:prev.filter((w) => w !== id)) : [...prev, id],
     );
   };
 
@@ -110,8 +99,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     audioEngine.playSfx('sparkle');
     void audioEngine.playSequence([
       {
-        clipFile: 'praise_1.mp3',
-        text: '¡Excelente! Vamos a aprender jugando juntos.',
+        clipFile: 'hello.mp3',
+        text: '¡Hola! Elige un juego para aprender y divertirte.',
         contentType: 'instruction',
       },
     ]);
@@ -152,21 +141,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     onComplete(nextProfile);
   };
 
-  const worldCandidates =
-    worldGroup === 'nina'
-      ? GIRL_WORLDS.slice(0, 8)
-      : worldGroup === 'nino'
-        ? BOY_WORLDS.slice(0, 8)
-        : [
-            'hadas',
-            'sirenas',
-            'hielo',
-            'bosque',
-            'heroes',
-            'dinosaurios',
-            'espacio',
-            'plataformas',
-          ] as WorldId[];
+  const worldCandidates=worldGroup==='nina'?GIRL_WORLDS:worldGroup==='nino'?BOY_WORLDS:ALL_WORLD_IDS;
 
   return (
     <div
@@ -185,7 +160,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <h1 className="text-lg sm:text-2xl font-extrabold text-[#332740] leading-tight">
                 {step === 1 && '¿Quién va a jugar hoy?'}
                 {step === 2 && 'Elige tus mundos mágicos'}
-                {step === 3 && 'Tu amigo y la voz guía'}
+                {step === 3 && 'Tu mascota y la voz guía'}
                 {step === 4 && 'Ritmo y preferencias'}
               </h1>
             </div>
@@ -226,7 +201,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {step === 1 && (
           <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center">
             <div className="flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
-              <CompanionArt id={companionId} mood="happy" size={112} />
+              <ThematicCompanion worldId="hadas" companionId={companionId} mood="happy" reducedMotion={reducedMotion} />
               <span className="mt-1 text-xs font-extrabold text-[#463356]">¡Hola, {name || 'amigo'}!</span>
             </div>
 
@@ -310,7 +285,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 { id: 'nina' as const, label: 'Fantasía y Hadas (14)' },
                 { id: 'nino' as const, label: 'Aventura y Héroes (18)' },
                 { id: 'todas' as const, label: 'Todos los mundos (32)' },
-                { id: 'personalizado' as const, label: 'Solo mis favoritos' },
+                { id: 'personalizado' as const, label: 'Elegir mis mundos' },
               ].map((g) => (
                 <button
                   key={g.id}
@@ -331,7 +306,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm font-bold text-slate-600">
-              Toca los mundos que más le gusten para darles prioridad (los mundos cambian solos en cada juego):
+              Toca los mundos que te gusten. En modo personalizado, solo se usarán los que selecciones.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -369,38 +344,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {/* STEP 3: Companion + 2 Official Voices */}
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <div>
-              <div className="text-sm font-extrabold text-slate-700 mb-2">
-                Elige tu amigo acompañante
-              </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {FEATURED_COMPANIONS.map((cid) => {
-                  const meta = COMPANIONS.find((c) => c.id === cid);
-                  const active = companionId === cid;
-                  return (
-                    <button
-                      key={cid}
-                      type="button"
-                      onClick={() => {
-                        audioEngine.playSfx('sparkle');
-                        setCompanionId(cid);
-                      }}
-                      className={`lea-btn p-2 rounded-2xl border-2 flex flex-col items-center gap-1 ${
-                        active
-                          ? 'bg-sky-50 border-sky-500 ring-2 ring-sky-300 shadow-md'
-                          : 'bg-white border-slate-200'
-                      }`}
-                    >
-                      <CompanionArt id={cid} mood={active ? 'happy' : 'idle'} size={54} />
-                      <span className="text-[11px] font-black text-slate-700 leading-tight text-center">
-                        {meta?.name ?? cid}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
+            <PetPicker key={genderPref} selected={companionId} onSelect={setCompanionId} group={genderPref}/>
             <div>
               <div className="text-sm font-extrabold text-slate-700 mb-2">
                 Elige la voz en español latinoamericano (toca para escuchar)

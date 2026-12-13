@@ -5,8 +5,9 @@ import {
   normalizeVoiceId,
   VOICE_PACKS,
 } from './voiceCatalog';
-import { CLIP_BY_EXACT_SPOKEN_TEXT, CLIP_BY_NORMALIZED_TEXT, normalizeClipText, RECORDED_CLIP_FILES } from './audioCatalog';
+import { buildFullAudioCatalog, findRecordedText, normalizeClipText, supplementalClipFile, RECORDED_CLIP_FILES } from './audioCatalog';
 import { musicEngine } from './musicEngine';
+import { numberToSpanish } from '../data/curriculum';
 
 const RECORDED_VOICE_IDS: ReadonlySet<VoiceId> = new Set(['femenina-natural', 'masculina']);
 
@@ -143,7 +144,7 @@ export function buildStarRewardAnnouncement(
     return {
       starHeadline,
       fullSpokenText,
-      items: [{ text: fullSpokenText, contentType: 'phrase' }],
+      items: [{text:'¡Felicidades!'},{text:starHeadline},{text:`¡Conseguiste ${reward.article} ${lowerName}!`}],
     };
   }
 
@@ -151,7 +152,7 @@ export function buildStarRewardAnnouncement(
   return {
     starHeadline,
     fullSpokenText,
-    items: [{ text: fullSpokenText, contentType: 'phrase' }],
+    items: [{text:'¡Felicidades!'},{text:starHeadline}],
   };
 }
 
@@ -268,6 +269,10 @@ class LeaAudioEngine {
   };
 
   private activeAudio: HTMLAudioElement | null = null;
+  private missingSpeech = new Map<string,{text:string;reason:string;count:number}>();
+  public getMissingSpeech(){return [...this.missingSpeech.values()].sort((a,b)=>b.count-a.count);}
+  private logMissing(text:string,reason:string){const key=normalizeClipText(text);if(!key)return;const old=this.missingSpeech.get(key);if(this.missingSpeech.size<1500||old)this.missingSpeech.set(key,{text,reason,count:(old?.count??0)+1});}
+  public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
   private voicesLoaded = false;
@@ -286,6 +291,7 @@ class LeaAudioEngine {
         if (token !== this.controller.getToken()) return;
         const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride, registerCancel);
         if (!playedRecorded && token === this.controller.getToken()) {
+          this.logMissing(item.text,this.resolveRecordedClip(item)?'archivo no reproducido':'sin grabación disponible');
           await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType, registerCancel);
         }
       },
@@ -395,7 +401,7 @@ class LeaAudioEngine {
    * Safe to interrupt at any moment — cancelled promises always resolve cleanly.
    */
   public playSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
-    return this.controller.playPrioritySequence(items, rateOverride);
+    return this.controller.playPrioritySequence(items.flatMap(item=>this.expandRecordedMath(item)), rateOverride);
   }
 
   /**
@@ -403,7 +409,8 @@ class LeaAudioEngine {
    * rapid taps where cutting off the previous number mid-word feels broken.
    */
   public enqueueClip(item: SpeechItem, rateOverride?: number): Promise<void> {
-    return this.controller.enqueue(item, rateOverride);
+    const expanded=this.expandRecordedMath(item);
+    return Promise.all(expanded.map(part=>this.controller.enqueue(part,rateOverride))).then(()=>{});
   }
 
   /**
@@ -413,17 +420,30 @@ class LeaAudioEngine {
     void this.playSequence([item]);
   }
 
+  /** Use recorded components for a dynamic operation only when ALL pieces exist. */
+  private expandRecordedMath(item:SpeechItem):SpeechItem[]{
+    if(this.resolveRecordedClip(item))return [item];
+    const names=Array.from({length:101},(_,n)=>numberToSpanish(n));
+    const math=normalizeClipText(item.text).match(/^(?:cuánto es )?(.+) (más|menos) (.+)$/);
+    if(!math)return [item];
+    const a=names.indexOf(math[1]),b=names.indexOf(math[3]);
+    if(a<0||b<0)return [item];
+    const parts:SpeechItem[]=[...(normalizeClipText(item.text).startsWith('cuánto es ')?[{text:'¿Cuánto es?'}]:[]),{text:names[a],contentType:'number'},{text:math[2]},{text:names[b],contentType:'number'}];
+    return parts.every(p=>this.resolveRecordedClip(p))?parts:[item];
+  }
   public resolveRecordedClip(item: SpeechItem): string | undefined {
     const voiceId = normalizeVoiceId(this.settings.voiceId);
     if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
-    const exact = CLIP_BY_EXACT_SPOKEN_TEXT.get(item.text) ?? CLIP_BY_NORMALIZED_TEXT.get(normalizeClipText(item.text));
+    const categories = {instruction:'instrucciones',letter:'letras',syllable:'silabas',word:'palabras',number:'numeros',math:'operaciones',phrase:'frases_lectura',story:'cuentos'} as const;
+    const exact = findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined);
     // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
     // exact spoken text wins.
-    if (exact && (!item.clipFile || (item.clipFile.startsWith('sil_') && exact.startsWith('sil_')))) {
+    if (exact) {
       return exact;
     }
     if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
-    return exact;
+    const supplemental=supplementalClipFile(item.text);
+    return RECORDED_CLIP_FILES.has(supplemental)?supplemental:undefined;
   }
 
   private async tryPlayRecordedClip(
@@ -437,7 +457,7 @@ class LeaAudioEngine {
     if (!clipFile) return false;
 
     const voiceId = normalizeVoiceId(this.settings.voiceId);
-    const url = `${VOICE_PACKS[voiceId].basePath}/${clipFile}`;
+    const url = new URL(`${VOICE_PACKS[voiceId].basePath}/${clipFile}`,document.baseURI).href;
 
     return new Promise<boolean>((resolve) => {
       if (token !== this.controller.getToken()) {
@@ -450,11 +470,11 @@ class LeaAudioEngine {
       audio.preload = 'auto';
       audio.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
       // Preserve natural studio MP3 cadence at 1.0 unless explicit slow/fast override is requested
-      const rate = rateOverride !== undefined ? rateOverride : 1.0;
+      const rate = item.rateOverride ?? rateOverride ?? 1.0;
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
-      const timer = window.setTimeout(() => finish(true), CLIP_SAFETY_TIMEOUT_MS);
+      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, CLIP_SAFETY_TIMEOUT_MS);
 
       const finish = (ok: boolean) => {
         if (settled) return;
@@ -557,7 +577,7 @@ class LeaAudioEngine {
       utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
       utter.pitch = pack.ttsPitch;
 
-      const timer = window.setTimeout(() => done(), CLIP_SAFETY_TIMEOUT_MS);
+      const timer = window.setTimeout(() => { window.speechSynthesis.cancel(); done(); }, CLIP_SAFETY_TIMEOUT_MS);
 
       const done = () => {
         if (settled) return;
@@ -634,8 +654,10 @@ class LeaAudioEngine {
       const url = `${VOICE_PACKS[normalized].basePath}/${file}`;
       try {
         const existing = await cache.match(url);
-        if (!existing) {
-          await cache.add(url);
+        if (!existing || !/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')) {
+          const response=await fetch(url,{cache:'reload',signal});
+          if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un audio MP3 válido');
+          await cache.put(url,response);
         }
         cached++;
       } catch (err: unknown) {
@@ -660,7 +682,7 @@ class LeaAudioEngine {
       const target = normalizeVoiceId(voiceId ?? this.settings.voiceId);
       const cache = await caches.open(getVoiceCacheName(target));
       const keys = await cache.keys();
-      return keys.length;
+      return keys.filter(req=>RECORDED_CLIP_FILES.has(new URL(req.url).pathname.split('/').pop()??'')).length;
     } catch {
       return 0;
     }

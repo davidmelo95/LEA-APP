@@ -1,3 +1,5 @@
+import { normalizeRewardProgress } from '../data/motivation';
+import { normalizePet, canEquipOutfit } from '../data/pets';
 import {
   ALL_WORLD_IDS,
   BOY_WORLDS,
@@ -96,8 +98,10 @@ export function normalizeProfile(raw: Profile): Profile {
   const onboardingCompleted =
     typeof raw.onboardingCompleted === 'boolean' ? raw.onboardingCompleted : hasExistingProgress;
 
-  return {
+  const normalized:Profile = {
     ...raw,
+    companionId: normalizePet(raw.companionId,raw.genderPref),
+    outfitId: raw.outfitId && (raw.outfitId==='auto'||ALL_WORLD_IDS.includes(raw.outfitId)) && canEquipOutfit(raw,raw.outfitId)?raw.outfitId:'auto',
     onboardingCompleted,
     priorityAreas: Array.isArray(raw.priorityAreas) ? raw.priorityAreas : [],
     fixedMechanicMode: Boolean(raw.fixedMechanicMode),
@@ -124,6 +128,8 @@ export function normalizeProfile(raw: Profile): Profile {
     recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
     sessions,
   };
+  normalized.rewardProgress=normalizeRewardProgress(normalized);
+  return normalized;
 }
 
 export function createDefaultProfile(options?: {
@@ -153,7 +159,8 @@ export function createDefaultProfile(options?: {
     priorityAreas: [],
     fixedMechanicMode: false,
     parentUnlockAllLevels: false,
-    companionId: options?.companionId ?? 'coral',
+    companionId: normalizePet(options?.companionId,options?.genderPref),
+    outfitId: 'auto',
     accessoryId: 'none',
     unlockedAccessories: ['none'],
     difficultyMode: 'auto',

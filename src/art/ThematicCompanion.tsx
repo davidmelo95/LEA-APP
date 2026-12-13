@@ -1,14 +1,19 @@
+import { WardrobeLayer } from './WardrobeArt';
+import type { WardrobeSelection } from '../types/lea';
+import { getPet } from '../data/pets';
 import React, { useState } from 'react';
 import { WORLDS } from '../data/worlds';
 import { CompanionAccessoryId, CompanionId, CompanionMood, WorldId } from '../types/lea';
 
-import { CompanionArt } from './CompanionArt';
 
 interface Props {
   companionId?: CompanionId;
   worldId: WorldId;
   mood?: CompanionMood;
   accessory?: CompanionAccessoryId;
+  outfitId?: 'auto'|WorldId;
+  wardrobe?: WardrobeSelection;
+  decorative?: boolean;
   reducedMotion?: boolean;
   onTap?: () => void;
   className?: string;
@@ -84,14 +89,21 @@ export const ThematicCompanion: React.FC<Props> = ({
   companionId,
   mood = 'idle',
   accessory = 'none',
+  outfitId = 'auto',
+  wardrobe,
+  decorative = false,
   reducedMotion = false,
   onTap,
   className = '',
 }) => {
   const [tickled, setTickled] = useState(false);
   const world = WORLDS[worldId] ?? WORLDS.hadas;
-  const costume = getWorldCostume(world.id);
-  const cloth = world.palette.cloth;
+  const pet=getPet(companionId);
+  const costumeWorld=outfitId==='auto'?world:(WORLDS[outfitId]??world);
+  const costume = getWorldCostume(costumeWorld.id);
+  const cloth = costumeWorld.palette.cloth;
+  const Wrapper=decorative?'div':'button';
+  const oldAccessory=wardrobe?'none':accessory;
   const isHappy = tickled || mood === 'happy' || mood === 'celebrate';
 
   const handleClick = () => {
@@ -101,20 +113,17 @@ export const ThematicCompanion: React.FC<Props> = ({
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      aria-label={`Saludar a tu acompañante en ${world.name}`}
+    <Wrapper
+      type={decorative?undefined:'button'}
+      onClick={decorative?undefined:handleClick}
+      aria-label={decorative?undefined:`Saludar a ${pet.name} en ${world.name}`}
+      data-pet-id={pet.id}
+      data-outfit-id={outfitId}
       className={`group relative mx-auto block border-0 bg-transparent p-0 focus-visible:rounded-3xl ${className}`}
       data-companion-world={world.id}
       data-companion-costume={costume}
     >
-      {companionId && companionId !== 'conejitaLuna' ? (
-        <div className="relative mx-auto flex items-center justify-center lea-mascot-svg" style={{minHeight:104}}>
-          <CompanionArt id={companionId} accessory={accessory} mood={tickled ? 'happy' : mood} size={120} className="max-h-full max-w-full" />
-          <span aria-hidden="true" className="absolute bottom-0 right-0 rounded-full px-2 py-1 text-xs font-black" style={{background:world.palette.soft,color:world.palette.ink}}>{world.shortName}</span>
-        </div>
-      ) : <svg
+      <svg
         viewBox="0 0 180 150"
         className={`lea-mascot-svg overflow-visible ${
           reducedMotion ? '' : tickled ? 'animate-lea-bounce' : 'animate-lea-bob'
@@ -126,7 +135,7 @@ export const ThematicCompanion: React.FC<Props> = ({
         <ellipse cx="90" cy="137" rx="50" ry="8" fill="#4f6766" opacity="0.14" />
 
         {/* BACK COSTUME LAYERS (wings, cape) */}
-        {(costume === 'fairy' || accessory === 'alas') && (
+        {(!wardrobe?.back && (costume === 'fairy' || oldAccessory === 'alas')) && (
           <g>
             <path
               d="M73 114Q11 70 35 43Q65 27 87 87Q109 27 145 43Q165 69 109 114Z"
@@ -143,7 +152,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {(costume === 'hero' || accessory === 'capa') && (
+        {(!wardrobe?.back && (costume === 'hero' || oldAccessory === 'capa')) && (
           <path
             d="M62 106 L34 132 Q90 124 146 132 L118 106 Z"
             fill="#df8888"
@@ -153,17 +162,29 @@ export const ThematicCompanion: React.FC<Props> = ({
           />
         )}
 
+        <WardrobeLayer selection={wardrobe} layer="back"/>
         {/* Torso / tunic tinted to active world cloth */}
         <ellipse cx="90" cy="116" rx="31" ry="23" fill={cloth} />
+        <WardrobeLayer selection={wardrobe} layer="clothes"/>
 
-        {/* Ears (exact LEA_diseno_aprobado.html geometry) */}
-        <ellipse cx="70" cy="37" rx="12" ry="30" transform="rotate(-15 70 37)" fill="#e5c5ac" />
-        <ellipse cx="110" cy="37" rx="12" ry="30" transform="rotate(15 110 37)" fill="#e5c5ac" />
-        <ellipse cx="70" cy="36" rx="5" ry="19" transform="rotate(-15 70 36)" fill="#efc4cb" />
-        <ellipse cx="110" cy="36" rx="5" ry="19" transform="rotate(15 110 36)" fill="#efc4cb" />
-
-        {/* Head */}
-        <rect x="49" y="49" width="82" height="66" rx="32" fill="#edd2bc" />
+        {/* Shared rounded storybook face, species-specific silhouettes. Luna keeps original geometry. */}
+        {pet.species==='rabbit'&&<g>
+          <ellipse cx="70" cy="37" rx="12" ry="30" transform="rotate(-15 70 37)" fill="#e5c5ac"/>
+          <ellipse cx="110" cy="37" rx="12" ry="30" transform="rotate(15 110 37)" fill="#e5c5ac"/>
+          <ellipse cx="70" cy="36" rx="5" ry="19" transform="rotate(-15 70 36)" fill="#efc4cb"/>
+          <ellipse cx="110" cy="36" rx="5" ry="19" transform="rotate(15 110 36)" fill="#efc4cb"/>
+        </g>}
+        {pet.species==='cat'&&<g><path d="M50 67Q44 35 51 23Q69 24 80 52M100 52Q112 24 129 23Q136 40 130 67" fill={pet.detail}/><path d="M55 48L55 32 70 48M110 48L125 32 125 48" fill="#efbec3"/><path d="M116 126Q148 129 145 103" stroke={pet.fur} strokeWidth="10" strokeLinecap="round" fill="none"/></g>}
+        {pet.species==='bear'&&<g>{[55,125].map(x=><g key={x}><circle cx={x} cy="49" r="18" fill={pet.detail}/><circle cx={x} cy="49" r="10" fill="#e9bdbc"/></g>)}</g>}
+        {pet.species==='dog'&&<g><path d="M58 46Q30 37 27 72Q25 96 42 99Q54 95 60 70M122 46Q150 37 153 72Q155 96 138 99Q126 95 120 70" fill={pet.detail}/><path d="M116 126Q140 132 147 114" fill="none" stroke={pet.detail} strokeWidth="9" strokeLinecap="round"/></g>}
+        {pet.species==='lion'&&<g><path d="M90 28Q102 20 112 34Q132 28 140 48Q157 53 148 72Q160 91 143 104Q139 125 115 122Q90 138 67 122Q44 125 38 104Q20 93 32 73Q23 52 40 47Q48 29 69 34Q77 22 90 28Z" fill="#c58d5e"/><circle cx="55" cy="45" r="14" fill={pet.fur}/><circle cx="125" cy="45" r="14" fill={pet.fur}/><circle cx="55" cy="45" r="7" fill="#d99b8c"/><circle cx="125" cy="45" r="7" fill="#d99b8c"/></g>}
+        {pet.species==='dino'&&<g><path d="M57 58Q43 42 48 35Q59 30 68 45Q67 24 78 23Q89 24 91 40Q101 22 111 28Q117 34 116 48Q132 35 138 45L130 66" fill="#e0b97d"/><path d="M113 121Q143 124 156 102Q157 132 120 135" fill={pet.detail}/><ellipse cx="90" cy="127" rx="17" ry="10" fill="#dfebbf"/></g>}
+        <rect x="49" y="49" width="82" height="66" rx="32" fill={pet.fur}/>
+        {pet.species==='dog'&&<path d="M52 71Q52 51 74 51Q86 68 70 88Q54 94 52 71Z" fill={pet.detail} opacity=".55"/>}
+        {['dog','bear','lion'].includes(pet.species)&&<ellipse cx="90" cy="91" rx="21" ry="15" fill="#fff1dc" opacity=".62"/>}
+        {pet.species==='dino'&&<g fill={pet.detail} opacity=".65"><circle cx="61" cy="62" r="3"/><circle cx="69" cy="57" r="2.5"/><circle cx="118" cy="61" r="3"/></g>}
+        {pet.species==='cat'&&<g stroke="#986f61" strokeWidth="1.4" strokeLinecap="round"><path d="M50 85l-11 -3M50 90l-11 2M130 85l11 -3M130 90l11 2"/></g>}
+        {pet.group==='nina'&&pet.species!=='rabbit'&&<g transform="translate(126 48)"><path d="M0 0Q-14 -11 -15 -1Q-16 9 0 3Q16 10 15 -1Q14 -11 0 0Z" fill="#dca2ba"/><circle r="4" fill="#f3d3a1"/></g>}
 
         {/* Eyes with natural blink or happy arcs */}
         {isHappy ? (
@@ -191,7 +212,7 @@ export const ThematicCompanion: React.FC<Props> = ({
         <ellipse cx="116" cy="88" rx="7" ry="4" fill="#e8a9a4" opacity={isHappy ? 0.95 : 0.85} />
 
         {/* FRONT WORLD-THEMATIC GEAR */}
-        {costume === 'winter' && (
+        {!wardrobe?.neck && costume === 'winter' && (
           <g>
             <path
               d="M65 110Q90 122 115 110M104 116L113 136"
@@ -215,14 +236,14 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'fairy' && (
+        {!wardrobe?.head && costume === 'fairy' && (
           <path
             d="M119 52L121 42 130 37 131 47 139 52 130 57 126 65 123 57Z"
             fill="#edcf85"
           />
         )}
 
-        {costume === 'forest' && (
+        {!wardrobe?.head && costume === 'forest' && (
           <g transform="translate(120 50)">
             <ellipse cx="-6" cy="2" rx="7" ry="4" transform="rotate(-24 -6 2)" fill="#85b98e" />
             <ellipse cx="6" cy="2" rx="7" ry="4" transform="rotate(24 6 2)" fill="#85b98e" />
@@ -231,7 +252,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'royal' && (
+        {!wardrobe?.head && costume === 'royal' && (
           <g transform="translate(90 48)">
             <path
               d="M-16 4 L-12 -10 L0 -2 L12 -10 L16 4 Z"
@@ -266,7 +287,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'explorer' && (
+        {!wardrobe?.neck && costume === 'explorer' && (
           <g>
             <path
               d="M66 109 Q90 121 114 109"
@@ -279,14 +300,14 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'builder' && (
+        {!wardrobe?.head && costume === 'builder' && (
           <g transform="translate(90 49)">
             <path d="M-20 4 C-20 -12 20 -12 20 4 Z" fill="#f1c766" stroke="#cca041" strokeWidth="1.5" />
             <rect x="-24" y="2" width="48" height="5" rx="2.5" fill="#e3b450" />
           </g>
         )}
 
-        {costume === 'rainbow' && (
+        {!wardrobe?.head && costume === 'rainbow' && (
           <g transform="translate(122 52)">
             <path d="M-12 6 A12 12 0 0 1 12 6" fill="none" stroke="#e9a4ad" strokeWidth="3.5" strokeLinecap="round" />
             <path d="M-8 6 A8 8 0 0 1 8 6" fill="none" stroke="#f3cf88" strokeWidth="3.5" strokeLinecap="round" />
@@ -295,43 +316,46 @@ export const ThematicCompanion: React.FC<Props> = ({
         )}
 
         {/* EQUIPPED PLAYER ACCESSORY (preserves unlockable Tesoros accessories) */}
-        {accessory === 'lentes' && (
+        {oldAccessory === 'lentes' && (
           <g stroke="#524c55" strokeWidth="2.2" fill="rgba(205,234,251,0.38)">
             <rect x="64" y="70" width="22" height="14" rx="5" />
             <rect x="94" y="70" width="22" height="14" rx="5" />
             <line x1="86" y1="77" x2="94" y2="77" />
           </g>
         )}
-        {accessory === 'corona' && costume !== 'royal' && (
+        {oldAccessory === 'corona' && costume !== 'royal' && (
           <g transform="translate(90 48)">
             <path d="M-15 4 L-11 -9 L0 -2 L11 -9 L15 4 Z" fill="#f1ca6f" stroke="#cfa145" strokeWidth="1.5" />
           </g>
         )}
-        {accessory === 'flor' && costume !== 'forest' && (
+        {oldAccessory === 'flor' && costume !== 'forest' && (
           <g transform="translate(122 54)">
             <circle cx="0" cy="0" r="6" fill="#e8a0bc" />
             <circle cx="0" cy="0" r="2.8" fill="#f7d687" />
           </g>
         )}
-        {accessory === 'sombrero' && (
+        {oldAccessory === 'sombrero' && (
           <g transform="translate(90 48)">
             <ellipse cx="0" cy="4" rx="22" ry="5" fill="#9c82c7" />
             <path d="M-12 3 L0 -22 L12 3 Z" fill="#8267b0" />
             <circle cx="0" cy="-8" r="2.5" fill="#f5d57c" />
           </g>
         )}
-        {(accessory === 'medalla' || accessory === 'estrella') && (
+        {(oldAccessory === 'medalla' || oldAccessory === 'estrella') && (
           <g transform="translate(90 120)">
             <circle r="7" fill="#f1ca6f" stroke="#cfa145" strokeWidth="1.5" />
           </g>
         )}
-        {accessory === 'varita' && (
+        {oldAccessory === 'mochila' && <g><rect x="115" y="106" width="23" height="29" rx="8" fill="#a3b99a" stroke="#72937b" strokeWidth="1.5"/><rect x="119" y="120" width="15" height="10" rx="3" fill="#d9e3b6"/><path d="M115 110Q105 118 109 135" stroke="#72937b" strokeWidth="4" fill="none"/></g>}
+        {oldAccessory === 'casco' && costume !== 'space' && <g><path d="M44 83A46 46 0 0 1 136 83V95" stroke="#9ec2e4" strokeWidth="5" fill="none"/><path d="M52 103Q90 122 128 103" stroke="#c4dbea" strokeWidth="6" fill="none"/></g>}
+        {oldAccessory === 'varita' && (
           <g transform="translate(136 96) rotate(22)">
             <line x1="0" y1="22" x2="0" y2="0" stroke="#d594b7" strokeWidth="3.5" strokeLinecap="round" />
             <path d="M0 -10 L3 -3 L10 -2 L4 3 L6 10 L0 6 L-6 10 L-4 3 L-10 -2 L-3 -3 Z" fill="#f5d57c" />
           </g>
         )}
-      </svg>}
-    </button>
+        <WardrobeLayer selection={wardrobe} layer="front"/>
+      </svg>
+    </Wrapper>
   );
 };

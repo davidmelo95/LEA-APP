@@ -1032,7 +1032,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   }
                 }}
                 aria-label={`${entry.letter} ${entry.lower} de ${entry.word}`}
-                style={{backgroundColor: isGood || isBad || isHint ? undefined : colors[index % colors.length]}}
+                style={{outline: isGood || isBad || isHint ? undefined : '2px solid '+colors[index % colors.length],outlineOffset:'-2px'}}
                 className={`lea-tile-3d lea-alphabet-card flex min-h-0 min-w-0 flex-col items-center justify-center rounded-xl p-0.5 text-center ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
