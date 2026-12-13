@@ -534,6 +534,10 @@ export interface RewardProgress {
   goalId?: string;
 }
 
+export type AudioAidMode='independent'|'adaptive'|'guided';
+export type VisualAidMode='minimal'|'onDemand'|'adaptive'|'guided';
+export interface LearningAids { audio:AudioAidMode; visual:VisualAidMode; }
+
 export interface Profile {
   id: string;
   name: string;
@@ -551,6 +555,7 @@ export interface Profile {
   unlockedAccessories: CompanionAccessoryId[];
   difficultyMode: DifficultyMode;
   areaDifficulty: Partial<Record<AreaId, DifficultyMode>>;
+  learningAids?:Partial<Record<AreaId,LearningAids>>;
   sessionLength: 4 | 6 | 8;
   audio: AudioSettings;
   accessibility: AccessibilitySettings;
