@@ -807,3 +807,8 @@
 .lea-syllable-card { flex:1 1 26%; max-width:155px; min-width:0; }
 .lea-syllable-card svg { max-width:100%; }
 @media(max-height:430px) { .lea-alphabet-card { flex-direction:row; flex-wrap:wrap; gap:1px; } .lea-alphabet-card svg {max-height:50%;max-width:38%;} .lea-alphabet-word {font-size:9px; width:100%;} }
+
+.lea-floating-star { background:transparent!important; border:0!important; box-shadow:none!important; overflow:visible; }
+.lea-floating-star:active { filter:brightness(1.08); }
+.lea-result-stars svg {max-width:21vw; filter:drop-shadow(0 3px 1px #b98a4550);}
+.lea-star-hinted svg {filter:drop-shadow(0 0 7px #f5c45d);}

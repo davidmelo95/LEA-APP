@@ -64,6 +64,9 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
   onSelect,
 }) => {
   const fit = useViewportFit();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stage,setStage] = useState({width:300,height:300});
+  useEffect(()=>{ const el=stageRef.current;if(!el)return;const measure=()=>setStage({width:el.clientWidth,height:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[]);
   const [positions, setPositions] = useState<DriftState[]>(() => buildInitialDriftStates(items.length));
   const statesRef = useRef<DriftState[]>(positions);
 
@@ -140,7 +143,7 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [reducedMotion, disabled, idsKey]);
 
-  const bubbleSize = fit.isUltraCompactHeight
+  const idealSize = fit.isUltraCompactHeight
     ? items.length <= 4
       ? 72
       : 62
@@ -156,6 +159,10 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
           ? 102
           : 88;
 
+  const cols=items.length<=4?2:items.length<=6?3:4;
+  const rows=Math.max(1,Math.ceil(items.length/cols));
+  const bubbleSize=Math.max(24,Math.min(idealSize,stage.width/cols*.75,stage.height/rows*.72));
+  const starSize=bubbleSize*1.08;
   const fontSizeClass =
     items.some((i) => i.label.length >= 3)
       ? fit.isUltraCompactHeight
@@ -168,10 +175,16 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
   return (
     <div
       data-testid={variant === 'bubble' ? 'magical-bubble-stage' : 'magical-star-stage'}
-      className="relative w-full flex-1 min-h-[180px] select-none overflow-hidden"
+      ref={stageRef}
+      className="relative w-full flex-1 min-h-0 select-none overflow-visible"
     >
       {items.map((item, idx) => {
         const pos = positions[idx] ?? { x: 50, y: 50 };
+        const diameter=variant==='star'?starSize:bubbleSize;
+        const marginX=Math.min(50,(diameter/2+10)/Math.max(1,stage.width)*100);
+        const marginY=Math.min(50,(diameter/2+10)/Math.max(1,stage.height)*100);
+        const x=Math.max(marginX,Math.min(100-marginX,pos.x));
+        const y=Math.max(marginY,Math.min(100-marginY,pos.y));
         const stateClass = item.isCorrect
           ? 'scale-115 ring-4 ring-emerald-300'
           : item.isWrong
@@ -189,17 +202,18 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
               data-testid={`floating-star-${item.id}`}
               onClick={(e) => onSelect(item, e)}
               style={{
-                left: `${pos.x}%`,
-                top: `${pos.y}%`,
-                width: bubbleSize * 1.12,
-                height: bubbleSize * 1.12,
+                left: `${x}%`,
+                top: `${y}%`,
+                width: starSize,
+                height: starSize,
+                background: 'transparent', border: 0, boxShadow: 'none', padding: 0,
                 transform: 'translate(-50%, -50%)',
               }}
-              className={`absolute flex items-center justify-center transition-transform active:scale-90 ${stateClass}`}
+              className={`lea-floating-star absolute flex items-center justify-center ${item.isWrong ? 'opacity-70' : ''} ${item.isHinted ? 'lea-star-hinted' : ''}`}
             >
               <svg
-                viewBox="0 0 120 120"
-                className="w-full h-full drop-shadow-[0_10px_14px_rgba(180,83,9,0.34)]"
+                viewBox="-9 -9 138 138"
+                className="w-full h-full overflow-visible drop-shadow-[0_4px_3px_rgba(133,84,35,0.23)]"
                 aria-hidden="true"
               >
                 <defs>
@@ -210,16 +224,16 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
                   </linearGradient>
                 </defs>
                 <path
-                  d="M60 6 L75.5 39.5 L112 44 L85 69 L92 106 L60 88 L28 106 L35 69 L8 44 L44.5 39.5 Z"
+                  d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z"
                   fill={`url(#starGrad-${idx})`}
-                  stroke="#ffffff"
-                  strokeWidth="5"
+                  stroke={item.isHinted ? '#ad7819' : '#fff4c4'}
+                  strokeWidth={item.isHinted ? 5 : 3}
                   strokeLinejoin="round"
                 />
-                <ellipse cx="51" cy="36" rx="11" ry="5" fill="#ffffff" opacity="0.55" transform="rotate(-18 51 36)" />
+                <path d="M60 15L72 43 99 47 76 66 81 92 60 80 39 92 44 66 21 47 48 43Z" fill="none" stroke="#fff4ba" strokeWidth="2" opacity=".7"/><ellipse cx="51" cy="36" rx="11" ry="5" fill="#ffffff" opacity="0.55" transform="rotate(-18 51 36)" />
               </svg>
               <span
-                className={`absolute font-black text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] ${fontSizeClass}`}
+                className={`absolute font-black text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] ${fontSizeClass}`} style={{fontSize:Math.max(15,starSize*.30)}}
               >
                 {item.label}
               </span>
@@ -235,8 +249,8 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
             data-testid={`floating-bubble-${item.id}`}
             onClick={(e) => onSelect(item, e)}
             style={{
-              left: `${pos.x}%`,
-              top: `${pos.y}%`,
+              left: `${x}%`,
+              top: `${y}%`,
               width: bubbleSize,
               height: bubbleSize,
               transform: 'translate(-50%, -50%)',

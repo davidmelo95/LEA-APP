@@ -204,6 +204,7 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   useEffect(() => {
     startTimeRef.current = Date.now();
+    isDrawingRef.current = false;
     traceCursorRef.current = { stroke: 0, point: 0 };
     completionRef.current = false;
     drawnSegmentsRef.current = [];
@@ -333,7 +334,10 @@ export const WritingTraceGame: React.FC<Props> = ({
     if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
     const cursor = traceCursorRef.current;
-    if (cursor.point >= (checkpoints[cursor.stroke]?.length ?? Infinity)) {
+    const strokePoints = checkpoints[cursor.stroke];
+    const endpoint = strokePoints?.[strokePoints.length-1];
+    const {nx,ny} = getPointerPos(e);
+    if (endpoint && cursor.point >= strokePoints.length && Math.hypot(nx*100-endpoint.x,ny*100-endpoint.y) <= 7) {
       cursor.stroke++; cursor.point = 0;
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
     }
@@ -345,6 +349,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     drawnSegmentsRef.current = [];
     setProgressPct(0);
     setCompleted(false);
+    isDrawingRef.current = false;
     audioEngine.playSfx('pop');
     redrawCanvas();
   };
@@ -359,8 +364,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     setCompleted(true);
     onCompanionMood('encourage');
     audioEngine.playSfx('sparkle');
-    const reachedPartial = progressPct >= 50;
-    onAttemptLog(reachedPartial, trace!.id, false, undefined, true);
+    onAttemptLog(false, trace!.id, false, undefined, true);
     void audioEngine
       .playSequence([{ text: '¡Buen intento! Vamos al siguiente trazo para seguir practicando.' }])
       .then(() => {
@@ -386,7 +390,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     >
       {/* Crisp Paper Slate floating directly inside the Living World */}
       <div className="relative flex min-h-0 flex-1 items-center justify-center">
-        <div className="relative max-h-full max-w-full aspect-[6/5]">
+        <div className="relative max-h-full max-w-full aspect-[6/5]" style={{width:Math.min(540,fit.useTwoColumn ? fit.width*.52 : fit.width-48,Math.max(140,(fit.height-(fit.useTwoColumn?125:290))*1.2))}}>
           <canvas
             ref={canvasRef}
             width={360}

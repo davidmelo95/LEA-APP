@@ -1,4 +1,5 @@
 import { MusicThemeId } from '../types/lea';
+import { WORLDS } from '../data/worlds';
 
 interface MelodyPattern {
   tempoMs: number;
@@ -97,7 +98,7 @@ export function buildWorldMusicPattern(theme: MusicThemeId, worldKey: string): M
   const phraseB=base.notes.map((_,i)=>base.notes[(i*3+2+(hash%3))%base.notes.length]);
   const phraseC=base.notes.map((_,i)=>base.notes[(base.notes.length-1-i)]);
   const phraseD=base.notes.map((n,i)=>i===7?base.notes[0]:n*(i===3?1.5:1));
-  return {...base,tempoMs:Math.round(base.tempoMs*(0.88+(hash%9)*0.03)),notes:[...phraseA,...phraseB,...phraseC,...phraseD].map(n=>n*factor),bass:[...base.bass,...base.bass.map(n=>n*0.75)].map(n=>n*factor)};
+  return {...base,tempoMs:base.tempoMs+Math.max(0,Object.keys(WORLDS).indexOf(worldKey))*4-40,notes:[...phraseA,...phraseB,...phraseC,...phraseD].map(n=>n*factor),bass:[...base.bass,...base.bass.map(n=>n*0.75)].map(n=>n*factor)};
 }
 export interface MusicEngineState {
   theme: MusicThemeId;

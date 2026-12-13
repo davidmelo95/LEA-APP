@@ -281,6 +281,6 @@ test('ordered trace requires the complete path, rejects endpoint skips and accep
 test('32 worlds have unique extended musical arrangements', async()=>{
   const {buildWorldMusicPattern}=await import('../audio/musicEngine');
   const {WORLDS}=await import('../data/worlds');
-  const arrangements=Object.values(WORLDS).map(w=>JSON.stringify(buildWorldMusicPattern(w.musicTheme,w.id)));
+  const arrangements=Object.values(WORLDS).map(w=>JSON.stringify(buildWorldMusicPattern(w.musicTheme ?? 'fairy',w.id)));
   assert.equal(new Set(arrangements).size,32);
 });
