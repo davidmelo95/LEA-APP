@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,canRequestVisual } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
 import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advanceTraceCheckpoint } from '../data/strokes';
@@ -16,6 +18,7 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal?: number;
+  learningAids?:LearningAids;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
   onPromptChange: (text: string) => void;
@@ -43,6 +46,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   roundNumber,
   difficulty,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   itemMastery,
   levelParams,
   onPromptChange,
@@ -101,8 +105,8 @@ export const WritingTraceGame: React.FC<Props> = ({
   const totalCheckpoints = checkpoints.reduce((n,s)=>n+s.length,0);
 
   // Progressive guide styling by difficulty (wide glowing -> medium dashed -> thin dotted -> faint copy)
-  const guideWidth = guideGlow ? 20 : difficulty <= 1 ? 18 : difficulty === 2 ? 15 : difficulty === 3 ? 11 : 7;
-  const guideOpacity = guideGlow ? 0.95 : difficulty <= 2 ? 0.85 : difficulty === 3 ? 0.65 : 0.42;
+  const guideWidth=guideGlow||learningAids.visual==='guided'?20:learningAids.visual==='minimal'?5:difficulty<=2?15:9;
+  const guideOpacity=guideGlow||learningAids.visual==='guided'?0.95:learningAids.visual==='minimal'?0.25:0.55;
 
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -144,7 +148,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.restore();
 
       // Orientation arrow
-      if (stroke.length >= 2) {
+      if (stroke.length >= 2 && (guideGlow||learningAids.visual==='guided')) {
         const x0 = stroke[0].x / 100;
         const y0 = stroke[0].y / 100;
         const x1 = stroke[1].x / 100;
@@ -166,7 +170,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       }
 
       // Only show the active stroke's marker; overlapping starts cannot conceal number 1.
-      if (sIdx !== traceCursorRef.current.stroke) return;
+      if (sIdx !== traceCursorRef.current.stroke||learningAids.visual==='minimal') return;
       const sx = stroke[0].x / 100;
       const sy = stroke[0].y / 100;
       ctx.save();
@@ -204,7 +208,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.stroke();
       ctx.restore();
     }
-  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty]);
+  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty,learningAids.visual]);
 
   useEffect(() => {
     startTimeRef.current = Date.now();
@@ -218,7 +222,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     setGuideGlow(false);
     setDemoDot(null);
     onCompanionMood('idle');
-    onPromptChange(`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
+    onPromptChange(learningAids.visual==='minimal'?`Traza ${trace!.label} siguiendo el modelo.`:`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
     const items = [
       { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
       { clipFile: trace!.clipFile, text: trace!.spokenText },
@@ -234,11 +238,11 @@ export const WritingTraceGame: React.FC<Props> = ({
   }, [redrawCanvas, fit.width, fit.height]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestVisual(learningAids)) {
       setAssisted(true);
       setGuideGlow(true);
       onCompanionMood('encourage');
-      void audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
       window.setTimeout(() => setGuideGlow(false), 2600);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -246,6 +250,8 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   // Animated demonstration dot following the exact stroke path
   const playStrokeDemo = () => {
+    if(!canRequestVisual(learningAids))return;
+    setAssisted(true);
     audioEngine.playSfx('sparkle');
     const pts = trace!.strokes.flat();
     if (pts.length === 0) return;
@@ -301,7 +307,7 @@ export const WritingTraceGame: React.FC<Props> = ({
         window.setTimeout(() => {
           onRoundComplete({
             itemId: trace!.id,
-            firstTry: !assisted,
+            firstTry: !assisted&&learningAids.visual!=='guided',
             assisted,
             responseMs: Date.now() - startTimeRef.current,
           });
@@ -463,6 +469,7 @@ export const WritingTraceGame: React.FC<Props> = ({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
+            disabled={!canRequestVisual(learningAids)}
             onClick={playStrokeDemo}
             className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-sky-100 px-3 text-xs sm:text-sm font-black text-sky-900"
           >
