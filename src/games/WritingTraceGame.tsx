@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
-import { TRACE_GUIDES, TraceCategory, TraceGuide } from '../data/strokes';
+import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advanceTraceCheckpoint } from '../data/strokes';
 import { LevelParams } from '../data/levels';
 import { WORLDS } from '../data/worlds';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -55,7 +55,8 @@ export const WritingTraceGame: React.FC<Props> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef(Date.now());
   const isDrawingRef = useRef(false);
-  const hitCheckpointsRef = useRef<Set<string>>(new Set());
+  const traceCursorRef = useRef({ stroke: 0, point: 0 });
+  const completionRef = useRef(false);
   const drawnSegmentsRef = useRef<DrawnSegment[]>([]);
   const roundTraceRef = useRef<Map<number, TraceGuide>>(new Map());
   const lastSparkleAtRef = useRef(0);
@@ -67,9 +68,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const [guideGlow, setGuideGlow] = useState(false);
   const [demoDot, setDemoDot] = useState<{ x: number; y: number } | null>(null);
 
-  if (roundNumber === 1 && roundTraceRef.current.size > 1) {
-    roundTraceRef.current.clear();
-  }
+
 
   let trace = roundTraceRef.current.get(roundNumber);
   if (!trace) {
@@ -95,9 +94,8 @@ export const WritingTraceGame: React.FC<Props> = ({
     roundTraceRef.current.set(roundNumber, trace);
   }
 
-  const allPoints = trace.strokes.flatMap((s, si) =>
-    s.map((pt, pi) => ({ key: `${si}-${pi}`, x: pt.x / 100, y: pt.y / 100 })),
-  );
+  const checkpoints = trace.strokes.map(s => sampleTraceStroke(s));
+  const totalCheckpoints = checkpoints.reduce((n,s)=>n+s.length,0);
 
   // Progressive guide styling by difficulty (wide glowing -> medium dashed -> thin dotted -> faint copy)
   const guideWidth = guideGlow ? 20 : difficulty <= 1 ? 18 : difficulty === 2 ? 15 : difficulty === 3 ? 11 : 7;
@@ -172,8 +170,8 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.beginPath();
       ctx.arc(sx * canvas.width, sy * canvas.height, 14, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px Fredoka, sans-serif';
+      ctx.fillStyle = '#432c14';
+      ctx.font = 'bold 18px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(sIdx + 1), sx * canvas.width, sy * canvas.height + 1);
@@ -206,7 +204,8 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   useEffect(() => {
     startTimeRef.current = Date.now();
-    hitCheckpointsRef.current = new Set();
+    traceCursorRef.current = { stroke: 0, point: 0 };
+    completionRef.current = false;
     drawnSegmentsRef.current = [];
     setProgressPct(0);
     setCompleted(false);
@@ -270,25 +269,23 @@ export const WritingTraceGame: React.FC<Props> = ({
   };
 
   const checkProgress = (nx: number, ny: number, clientX: number, clientY: number) => {
-    const threshold = difficulty <= 2 ? 0.14 : 0.12;
-    let newlyHit = false;
-    allPoints.forEach((pt) => {
-      const dist = Math.hypot(pt.x - nx, pt.y - ny);
-      if (dist <= threshold && !hitCheckpointsRef.current.has(pt.key)) {
-        hitCheckpointsRef.current.add(pt.key);
-        newlyHit = true;
-      }
-    });
-
-    if (newlyHit && Date.now() - lastSparkleAtRef.current > 180) {
+    const cursor = traceCursorRef.current;
+    const points = checkpoints[cursor.stroke];
+    if (!points || cursor.point >= points.length) return;
+    const before = cursor.point;
+    cursor.point = advanceTraceCheckpoint(points, cursor.point, {x:nx*100,y:ny*100}, difficulty <= 2 ? 10 : 8);
+    if(cursor.point !== before && Date.now() - lastSparkleAtRef.current > 180) {
       lastSparkleAtRef.current = Date.now();
       emitEffect({ x: clientX, y: clientY, style: 'trail', worldParticle: world.particleType, color: inkColor });
     }
+    const hit = checkpoints.slice(0,cursor.stroke).reduce((n,s)=>n+s.length,0)+cursor.point;
+    setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100)));
+  };
 
-    const pct = Math.min(100, Math.round((hitCheckpointsRef.current.size / Math.max(1, allPoints.length)) * 100));
-    setProgressPct(pct);
-
-    if (pct >= 70 && !completed) {
+  const finishTrace = (clientX: number, clientY: number) => {
+    if (completionRef.current || completed) return;
+    completionRef.current = true;
+    setProgressPct(100);
       setCompleted(true);
       onCompanionMood('celebrate');
       audioEngine.playSfx('traceDone');
@@ -305,11 +302,10 @@ export const WritingTraceGame: React.FC<Props> = ({
           });
         }, 420);
       });
-    }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (completed) return;
+    if (completed || completionRef.current || isDrawingRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.setPointerCapture(e.pointerId);
@@ -325,18 +321,27 @@ export const WritingTraceGame: React.FC<Props> = ({
     const { nx, ny, clientX, clientY } = getPointerPos(e);
     const current = drawnSegmentsRef.current[drawnSegmentsRef.current.length - 1];
     if (current) {
+      const prev = current.points[current.points.length-1];
+      const steps = Math.max(1,Math.ceil(Math.hypot(nx-prev.nx,ny-prev.ny)*100/2));
+      for(let i=1;i<=steps;i++) checkProgress(prev.nx+(nx-prev.nx)*i/steps,prev.ny+(ny-prev.ny)*i/steps,clientX,clientY);
       current.points.push({ nx, ny });
     }
     redrawCanvas();
-    checkProgress(nx, ny, clientX, clientY);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
+    const cursor = traceCursorRef.current;
+    if (cursor.point >= (checkpoints[cursor.stroke]?.length ?? Infinity)) {
+      cursor.stroke++; cursor.point = 0;
+      if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
+    }
   };
 
   const handleClear = () => {
-    hitCheckpointsRef.current = new Set();
+    traceCursorRef.current = { stroke: 0, point: 0 };
+    completionRef.current = false;
     drawnSegmentsRef.current = [];
     setProgressPct(0);
     setCompleted(false);
@@ -349,7 +354,8 @@ export const WritingTraceGame: React.FC<Props> = ({
    * but NEVER fakes autonomous mastery (always logs `firstTry: false, assisted: true`).
    */
   const handleManualPracticeNext = () => {
-    if (completed) return;
+    if (completed || completionRef.current) return;
+    completionRef.current = true;
     setCompleted(true);
     onCompanionMood('encourage');
     audioEngine.playSfx('sparkle');
@@ -388,7 +394,7 @@ export const WritingTraceGame: React.FC<Props> = ({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
+            onPointerCancel={() => { isDrawingRef.current = false; }}
             className="h-full w-full touch-none rounded-3xl border-4 border-white bg-[#fffdf7] shadow-[0_14px_30px_rgba(15,23,42,0.18)]"
             aria-label={`Área de dibujo para trazar ${trace.label}`}
           />

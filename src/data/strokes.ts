@@ -466,3 +466,22 @@ export function evaluateTraceCoverage(
     passed: coverage >= 0.7,
   };
 }
+
+
+/** Ordered, densely sampled checkpoints: a child must follow every stroke to its end. */
+export function sampleTraceStroke(stroke: TracePoint[], spacing = 5): TracePoint[] {
+  if (!stroke.length) return [];
+  const points = [stroke[0]];
+  for (let i = 1; i < stroke.length; i++) {
+    const a = stroke[i - 1], b = stroke[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/spacing));
+    for(let j=1;j<=n;j++) points.push({x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n});
+  }
+  return points;
+}
+export function advanceTraceCheckpoint(points: TracePoint[], index: number, finger: TracePoint, tolerance = 9): number {
+  // Never jump ahead to unrelated portions of the shape.
+  if(index >= points.length) return index;
+  if(Math.hypot(points[index].x-finger.x,points[index].y-finger.y)>tolerance) return index;
+  return index+1;
+}

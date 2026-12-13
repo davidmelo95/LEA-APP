@@ -795,3 +795,15 @@
 .lea-count-field{min-height:0;width:100%;flex:1;display:flex;align-items:center;justify-content:center;container-type:size}
 .lea-count-field .lea-island{max-width:100%;min-width:0}
 .lea-count-field .lea-obj-btn>svg,.lea-count-field .lea-count-object>svg{display:block;max-width:100%}
+
+
+/* Compact full alphabet: 27 cards, no pagination or scrolling. */
+.lea-alphabet-grid { width:100%; max-width:1000px; align-self:center; }
+.lea-alphabet-card { overflow:hidden; box-shadow:0 2px 0 rgba(50,45,75,.13); container-type:size; }
+.lea-alphabet-letter { font-size:clamp(13px,31cqh,30px); }
+.lea-alphabet-lower { font-size:.72em; }
+.lea-alphabet-card svg { display:block; width:auto; max-width:84%; max-height:42%; flex-shrink:1; }
+.lea-alphabet-word { font-size:clamp(8px,15cqh,14px); line-height:1.05; overflow-wrap:anywhere; }
+.lea-syllable-card { flex:1 1 26%; max-width:155px; min-width:0; }
+.lea-syllable-card svg { max-width:100%; }
+@media(max-height:430px) { .lea-alphabet-card { flex-direction:row; flex-wrap:wrap; gap:1px; } .lea-alphabet-card svg {max-height:50%;max-width:38%;} .lea-alphabet-word {font-size:9px; width:100%;} }

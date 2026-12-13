@@ -446,7 +446,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'initialSound',
     promptWord: 'Mono',
     promptArt: 'mono',
-    promptSpoken: '¿Qué dibujo empieza con el mismo sonido que mono?',
+    promptSpoken: '¿Qué dibujo empieza con la misma letra que mono?',
     correctId: 'mesa',
     options: [
       { id: 'mesa', label: 'Mesa', artKey: 'mesa', spoken: 'mesa' },
@@ -460,7 +460,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'initialSound',
     promptWord: 'Sol',
     promptArt: 'sol',
-    promptSpoken: '¿Qué dibujo empieza con el mismo sonido que sol?',
+    promptSpoken: '¿Qué dibujo empieza con la misma letra que sol?',
     correctId: 'sapo',
     options: [
       { id: 'sapo', label: 'Sapo', artKey: 'sapo', spoken: 'sapo' },
@@ -474,7 +474,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'initialSound',
     promptWord: 'Perro',
     promptArt: 'perro',
-    promptSpoken: '¿Qué dibujo empieza con el mismo sonido que perro?',
+    promptSpoken: '¿Qué dibujo empieza con la misma letra que perro?',
     correctId: 'pelota',
     options: [
       { id: 'pelota', label: 'Pelota', artKey: 'pelota', spoken: 'pelota' },
@@ -488,7 +488,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'initialSound',
     promptWord: 'León',
     promptArt: 'leon',
-    promptSpoken: '¿Qué dibujo empieza con el mismo sonido que león?',
+    promptSpoken: '¿Qué dibujo empieza con la misma letra que león?',
     correctId: 'luna',
     options: [
       { id: 'luna', label: 'Luna', artKey: 'luna', spoken: 'luna' },

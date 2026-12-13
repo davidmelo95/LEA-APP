@@ -141,7 +141,7 @@ export const LiteracyGames: React.FC<Props> = ({
   const [usedTileIds, setUsedTileIds] = useState<number[]>([]);
   const [activePhraseWord, setActivePhraseWord] = useState<number | null>(null);
   const [slowPhrase, setSlowPhrase] = useState(false);
-  const [abcPage, setAbcPage] = useState(0);
+
 
   // Deduplication scoped by curriculum area so alternating mechanics in a session never repeat the same syllable/letter/word
   const areaBucket = kind.startsWith('mono')
@@ -719,7 +719,7 @@ export const LiteracyGames: React.FC<Props> = ({
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4"
         data-game-stage="monoListen"
       >
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <div className="lea-syllable-options flex w-full flex-wrap items-center justify-center gap-2 sm:gap-4">
           {choices.map((s) => {
             const isGood = goodKey === s.syllable;
             const isBad = badKey === s.syllable;
@@ -730,10 +730,10 @@ export const LiteracyGames: React.FC<Props> = ({
                 type="button"
                 data-answer-option={s.syllable}
                 onClick={(e) => judgeChoice(s.syllable, target.syllable, s.clipFile, s.syllable, e, 'syllable')}
-                className={`lea-tile-3d flex flex-col items-center justify-center gap-1.5 rounded-3xl ${
+                className={`lea-tile-3d lea-syllable-card flex flex-col items-center justify-center gap-1.5 rounded-3xl ${
                   fit.isUltraCompactHeight
-                    ? 'min-h-22 min-w-26 px-4 py-2'
-                    : 'min-h-28 min-w-28 px-5 py-3 sm:min-h-36 sm:min-w-36'
+                    ? 'min-h-22 px-2 py-1'
+                    : 'min-h-28 px-2 py-3'
                 } ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
@@ -747,8 +747,8 @@ export const LiteracyGames: React.FC<Props> = ({
                 <span className={`${fit.isUltraCompactHeight ? 'text-3xl' : 'text-4xl sm:text-6xl'} font-black`}>
                   {s.syllable}
                 </span>
-                <div className="flex items-center gap-1.5 text-xs font-extrabold opacity-85 sm:text-sm">
-                  <EduIllustration artKey={s.artKey} size={fit.isUltraCompactHeight ? 22 : 30} />
+                <div className="flex flex-col items-center gap-1 text-sm font-extrabold sm:text-lg">
+                  <EduIllustration artKey={s.artKey} size={fit.isUltraCompactHeight ? 36 : fit.isNarrowWidth ? 48 : 64} />
                   <span>{s.word}</span>
                 </div>
               </button>
@@ -996,43 +996,20 @@ export const LiteracyGames: React.FC<Props> = ({
     const isFind = roundData.type === 'abcFind';
     const target: AlphabetEntry | null = roundData.type === 'abcFind' ? roundData.target : null;
 
-    let displayLetters: AlphabetEntry[];
-    if (isFind && target) {
-      if (levelParams?.allowedLetters && levelParams.allowedLetters.length > 0 && levelParams.allowedLetters.length <= 12) {
-        displayLetters = ALPHABET.filter((a) => levelParams.allowedLetters!.includes(a.key));
-        if (!displayLetters.some((a) => a.key === target.key)) displayLetters = [target, ...displayLetters.slice(0, 8)];
-      } else if (fit.isMobile || fit.isCompactHeight) {
-        const targetIdx = ALPHABET.findIndex((a) => a.key === target.key);
-        const start = Math.max(0, Math.min(ALPHABET.length - 9, targetIdx - 4));
-        displayLetters = ALPHABET.slice(start, start + 9);
-      } else {
-        displayLetters = ALPHABET;
-      }
-    } else {
-      const perPage = fit.isMobile || fit.isCompactHeight ? 9 : 27;
-      const totalPages = Math.ceil(ALPHABET.length / perPage);
-      const safePage = abcPage % totalPages;
-      displayLetters = ALPHABET.slice(safePage * perPage, safePage * perPage + perPage);
-    }
-
-    const showPager = !isFind && (fit.isMobile || fit.isCompactHeight);
-    const totalPages = 3;
-
+    const displayLetters = ALPHABET;
+    const columns = fit.isLandscape ? 9 : 5;
+    const rows = Math.ceil(displayLetters.length / columns);
+    const colors = ['#fce3e7','#ffefd4','#e0f1e4','#e0ebfa','#eee2fa','#f9e7d9'];
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden p-1.5 sm:p-2.5"
         data-game-stage={roundData.type}
       >
         <div
-          className={`grid min-h-0 flex-1 gap-1.5 sm:gap-2.5 ${
-            displayLetters.length <= 9
-              ? fit.useTwoColumn
-                ? 'grid-cols-5'
-                : 'grid-cols-3'
-              : 'grid-cols-9'
-          }`}
+          className="lea-alphabet-grid grid min-h-0 flex-1 gap-1"
+          style={{gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gridTemplateRows:`repeat(${rows},minmax(0,1fr))`}}
         >
-          {displayLetters.map((entry) => {
+          {displayLetters.map((entry, index) => {
             const isGood = goodKey === entry.key;
             const isBad = badKey === entry.key;
             const isHint = isFind && scaffolding.showHint && target?.key === entry.key;
@@ -1055,7 +1032,8 @@ export const LiteracyGames: React.FC<Props> = ({
                   }
                 }}
                 aria-label={`${entry.letter} ${entry.lower} de ${entry.word}`}
-                className={`lea-tile-3d flex min-h-12 flex-col items-center justify-center rounded-2xl p-1 text-center ${
+                style={{backgroundColor: isGood || isBad || isHint ? undefined : colors[index % colors.length]}}
+                className={`lea-tile-3d lea-alphabet-card flex min-h-0 min-w-0 flex-col items-center justify-center rounded-xl p-0.5 text-center ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
                     : isBad
@@ -1065,16 +1043,16 @@ export const LiteracyGames: React.FC<Props> = ({
                         : 'text-slate-800'
                 }`}
               >
-                <span className="text-lg font-black leading-none sm:text-2xl">
+                <span className="lea-alphabet-letter font-black leading-none">
                   {entry.letter}{' '}
-                  <span className="text-sm font-bold opacity-70">{entry.lower}</span>
+                  <span className="lea-alphabet-lower font-bold opacity-80">{entry.lower}</span>
                 </span>
                 <EduIllustration
                   artKey={entry.artKey}
-                  size={fit.isUltraCompactHeight ? 26 : displayLetters.length > 12 ? 32 : 42}
+                  size={fit.isUltraCompactHeight ? 24 : fit.isCompactHeight ? 27 : 40}
                 />
-                {!fit.isUltraCompactHeight && (
-                  <span className="max-w-full truncate text-[10px] font-extrabold opacity-80 sm:text-xs">
+                {(
+                  <span className="lea-alphabet-word max-w-full font-extrabold opacity-90">
                     {entry.word}
                   </span>
                 )}
@@ -1083,27 +1061,6 @@ export const LiteracyGames: React.FC<Props> = ({
           })}
         </div>
 
-        {showPager && (
-          <div className="flex shrink-0 items-center justify-center gap-2">
-            {['A – I', 'J – Q', 'R – Z'].map((lbl, idx) => (
-              <button
-                key={lbl}
-                type="button"
-                onClick={() => {
-                  audioEngine.playSfx('pop');
-                  setAbcPage(idx);
-                }}
-                className={`lea-btn-tactile min-h-12 rounded-2xl px-4 text-sm font-black transition-all ${
-                  abcPage % totalPages === idx
-                    ? 'bg-sky-500 text-white'
-                    : 'bg-white text-slate-700'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     );
   }

@@ -1,7 +1,7 @@
 name: Validación LEA
 on:
   push:
-    branches: [main, lea-refinamiento]
+    branches: [main, lea-refinamiento, lea-cierre]
   pull_request:
     branches: [main]
   workflow_dispatch:
