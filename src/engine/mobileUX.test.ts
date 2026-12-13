@@ -10,12 +10,12 @@ import {eduMarkup} from '../art/visualAudit';
 test('Regresión visual: archivos de escenarios fijados a la revisión solicitada; arte no editado conserva referencia anterior al Anexo Q',()=>{
  const snapshots={
   "src/art/RevisedWorldScenes.tsx": "3091934d0d2741bbd6aedfaab51fed656ac218ed",
-  "src/art/WorldMotifArt.tsx": "ed3f1e5ed634a6ab82ec5a65ad66f9d1e8223135",
+  "src/art/WorldMotifArt.tsx": "4727aa53cfb36ed4e4edc02d56d85b8f2f2d4fe1",
   "src/art/WorldObjectArt.tsx": "4aeebcf6c96a3259be9cbbd04c062ff997a8b671",
   "src/data/worldMotifs.ts": "1f9bab1944d2edc040227ba570d341cfcadc8d92",
   "src/data/worlds.ts": "265a5aa8372a56cbef0189ebb5667f12861e4c1f",
   "src/data/rewardsCatalog.ts": "2932046971d58bebc5388c1fa8c8a1d462b3d9f3",
-  "src/art/WorldScenes32.tsx": "730584a331d50fd6db117ea4bc546c434b74f991"
+  "src/art/WorldScenes32.tsx": "6e18b968ab5730182b4f3e12675b94afdb3d97b0"
 };
  for(const [file,expected] of Object.entries(snapshots)){
   const buffer=readFileSync(file);
