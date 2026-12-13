@@ -100,3 +100,7 @@ El Anexo G sustituye la mascota única por ocho animales de la familia visual Lu
 ## 7. Motivación ampliada
 
 Anexo H: catálogo de 96 prendas combinables, 64 decoraciones, 40 trofeos, 16 colecciones de estampitas, ocho misiones y biblioteca progresiva. Se conserva el catálogo original de 320 tesoros y 32 conjuntos. Requisitos deterministas, sin caducidad ni gasto. Validación del SHA exacto mediante CI; revisión de arte, ergonomía y equilibrio de desbloqueos con uso real todavía necesaria. Las prendas y muebles comparten formas base con variaciones de color y tema; no afirmar 160 siluetas dibujadas individualmente.
+
+## 8. Revisión UX y ambientes
+
+Anexo I: 25 mundos renovados, 50 motivos añadidos y compartidos con actividades y recompensas. El resto conserva su arte. Modo personalizado independiente, Dino, casita y vestidor con vista previa, siete secciones de padres y saldo separado de estrellas. Verificar CI del SHA exacto; no equivale a validación artística humana ni color de navegación nativa. Los premios genéricos actualizados mantienen ID y propiedad; posibles locuciones pendientes para sus nombres nuevos. Audios originales intactos.

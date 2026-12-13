@@ -112,6 +112,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const world = WORLDS[worldId] ?? WORLDS.hadas;
   const fit = useViewportFit();
   const startTimeRef = useRef(Date.now());
+  const objectOffsetRef=useRef(Math.floor(Math.random()*10));
   const sessionHistoryRef = useRef(createSessionHistory());
   const roundCacheRef = useRef<Map<string, GeneratedMathRound>>(new Map());
 
@@ -148,7 +149,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       excludeItemIds: excludeAll,
       levelParams,
     };
-    const objKind: WorldObjectKind = pickWorldObjectForRound(world.id, roundNumber);
+    const objKind: WorldObjectKind = pickWorldObjectForRound(world.id, roundNumber+objectOffsetRef.current);
 
     if (kind === 'addition') {
       const prob = generateMathOpRound('add', difficulty, world.objects, Math.random, ctx);

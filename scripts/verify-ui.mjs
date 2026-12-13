@@ -72,13 +72,13 @@ try{
   await home();
   assert.equal(await page.locator('[data-companion-costume] svg').count(),1);
   await click('Elegir mundos');await page.locator('[data-world-preference="nino"]').click();
-  const boys=worldIds.slice(worldIds.indexOf('heroes'));
+  const boys=worldIds.slice(worldIds.indexOf('heroes')).filter(w=>w!=='criaturas');
   assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
   await click('Cerrar');
   await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
   assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')),'preferencia no persistió');
   await click('Elegir mundos');await page.locator('[data-world-preference="nina"]').click();
-  const girls=worldIds.slice(0,worldIds.indexOf('heroes'));
+  const girls=[...worldIds.slice(0,worldIds.indexOf('heroes')),'criaturas'];
   assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
   await click('Cerrar');await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
   await page.getByTestId('active-gameplay-stage').waitFor();
@@ -145,6 +145,31 @@ try{
   await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),6);await page.screenshot({path:'ui-audit/trofeos.png'});
   await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();await page.screenshot({path:'ui-audit/estampitas.png'});
   await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
+ });
+ await check('Vestidor y casita: vista previa visible durante edición móvil',async()=>{
+  await home();await page.setViewportSize({width:360,height:640});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
+  await page.locator('[data-wardrobe-slot="clothes"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();
+  await page.locator('[data-wearable-color="1"]').scrollIntoViewIfNeeded();
+  const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=640,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
+  assert.equal(await page.locator('.lea-live-dressing [data-companion-costume]').getAttribute('data-companion-costume'),'personal');
+  await page.screenshot({path:'ui-audit/vestidor-movil.png'});
+  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
+  assert.equal(await page.locator('[data-room-slot="lamp"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-furniture-id]').first().scrollIntoViewIfNeeded();
+  const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=640,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
+  await page.screenshot({path:'ui-audit/casita-movil.png'});
+  await page.setViewportSize({width:390,height:844});
+ });
+ await check('Panel parental reorganizado en siete secciones',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
+  const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+  const challenge=await gate.locator('label[for="adult-math-input"]').innerText();const numbers=challenge.match(/\d+/g).map(Number);
+  await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+  await page.getByTestId('parent-redesign').waitFor();assert.equal(await page.locator('[data-parent-tab]').count(),7);
+  await page.screenshot({path:'ui-audit/padres-menu.png'});
+  for(const tab of ['progreso','perfiles','aprendizaje','voz','mundos','accesibilidad','respaldo']){
+   await page.locator('[data-parent-tab="'+tab+'"]').click();assert.ok(!(await page.locator('[data-testid="parent-redesign"]').innerText()).includes('img_w_'));await page.screenshot({path:'ui-audit/padres-'+tab+'.png'});await page.getByRole('button',{name:'Todos los ajustes'}).click();
+  }
  });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();

@@ -45,6 +45,7 @@ export const WorldStage: React.FC<Props> = ({
     if(meta) meta.content = world.palette.accent;
     document.documentElement.style.backgroundColor = world.palette.accent;
     document.body.style.backgroundColor = world.palette.accent;
+    document.documentElement.style.setProperty('--lea-system-color',world.palette.accent);
   }, [world.palette.accent]);
 
   const cssVars: React.CSSProperties = {
@@ -86,6 +87,7 @@ export const WorldStage: React.FC<Props> = ({
 
       {/* Global GPU Micro-Interaction & Celebration Effects Layer */}
       <EffectsLayer reducedMotion={reducedMotion} />
+      <div className="lea-system-inset" aria-hidden="true"/>
     </div>
   );
 };

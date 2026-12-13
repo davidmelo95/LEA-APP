@@ -1,3 +1,4 @@
+import { hasMotif, WorldMotifShape } from './WorldMotifArt';
 import React from 'react';
 import { WorldObjectKind } from '../types/lea';
 
@@ -15,6 +16,7 @@ interface Props {
  */
 export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '' }) => {
   const renderShape = () => {
+    if(hasMotif(kind))return <WorldMotifShape kind={kind}/>;
     switch (kind) {
       /* === EXACT APPROVED PROTOTYPE HERO OBJECTS === */
       case 'florMagica':
@@ -235,7 +237,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
       }
       case 'hongoBosque':
       case 'hongoPlat': {
-        const capColor = kind === 'hongoPlat' ? '#e17e76' : '#cc9abd';
+        const capColor = kind === 'hongoPlat' ? '#aa7957' : '#cc9abd';
         return (
           <g>
             <rect x="22" y="34" width="20" height="19" rx="8" fill="#f3dfc1" stroke="#d8be98" strokeWidth="2" />
@@ -758,3 +760,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
     </svg>
   );
 };
+
+/** Actual supported legacy illustration identifiers; new motifs are registered separately. */
+export const RENDERED_WORLD_OBJECT_KEYS=new Set<string>(["florMagica","concha","cristal","perla","estrellaMar","coral","pez","caracol","caballitoMar","copo","coronaHielo","pinguino","gemaAzul","espejoHielo","bufanda","manzana","florSolar","florPlat","hongoBosque","hongoPlat","mariposa","bellota","hojaMagica","campanilla","farol","luciernaga","pincel","coronaFloral","libroMagico","llaveDorada","estrellaDeseo","brujula","engraje","telescopio","cascoObra","banderin","cristalRosa","nubeSuave","escudo","rayo","estrellaHeroe","estrellaPlat","estrellaFugaz","capa","medalla","moneda","bloque","planeta","cohete","luna","satelite","huevoDino","huella","hojaDino","dinoBebe","varita","alaHada","pocion","semilla","gemaMagica","farolChino","abanico","zapatoCristal","alfombra","arco","nenufar","telarana","martillo","bateria","auto","trenJuguete","submarino","camion","pergamino","huevoMagico","gemaAmbar"]);
+export const hasWorldObjectArt=(kind:string)=>RENDERED_WORLD_OBJECT_KEYS.has(kind)||hasMotif(kind as WorldObjectKind);

@@ -884,3 +884,26 @@
 .lea-next-gift .lea-progress-track{height:5px;margin-top:3px}
 [data-testid="session-result-card"]{justify-content:safe center;overflow-y:auto}
 @media(max-height:480px){.lea-next-gift{padding:3px 6px}.lea-next-gift svg{height:28px;width:30px}}
+
+/* The preview stays in view while scrolling through items, above the fixed nav. */
+.lea-live-dressing,.lea-live-room{position:sticky;top:0;z-index:15;background:#fffdf8;box-shadow:0 5px 14px #483b5528;border-radius:18px}
+.lea-live-dressing .lea-dressing-mirror{max-width:112px;padding:3px}.lea-live-dressing .lea-dressing-preview{gap:8px}.lea-live-dressing .lea-dressing-mirror svg{max-height:100px}
+.lea-live-room{padding:4px}.lea-live-room .lea-room-preview{max-width:320px;margin:auto}.lea-live-room svg{display:block;max-height:35dvh}
+@media(max-height:540px){.lea-live-room svg{max-height:26dvh}.lea-live-dressing .lea-dressing-mirror svg{max-height:68px}}
+html{background:var(--lea-system-color,#75549f)}
+.lea-system-inset{position:fixed;bottom:0;left:0;right:0;height:env(safe-area-inset-bottom,0px);background:var(--lea-system-color);pointer-events:none;z-index:90}
+
+/* Allow sticky editors to use the document scrollport instead of a hidden overflow ancestor. */
+html,body,#root{overflow-x:clip}
+[data-world-id][data-gameplay-mode="false"]{overflow-x:clip}
+.lea-parent-shell{font-family:var(--lea-font-body);color:#332740}.lea-parent-overview{display:flex;align-items:center;gap:15px;padding:18px;border-radius:22px;background:#e9dfef}.lea-parent-option{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;background:white;min-height:78px;box-shadow:0 2px 0 #51426015;color:#332740}.lea-parent-icon{display:grid;place-items:center;width:48px;height:48px;background:#e9dff3;color:#75549f;border-radius:15px;flex:none}.lea-parent-option:nth-child(3n+2) .lea-parent-icon{background:#dfede3;color:#547f67}.lea-parent-option:nth-child(3n) .lea-parent-icon{background:#f4e6cc;color:#987338}.lea-parent-overview svg{width:100%;height:auto}
+
+/* Viewport-relative animated motifs use aspect-ratio preserving art, never cover buttons. */
+.lea-theme-actor{position:absolute;transform:translate(-50%,-50%);opacity:.96;pointer-events:none}.lea-theme-actor svg{display:block;width:100%;height:auto;overflow:visible}.lea-motif-float{animation:lea-motif-float 5s ease-in-out infinite}.lea-motif-swim{animation:lea-motif-swim 8s ease-in-out infinite}.lea-motif-flutter{animation:lea-motif-flutter 4s ease-in-out infinite}.lea-motif-hop{animation:lea-motif-hop 4s ease-in-out infinite}.lea-motif-twinkle{animation:lea-motif-twinkle 3s ease-in-out infinite}.lea-motif-right{animation:lea-motif-right 8s linear infinite}.lea-motif-left{animation:lea-motif-left 9s linear infinite}.lea-motif-fall{animation:lea-motif-fall 10s linear infinite}.lea-motif-lightning{animation:lea-motif-lightning 7s linear infinite}.lea-motif-spin{animation:lea-motif-spin 12s linear infinite}.lea-motif-breathe{animation:lea-motif-breathe 5s ease-in-out infinite}.lea-motif-sway{animation:lea-motif-sway 5s ease-in-out infinite}
+@keyframes lea-motif-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px) translateX(8px)}}@keyframes lea-motif-swim{0%,100%{transform:translateX(-8px)}50%{transform:translateX(22px) translateY(-8px)}}@keyframes lea-motif-flutter{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-13px) rotate(8deg)}}@keyframes lea-motif-hop{0%,42%,100%{transform:translateY(0)}22%{transform:translateY(-17px)}}@keyframes lea-motif-twinkle{0%,100%{opacity:.55}50%{opacity:1}}@keyframes lea-motif-right{0%{transform:translateX(-18vw)}100%{transform:translateX(22vw)}}@keyframes lea-motif-left{0%{transform:translateX(18vw) scaleX(-1)}100%{transform:translateX(-22vw) scaleX(-1)}}@keyframes lea-motif-fall{0%{transform:translateY(-18vh) rotate(-14deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(42vh) rotate(22deg);opacity:0}}@keyframes lea-motif-lightning{0%,84%,100%{opacity:.12;transform:translateY(-7px)}88%,93%{opacity:1;transform:translateY(14px)}}@keyframes lea-motif-spin{to{transform:rotate(360deg)}}@keyframes lea-motif-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes lea-motif-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.lea-reduced-motion [class*="lea-motif-"],.lea-paused [class*="lea-motif-"]{animation:none!important}
+@media(orientation:landscape){.lea-theme-actor{max-width:12vh}.lea-revised-scene>svg{opacity:.97}}
+
+.lea-room-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #fff6e7;background:#6e5796d9;color:#fff;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;box-shadow:0 2px 5px #51426033}.lea-room-hotspot[aria-pressed=true]{background:#5c927b;outline:3px solid #f9e8b6}.lea-room-pet{pointer-events:none}
+
+.lea-live-room .lea-room-preview{width:min(100%,320px,42dvh);aspect-ratio:6/5}.lea-live-room .lea-room-preview>svg{height:100%;width:100%;max-height:none}.lea-room-hotspot{min-height:34px;min-width:34px}

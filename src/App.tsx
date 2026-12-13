@@ -1,3 +1,4 @@
+import { starBalance } from './data/motivation';
 import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1362,11 +1363,11 @@ export function App() {
                   audioEngine.playSfx('pop');
                   router.navigate({ kind: 'album' });
                 }}
-                aria-label={`Tienes ${totalStars} estrellas. Abrir mis tesoros`}
+                aria-label={`Tienes ${starBalance(activeProfile)} estrellas disponibles. Abrir mis tesoros`}
                 className="lea-stars-pill"
               >
                 <StarGlyphIcon size={19} />
-                <span className="tabular-nums">{totalStars}</span>
+                <span className="tabular-nums">{starBalance(activeProfile)}</span>
               </button>
 
               <button
@@ -1393,6 +1394,7 @@ export function App() {
                     accessory={activeProfile.accessoryId}
                     outfitId={activeProfile.outfitId}
                     wardrobe={activeProfile.rewardProgress?.wardrobe}
+                    personalized={activeProfile.rewardProgress?.customWardrobe}
                     reducedMotion={activeProfile.accessibility.reducedMotion}
                     onTap={speakHomeGreeting}
                   />
@@ -1525,7 +1527,7 @@ export function App() {
             }
             activeWorldId={activeWorldId}
             onRewardProgress={(action)=>updateActiveProfile(p=>({...p,rewardProgress:action(p),updatedAt:Date.now()}))}
-            onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
+            onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,rewardProgress:{...normalizeRewardProgress(p),customWardrobe:false},updatedAt:Date.now()}:p)}
             onPreviewWorld={(wId: WorldId) => { if(getEligibleWorlds(activeProfile.worldRotation).includes(wId)){setPreviewWorldId(wId);setActiveWorldId(wId);handleGoHome();} }}
           />
           {renderBottomNav('rewards')}
@@ -2042,6 +2044,7 @@ export function App() {
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {activePlayMeta.gameFamily === 'math' && activePlayMeta.mathKind && (
               <NumbersAndMathGames
+                key={sessionKeyRef.current}
                 reducedMotion={activeProfile.accessibility.reducedMotion}
                 kind={(activeRoundPlan?.mechanic as MathGameKind) ?? activePlayMeta.mathKind}
                 roundNumber={round}
@@ -2258,6 +2261,7 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        personalized={activeProfile.rewardProgress?.customWardrobe}
         wardrobe={activeProfile.rewardProgress?.wardrobe}
         outfitId={activeProfile.outfitId}
         accessoryId={activeProfile.accessoryId}

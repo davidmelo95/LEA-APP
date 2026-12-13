@@ -302,7 +302,57 @@ export type WorldObjectKind =
   | 'cascoObra'
   | 'banderin'
   | 'cristalRosa'
-  | 'nubeSuave';
+  | 'nubeSuave'
+  | 'hadaAzul'
+  | 'hadaVerde'
+  | 'cangrejoRojo'
+  | 'pezRayado'
+  | 'pezGlobo'
+  | 'barcoVela'
+  | 'cerditoManchas'
+  | 'florTropical'
+  | 'olaMar'
+  | 'camaleonVerde'
+  | 'lamparaFlotante'
+  | 'torreMagica'
+  | 'conejitoBosque'
+  | 'cervatillo'
+  | 'rosaRoja'
+  | 'velaViva'
+  | 'teteraViva'
+  | 'lamparaDeseos'
+  | 'flecha'
+  | 'diana'
+  | 'arana'
+  | 'planeador'
+  | 'cascoNordico'
+  | 'guerreroNordico'
+  | 'murcielago'
+  | 'cartaPoker'
+  | 'heroeVolador'
+  | 'armaduraRobot'
+  | 'tuberiaVerde'
+  | 'ositoJuguete'
+  | 'cometaJuguete'
+  | 'pterosaurio'
+  | 'triceratops'
+  | 'estegosaurio'
+  | 'volcan'
+  | 'monstruoAmigo'
+  | 'puertaMagica'
+  | 'gruaObra'
+  | 'conoObra'
+  | 'excavadora'
+  | 'ninjaAmigo'
+  | 'estrellaNinja'
+  | 'caballeroAmigo'
+  | 'caballo'
+  | 'dragonAmigo'
+  | 'unicornio'
+  | 'ranaVerde'
+  | 'nenufarRosa'
+  | 'palmera'
+  | 'casitaArquera';
 
 export type WorldParticleKind =
   | 'bubbles'
@@ -469,6 +519,8 @@ export interface RewardProgress {
   storyIds: string[];
   earnedIds: string[];
   wardrobe: WardrobeSelection;
+  customWardrobe?: boolean;
+  spentStars?: number;
   room: Partial<Record<RoomSlot,string>>;
   goalId?: string;
 }

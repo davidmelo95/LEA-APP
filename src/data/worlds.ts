@@ -1,3 +1,4 @@
+import { REVISED_MOTIFS, motifLabel } from './worldMotifs';
 import { WorldId, WorldObjectKind, WorldTheme } from '../types/lea';
 
 /**
@@ -1164,6 +1165,24 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
   },
 };
 
+// Keep the 32 world IDs and ten activity objects per world, replacing generic motifs.
+for(const [id,objects] of Object.entries(REVISED_MOTIFS)){const world=WORLDS[id as WorldId];world.objects=[...objects];if(id!=='hadas'&&id!=='sirenas'){world.rewardObject=objects[0];world.rewardName=motifLabel(objects[0]).replace(/^./,c=>c.toUpperCase());}}
+WORLDS.criaturas.group='nina';
+// Align interface and Android theme tokens with the redesigned scenery, without changing musical themes.
+const retints:Partial<Record<WorldId,Partial<WorldTheme['palette']>>>={
+ heroes:{sky:'#d9a8b5',skyTop:'#c7a6b8',skyBottom:'#f0d3b6',accent:'#9e525e',soft:'#f4e4df',cloth:'#b46c72'},
+ detectives:{sky:'#596b99',skyTop:'#596b99',skyBottom:'#8190b0',accent:'#465a7c',soft:'#e4eaf3',isDarkSky:true,cloth:'#6b83a4'},
+ trueno:{sky:'#8599b4',accent:'#4e6888',soft:'#e1e9ef',cloth:'#728fa9'},
+ legendarios:{sky:'#b4d8e9',skyTop:'#b4d8e9',skyBottom:'#e4f0f5',accent:'#416b9c',soft:'#e3edf7',ink:'#2d4261',cloth:'#83a9cf'},
+ ninja:{sky:'#aec7cc',skyTop:'#aec7cc',skyBottom:'#d5e3df',accent:'#496c79',accentDark:'#304853',secondary:'#d7b478',textOnSky:'#304853',cardBorder:'#a8c0c2',badgeBg:'#deebe9',ink:'#304853',soft:'#e1ebea',hills:['#a5c0b5','#87aaa0','#6c9487'],land:'#9bb8aa',edge:'#718e89',cloth:'#6b8e9a'},
+ caballeros:{sky:'#b6c9cf',skyTop:'#b6c9cf',skyBottom:'#dbe4e4',accent:'#526e88',accentDark:'#314a5b',secondary:'#d5b576',textOnSky:'#314a5b',cardBorder:'#b1c4cc',badgeBg:'#e2ebec',ink:'#314a5b',soft:'#e4edeb',cloth:'#7f9cac'},
+ criaturas:{sky:'#e5d9ef',skyTop:'#e5d9ef',skyBottom:'#f4e5ee',accent:'#8b69a4',accentDark:'#513c68',secondary:'#df9eb7',textOnSky:'#513c68',cardBorder:'#d9c6e7',badgeBg:'#f1e5f5',ink:'#513c68',soft:'#f3e7f5',hills:['#d7c7e7','#bad8c1','#a0c5aa'],land:'#a8cbb1',edge:'#8aac96',cloth:'#ba9bcf'}
+};
+for(const [id,palette] of Object.entries(retints))Object.assign(WORLDS[id as WorldId].palette,palette);
+WORLDS.trueno.sceneFamily='adventure';
+WORLDS.legendarios.puzzleTitle='Ciudad del héroe volador';
+WORLDS.ninja.particleType='leaves';
+WORLDS.ninja.ambientLabel='Bambú al viento';
 export const ALL_WORLD_IDS = Object.keys(WORLDS) as WorldId[];
 export const WORLD_LIST: WorldTheme[] = ALL_WORLD_IDS.map((id) => WORLDS[id]);
 export const GIRL_WORLDS = ALL_WORLD_IDS.filter((id) => WORLDS[id].group === 'nina');

@@ -14,9 +14,9 @@ const baseSettings: WorldRotationSettings = {
   history: [],
 };
 
-test('exposes 32 original worlds (14 girl + 18 boy) including Jardín de las Hadas and respects preference pools', () => {
-  assert.equal(GIRL_WORLDS.length, 14);
-  assert.equal(BOY_WORLDS.length, 18);
+test('exposes 32 original worlds (15 girl + 17 boy) including Jardín de las Hadas and respects preference pools', () => {
+  assert.equal(GIRL_WORLDS.length, 15);
+  assert.equal(BOY_WORLDS.length, 17);
   assert.equal(ALL_WORLD_IDS.length, 32);
   assert.ok(GIRL_WORLDS.includes('hadas'), 'Jardín de las Hadas must be in girl worlds');
   assert.deepEqual(getEligibleWorlds({ ...baseSettings, preference: 'nina' }), GIRL_WORLDS);
