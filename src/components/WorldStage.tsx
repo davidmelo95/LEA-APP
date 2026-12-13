@@ -44,7 +44,9 @@ export const WorldStage: React.FC<Props> = ({
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     // Android WebAPKs take the navigation-bar colour from the manifest. The
     // page theme still follows the world for the upper system bar where supported.
-    if(meta) meta.content = world.palette.accent;
+    // Android may use the live theme-color for both system bars. Prioritize the requested black navigation bar on Android.
+    const android=/Android/i.test(navigator.userAgent);
+    if(meta) meta.content = android ? '#000000' : world.palette.accent;
     document.documentElement.style.backgroundColor = '#000000';
     document.body.style.backgroundColor = '#000000';
     const root=document.getElementById('root');if(root)root.style.backgroundColor='#000000';
