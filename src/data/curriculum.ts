@@ -75,7 +75,7 @@ export function numberToSpanish(n: number): string {
 }
 
 export function numberClip(n: number): string | undefined {
-  return n >= 1 && n <= 10 ? `num_${n}.mp3` : undefined;
+  return Number.isInteger(n) && n >= 0 && n <= 100 ? `num_${n}.mp3` : undefined;
 }
 
 export const RECORDED_SUM_PAIRS = new Set([

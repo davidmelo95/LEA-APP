@@ -842,7 +842,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Voces oficiales en español latinoamericano (2 voces grabadas)
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                LEA utiliza dos paquetes completos de voz humana natural pregrabada (630 MP3 por voz, 1,260 archivos en total). Nunca usa voces en inglés ni voces robóticas artificiales.
+                LEA usa 630 grabaciones de Muse por voz. Si falta una locución o no se puede reproducir, utiliza la voz española del dispositivo; puede sonar sintética.
               </p>
 
               {audioNotice && (
@@ -854,6 +854,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </div>
               )}
 
+              <div className="mb-4 rounded-xl bg-slate-50 p-3 text-sm">
+                <p className="font-bold">Auditoría de audios para Muse</p>
+                <p className="text-xs">Descarga las locuciones pendientes del catálogo y las detectadas durante esta sesión. No contiene grabaciones ni datos de progreso.</p>
+                <button type="button" data-testid="export-missing-audio" className="mt-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white" onClick={()=>{const rows=audioEngine.exportMissingSpeech();const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LEA-audios-pendientes-Muse.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Descargar lista de audios pendientes</button>
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="voice-selector-grid">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;

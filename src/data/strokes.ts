@@ -435,7 +435,7 @@ export const TRACE_GUIDES: TraceGuide[] = [
   { id: 'sil_LA', label: 'LA', spokenText: 'Traza la sílaba la', clipFile: 'sil_la.mp3', category: 'silabas', difficulty: 4, strokes: combineLetterStrokes([S_L, S_A]) },
 
   // ---- 7. SIMPLE WORDS (3) ----
-  { id: 'pal_OSO', label: 'OSO', spokenText: 'Traza la palabra oso', clipFile: 'abc_o.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_O, S_S, S_O]) },
+  { id: 'pal_OSO', label: 'OSO', spokenText: 'Traza la palabra oso', clipFile: 'word_oso.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_O, S_S, S_O]) },
   { id: 'pal_SOL', label: 'SOL', spokenText: 'Traza la palabra sol', clipFile: 'word_sol.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_S, S_O, S_L]) },
   { id: 'pal_LUNA', label: 'LUNA', spokenText: 'Traza la palabra luna', clipFile: 'word_luna.mp3', category: 'palabras', difficulty: 5, strokes: combineLetterStrokes([S_L, S_U, S_N, S_A]) },
 ];

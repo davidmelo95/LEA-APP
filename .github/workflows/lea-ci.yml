@@ -28,6 +28,9 @@ jobs:
       - name: Compilar producción
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npm run build
+      - name: Exportar locuciones pendientes de Muse
+        if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
+        run: npx tsx scripts/export-muse-pending.ts
       - name: Instalar Chromium para pruebas de navegador
         if: ${{ success() }}
         run: |

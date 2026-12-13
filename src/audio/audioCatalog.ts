@@ -1,3 +1,6 @@
+import { TRACE_GUIDES } from '../data/strokes';
+import { ALL_AREAS } from '../data/levels';
+import { ALL_REWARDS } from '../data/rewardsCatalog';
 import { MUSE_RECORDED_FILES } from './recordedFiles';
 import {
   ALPHABET,
@@ -174,7 +177,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   }
 
   // 7. Numbers 1..100
-  for (let n = 1; n <= 100; n++) {
+  for (let n = 0; n <= 100; n++) {
     const fileName = `num_${n}.mp3`;
     const spanish = numberToSpanish(n);
     entries.push({
@@ -236,6 +239,29 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
     });
   }
 
+  // Additional finite game vocabulary. Unique stable filenames; never overwrite Muse's original clips.
+  const known = new Set(entries.map(e=>normalizeClipText(e.spokenText)));
+  const add=(text:string,category:AudioCatalogEntry['category']='instrucciones',file?:string)=>{
+    const key=normalizeClipText(text);
+    if(!key||known.has(key))return;
+    known.add(key);
+    const fileName=file??supplementalClipFile(text);
+    entries.push({id:fileName.replace('.mp3',''),fileName,category,visibleText:text,spokenText:text,phoneticGuide:'Español mexicano natural, cálido y claro. Leer el texto exacto.',status:statusFor(fileName)});
+  };
+  for(const text of ["Lectura. Elige tu aventura de letras, sílabas o cuentos.","Escritura. Elige qué quieres trazar hoy.","Matemáticas. Elige números, sumas o restas.","Juegos. Elige memorama, rompecabezas o lógica.","Mi aventura. Elige tu siguiente nivel.","Tus tesoros, estrellas y amigos.","¿Quieres salir del juego o seguimos jugando?","¡Hola! Bienvenida a LEA. Vamos a preparar tu aventura mágica.","Elige los mundos mágicos que más te gusten para jugar.","Conoce a Luna y elige la voz que te guiará.","Ajusta el ritmo de aprendizaje. Todo puede cambiarse después en el Panel de Padres.","Ahora toca las palabras en orden para armar la frase.","¡Buen intento! Vamos al siguiente trazo para seguir practicando.","Mira con calma la opción que brilla de color dorado.","¿En qué caja hay MÁS dibujos? Toca la que tiene más.","¿En qué caja hay MENOS dibujos? Toca la que tiene menos.","Observa el orden. ¿Qué dibujo sigue en el patrón?","Mira bien todos los dibujos y toca el que es DIFERENTE.","Toca los grupos del más pequeño al más grande.","Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!","¿De qué dibujo es esta sombra mágica? Tócalo.","¡Encuentra su pareja!","¿Cuánto es?","más","menos","Tienes","Quita","¿Cuántos quedan?","Escucha el orden.","Toca la tarjeta con ese mismo orden.","¡Felicidades!","¡Ganaste una estrella!","¡Ganaste dos estrellas!","¡Ganaste tres estrellas!","Voltea dos tarjetas y encuentra los dibujos iguales.","Encuentra las parejas de letras iguales.","Une cada letra MAYÚSCULA con su minúscula.","Une cada letra con el dibujo que empieza con ella.","Encuentra las parejas de sílabas iguales.","Une cada sílaba con su dibujo.","Une cada número con la cantidad exacta de dibujos.","Lee la palabra y únela con su dibujo.","Une cada suma con su resultado correcto.","Une cada resta con su resultado correcto.","Escucha el sonido y únelo con su dibujo.","Escucha la letra y únela con su tarjeta."])add(text);
+  for(const area of ALL_AREAS)add(area.spokenIntro);
+  for(const t of TRACE_GUIDES){add(t.spokenText);add(`Empieza en el círculo amarillo número uno para trazar ${t.label}.`);}
+  for(const p of DECODABLE_PHRASES){add(p.questionPrompt,'frases_lectura');for(const word of p.phrase.split(/\\s+/))add(word.replace(/[.,¡!¿?]/g,''),'palabras');}
+  for(const s of INTERACTIVE_STORIES)for(const page of s.pages){
+    if(page.question)add(page.question.prompt,'cuentos');
+    if(page.choice){add(page.choice.prompt,'cuentos');for(const opt of page.choice.options)add(opt.spokenFeedback,'cuentos');}
+    for(const word of page.words)add(word.replace(/[.,¡!¿?]/g,''),'palabras');
+  }
+  for(const a of ALPHABET){add(a.word,'palabras');add(`${a.letter} mayúscula`,'letras');add(`${a.letter} minúscula`,'letras');add(`Encuentra la minúscula de ${a.letter} de ${a.word}`,'letras');}
+  for(const list of Object.values(SYLLABLE_FAMILIES))for(const s of list)add(s.word,'palabras');
+  for(const reward of ALL_REWARDS)add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
+  for(const label of ['círculo','cuadrado','triángulo','estrella','rombo','hexágono'])add(`Toca la figura que es un ${label}.`);
+  for(const label of ['Animales','Frutas y comida','Vehículos','Naturaleza y cielo'])add(`¿Cuál de estos pertenece al grupo de ${label}?`);
   return entries.map((e) => ({
     ...e,
     voiceId: 'femenina-natural' as const,
@@ -294,6 +320,12 @@ export const CLIP_BY_EXACT_SPOKEN_TEXT: ReadonlyMap<string, string> = (() => {
 
 
 // Tolerate differences in case, punctuation and spacing, but never guess between ambiguous clips.
+export function supplementalClipFile(text:string):string {
+  const key=normalizeClipText(text);
+  let hash=2166136261;
+  for(const c of key){hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;}
+  return 'extra_'+hash.toString(16).padStart(8,'0')+'.mp3';
+}
 export function normalizeClipText(text:string):string {
   return text.normalize('NFC').toLocaleLowerCase('es-MX').replace(/[¿?¡!.,;:"“”]/g,' ').replace(/\s+/g,' ').trim();
 }
@@ -306,3 +338,12 @@ export const CLIP_BY_NORMALIZED_TEXT: ReadonlyMap<string,string> = (() => {
   }
   return new Map([...map].filter((p):p is [string,string]=>p[1]!==null));
 })();
+
+/** Prefer the correct category when a word is also an isolated syllable (e.g. "la"). */
+export function findRecordedText(text:string,category?:AudioCatalogEntry['category']):string|undefined {
+ const key=normalizeClipText(text);
+ if(category){const matches=typedRecorded.get(category+'|'+key);if(matches?.size===1)return [...matches][0];}
+ return CLIP_BY_EXACT_SPOKEN_TEXT.get(text)??CLIP_BY_NORMALIZED_TEXT.get(key);
+}
+const typedRecorded=new Map<string,Set<string>>();
+for(const e of buildFullAudioCatalog())if(e.status==='grabado_por_auditar'){const key=e.category+'|'+normalizeClipText(e.spokenText);const set=typedRecorded.get(key)??new Set<string>();set.add(e.fileName);typedRecorded.set(key,set);}
