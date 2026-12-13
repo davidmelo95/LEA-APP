@@ -186,6 +186,7 @@ export function getPostSessionContinuation(
     mechanic: string;
     levelId?: string;
     returnToLevelId?: string;
+    fixedMechanic?: boolean;
     difficulty: ConcreteDifficulty;
   },
   profile: Profile,
@@ -243,7 +244,7 @@ export function getPostSessionContinuation(
 
   // Free practice never changes the selected learning objective or area.
   const compatible = ['mono','numeros','sumas','restas'].includes(context.area);
-  const areaMechanics = compatible && !profile.fixedMechanicMode ? NEXT_MECHANIC_BY_AREA[context.area] : [context.mechanic];
+  const areaMechanics = compatible && !profile.fixedMechanicMode && !context.fixedMechanic ? NEXT_MECHANIC_BY_AREA[context.area] : [context.mechanic];
   const currentIdx = areaMechanics.indexOf(context.mechanic);
   const nextMech = areaMechanics[(currentIdx + 1) % areaMechanics.length] ?? context.mechanic;
   return {
