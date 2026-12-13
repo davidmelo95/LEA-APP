@@ -95,3 +95,7 @@ Cambios de prueba física en rama lea-ajustes-prueba-android; no fusionados. Fú
 
 ## Anexo T: primera ronda de cierre
 PR #8 fusionado (dfa4c07); CI 49174291517 exitosa. Rama lea-cierre-publicacion: ajustes de navegación real, tema negro Android, sirena y zapatilla, cinco dibujos de actividades, auditoría de SVG duplicados, robustez de voz y mejoras iniciales de aritmética y lectura. Nube explícitamente fuera de la publicación actual. La revisión física del propietario encontró persistencia de Atrás y barra morada en S; no declarar solucionados hasta repetir prueba. CI de T y revisión semántica/auditiva completa pendientes.
+
+
+## Anexo U: fase 2
+PR #9 fase 1 validada por CI 49178035038 (SHA c794ea64). Fase 2 implementada parcialmente: evidencia autónoma por objetivo en 90 niveles, conteo inicial, alcance ABC, lectura independiente, trazos separados de reconocimiento, resta concreta y pruebas de auditoría de los 165 niveles. Pendiente CI del SHA final y revisión de resultados, ajustes según fallos, cobertura de comprensión en cuentos y de habilidades auxiliares, escucha e ilustraciones y Android real. No fusionado; nube excluida.
