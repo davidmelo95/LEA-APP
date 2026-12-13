@@ -93,11 +93,11 @@ export function generateCountRound(
   const itemKind=ctx?.numberItemKind??'count';
   // Free recognition progresses through contiguous evidence, not global difficulty alone.
   let frontier=0;
-  if(itemKind==='num' && !ctx?.levelParams?.targetItemIds?.length){
-    while(frontier<requestedMax){const m=ctx?.itemMastery?.[`num_${frontier+1}`];if(!m||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
+  if(!ctx?.levelParams?.targetItemIds?.length){
+    while(frontier<requestedMax){const m=ctx?.itemMastery?.[`${itemKind}_${frontier+1}`];if(!m||m.area!=='numeros'||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
   }
-  const max=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(5,frontier+3)):requestedMax;
-  const min=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
+  const max=!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(itemKind==='count'?3:5,frontier+(itemKind==='count'?2:3)),itemKind==='count'?10:100):requestedMax;
+  const min=!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
   for (let n = min; n <= max; n++) candidates.push(n);
 
   const selection = selectAdaptiveItem(
@@ -208,7 +208,7 @@ export function generateMathOpRound(
   }
 
   let pool = pairs;
-  if (op === 'add' && difficulty <= 3 && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.2) {
+  if (op === 'add' && difficulty <= 3 && !ctx?.levelParams?.targetItemIds?.length && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.2) {
     const allRecorded: [number, number][] = [
       [1, 1], [1, 2], [2, 2], [2, 3], [1, 4], [3, 3], [4, 3], [3, 4], [2, 5], [5, 3], [4, 5], [5, 5],
     ];
@@ -388,7 +388,8 @@ export function generateAlphabetRound(
         ? [...VOWELS, ...ALPHABET.filter((a) => ['M', 'P', 'S', 'L'].includes(a.letter))]
         : ALPHABET.filter((a) => a.tier <= difficulty);
   }
-  const activePool = pool.length >= optionCount ? pool : ALPHABET;
+  // A narrow curricular scope must remain narrow, even when there are fewer choices than requested.
+  const activePool = pool.length ? pool : ALPHABET;
 
   const selection = selectAdaptiveItem(
     activePool,
@@ -400,7 +401,7 @@ export function generateAlphabetRound(
 
   const distractors: AlphabetEntry[] = [];
   for (const cid of selection.confusedDistractorIds) {
-    const match = ALPHABET.find((a) => a.key === cid && a.key !== target.key);
+    const match = activePool.find((a) => a.key === cid && a.key !== target.key);
     if (match && !distractors.some((d) => d.key === match.key)) {
       distractors.push(match);
     }
