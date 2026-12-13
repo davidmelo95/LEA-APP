@@ -2133,7 +2133,6 @@ export function App() {
             {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
               <WritingTraceGame
                 key={sessionKeyRef.current}
-                key={sessionKeyRef.current}
                 category={activePlayMeta.writingCategory}
                 roundNumber={round}
                 difficulty={currentDifficulty}
