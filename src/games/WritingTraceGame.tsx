@@ -81,16 +81,19 @@ export const WritingTraceGame: React.FC<Props> = ({
       const exact = TRACE_GUIDES.filter((t) => allowed.has(t.id));
       if (exact.length > 0) pool = exact;
     }
-    const activePool = pool.length > 0 ? pool : TRACE_GUIDES;
+    // A category stays fixed even if the current difficulty has no entries.
+    const sameCategory=TRACE_GUIDES.filter(t=>!activeCat||t.category===activeCat);
+    const activePool = pool.length > 0 ? pool : sameCategory.length?sameCategory:TRACE_GUIDES;
     const usedIds = new Set(Array.from(roundTraceRef.current.values()).map((t) => t.id));
     const unused = activePool.filter((t) => !usedIds.has(t.id));
     const candidates = unused.length > 0 ? unused : activePool;
     const sorted = [...candidates].sort((a, b) => {
       const mA = itemMastery?.[a.id]?.mastery ?? 45;
       const mB = itemMastery?.[b.id]?.mastery ?? 45;
-      return mA - mB;
+      return mA - mB || (itemMastery?.[a.id]?.lastPracticedAt??0)-(itemMastery?.[b.id]?.lastPracticedAt??0);
     });
-    trace = sorted[0];
+    const weakest=sorted.filter(t=>(itemMastery?.[t.id]?.mastery??45)===(itemMastery?.[sorted[0].id]?.mastery??45));
+    trace = weakest[Math.floor(Math.random()*weakest.length)]??sorted[0];
     roundTraceRef.current.set(roundNumber, trace);
   }
 
