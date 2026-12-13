@@ -1,4 +1,4 @@
-import { DEFAULT_AIDS,canRequestVisual } from '../engine/learningAids';
+import { DEFAULT_AIDS,canRequestVisual,canRequestAid } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
@@ -224,7 +224,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     onCompanionMood('idle');
     onPromptChange(learningAids.visual==='minimal'?`Traza ${trace!.label} siguiendo el modelo.`:`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
     const items = [
-      { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+      learningAids.visual==='minimal'?{text:'Traza la figura siguiendo el modelo.'}:{ clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
       { clipFile: trace!.clipFile, text: trace!.spokenText },
     ];
     audioEngine.setLastPrompt(items);
@@ -238,11 +238,11 @@ export const WritingTraceGame: React.FC<Props> = ({
   }, [redrawCanvas, fit.width, fit.height]);
 
   useEffect(() => {
-    if (hintSignal > 0 && canRequestVisual(learningAids)) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setGuideGlow(true);
+      if(canRequestVisual(learningAids))setGuideGlow(true);
       onCompanionMood('encourage');
-      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: `Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: learningAids.visual==='minimal'?'Observa el modelo y sigue el trazo con calma.':`Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
       window.setTimeout(() => setGuideGlow(false), 2600);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -301,14 +301,15 @@ export const WritingTraceGame: React.FC<Props> = ({
       onCompanionMood('celebrate');
       audioEngine.playSfx('traceDone');
       emitEffect({ x: clientX, y: clientY, style: 'celebrate', worldParticle: world.particleType, label: `★ ${trace!.label}` });
-      onAttemptLog(true, trace!.id, !assisted, undefined, assisted);
+      const wasAssisted=assisted||learningAids.visual==='guided';
+      onAttemptLog(true, trace!.id, !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase('acierto', true);
       void audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
         window.setTimeout(() => {
           onRoundComplete({
             itemId: trace!.id,
-            firstTry: !assisted&&learningAids.visual!=='guided',
-            assisted,
+            firstTry: !wasAssisted,
+            assisted:wasAssisted,
             responseMs: Date.now() - startTimeRef.current,
           });
         }, 420);
