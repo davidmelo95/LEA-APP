@@ -1,7 +1,7 @@
 import { DEFAULT_AIDS,canRequestVisual,continuousVisual,extraAudio,visualHint } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
-import { ACTORS, RevisedWorldTerrain } from '../art/RevisedWorldScenes';
+import { RevisedWorldTerrain } from '../art/RevisedWorldScenes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Volume2 } from 'lucide-react';
 import { EduIllustration } from '../art/EduIllustration';
@@ -388,7 +388,7 @@ const PuzzleMasterIllustration: React.FC<{
 }> = ({ worldId, viewBox, className = 'h-full w-full', faded = false, composition=0 }) => {
   const world = WORLDS[worldId];
   const backdropUrl = getWorldBackdrop(worldId, false);
-  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{ACTORS[worldId].map(([kind,x,y,size],i)=>{const px=Math.max(6,Math.min(594-size,x*6-size/2+((i+composition)%3-1)*composition*4));const py=Math.max(4,Math.min(396-size,y*4-size/2));return <g key={i} transform={'translate('+px+' '+py+')'}><WorldObjectArt kind={kind} size={size}/></g>;})}</svg>;
+  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.map((_,i)=>world.objects[(i+composition*3)%world.objects.length]).slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([24,124,224,324,424,524][i])+' '+([300,280,308,281,305,278][i])+')'}><WorldObjectArt kind={kind} size={70}/></g>)}</svg>;
   return (
     <svg
       viewBox={viewBox}
