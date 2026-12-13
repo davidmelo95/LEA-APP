@@ -115,3 +115,9 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Comprobar físicamente que dos aciertos autónomos por objetivo son razonables con sesiones de seis rondas, recuperación de errores, perfiles antiguos y ayudas configurables. No penalizar ni revocar niveles históricos; niveles con metas muestreadas no prueban dominio de todo el intervalo.
 - [ ] Completar revisión de cuentos, escritura, lógica, memorama y rompecabezas; comprobar rutas alternativas, separar escuchar de leer y alcance de símbolos, conteo, comparación y operaciones.
 - [ ] Fase 3 arte, fase 4 escucha completa, fase 5 estabilidad Android y datos. Nube fuera del alcance.
+
+
+### Anexo U. Regresiones
+- [x] Identificar y corregir objetivo fonológico inaccesible en abc_lv_5; CI 49179486762 exitosa de c32bb40e.
+- [ ] Confirmar CI de ampliación: tableros, lógica, cuentos, etiquetas de finalización, trazos y separación de evidencia histórica. Prueba con un perfil nuevo y uno existente; evaluar ritmo y ayudas sin exigir caligrafía perfecta. No borrar niveles ni recompensas.
+- [ ] Fases de auditoría visual/auditiva y Android real pendientes.
