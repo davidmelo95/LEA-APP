@@ -181,3 +181,7 @@ Primera ronda de cambios de cierre, no fusionada. Pruebas nuevas de navegación 
 
 ## Anexo U
 Fase 1 de PR #9 validada por CI 49178035038 del SHA c794ea64. La implementación de fase 2 añade controles y tests de objetivos para 90 niveles centrales y estructura 165; no afirmar que los tests nuevos han pasado hasta confirmar CI exacta. Auditoría de escritura, cuentos y juegos auxiliares no concluida; los umbrales son heurísticas de LEA, requieren prueba con usuarios y no certifican eficacia pedagógica.
+
+
+### Anexo U. Evidencia de regresión
+La prueba de objetivos de 90 niveles pasó tras corregir el filtro fonológico (CI 49179486762, SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6). Se añadió cobertura de juegos auxiliares y cuentos después de ese SHA. No considerar validadas las nuevas pruebas ni la eficacia pedagógica real hasta disponer de evidencia correspondiente. Sin cambios de nube.
