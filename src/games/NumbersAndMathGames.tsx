@@ -129,7 +129,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   // Scope session history per curriculum slice so deduplication works across alternating mechanics
   const rangeTag = levelParams?.numberRange ? `${levelParams.numberRange[0]}_${levelParams.numberRange[1]}` : '';
-  const dedupScopeKey = `${kind === 'addition' ? 'add' : kind === 'subtraction' ? 'sub' : 'num'}_${difficulty}_${rangeTag}_${levelParams?.mathMax ?? ''}`;
+  const dedupScopeKey = `${kind === 'addition' ? 'add' : kind === 'subtraction' ? 'sub' : 'num'}_${difficulty}_${rangeTag}_${levelParams?.mathMax ?? ''}_${levelParams?.mathMin??''}`;
   const prevScopeRef = useRef(dedupScopeKey);
   if (prevScopeRef.current !== dedupScopeKey) {
     resetSessionHistory(sessionHistoryRef.current);
