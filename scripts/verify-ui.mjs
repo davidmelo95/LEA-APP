@@ -38,6 +38,14 @@ try{
   await page.goBack();await page.getByRole('heading',{name:'Explorar mundos'}).waitFor({state:'hidden'});
   await page.getByTestId('home-screen').waitFor();
  });
+ await check('Atrás consecutivo desde Abecedario no crea entradas artificiales',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  const before=await page.evaluate(()=>history.length);
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.length),before);
+ });
  await check('Manifiesto PWA: barra nativa solicitada en negro',async()=>{
   await home();const href=await page.locator('link[rel="manifest"]').getAttribute('href');
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
