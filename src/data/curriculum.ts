@@ -361,7 +361,6 @@ export const WORDS: WordEntry[] = [
   { id: 'elefante', word: 'ELEFANTE', syllables: ['e', 'le', 'fan', 'te'], requiredFamilies: ['L', 'F', 'N', 'T'], artKey: 'elefante', tier: 5 },
 
   // Additional illustrated vocabulary; existing IDs and assets preserved.
-  { id: 'miel', word: 'MIEL', syllables: ["miel"], requiredFamilies: ["M","INV"], artKey: 'miel', tier: 3 },
   { id: 'ola', word: 'OLA', syllables: ["o","la"], requiredFamilies: ["L"], artKey: 'ola', tier: 1 },
   { id: 'taco', word: 'TACO', syllables: ["ta","co"], requiredFamilies: ["T","C"], artKey: 'taco', tier: 3 },
   { id: 'gota', word: 'GOTA', syllables: ["go","ta"], requiredFamilies: ["G","T"], artKey: 'gota', tier: 3 },
@@ -371,27 +370,16 @@ export const WORDS: WordEntry[] = [
   { id: 'lobo', word: 'LOBO', syllables: ["lo","bo"], requiredFamilies: ["L","B"], artKey: 'lobo', tier: 3 },
   { id: 'uva', word: 'UVA', syllables: ["u","va"], requiredFamilies: ["V"], artKey: 'uva', tier: 3 },
   { id: 'rana', word: 'RANA', syllables: ["ra","na"], requiredFamilies: ["R","N"], artKey: 'rana', tier: 4 },
-  { id: 'perro', word: 'PERRO', syllables: ["pe","rro"], requiredFamilies: ["P","R"], artKey: 'perro', tier: 4 },
-  { id: 'raton', word: 'RATÓN', syllables: ["ra","tón"], requiredFamilies: ["R","T","INV"], artKey: 'raton', tier: 4 },
-  { id: 'tigre', word: 'TIGRE', syllables: ["ti","gre"], requiredFamilies: ["T","G","R"], artKey: 'tigre', tier: 5 },
   { id: 'jirafa', word: 'JIRAFA', syllables: ["ji","ra","fa"], requiredFamilies: ["J","R","F"], artKey: 'jirafa', tier: 4 },
   { id: 'abeja', word: 'ABEJA', syllables: ["a","be","ja"], requiredFamilies: ["B","J"], artKey: 'abeja', tier: 4 },
   { id: 'gusano', word: 'GUSANO', syllables: ["gu","sa","no"], requiredFamilies: ["G","S","N"], artKey: 'gusano', tier: 4 },
-  { id: 'iguana', word: 'IGUANA', syllables: ["i","gua","na"], requiredFamilies: ["G","N"], artKey: 'iguana', tier: 4 },
   { id: 'elote', word: 'ELOTE', syllables: ["e","lo","te"], requiredFamilies: ["L","T"], artKey: 'elote', tier: 2 },
-  { id: 'limon', word: 'LIMÓN', syllables: ["li","món"], requiredFamilies: ["L","M","INV"], artKey: 'limon', tier: 3 },
-  { id: 'melon', word: 'MELÓN', syllables: ["me","lón"], requiredFamilies: ["M","L","INV"], artKey: 'melon', tier: 3 },
   { id: 'queso', word: 'QUESO', syllables: ["que","so"], requiredFamilies: ["C","S"], artKey: 'queso', tier: 3 },
   { id: 'jugo', word: 'JUGO', syllables: ["ju","go"], requiredFamilies: ["J","G"], artKey: 'jugo', tier: 4 },
   { id: 'ducha', word: 'DUCHA', syllables: ["du","cha"], requiredFamilies: ["D","CH"], artKey: 'ducha', tier: 4 },
   { id: 'muneca', word: 'MUÑECA', syllables: ["mu","ñe","ca"], requiredFamilies: ["M","Ñ","C"], artKey: 'muneca', tier: 4 },
-  { id: 'jarra', word: 'JARRA', syllables: ["ja","rra"], requiredFamilies: ["J","R"], artKey: 'jarra', tier: 4 },
-  { id: 'bici', word: 'BICI', syllables: ["bi","ci"], requiredFamilies: ["B","C"], artKey: 'bici', tier: 4 },
-  { id: 'rueda', word: 'RUEDA', syllables: ["rue","da"], requiredFamilies: ["R","D"], artKey: 'rueda', tier: 4 },
   { id: 'pluma', word: 'PLUMA', syllables: ["plu","ma"], requiredFamilies: ["PL","M"], artKey: 'pluma', tier: 5 },
   { id: 'brocha', word: 'BROCHA', syllables: ["bro","cha"], requiredFamilies: ["BR","CH"], artKey: 'brocha', tier: 5 },
-  { id: 'tren', word: 'TREN', syllables: ["tren"], requiredFamilies: ["TR","INV"], artKey: 'tren', tier: 5 },
-  { id: 'volcan', word: 'VOLCÁN', syllables: ["vol","cán"], requiredFamilies: ["V","C","INV"], artKey: 'volcan', tier: 5 },
   { id: 'chocolate', word: 'CHOCOLATE', syllables: ["cho","co","la","te"], requiredFamilies: ["CH","C","L","T"], artKey: 'chocolate', tier: 5 },
 ];
 
@@ -1009,3 +997,30 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
   { id: 'phrase_new_dame_maleta', phrase: "Dame la maleta.", words: ["Dame","la","maleta."], requiredFamilies: ["D","M","L","T"], questionPrompt: "¿Qué pide?", correctArt: 'maleta', correctLabel: "Maleta", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
   { id: 'phrase_new_mi_gato_toma', phrase: "Mi gato toma sopa.", words: ["Mi","gato","toma","sopa."], requiredFamilies: ["M","G","T","S","P"], questionPrompt: "¿Qué toma mi gato?", correctArt: 'sopa', correctLabel: "Sopa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 4 },
 ];
+
+/** Explicit syllable evidence for guided sentence practice. Only controlled CV/vowel sentences are admitted. */
+export const GUIDED_SENTENCE_SYLLABLES: Record<string,string[]> = {
+  phrase_mi_mama:['mi','ma','me'],
+  phrase_new_mi_mama_mima:['mi','ma','me'],
+  phrase_new_mama_ama:['ma','me'],
+  phrase_new_papa_me_mima:['pa','me','mi','ma'],
+  phrase_new_mi_papa_me_ama:['mi','pa','me','ma'],
+  phrase_new_mi_mesa:['mi','me','sa'],
+  phrase_new_mi_sopa:['mi','so','pa'],
+  phrase_new_mama_amasa:['ma','sa'],
+  phrase_new_pepe_usa_pala:['pe','sa','su','pa','la'],
+  phrase_new_lola_toma_sopa:['lo','la','to','ma','so','pa'],
+  phrase_new_tito_usa_moto:['ti','to','sa','su','mo'],
+  phrase_new_lola_toma_tomate:['lo','la','to','ma','te'],
+  phrase_new_nina_toma_mapa:['ne','na','to','ma','su','pa'],
+  phrase_new_mono_toma_pelota:['mo','no','to','ma','la','pe','lo','ta'],
+  phrase_new_dame_dado:['da','me','mi','do'],
+  phrase_new_dame_maleta:['da','me','la','ma','le','ta'],
+  phrase_new_mi_gato_toma:['mi','ga','to','ma','so','pa'],
+};
+export function getGuidedSentences(mastery: Record<string,import('../types/lea').ItemMastery> = {}) {
+  return DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]?.every(s=>{
+    const evidence=mastery[s];
+    return evidence?.category==='syllable' && evidence.firstTryCorrect>=2 && evidence.recentMastery>=70;
+  }));
+}
