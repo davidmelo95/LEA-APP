@@ -2133,6 +2133,7 @@ export function App() {
             {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
               <WritingTraceGame
                 key={sessionKeyRef.current}
+                key={sessionKeyRef.current}
                 category={activePlayMeta.writingCategory}
                 roundNumber={round}
                 difficulty={currentDifficulty}
@@ -2159,6 +2160,7 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'memory' && activePlayMeta.memoryVariant && (
               <MemoryMatchGame
+                key={sessionKeyRef.current}
                 variant={activePlayMeta.memoryVariant}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
@@ -2185,6 +2187,7 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'puzzle' && (
               <PuzzleGame
+                key={sessionKeyRef.current}
                 difficulty={activePlayMeta.puzzleDifficultyOverride ?? currentDifficulty}
                 puzzlePiecesOverride={activePlayMeta.puzzlePiecesOverride}
                 worldId={activeWorldId}
@@ -2210,6 +2213,7 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'logic' && (
               <LogicPatternGame
+                key={sessionKeyRef.current}
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
