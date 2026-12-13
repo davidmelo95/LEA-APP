@@ -173,3 +173,7 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S
 Implementación incremental en rama lea-ajustes-prueba-android, no fusionada. Conservación de ID ninja y slots de tesoros, cambios limitados a mundos solicitados, interfaz y mecanismos enumerados en la especificación. Se añadieron regresiones de motivos y de reconocimiento inicial. Sin evidencia de compilación, CI o revisión física en esta sesión; no declarar cumplimiento integral. La PWA no garantiza el control independiente de las barras nativas de Android.
+
+
+## Anexo T
+Primera ronda de cambios de cierre, no fusionada. Pruebas nuevas de navegación consecutiva, fallo de cola de audio, aritmética libre inicial y objetivos de sesión. Revisión estática de cinco dibujos y dos escenarios; informe de formas idénticas añadido. Sin pruebas ejecutadas localmente, sin aprobación de todo el banco gráfico/audio y sin verificación física Android. El tema de sistema negro puede afectar la barra superior. No declarar lista la publicación.
