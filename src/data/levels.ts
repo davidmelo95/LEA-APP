@@ -19,6 +19,10 @@ export interface LevelParams {
   numberRange?: [number, number];
   /** Max total for addition/subtraction */
   mathMax?: number;
+  /** Lower total/minuend in an advanced symbolic challenge. */
+  mathMin?: number;
+  /** Child creates a sentence by choosing compatible subject, verb and object. */
+  phraseCompose?: boolean;
   /** Exact allowed syllable families for mono / words / phrases */
   allowedFamilies?: string[];
   /** Explicit sentence pool for practice with mastered syllables only */
