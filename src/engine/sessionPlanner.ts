@@ -1,4 +1,4 @@
-import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked } from '../data/levels';
+import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked, getReadingPrerequisite } from '../data/levels';
 import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface SessionRoundPlan {
@@ -198,7 +198,7 @@ export function getPostSessionContinuation(
       const areaLevels = getLevelsForArea(current.area);
       const nextInArea = areaLevels.find((lv) => lv.stageNumber === current.stageNumber + 1);
 
-      if (mastered && nextInArea && isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) && (profile.completedLevels ?? []).includes(current.id)) {
+      if (mastered && nextInArea && isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) && (profile.completedLevels ?? []).includes(current.id) && !getReadingPrerequisite(nextInArea,profile)) {
         return {
           kind: 'next_level',
           label: `Siguiente: ${nextInArea.title}`,
@@ -210,7 +210,7 @@ export function getPostSessionContinuation(
         };
       }
 
-      if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile)) {
+      if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) || getReadingPrerequisite(nextInArea,profile)) {
         // Gentle reinforcement with alternate mechanic or same level with visual help
         const alts = NEXT_MECHANIC_BY_AREA[current.area] ?? [current.mechanic];
         const altMechanic = ['mono','numeros','sumas','restas'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
