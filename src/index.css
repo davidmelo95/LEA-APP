@@ -907,3 +907,16 @@ html,body,#root{overflow-x:clip}
 .lea-room-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #fff6e7;background:#6e5796d9;color:#fff;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;box-shadow:0 2px 5px #51426033}.lea-room-hotspot[aria-pressed=true]{background:#5c927b;outline:3px solid #f9e8b6}.lea-room-pet{pointer-events:none}
 
 .lea-live-room .lea-room-preview{width:min(100%,320px,42dvh);aspect-ratio:6/5}.lea-live-room .lea-room-preview>svg{height:100%;width:100%;max-height:none}.lea-room-hotspot{min-height:34px;min-width:34px}
+
+/* Bottom Android inset is black; browser/OS still own native navigation chrome. */
+.lea-system-inset{background:#000!important}
+.lea-motif-bob{animation:lea-motif-bob 4s ease-in-out infinite}.lea-motif-bubble{animation:lea-motif-bubble 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lea-motif-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes lea-motif-bubble{0%{transform:translateY(14px);opacity:.25}50%{opacity:.9}100%{transform:translateY(-45px);opacity:.1}}
+/* Status is conveyed by border pattern, label and icon, not just color. */
+[data-earned=true]{border:2px solid #47825f!important;box-shadow:inset 0 0 0 1px #d3ead6!important}
+[data-earned=false]{border:2px dashed #8c8791!important;background:#eeeef0!important;color:#47434d!important}
+[data-earned=false]>svg,[data-earned=false]>div:first-child{filter:grayscale(.8);opacity:.48!important}
+[data-earned=true][aria-pressed=true]{outline:3px solid #72529b;outline-offset:1px}
+[data-earned=true]>span:last-child,[data-earned=false]>span:last-child{font-weight:800;font-size:11px;line-height:1.2;padding:3px 5px;border-radius:6px;background:#e0efe3;color:#285b3e}
+[data-earned=false]>span:last-child{background:#dddde2;color:#48434d}
