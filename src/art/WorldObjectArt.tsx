@@ -738,6 +738,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
           </g>
         );
       case 'gemaAmbar':
+        return <g><path d="M32 7L52 19 57 41 43 58H21L7 41 12 19Z" fill="#e9b866" stroke="#c49446" strokeWidth="2.2" strokeLinejoin="round"/><path d="M32 7L20 24 32 34 44 24Z" fill="#fff0c2"/><path d="M12 19L20 24 32 34 21 58 7 41Z" fill="#dd9e53"/><path d="M44 24L52 19 57 41 43 58 32 34Z" fill="#dca661"/><path d="M20 24L32 34 44 24M32 34V56" stroke="#f4d694" strokeWidth="2" fill="none"/><circle cx="25" cy="19" r="3" fill="#fff6dc"/></g>;
       default:
         return (
           <g data-missing-world-art={kind}>
