@@ -1,6 +1,6 @@
 import React from 'react';
 import type {WardrobeSelection} from '../types/lea';
-import {WARDROBE,wearableColor,type Wearable} from '../data/motivation';
+import {ALL_WEARABLES,wearableColor,type Wearable} from '../data/motivation';
 
 export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})=>{
  const c=wearableColor(item,color),dark='#62516b',light='#fff5e5',gold='#e6bf70',s=item.shape;
@@ -27,7 +27,7 @@ export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})
 };
 export const WardrobeLayer:React.FC<{selection?:WardrobeSelection;layer:'back'|'clothes'|'front'}>=({selection,layer})=>{
  const slots=layer==='back'?['back']:layer==='clothes'?['clothes']:['neck','head','face','hand'];
- return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=WARDROBE.find(a=>a.id===picked?.id&&a.slot===slot);return item?<WearableArt key={slot} item={item} color={picked?.color}/>:null})}</>;
+ return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);return item?<WearableArt key={slot} item={item} color={picked?.color}/>:null})}</>;
 };
 export const WearableIcon:React.FC<{item:Wearable;color?:0|1|2}>=({item,color})=>{
  const views={head:'48 0 84 70',face:'48 56 84 45',clothes:'43 97 94 57',back:'10 34 160 110',neck:'51 100 78 47',hand:'111 62 63 83'};

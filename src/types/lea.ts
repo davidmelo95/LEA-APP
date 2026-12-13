@@ -469,6 +469,8 @@ export interface RewardProgress {
   storyIds: string[];
   earnedIds: string[];
   wardrobe: WardrobeSelection;
+  customWardrobe?: boolean;
+  spentStars?: number;
   room: Partial<Record<RoomSlot,string>>;
   goalId?: string;
 }

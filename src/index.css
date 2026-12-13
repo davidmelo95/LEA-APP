@@ -884,3 +884,11 @@
 .lea-next-gift .lea-progress-track{height:5px;margin-top:3px}
 [data-testid="session-result-card"]{justify-content:safe center;overflow-y:auto}
 @media(max-height:480px){.lea-next-gift{padding:3px 6px}.lea-next-gift svg{height:28px;width:30px}}
+
+/* The preview stays in view while scrolling through items, above the fixed nav. */
+.lea-live-dressing,.lea-live-room{position:sticky;top:0;z-index:15;background:#fffdf8;box-shadow:0 5px 14px #483b5528;border-radius:18px}
+.lea-live-dressing .lea-dressing-mirror{max-width:112px;padding:3px}.lea-live-dressing .lea-dressing-preview{gap:8px}.lea-live-dressing .lea-dressing-mirror svg{max-height:100px}
+.lea-live-room{padding:4px}.lea-live-room .lea-room-preview{max-width:320px;margin:auto}.lea-live-room svg{display:block;max-height:35dvh}
+@media(max-height:540px){.lea-live-room svg{max-height:26dvh}.lea-live-dressing .lea-dressing-mirror svg{max-height:68px}}
+html{background:var(--lea-system-color,#75549f)}
+.lea-system-inset{position:fixed;bottom:0;left:0;right:0;height:env(safe-area-inset-bottom,0px);background:var(--lea-system-color);pointer-events:none;z-index:90}
