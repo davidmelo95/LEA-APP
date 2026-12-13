@@ -98,3 +98,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo V
 - Fase 2 supera CI 49179817738; inicio de fase 3 con inspección de hojas de contacto y 32 portadas.
 - 34 ilustraciones educativas redibujadas, incluida raíz de jengibre, sirena completa, animales, objetos cotidianos e iconos de cuentos/rompecabezas. IDs preservados; CI y revisión visual posterior pendientes.
+
+
+### 13 de diciembre de 2026: segunda pasada Anexo V
+- Corrige expresión regular del test SVG; CI 49181063950 exitosa para 34 redibujos, inspeccionados en hoja real.
+- 16 acciones redibujadas con contexto y gestos, 50 claves redibujadas acumuladas en fase 3.
+- Amplía auditoría a todas las claves de vocabulario, palabras decodificables y decisiones narrativas. Validación de la revisión posterior pendiente.
