@@ -4450,6 +4450,56 @@ export const PRACTICE_WORDS:PracticeWord[]=[
       "ca"
     ],
     "artKey": "túnica"
+  },
+  {
+    "id": "manada",
+    "word": "manada",
+    "syllables": [
+      "ma",
+      "na",
+      "da"
+    ],
+    "artKey": "manada"
+  },
+  {
+    "id": "canita_popote",
+    "word": "cañita",
+    "syllables": [
+      "ca",
+      "ñi",
+      "ta"
+    ],
+    "artKey": "canita_popote"
+  },
+  {
+    "id": "popote",
+    "word": "popote",
+    "syllables": [
+      "po",
+      "po",
+      "te"
+    ],
+    "artKey": "popote"
+  },
+  {
+    "id": "subida",
+    "word": "subida",
+    "syllables": [
+      "su",
+      "bi",
+      "da"
+    ],
+    "artKey": "subida"
+  },
+  {
+    "id": "sujeta",
+    "word": "sujeta",
+    "syllables": [
+      "su",
+      "je",
+      "ta"
+    ],
+    "artKey": "sujeta"
   }
 ];
 export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
