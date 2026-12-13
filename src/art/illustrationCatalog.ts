@@ -1,3 +1,4 @@
+import { PRACTICE_ILLUSTRATIONS } from './PracticeVocabularyArt';
 import { EXPANSION_ILLUSTRATIONS } from './VocabularyExpansionArt';
 
 export type IllustrationCategory =
@@ -27,6 +28,7 @@ export interface IllustrationCatalogEntry {
  */
 export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   ...EXPANSION_ILLUSTRATIONS,
+  ...PRACTICE_ILLUSTRATIONS,
   // Areas
   numeros: { id: 'numeros', word: 'números', meaning: 'Bloques de números 1, 2 y 3', category: 'area', available: true },
   sumas: { id: 'sumas', word: 'suma', meaning: 'Signo de suma', category: 'area', available: true },
