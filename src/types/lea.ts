@@ -28,10 +28,14 @@ export type WorldId =
   | 'hielo'
   | 'bosque'
   | 'luciernagas'
+  | 'baile'
+  | 'biblioteca'
   | 'heroes'
   | 'plataformas'
   | 'espacio'
-  | 'dinosaurios';
+  | 'dinosaurios'
+  | 'oceano'
+  | 'robots';
 
 export type CompanionId = 'coral' | 'chispa' | 'bit' | 'brisa' | 'astro' | 'dino';
 
@@ -42,6 +46,23 @@ export type VoiceId =
   | 'masculina'
   | 'infantil-femenina'
   | 'infantil-masculina';
+
+export type ItemCategory =
+  | 'letter'
+  | 'phoneme'
+  | 'vowel'
+  | 'syllable'
+  | 'syllableFamily'
+  | 'word'
+  | 'phrase'
+  | 'number'
+  | 'mathAdd'
+  | 'mathSub'
+  | 'writing'
+  | 'memory'
+  | 'puzzle'
+  | 'logic'
+  | 'story';
 
 export type WorldObjectKind =
   | 'perla'
@@ -113,6 +134,34 @@ export interface WorldTheme {
   puzzleTitle: string;
 }
 
+/**
+ * Granular per-item tracking (letters, phonemes, vowels, syllables, families, words,
+ * numbers, math operations, writing traces, comprehension, etc.) distinguishing
+ * historical mastery from recent performance so old errors never trap a child.
+ */
+export interface ItemMastery {
+  itemId: string;
+  category: ItemCategory;
+  area: AreaId;
+  skillId: string;
+  attempts: number;
+  correct: number;
+  firstTryCorrect: number;
+  assistedCorrect: number;
+  /** Rolling window of the last 8 autonomous outcomes (true = 1st-try autonomous hit) */
+  recentAutonomous: boolean[];
+  /** Historical lifetime mastery (0..100) */
+  historicalMastery: number;
+  /** Recent performance mastery over rolling window (0..100) */
+  recentMastery: number;
+  /** Combined adaptive mastery weighted toward recent progress (0..100) */
+  mastery: number;
+  /** Map of confused item IDs -> count (e.g. for item 'mi': { me: 3 }) */
+  confusions: Record<string, number>;
+  lastPracticedAt: number;
+  nextReviewAt: number;
+}
+
 export interface SkillProgress {
   skillId: string;
   area: AreaId;
@@ -120,7 +169,11 @@ export interface SkillProgress {
   correct: number;
   firstTryCorrect: number;
   assistedCorrect: number;
+  /** Rolling window of last 12 autonomous outcomes for recent vs historical separation */
+  recentAutonomous: boolean[];
   sessionsCompleted: number;
+  historicalMastery: number;
+  recentMastery: number;
   mastery: number; // 0..100
   level: ConcreteDifficulty;
   confusions: Record<string, number>;
@@ -134,6 +187,7 @@ export interface AttemptRecord {
   area: AreaId;
   skillId: string;
   itemId: string;
+  category?: ItemCategory;
   correct: boolean;
   firstTry: boolean;
   assisted: boolean;
@@ -145,6 +199,7 @@ export interface SessionRecord {
   id: string;
   timestamp: number;
   area: AreaId;
+  levelId?: string;
   gameType: string;
   worldId: WorldId;
   stars: 1 | 2 | 3;
@@ -193,7 +248,11 @@ export interface Profile {
   accessibility: AccessibilitySettings;
   worldRotation: WorldRotationSettings;
   skills: Record<string, SkillProgress>;
+  /** Granular mastery per individual item (letter, syllable, word, number, op, trace, etc.) */
+  itemMastery: Record<string, ItemMastery>;
   areaStars: Partial<Record<AreaId, number>>;
+  /** Map of levelId -> highest stars earned (1..3) */
+  levelStars: Record<string, 1 | 2 | 3>;
   completedLevels: string[];
   collectibles: Record<WorldId, number>;
   recentAttempts: AttemptRecord[];

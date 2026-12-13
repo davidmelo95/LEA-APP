@@ -131,7 +131,9 @@ export const RewardsAlbum: React.FC<Props> = ({
       <section className="lea-card p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-xl font-bold text-slate-800">Álbum de los 8 mundos</h3>
+            <h3 className="text-xl font-bold text-slate-800">
+              Álbum de los {WORLD_LIST.length} mundos
+            </h3>
             <p className="text-sm font-medium text-slate-600">
               Toca cualquier mundo para visitarlo ahora y ver sus tesoros.
             </p>

@@ -144,10 +144,24 @@ class LeaAudioEngine {
     return latam ?? spanishVoices[0];
   }
 
+  /**
+   * Normalizes visual symbols (+, −, =, ×) into natural spoken Spanish before synthesis.
+   */
+  public normalizeSpanishForSpeech(raw: string): string {
+    return raw
+      .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2')
+      .replace(/(\d+)\s*[−-]\s*(\d+)/g, '$1 menos $2')
+      .replace(/(\d+)\s*×\s*(\d+)/g, '$1 por $2')
+      .replace(/\s*=\s*\?/g, '')
+      .replace(/\s*=\s*/g, ' igual a ')
+      .trim();
+  }
+
   private speakSpanishTTS(text: string, token: number, rateOverride?: number): Promise<void> {
     return new Promise<void>((resolve) => {
+      const normalized = this.normalizeSpanishForSpeech(text);
       if (
-        !text ||
+        !normalized ||
         token !== this.playToken ||
         typeof window === 'undefined' ||
         !('speechSynthesis' in window)
@@ -164,7 +178,7 @@ class LeaAudioEngine {
       }
 
       const pack = VOICE_PACKS[this.settings.voiceId];
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(normalized);
       utter.lang = 'es-MX';
       if (spanishVoice) utter.voice = spanishVoice;
       utter.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));

@@ -168,6 +168,8 @@ interface ResultProps {
   showCompanion: boolean;
   subtitle: string;
   reducedMotion: boolean;
+  nextLevelTitle?: string;
+  onNextLevel?: () => void;
   onPlayAgain: () => void;
   onHome: () => void;
 }
@@ -182,6 +184,8 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   showCompanion,
   subtitle,
   reducedMotion,
+  nextLevelTitle,
+  onNextLevel,
   onPlayAgain,
   onHome,
 }) => {
@@ -251,6 +255,16 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         </div>
 
         <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-3">
+          {onNextLevel && (
+            <button
+              type="button"
+              onClick={onNextLevel}
+              className="lea-btn-tactile flex min-h-14 items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-lg font-bold text-white"
+            >
+              {nextLevelTitle ? `Siguiente: ${nextLevelTitle}` : 'Siguiente nivel'}
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onPlayAgain}

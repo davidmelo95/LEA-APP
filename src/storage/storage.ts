@@ -12,11 +12,57 @@ import {
   WorldPreferenceGroup,
 } from '../types/lea';
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 export const STORAGE_KEY = 'lea_app_db_v2';
 export const LEGACY_KEY = 'leah_progress_v2';
 const IDB_NAME = 'lea_app_idb';
 const IDB_STORE = 'state';
+
+function createEmptyCollectibles(): Record<WorldId, number> {
+  return {
+    sirenas: 0,
+    hielo: 0,
+    bosque: 0,
+    luciernagas: 0,
+    baile: 0,
+    biblioteca: 0,
+    heroes: 0,
+    plataformas: 0,
+    espacio: 0,
+    dinosaurios: 0,
+    oceano: 0,
+    robots: 0,
+  };
+}
+
+/**
+ * Safely hydrates older LEA 2.0 profiles (v2 -> v3) without losing any data.
+ */
+export function normalizeProfile(raw: Profile): Profile {
+  const collectibles = { ...createEmptyCollectibles(), ...(raw.collectibles ?? {}) };
+  const skills = Object.fromEntries(
+    Object.entries(raw.skills ?? {}).map(([k, sk]) => [
+      k,
+      {
+        ...sk,
+        recentAutonomous: Array.isArray(sk.recentAutonomous) ? sk.recentAutonomous : [],
+        historicalMastery: typeof sk.historicalMastery === 'number' ? sk.historicalMastery : sk.mastery ?? 0,
+        recentMastery: typeof sk.recentMastery === 'number' ? sk.recentMastery : sk.mastery ?? 0,
+      },
+    ]),
+  );
+
+  return {
+    ...raw,
+    skills,
+    itemMastery: raw.itemMastery ?? {},
+    levelStars: raw.levelStars ?? {},
+    completedLevels: Array.isArray(raw.completedLevels) ? raw.completedLevels : [],
+    collectibles,
+    recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
+    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+  };
+}
 
 export function createDefaultProfile(options?: {
   id?: string;
@@ -34,17 +80,6 @@ export function createDefaultProfile(options?: {
       : options?.genderPref === 'neutro'
         ? 'todas'
         : 'nina');
-
-  const emptyCollectibles: Record<WorldId, number> = {
-    sirenas: 0,
-    hielo: 0,
-    bosque: 0,
-    luciernagas: 0,
-    heroes: 0,
-    plataformas: 0,
-    espacio: 0,
-    dinosaurios: 0,
-  };
 
   return {
     id: options?.id ?? `profile_${now}`,
@@ -80,9 +115,11 @@ export function createDefaultProfile(options?: {
       history: [],
     },
     skills: {},
+    itemMastery: {},
     areaStars: {},
+    levelStars: {},
     completedLevels: [],
-    collectibles: emptyCollectibles,
+    collectibles: createEmptyCollectibles(),
     recentAttempts: [],
     sessions: [],
     createdAt: now,
@@ -151,7 +188,7 @@ export function createInitialDatabase(legacyRaw?: string | null): LeaDatabase {
 }
 
 /**
- * Validates and parses an imported JSON backup safely.
+ * Validates and parses an imported JSON backup safely (supports v2 & v3 schemas).
  */
 export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | { ok: false; error: string } {
   try {
@@ -170,16 +207,17 @@ export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | 
         return { ok: false, error: 'Uno de los perfiles del respaldo está incompleto.' };
       }
     }
-    const activeId = parsed.profiles.some((p) => p.id === parsed.activeProfileId)
+    const normalizedProfiles = (parsed.profiles as Profile[]).map(normalizeProfile);
+    const activeId = normalizedProfiles.some((p) => p.id === parsed.activeProfileId)
       ? (parsed.activeProfileId as string)
-      : parsed.profiles[0].id;
+      : normalizedProfiles[0].id;
 
     return {
       ok: true,
       data: {
         version: DB_VERSION,
         activeProfileId: activeId,
-        profiles: parsed.profiles as Profile[],
+        profiles: normalizedProfiles,
         legacyMigrated: Boolean(parsed.legacyMigrated),
         legacyBackup: parsed.legacyBackup,
       },
@@ -209,7 +247,6 @@ function openIdb(): Promise<IDBDatabase | null> {
 }
 
 export async function loadDatabase(): Promise<LeaDatabase> {
-  // 1. Try IndexedDB first
   const idb = await openIdb();
   if (idb) {
     const fromIdb = await new Promise<LeaDatabase | null>((resolve) => {
@@ -223,11 +260,14 @@ export async function loadDatabase(): Promise<LeaDatabase> {
       }
     });
     if (fromIdb && Array.isArray(fromIdb.profiles) && fromIdb.profiles.length > 0) {
-      return fromIdb;
+      return {
+        ...fromIdb,
+        version: DB_VERSION,
+        profiles: fromIdb.profiles.map(normalizeProfile),
+      };
     }
   }
 
-  // 2. Fallback to localStorage
   if (typeof localStorage !== 'undefined') {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {

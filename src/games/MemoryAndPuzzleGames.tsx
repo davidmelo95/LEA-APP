@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { EduIllustration } from '../art/EduIllustration';
@@ -20,22 +20,33 @@ interface MemoryProps {
   variant: MemoryVariant;
   difficulty: ConcreteDifficulty;
   worldId: WorldId;
+  memoryPairsOverride?: number;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
-  onGameComplete: (stars: 1 | 2 | 3, accuracy: number) => void;
+  onAttemptLog?: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
+  onGameComplete: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
 }
 
 export const MemoryMatchGame: React.FC<MemoryProps> = ({
   variant,
   difficulty,
   worldId,
+  memoryPairsOverride,
   onPromptChange,
   onCompanionMood,
+  onAttemptLog,
   onGameComplete,
 }) => {
   const world = WORLDS[worldId];
   const pairCount =
-    difficulty === 1 ? 2 : difficulty === 2 ? 3 : difficulty === 3 ? 4 : difficulty === 4 ? 6 : 8;
+    memoryPairsOverride ??
+    (difficulty === 1 ? 2 : difficulty === 2 ? 3 : difficulty === 3 ? 4 : difficulty === 4 ? 6 : 8);
 
   const [deck, setDeck] = useState<MemoryCardData[]>(() =>
     generateMemoryDeck(variant, pairCount, world.objects),
@@ -44,6 +55,7 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [busy, setBusy] = useState(false);
+  const pairErrorsRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
     setDeck(generateMemoryDeck(variant, pairCount, world.objects));
@@ -51,6 +63,7 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
     setMatchedPairIds([]);
     setMoves(0);
     setBusy(false);
+    pairErrorsRef.current = {};
     const intro = 'Voltea dos tarjetas y encuentra todas las parejas.';
     onPromptChange(intro);
     audioEngine.setLastPrompt([{ text: intro }]);
@@ -70,12 +83,16 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
 
     if (nextFlipped.length === 2) {
       setBusy(true);
-      setMoves((m) => m + 1);
+      const nextMoves = moves + 1;
+      setMoves(nextMoves);
       const [firstUid, secondUid] = nextFlipped;
       const first = deck.find((c) => c.uid === firstUid)!;
       const second = deck.find((c) => c.uid === secondUid)!;
 
       if (first.pairId === second.pairId) {
+        const hadErrors = (pairErrorsRef.current[first.pairId] || 0) > 0;
+        onAttemptLog?.(true, `mem_${first.pairId}`, !hadErrors, undefined, false);
+
         const nextMatched = [...matchedPairIds, first.pairId];
         setTimeout(() => {
           setMatchedPairIds(nextMatched);
@@ -86,11 +103,11 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
 
           if (nextMatched.length === pairCount) {
             const idealMoves = pairCount;
-            const ratio = Math.min(100, Math.round((idealMoves / Math.max(idealMoves, moves + 1)) * 100));
+            const ratio = Math.min(100, Math.round((idealMoves / Math.max(idealMoves, nextMoves)) * 100));
             const stars: 1 | 2 | 3 = ratio >= 70 ? 3 : ratio >= 45 ? 2 : 1;
             const winP = pickMotivationalPhrase('finNivel', true);
             audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
-              setTimeout(() => onGameComplete(stars, ratio), 450);
+              setTimeout(() => onGameComplete(stars, ratio, pairCount), 450);
             });
           } else {
             const praise = pickMotivationalPhrase('acierto', true);
@@ -98,6 +115,8 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
           }
         }, 420);
       } else {
+        pairErrorsRef.current[first.pairId] = (pairErrorsRef.current[first.pairId] || 0) + 1;
+        onAttemptLog?.(false, `mem_${first.pairId}`, false, `mem_${second.pairId}`, false);
         setTimeout(() => {
           setFlippedUids([]);
           setBusy(false);
@@ -198,7 +217,14 @@ interface PuzzleProps {
   worldId: WorldId;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
-  onGameComplete: (stars: 1 | 2 | 3, accuracy: number) => void;
+  onAttemptLog?: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
+  onGameComplete: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
 }
 
 export const PuzzleGame: React.FC<PuzzleProps> = ({
@@ -206,16 +232,17 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   worldId,
   onPromptChange,
   onCompanionMood,
+  onAttemptLog,
   onGameComplete,
 }) => {
   const world = WORLDS[worldId];
-  // Use current world backdrop if it has high-res generated art, else default to sirenas/bosque art
   const imageSrc = WORLD_BACKDROPS[worldId] ?? WORLD_BACKDROPS.sirenas!;
   const grid = useMemo(() => {
     if (difficulty === 1) return { cols: 2, rows: 2 }; // 4 pieces
     if (difficulty === 2) return { cols: 3, rows: 2 }; // 6 pieces
     if (difficulty === 3) return { cols: 3, rows: 3 }; // 9 pieces
-    return { cols: 4, rows: 3 }; // 12 pieces
+    if (difficulty === 4) return { cols: 4, rows: 3 }; // 12 pieces
+    return { cols: 4, rows: 4 }; // 16 pieces for expert level 5
   }, [difficulty]);
 
   const totalPieces = grid.cols * grid.rows;
@@ -227,6 +254,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   const [showGhost, setShowGhost] = useState(true);
   const [wrongSlot, setWrongSlot] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const pieceErrorsRef = useRef<Record<number, number>>({});
 
   useEffect(() => {
     const pieces = shuffle(Array.from({ length: totalPieces }, (_, i) => i));
@@ -234,6 +262,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     setTrayPieces(pieces);
     setSelectedPiece(pieces[0] ?? null);
     setMistakes(0);
+    pieceErrorsRef.current = {};
     const intro = 'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.';
     onPromptChange(intro);
     audioEngine.setLastPrompt([{ text: intro }]);
@@ -244,7 +273,11 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
 
   const tryPlacePiece = (pieceIndex: number, slotIndex: number) => {
     if (placed[slotIndex]) return;
+    const itemId = `puz_${totalPieces}_p${pieceIndex}`;
     if (pieceIndex === slotIndex) {
+      const hadError = (pieceErrorsRef.current[pieceIndex] || 0) > 0;
+      onAttemptLog?.(true, itemId, !hadError, undefined, showGhost);
+
       const nextPlaced = { ...placed, [slotIndex]: true };
       const remaining = trayPieces.filter((p) => p !== pieceIndex);
       setPlaced(nextPlaced);
@@ -254,15 +287,17 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
       onCompanionMood('happy');
 
       if (Object.keys(nextPlaced).length === totalPieces) {
-        const accuracy = Math.max(50, Math.round((totalPieces / (totalPieces + mistakes)) * 100));
+        const accuracy = Math.max(20, Math.round((totalPieces / (totalPieces + mistakes)) * 100));
         const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
         const winP = pickMotivationalPhrase('finNivel', true);
         audioEngine.playSfx('fanfare');
         audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
-          setTimeout(() => onGameComplete(stars, accuracy), 600);
+          setTimeout(() => onGameComplete(stars, accuracy, totalPieces), 600);
         });
       }
     } else {
+      pieceErrorsRef.current[pieceIndex] = (pieceErrorsRef.current[pieceIndex] || 0) + 1;
+      onAttemptLog?.(false, itemId, false, `slot_${slotIndex}`, false);
       setMistakes((m) => m + 1);
       setWrongSlot(slotIndex);
       audioEngine.playSfx('wrong');
@@ -309,6 +344,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
               setTrayPieces(pieces);
               setSelectedPiece(pieces[0] ?? null);
               setMistakes(0);
+              pieceErrorsRef.current = {};
             }}
             aria-label="Reiniciar rompecabezas"
             className="flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200"
@@ -373,7 +409,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         </div>
       </div>
 
-      {/* Piece Tray (supports BOTH tap-to-select AND drag-and-drop) */}
+      {/* Piece Tray */}
       {trayPieces.length > 0 && (
         <div className="w-full">
           <p className="mb-2 text-center text-sm font-bold text-slate-600">

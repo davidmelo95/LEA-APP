@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Eraser, Check, Sparkles } from 'lucide-react';
 import { evaluateTraceCoverage, TRACE_GUIDES, TraceGuide, TracePoint } from '../data/strokes';
+import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { ConcreteDifficulty } from '../types/lea';
@@ -10,10 +11,17 @@ interface Props {
   category: 'trazos' | 'vocales' | 'numeros' | 'letras';
   roundNumber: number;
   difficulty: ConcreteDifficulty;
+  levelParams?: LevelParams;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
-  onAttemptLog: (correct: boolean, itemId: string, confusedWith?: string, assisted?: boolean) => void;
+  onAttemptLog: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
 }
 
 const INK_COLORS = [
@@ -28,6 +36,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   category,
   roundNumber,
   difficulty,
+  levelParams,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -40,19 +49,27 @@ export const WritingTraceGame: React.FC<Props> = ({
   const [drawnPoints, setDrawnPoints] = useState<TracePoint[]>([]);
   const [strokes, setStrokes] = useState<TracePoint[][]>([]);
   const [coveragePct, setCoveragePct] = useState(0);
+  const [errors, setErrors] = useState(0);
   const [completed, setCompleted] = useState(false);
 
   const guide: TraceGuide = useMemo(() => {
+    if (levelParams?.targetItemIds && levelParams.targetItemIds.length > 0) {
+      const targeted = TRACE_GUIDES.filter((g) => levelParams.targetItemIds!.includes(g.id));
+      if (targeted.length > 0) {
+        return targeted[(roundNumber - 1) % targeted.length];
+      }
+    }
     const pool = TRACE_GUIDES.filter((g) => g.category === category);
     const list = pool.length > 0 ? pool : TRACE_GUIDES;
     return list[(roundNumber - 1) % list.length];
-  }, [category, roundNumber]);
+  }, [category, roundNumber, levelParams]);
 
   useEffect(() => {
     startTimeRef.current = Date.now();
     setDrawnPoints([]);
     setStrokes([]);
     setCoveragePct(0);
+    setErrors(0);
     setCompleted(false);
     onCompanionMood('idle');
     onPromptChange(guide.spokenText);
@@ -72,7 +89,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle lined paper notebook feel (warm cream background)
+    // Subtle lined paper notebook feel
     ctx.fillStyle = '#fffdf7';
     ctx.fillRect(0, 0, w, h);
 
@@ -87,7 +104,6 @@ export const WritingTraceGame: React.FC<Props> = ({
     });
     ctx.setLineDash([]);
 
-    // Guide track (wider for beginner levels, subtle dotted for advanced)
     const trackWidth = difficulty <= 2 ? 34 : difficulty === 3 ? 24 : 14;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -219,12 +235,13 @@ export const WritingTraceGame: React.FC<Props> = ({
   const handleFinishTrace = () => {
     if (completed) return;
     const result = evaluateTraceCoverage(guide, drawnPoints, difficulty <= 2 ? 16 : 13);
+    const wasFirstTry = errors === 0;
     if (result.passed) {
       setCompleted(true);
       onCompanionMood('happy');
       audioEngine.playSfx('ding');
-      onAttemptLog(true, guide.id, undefined, false);
-      const praise = pickMotivationalPhrase('acierto', true);
+      onAttemptLog(true, guide.id, wasFirstTry, undefined, false);
+      const praise = pickMotivationalPhrase(wasFirstTry ? 'acierto' : 'reintento', true);
       audioEngine
         .playSequence([
           { clipFile: guide.clipFile, text: guide.label },
@@ -234,13 +251,15 @@ export const WritingTraceGame: React.FC<Props> = ({
           setTimeout(() => {
             onRoundComplete({
               itemId: guide.id,
-              firstTry: true,
+              firstTry: wasFirstTry,
               assisted: false,
               responseMs: Date.now() - startTimeRef.current,
             });
           }, 380);
         });
     } else {
+      setErrors((e) => e + 1);
+      onAttemptLog(false, guide.id, false, 'incomplete_trace', false);
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
       audioEngine.playSequence([

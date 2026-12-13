@@ -2,77 +2,120 @@ import { VoiceId } from '../types/lea';
 
 export interface VoicePackInfo {
   id: VoiceId;
+  categoryLabel: 'Mujer' | 'Hombre' | 'Niña' | 'Niño';
   label: string;
   description: string;
   language: string;
+  priorityOrder: 1 | 2 | 3 | 4;
   recordedClipsCount: number;
-  status: 'disponible' | 'respaldo_dispositivo';
+  status: 'parcial_reutilizado' | 'pendiente_grabacion';
   statusNote: string;
   basePath: string;
+  /** Keep pitch near 1.0 so TTS never sounds artificially chipmunk-like. */
   ttsPitch: number;
   ttsRateOffset: number;
   preferredTtsKeywords: string[];
+  recommendedBatchVoice: string;
 }
 
+/**
+ * 4 Voice Categories required by master spec (§15):
+ * Mujer, Hombre, Niña, Niño.
+ *
+ * IMPORTANT HONESTY NOTE:
+ * - Pitch-shifting an adult TTS voice is NOT considered a natural child voice.
+ * - Priority #1 is completing 100% natural Spanish (es-MX) MP3 coverage for "Mujer"
+ *   via scripts/generate-audio-pack.mjs (using free local edge-tts or piper, or real voice recording),
+ *   and then generating dedicated natural voice packs for Hombre, Niña, and Niño.
+ */
 export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
   'femenina-natural': {
     id: 'femenina-natural',
-    label: 'Maestra (Femenina natural)',
-    description: 'Voz femenina cálida en español latinoamericano con 138 clips naturales pregrabados.',
+    categoryLabel: 'Mujer',
+    label: 'Mujer (Español latinoamericano)',
+    description: 'Voz femenina cálida y clara en español mexicano/latinoamericano. Prioridad 1 para cobertura total.',
     language: 'es-MX',
+    priorityOrder: 1,
     recordedClipsCount: 138,
-    status: 'disponible',
-    statusNote: '138 clips naturales pregrabados disponibles offline + respaldo en español para frases nuevas.',
+    status: 'parcial_reutilizado',
+    statusNote:
+      '138 MP3 reutilizados de la versión anterior (pendientes de auditoría auditiva) + respaldo TTS español mexicano para textos nuevos. Usa scripts/generate-audio-pack.mjs para completar el paquete offline.',
     basePath: './audio/femenina-natural',
-    ttsPitch: 1.08,
-    ttsRateOffset: -0.06,
-    preferredTtsKeywords: ['paulina', 'dalia', 'sabina', 'sofia', 'paloma', 'elena', 'monica', 'mexic', 'es-mx', 'es-419', 'es-us', 'google español'],
+    ttsPitch: 1.0,
+    ttsRateOffset: -0.05,
+    preferredTtsKeywords: [
+      'dalia',
+      'paulina',
+      'sabina',
+      'sofia',
+      'paloma',
+      'elena',
+      'monica',
+      'es-mx',
+      'es-419',
+      'es-us',
+      'google español',
+    ],
+    recommendedBatchVoice: 'es-MX-DaliaNeural',
   },
   masculina: {
     id: 'masculina',
-    label: 'Maestro (Masculina)',
-    description: 'Voz masculina amable en español latinoamericano.',
+    categoryLabel: 'Hombre',
+    label: 'Hombre (Español latinoamericano)',
+    description: 'Voz masculina amable y clara en español mexicano/latinoamericano.',
     language: 'es-MX',
+    priorityOrder: 2,
     recordedClipsCount: 0,
-    status: 'respaldo_dispositivo',
-    statusNote: 'Paquete MP3 pendiente de grabación; usa voz española masculina del dispositivo (sin inglés).',
+    status: 'pendiente_grabacion',
+    statusNote:
+      'Paquete MP3 pendiente de generación por lotes (0 MP3 grabados). Mientras tanto usa voz masculina en español del dispositivo (sin inglés).',
     basePath: './audio/masculina',
-    ttsPitch: 0.82,
-    ttsRateOffset: -0.08,
+    ttsPitch: 0.96,
+    ttsRateOffset: -0.06,
     preferredTtsKeywords: ['jorge', 'diego', 'carlos', 'raul', 'juan', 'alvaro', 'es-mx', 'es-419', 'es-us'],
+    recommendedBatchVoice: 'es-MX-JorgeNeural',
   },
   'infantil-femenina': {
     id: 'infantil-femenina',
-    label: 'Amiguita (Infantil femenina)',
-    description: 'Voz juvenil femenina alegre en español latinoamericano.',
+    categoryLabel: 'Niña',
+    label: 'Niña (Voz infantil femenina)',
+    description: 'Voz infantil femenina natural (requiere grabación real o modelo infantil dedicado; NO subir tono a voz adulta).',
     language: 'es-MX',
+    priorityOrder: 3,
     recordedClipsCount: 0,
-    status: 'respaldo_dispositivo',
-    statusNote: 'Paquete MP3 pendiente de grabación; usa voz española juvenil/aguda del dispositivo.',
+    status: 'pendiente_grabacion',
+    statusNote:
+      'Paquete MP3 infantil pendiente. No se altera artificialmente el tono de voz adulta; usa voz española juvenil nativa si el dispositivo la tiene o respaldo es-MX natural.',
     basePath: './audio/infantil-femenina',
-    ttsPitch: 1.28,
-    ttsRateOffset: -0.04,
-    preferredTtsKeywords: ['paulina', 'sofia', 'dalia', 'es-mx', 'es-419', 'es-us'],
+    ttsPitch: 1.04,
+    ttsRateOffset: -0.03,
+    preferredTtsKeywords: ['marina', 'nur', 'sofia', 'paulina', 'dalia', 'es-mx', 'es-419', 'es-us'],
+    recommendedBatchVoice: 'es-MX-MarinaNeural',
   },
   'infantil-masculina': {
     id: 'infantil-masculina',
-    label: 'Amiguito (Infantil masculina)',
-    description: 'Voz juvenil masculina alegre en español latinoamericano.',
+    categoryLabel: 'Niño',
+    label: 'Niño (Voz infantil masculina)',
+    description: 'Voz infantil masculina natural (requiere grabación real o modelo infantil dedicado; NO subir tono a voz adulta).',
     language: 'es-MX',
+    priorityOrder: 4,
     recordedClipsCount: 0,
-    status: 'respaldo_dispositivo',
-    statusNote: 'Paquete MP3 pendiente de grabación; usa voz española juvenil del dispositivo.',
+    status: 'pendiente_grabacion',
+    statusNote:
+      'Paquete MP3 infantil pendiente. No se altera artificialmente el tono de voz adulta; usa voz española juvenil nativa si el dispositivo la tiene o respaldo es-MX natural.',
     basePath: './audio/infantil-masculina',
-    ttsPitch: 1.18,
-    ttsRateOffset: -0.04,
-    preferredTtsKeywords: ['diego', 'jorge', 'es-mx', 'es-419', 'es-us'],
+    ttsPitch: 1.0,
+    ttsRateOffset: -0.03,
+    preferredTtsKeywords: ['yago', 'diego', 'jorge', 'es-mx', 'es-419', 'es-us'],
+    recommendedBatchVoice: 'es-MX-YagoNeural',
   },
 };
 
 export const VOICE_PACK_LIST: VoicePackInfo[] = Object.values(VOICE_PACKS);
 
 /**
- * Exact set of the 138 real MP3 clips extracted from juego-de-aprendizaje-exportable.html
+ * Exact set of the 138 MP3 clips extracted from juego-de-aprendizaje-exportable.html.
+ * Marked honestly as 'grabado_por_auditar' in audioCatalog.ts until verified by ear.
  */
 export const RECORDED_FEMENINA_CLIPS = new Set<string>([
   'abc_a.mp3', 'abc_b.mp3', 'abc_c.mp3', 'abc_d.mp3', 'abc_e.mp3', 'abc_f.mp3', 'abc_g.mp3',

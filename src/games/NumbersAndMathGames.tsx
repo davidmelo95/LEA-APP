@@ -2,17 +2,19 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { WORLDS } from '../data/worlds';
 import { numberClip, numberToSpanish } from '../data/curriculum';
+import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
-import { getErrorScaffolding } from '../engine/adaptive';
+import { getErrorScaffolding, selectAdaptiveItem } from '../engine/adaptive';
 import {
+  AdaptiveGenContext,
   generateCountRound,
+  generateFindNumberRange,
   generateMathOpRound,
-  pickRandom,
   sampleUnique,
   shuffle,
 } from '../engine/exerciseGenerator';
-import { ConcreteDifficulty, WorldId } from '../types/lea';
+import { ConcreteDifficulty, ItemMastery, WorldId } from '../types/lea';
 
 export type MathGameKind =
   | 'count'
@@ -37,10 +39,18 @@ interface Props {
   difficulty: ConcreteDifficulty;
   worldId: WorldId;
   hintSignal: number;
+  itemMastery?: Record<string, ItemMastery>;
+  levelParams?: LevelParams;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
-  onAttemptLog: (correct: boolean, itemId: string, confusedWith?: string, assisted?: boolean) => void;
+  onAttemptLog: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
 }
 
 const FLOAT_POSITIONS = [
@@ -58,6 +68,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   difficulty,
   worldId,
   hintSignal,
+  itemMastery,
+  levelParams,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -69,6 +81,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     [world, roundNumber],
   );
   const startTimeRef = useRef<number>(Date.now());
+  const usedItemIdsRef = useRef<string[]>([]);
   const [errorsOnRound, setErrorsOnRound] = useState(0);
   const [assisted, setAssisted] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -80,32 +93,71 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   // Subtraction removal state (tap objects to remove them!)
   const [removedIndices, setRemovedIndices] = useState<number[]>([]);
 
-  // Generate round data once per roundNumber + kind + difficulty
+  // Reset session exclusions when starting a new session
+  useEffect(() => {
+    if (roundNumber === 1) {
+      usedItemIdsRef.current = [];
+    }
+  }, [roundNumber, kind]);
+
+  // Generate adaptive round once per roundNumber + kind + difficulty
   const roundData = useMemo(() => {
+    const ctx: AdaptiveGenContext = {
+      itemMastery,
+      excludeItemIds: usedItemIdsRef.current.slice(-3),
+      levelParams,
+    };
+
     if (kind === 'count') {
-      return { type: 'count' as const, data: generateCountRound(difficulty) };
+      const data = generateCountRound(difficulty, world.objects, Math.random, ctx);
+      usedItemIdsRef.current.push(data.itemId);
+      return { type: 'count' as const, data };
     }
     if (kind === 'findNum' || kind === 'bubblesNum') {
-      const maxN = difficulty === 1 ? 5 : difficulty === 2 ? 10 : difficulty === 3 ? 15 : 20;
-      const pool = Array.from({ length: maxN }, (_, i) => i + 1);
-      const target = pickRandom(pool);
+      const [minN, maxN] = generateFindNumberRange(difficulty, levelParams);
+      const pool: number[] = [];
+      for (let n = minN; n <= maxN; n++) pool.push(n);
+      const prefix = kind === 'bubblesNum' ? 'bubble_num_' : 'num_';
+      const selection = selectAdaptiveItem(
+        pool,
+        (n) => `${prefix}${n}`,
+        itemMastery,
+        { excludeIds: ctx.excludeItemIds },
+      );
+      const target = selection.chosen;
+      usedItemIdsRef.current.push(`${prefix}${target}`);
+
       const optCount = kind === 'bubblesNum' ? (difficulty <= 2 ? 4 : 5) : difficulty <= 2 ? 3 : 4;
-      const distractors = sampleUnique(pool, optCount - 1, (x) => x === target);
+      const distractors: number[] = [];
+      for (const conf of selection.confusedDistractorIds) {
+        const parsed = Number(conf.replace(/^(num_|bubble_num_|count_)/, ''));
+        if (!Number.isNaN(parsed) && parsed !== target && parsed >= minN && parsed <= maxN && !distractors.includes(parsed)) {
+          distractors.push(parsed);
+        }
+      }
+      const rest = sampleUnique(
+        pool,
+        Math.max(0, optCount - 1 - distractors.length),
+        (x) => x === target || distractors.includes(x),
+      );
       return {
         type: kind,
         target,
-        options: shuffle([target, ...distractors]),
+        itemId: `${prefix}${target}`,
+        options: shuffle([target, ...distractors, ...rest].slice(0, optCount)),
         positions: shuffle(FLOAT_POSITIONS).slice(0, optCount),
       };
     }
     const op = kind === 'sumVisual' || kind === 'sumStars' ? 'add' : 'sub';
-    const math = generateMathOpRound(op, difficulty);
+    const math = generateMathOpRound(op, difficulty, world.objects, Math.random, ctx);
+    usedItemIdsRef.current.push(math.itemId);
     return {
       type: kind,
       math,
       positions: shuffle(FLOAT_POSITIONS).slice(0, math.options.length),
     };
-  }, [kind, roundNumber, difficulty]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, roundNumber, difficulty, worldId, levelParams]);
 
   // Reset per-round local state and announce spoken prompt
   useEffect(() => {
@@ -127,7 +179,6 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       audioEngine.playSequence(prompt);
     } else if (roundData.type === 'findNum') {
       const target = roundData.target;
-      const text = `Escucha y toca el número ${target}.`;
       onPromptChange('Escucha con atención y toca el número correcto.');
       const prompt =
         roundNumber === 1
@@ -181,13 +232,15 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     const isCorrect = chosenValue === correctValue;
     const numClipFile = numberClip(chosenValue);
     const numText = numberToSpanish(chosenValue);
+    const wasFirstTry = errorsOnRound === 0;
+    const wasAssisted = assisted || scaffolding.showHint;
 
     if (isCorrect) {
       setLocked(true);
       setGoodId(String(chosenValue));
       onCompanionMood('happy');
       audioEngine.playSfx('ding');
-      onAttemptLog(true, itemKey, undefined, assisted || scaffolding.showHint);
+      onAttemptLog(true, itemKey, wasFirstTry && !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase(errorsOnRound > 0 ? 'reintento' : 'acierto', true);
       audioEngine
         .playSequence([
@@ -198,8 +251,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
           setTimeout(() => {
             onRoundComplete({
               itemId: itemKey,
-              firstTry: errorsOnRound === 0,
-              assisted: assisted || scaffolding.showHint,
+              firstTry: wasFirstTry && !wasAssisted,
+              assisted: wasAssisted,
               responseMs: Date.now() - startTimeRef.current,
             });
           }, 380);
@@ -210,7 +263,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       setWrongId(String(chosenValue));
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
-      onAttemptLog(false, itemKey, String(chosenValue), false);
+      onAttemptLog(false, itemKey, false, String(chosenValue), false);
       const errPhrase =
         nextErrs >= 2
           ? pickMotivationalPhrase('pista', false)
@@ -223,9 +276,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     }
   };
 
-  /* ---- 1. COUNTING GAME (Every tap speaks its sequential number aloud) ---- */
+  /* ---- 1. COUNTING GAME ---- */
   if (roundData.type === 'count') {
-    const { target, options } = roundData.data;
+    const { target, options, itemId } = roundData.data;
     const allCounted = countedIndices.length === target;
 
     const handleObjectTap = (idx: number) => {
@@ -306,7 +359,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                 <button
                   key={n}
                   type="button"
-                  onClick={() => handleAnswerChoice(n, target, `count_${target}`)}
+                  onClick={() => handleAnswerChoice(n, target, itemId)}
                   className={`lea-btn-tactile flex h-24 min-w-24 items-center justify-center rounded-3xl px-7 text-5xl font-bold tabular-nums ${
                     isGood
                       ? 'bg-emerald-500 text-white'
@@ -329,7 +382,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   /* ---- 2. FIND NUMBER ---- */
   if (roundData.type === 'findNum') {
-    const { target, options } = roundData;
+    const { target, options, itemId } = roundData;
     return (
       <div className="lea-card flex flex-col items-center p-6 sm:p-8">
         <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
@@ -341,7 +394,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               <button
                 key={n}
                 type="button"
-                onClick={() => handleAnswerChoice(n, target, `num_${target}`)}
+                onClick={() => handleAnswerChoice(n, target, itemId)}
                 className={`lea-btn-tactile flex h-28 min-w-28 items-center justify-center rounded-3xl px-8 text-6xl font-bold tabular-nums ${
                   isGood
                     ? 'bg-emerald-500 text-white'
@@ -363,7 +416,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   /* ---- 3. FLOATING BUBBLES NUMBER ---- */
   if (roundData.type === 'bubblesNum') {
-    const { target, options, positions } = roundData;
+    const { target, options, positions, itemId } = roundData;
     return (
       <div className="lea-card relative min-h-[340px] w-full overflow-hidden p-4 sm:min-h-[390px]">
         {options.map((n, idx) => {
@@ -375,7 +428,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
             <button
               key={n}
               type="button"
-              onClick={() => handleAnswerChoice(n, target, `bubble_num_${target}`)}
+              onClick={() => handleAnswerChoice(n, target, itemId)}
               style={{
                 left: pos.left,
                 top: pos.top,
@@ -396,11 +449,12 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 4. ADDITION & SUBTRACTION (VISUAL INTERACTIVE + FLOATING STARS) ---- */
+  /* ---- 4. ADDITION & SUBTRACTION ---- */
   if (!('math' in roundData) || !roundData.math) {
     return null;
   }
   const { math, positions } = roundData;
+  const showVisualObjects = difficulty <= 3 || (math.a <= 10 && math.b <= 10);
 
   if (roundData.type === 'sumStars' || roundData.type === 'subStars') {
     return (
@@ -421,10 +475,10 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               <button
                 key={val}
                 type="button"
-                onClick={() => handleAnswerChoice(val, math.answer, `${math.op}_${math.a}_${math.b}`)}
+                onClick={() => handleAnswerChoice(val, math.answer, math.itemId)}
                 style={{ left: pos.left, top: pos.top, animationDelay: `${idx * 0.4}s` }}
                 className={`animate-lea-float absolute flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-amber-200 bg-amber-300 text-4xl font-bold text-amber-950 shadow-lg transition-transform active:scale-90 sm:h-28 sm:w-28 sm:text-5xl ${
-                  isGood ? 'bg-emerald-500 text-white border-emerald-200' : ''
+                  isGood ? 'border-emerald-200 bg-emerald-500 text-white' : ''
                 } ${isBad ? 'animate-lea-shake bg-rose-200' : ''} ${
                   isHinted ? 'ring-4 ring-amber-500' : ''
                 }`}
@@ -460,7 +514,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="lea-card w-full p-5 text-center sm:p-6">
-        {math.showVisualObjects && !isSub && (
+        {showVisualObjects && !isSub && (
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
             <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-sky-50/90 p-3">
               {Array.from({ length: math.a }, (_, i) => (
@@ -502,7 +556,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
           </div>
         )}
 
-        {math.showVisualObjects && isSub && (
+        {showVisualObjects && isSub && (
           <div>
             <p className="mb-3 text-base font-bold text-slate-600">
               Toca {math.b} para quitarlos ({removedIndices.length} de {math.b} quitados)
@@ -554,7 +608,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
             <button
               key={val}
               type="button"
-              onClick={() => handleAnswerChoice(val, math.answer, `${math.op}_${math.a}_${math.b}`)}
+              onClick={() => handleAnswerChoice(val, math.answer, math.itemId)}
               className={`lea-btn-tactile flex h-24 min-w-24 items-center justify-center rounded-3xl px-7 text-5xl font-bold tabular-nums ${
                 isGood
                   ? 'bg-emerald-500 text-white'

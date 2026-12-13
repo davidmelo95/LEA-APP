@@ -3,6 +3,8 @@ import {
   AttemptRecord,
   ConcreteDifficulty,
   DifficultyMode,
+  ItemCategory,
+  ItemMastery,
   Profile,
   SkillProgress,
 } from '../types/lea';
@@ -14,6 +16,12 @@ export interface AdaptiveGuidance {
   reason: string;
 }
 
+export interface AdaptiveSelectionResult<T> {
+  chosen: T;
+  reason: 'confusion' | 'reinforce' | 'spaced_review' | 'new_content' | 'balanced';
+  confusedDistractorIds: string[];
+}
+
 const MODE_TO_LEVEL: Record<Exclude<DifficultyMode, 'auto'>, ConcreteDifficulty> = {
   principiante: 1,
   facil: 2,
@@ -21,6 +29,9 @@ const MODE_TO_LEVEL: Record<Exclude<DifficultyMode, 'auto'>, ConcreteDifficulty>
   avanzado: 4,
   experto: 5,
 };
+
+const RECENT_ITEM_WINDOW = 8;
+const RECENT_SKILL_WINDOW = 12;
 
 export function createInitialSkillProgress(
   skillId: string,
@@ -34,13 +45,65 @@ export function createInitialSkillProgress(
     correct: 0,
     firstTryCorrect: 0,
     assistedCorrect: 0,
+    recentAutonomous: [],
     sessionsCompleted: 0,
+    historicalMastery: 0,
+    recentMastery: 0,
     mastery: 0,
     level: 1,
     confusions: {},
     lastPracticedAt: now,
     nextReviewAt: now,
   };
+}
+
+export function createInitialItemMastery(
+  itemId: string,
+  category: ItemCategory,
+  area: AreaId,
+  skillId: string,
+  now = Date.now(),
+): ItemMastery {
+  return {
+    itemId,
+    category,
+    area,
+    skillId,
+    attempts: 0,
+    correct: 0,
+    firstTryCorrect: 0,
+    assistedCorrect: 0,
+    recentAutonomous: [],
+    historicalMastery: 0,
+    recentMastery: 0,
+    mastery: 0,
+    confusions: {},
+    lastPracticedAt: now,
+    nextReviewAt: now,
+  };
+}
+
+export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
+  if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_')) return 'phoneme';
+  if (itemId.startsWith('phrase_')) return 'phrase';
+  if (itemId.startsWith('fam_')) return 'syllableFamily';
+  if (itemId.startsWith('add_')) return 'mathAdd';
+  if (itemId.startsWith('sub_')) return 'mathSub';
+  if (itemId.startsWith('count_') || itemId.startsWith('num_')) return 'number';
+  if (area === 'abc') {
+    const clean = itemId.replace(/^abc_/, '').toLowerCase();
+    return ['a', 'e', 'i', 'o', 'u'].includes(clean) ? 'vowel' : 'letter';
+  }
+  if (area === 'mono') return 'syllable';
+  if (area === 'silabas') return 'word';
+  if (area === 'numeros') return 'number';
+  if (area === 'sumas') return 'mathAdd';
+  if (area === 'restas') return 'mathSub';
+  if (area === 'escritura') return 'writing';
+  if (area === 'memorama') return 'memory';
+  if (area === 'rompecabezas') return 'puzzle';
+  if (area === 'cuentos') return 'story';
+  return 'logic';
 }
 
 /**
@@ -64,19 +127,58 @@ export function resolveEffectiveDifficulty(
 }
 
 /**
+ * Computes weighted mastery blending recent performance (70%) and historical mastery (30%)
+ * so old mistakes never trap a child who has clearly improved, while still requiring
+ * sufficient evidence before declaring mastery.
+ */
+function computeBlendedMastery(
+  attempts: number,
+  firstTryCorrect: number,
+  assistedCorrect: number,
+  recentAutonomous: boolean[],
+  minEvidence: number,
+): { historicalMastery: number; recentMastery: number; mastery: number } {
+  if (attempts === 0) {
+    return { historicalMastery: 0, recentMastery: 0, mastery: 0 };
+  }
+  const histAuto = (firstTryCorrect / attempts) * 100;
+  const assistedBonus = Math.min(10, (assistedCorrect / attempts) * 18);
+  const historicalMastery = Math.round(Math.min(100, histAuto * 0.9 + assistedBonus));
+
+  const recentHits = recentAutonomous.filter(Boolean).length;
+  const recentMastery =
+    recentAutonomous.length > 0
+      ? Math.round((recentHits / recentAutonomous.length) * 100)
+      : historicalMastery;
+
+  const evidenceFactor = Math.min(1, attempts / minEvidence);
+  const blended = recentAutonomous.length >= 3
+    ? recentMastery * 0.72 + historicalMastery * 0.28
+    : historicalMastery;
+
+  const mastery = Math.round(Math.min(100, blended * evidenceFactor));
+  return { historicalMastery, recentMastery, mastery };
+}
+
+/**
  * Pure update of a SkillProgress record when an attempt completes.
- * Explicitly separates autonomous first-try accuracy from hint-assisted answers.
+ * Strictly honors `attempt.firstTry` (never counting a post-error retry as 1st-try autonomous).
  */
 export function recordAttemptOnSkill(
   current: SkillProgress,
   attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'itemId' | 'timestamp'>,
 ): SkillProgress {
   const attempts = current.attempts + 1;
+  const isAutonomousFirstTry = attempt.correct && attempt.firstTry && !attempt.assisted;
   const correct = current.correct + (attempt.correct ? 1 : 0);
-  const firstTryCorrect =
-    current.firstTryCorrect + (attempt.correct && attempt.firstTry && !attempt.assisted ? 1 : 0);
+  const firstTryCorrect = current.firstTryCorrect + (isAutonomousFirstTry ? 1 : 0);
   const assistedCorrect =
     current.assistedCorrect + (attempt.correct && attempt.assisted ? 1 : 0);
+
+  const recentAutonomous = [
+    ...(current.recentAutonomous ?? []),
+    isAutonomousFirstTry,
+  ].slice(-RECENT_SKILL_WINDOW);
 
   const confusions = { ...current.confusions };
   if (!attempt.correct && attempt.confusedWith && attempt.confusedWith !== attempt.itemId) {
@@ -84,12 +186,13 @@ export function recordAttemptOnSkill(
     confusions[pairKey] = (confusions[pairKey] || 0) + 1;
   }
 
-  // Autonomous ratio drives mastery; assisted answers give partial credit without declaring mastery
-  const autonomousScore = (firstTryCorrect / attempts) * 100;
-  const assistedBonus = Math.min(12, (assistedCorrect / attempts) * 20);
-  // Require enough evidence before reaching high mastery (anti-lucky-streak safeguard)
-  const evidenceFactor = Math.min(1, attempts / 8);
-  const mastery = Math.round(Math.min(100, (autonomousScore * 0.88 + assistedBonus) * evidenceFactor));
+  const { historicalMastery, recentMastery, mastery } = computeBlendedMastery(
+    attempts,
+    firstTryCorrect,
+    assistedCorrect,
+    recentAutonomous,
+    8,
+  );
 
   return {
     ...current,
@@ -97,6 +200,9 @@ export function recordAttemptOnSkill(
     correct,
     firstTryCorrect,
     assistedCorrect,
+    recentAutonomous,
+    historicalMastery,
+    recentMastery,
     mastery,
     confusions,
     lastPracticedAt: attempt.timestamp,
@@ -104,8 +210,205 @@ export function recordAttemptOnSkill(
 }
 
 /**
+ * Pure update of granular ItemMastery (for a specific letter, syllable, number, word, op, etc.)
+ * including per-item spaced repetition interval and confusion counter decay on autonomous success.
+ */
+export function recordAttemptOnItem(
+  current: ItemMastery,
+  attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'timestamp'>,
+): ItemMastery {
+  const attempts = current.attempts + 1;
+  const isAutonomousFirstTry = attempt.correct && attempt.firstTry && !attempt.assisted;
+  const correct = current.correct + (attempt.correct ? 1 : 0);
+  const firstTryCorrect = current.firstTryCorrect + (isAutonomousFirstTry ? 1 : 0);
+  const assistedCorrect =
+    current.assistedCorrect + (attempt.correct && attempt.assisted ? 1 : 0);
+
+  const recentAutonomous = [
+    ...(current.recentAutonomous ?? []),
+    isAutonomousFirstTry,
+  ].slice(-RECENT_ITEM_WINDOW);
+
+  const confusions = { ...current.confusions };
+  if (!attempt.correct && attempt.confusedWith && attempt.confusedWith !== current.itemId) {
+    confusions[attempt.confusedWith] = (confusions[attempt.confusedWith] || 0) + 1;
+  } else if (isAutonomousFirstTry) {
+    // Gently decay resolved confusions as the child proves autonomous mastery
+    for (const key of Object.keys(confusions)) {
+      if (confusions[key] > 1) {
+        confusions[key] -= 1;
+      } else {
+        delete confusions[key];
+      }
+    }
+  }
+
+  const { historicalMastery, recentMastery, mastery } = computeBlendedMastery(
+    attempts,
+    firstTryCorrect,
+    assistedCorrect,
+    recentAutonomous,
+    3,
+  );
+
+  // Per-item spaced repetition schedule
+  let reviewHours = 12;
+  if (!attempt.correct) {
+    reviewHours = 0; // Immediate / same-session reinforcement priority
+  } else if (isAutonomousFirstTry && recentMastery >= 80 && attempts >= 3) {
+    reviewHours = 72;
+  } else if (isAutonomousFirstTry) {
+    reviewHours = 24;
+  } else {
+    reviewHours = 4; // Retry or assisted hit -> revisit soon
+  }
+
+  return {
+    ...current,
+    attempts,
+    correct,
+    firstTryCorrect,
+    assistedCorrect,
+    recentAutonomous,
+    historicalMastery,
+    recentMastery,
+    mastery,
+    confusions,
+    lastPracticedAt: attempt.timestamp,
+    nextReviewAt: attempt.timestamp + reviewHours * 3600 * 1000,
+  };
+}
+
+/**
+ * Adaptive weighted selector used by ALL exercise generators.
+ * Actively prioritizes:
+ * 1) Items with active confusions (e.g., child confused 'mi' with 'me') -> huge weight + returns confused distractors
+ * 2) Items with low recent mastery (< 70%)
+ * 3) Items due for spaced repetition (nextReviewAt <= now)
+ * 4) Unpracticed items from the current level
+ * 5) Balanced review of mastered items (so known items still appear occasionally without boredom)
+ */
+export function selectAdaptiveItem<T>(
+  candidates: T[],
+  getItemId: (item: T) => string,
+  itemMasteryMap: Record<string, ItemMastery> | undefined,
+  options?: {
+    excludeIds?: string[];
+    now?: number;
+    rng?: () => number;
+  },
+): AdaptiveSelectionResult<T> {
+  const now = options?.now ?? Date.now();
+  const rng = options?.rng ?? Math.random;
+  const exclude = new Set(options?.excludeIds ?? []);
+
+  const pool = candidates.filter((c) => !exclude.has(getItemId(c)));
+  const activePool = pool.length > 0 ? pool : candidates;
+
+  if (!itemMasteryMap || Object.keys(itemMasteryMap).length === 0) {
+    const idx = Math.floor(rng() * activePool.length);
+    return {
+      chosen: activePool[idx],
+      reason: 'new_content',
+      confusedDistractorIds: [],
+    };
+  }
+
+  const scored = activePool.map((item) => {
+    const id = getItemId(item);
+    const rec = itemMasteryMap[id];
+
+    if (!rec || rec.attempts === 0) {
+      return {
+        item,
+        weight: 2.2,
+        reason: 'new_content' as const,
+        confusedIds: [] as string[],
+      };
+    }
+
+    const confusionEntries = Object.entries(rec.confusions).sort((a, b) => b[1] - a[1]);
+    const totalConfusions = confusionEntries.reduce((acc, [, n]) => acc + n, 0);
+    const confusedIds = confusionEntries.map(([k]) => k);
+
+    let weight = 1.0;
+    let reason: AdaptiveSelectionResult<T>['reason'] = 'balanced';
+
+    if (totalConfusions > 0) {
+      // Strong boost when the child has active confusions on this item
+      weight = 6.5 + Math.min(6, totalConfusions * 2.5);
+      reason = 'confusion';
+    } else if (rec.recentMastery < 70) {
+      weight = 4.5 + ((70 - rec.recentMastery) / 70) * 3.0;
+      reason = 'reinforce';
+    } else if (rec.nextReviewAt <= now) {
+      weight = 3.2;
+      reason = 'spaced_review';
+    } else if (rec.attempts < 3) {
+      weight = 2.4;
+      reason = 'new_content';
+    } else {
+      weight = 0.85;
+      reason = 'balanced';
+    }
+
+    return { item, weight, reason, confusedIds };
+  });
+
+  const totalWeight = scored.reduce((sum, s) => sum + s.weight, 0);
+  let pick = rng() * totalWeight;
+  let selected = scored[scored.length - 1];
+  for (const s of scored) {
+    pick -= s.weight;
+    if (pick <= 0) {
+      selected = s;
+      break;
+    }
+  }
+
+  return {
+    chosen: selected.item,
+    reason: selected.reason,
+    confusedDistractorIds: selected.confusedIds,
+  };
+}
+
+/**
+ * Checks whether the child has demonstrated real mastery of the target items for a level
+ * (preventing accidental level advancement without evidence on the actual contents).
+ */
+export function evaluateLevelContentEvidence(
+  targetItemIds: string[],
+  itemMasteryMap: Record<string, ItemMastery>,
+): { ready: boolean; coveredCount: number; masteredCount: number; ratio: number } {
+  if (targetItemIds.length === 0) {
+    return { ready: true, coveredCount: 0, masteredCount: 0, ratio: 1 };
+  }
+  let coveredCount = 0;
+  let masteredCount = 0;
+  for (const id of targetItemIds) {
+    const rec = itemMasteryMap[id];
+    if (rec && rec.attempts > 0) {
+      coveredCount++;
+      if (rec.recentMastery >= 70 || rec.mastery >= 70) {
+        masteredCount++;
+      }
+    }
+  }
+  const ratio = masteredCount / targetItemIds.length;
+  return {
+    ready: coveredCount >= Math.min(targetItemIds.length, 3) && ratio >= 0.6,
+    coveredCount,
+    masteredCount,
+    ratio,
+  };
+}
+
+/**
  * Evaluates end-of-session progression using LEA 2.0 adaptive heuristics:
- * - >= 85% autonomous accuracy with >= 2 completed sessions & >= 8 total attempts -> advance level
+ * - Uses recent mastery (not penalized forever by old historical errors)
+ * - Checks optional level content evidence before proposing advancement
+ * - >= 85% autonomous accuracy with >= 2 completed sessions & >= 8 attempts -> advance level
  * - 60%..84% -> maintain & vary practice
  * - < 60% -> reinforce with more support (gently step down if above level 1)
  */
@@ -113,35 +416,41 @@ export function applySessionOutcomeToSkill(
   current: SkillProgress,
   sessionAutonomousAccuracy: number,
   now = Date.now(),
+  contentEvidenceReady = true,
 ): { updated: SkillProgress; guidance: AdaptiveGuidance } {
   const sessionsCompleted = current.sessionsCompleted + 1;
   let level = current.level;
   let recommendation: AdaptiveGuidance['recommendation'] = 'maintain';
   let reason = 'Buen ritmo: mantenemos la práctica variada para consolidar.';
 
+  const effectiveMastery =
+    (current.recentAutonomous?.length ?? 0) >= 4
+      ? Math.max(current.mastery, current.recentMastery)
+      : current.mastery;
+
   if (current.attempts < 6) {
     recommendation = 'insufficient_data';
     reason = 'Datos insuficientes todavía para cambiar de nivel.';
   } else if (
     sessionAutonomousAccuracy >= 85 &&
-    current.mastery >= 75 &&
+    effectiveMastery >= 75 &&
     sessionsCompleted >= 2 &&
-    current.attempts >= 8
+    current.attempts >= 8 &&
+    contentEvidenceReady
   ) {
     if (level < 5) {
       level = (level + 1) as ConcreteDifficulty;
     }
     recommendation = 'advance';
-    reason = 'Dominio autónomo sólido en varias sesiones: listo para el siguiente nivel.';
+    reason = 'Dominio autónomo sólido en desempeño reciente y varias sesiones: listo para avanzar.';
   } else if (sessionAutonomousAccuracy < 60) {
-    if (level > 1 && current.mastery < 55) {
+    if (level > 1 && effectiveMastery < 55) {
       level = (level - 1) as ConcreteDifficulty;
     }
     recommendation = 'reinforce';
     reason = 'Conviene reforzar con más apoyos visuales y auditivos.';
   }
 
-  // Spaced repetition interval: mastered skills reviewed later; reinforced skills reviewed sooner
   const hoursUntilReview =
     recommendation === 'advance' ? 72 : recommendation === 'maintain' ? 24 : 4;
 
@@ -188,36 +497,63 @@ export function computeSessionStars(autonomousAccuracy: number): 1 | 2 | 3 {
 }
 
 /**
- * Picks which skills are due for spaced review or need gentle reinforcement.
+ * Picks which items & skills are due for spaced review or need gentle reinforcement.
  */
 export function getPracticeSuggestions(
   profile: Profile,
   now = Date.now(),
-): { skillId: string; area: AreaId; reason: string }[] {
+): { skillId: string; area: AreaId; reason: string; focusItems?: string[] }[] {
   const entries = Object.values(profile.skills);
-  if (entries.length === 0) {
+  const itemEntries = Object.values(profile.itemMastery ?? {});
+
+  if (entries.length === 0 && itemEntries.length === 0) {
     return [
       {
         skillId: 'math_count',
         area: 'numeros',
-        reason: 'Excelente punto de inicio: contar objetos en voz alta.',
+        reason: 'Excelente punto de inicio: contar objetos del 1 al 3 en voz alta.',
       },
       {
         skillId: 'read_abc',
         area: 'abc',
-        reason: 'Explorar el abecedario con dibujos y voz natural.',
+        reason: 'Explorar vocales y letras con dibujos y voz natural.',
       },
     ];
   }
 
-  const suggestions: { skillId: string; area: AreaId; reason: string; priority: number }[] = [];
+  const suggestions: {
+    skillId: string;
+    area: AreaId;
+    reason: string;
+    priority: number;
+    focusItems?: string[];
+  }[] = [];
+
   for (const sk of entries) {
-    if (sk.attempts >= 4 && sk.mastery < 60) {
+    const weakItems = itemEntries
+      .filter(
+        (it) =>
+          it.skillId === sk.skillId &&
+          (Object.keys(it.confusions).length > 0 || (it.attempts >= 2 && it.recentMastery < 70)),
+      )
+      .slice(0, 4)
+      .map((it) => it.itemId);
+
+    const effective = (sk.recentAutonomous?.length ?? 0) >= 4 ? sk.recentMastery : sk.mastery;
+    if (weakItems.length > 0) {
       suggestions.push({
         skillId: sk.skillId,
         area: sk.area,
-        reason: `Reforzar con calma (${sk.mastery}% dominio autónomo).`,
-        priority: 100 - sk.mastery,
+        reason: `Reforzar ítems específicos (${weakItems.join(', ')}) con apoyo visual.`,
+        priority: 120 - effective,
+        focusItems: weakItems,
+      });
+    } else if (sk.attempts >= 4 && effective < 60) {
+      suggestions.push({
+        skillId: sk.skillId,
+        area: sk.area,
+        reason: `Reforzar con calma (${effective}% desempeño reciente).`,
+        priority: 100 - effective,
       });
     } else if (sk.nextReviewAt <= now) {
       suggestions.push({
@@ -231,6 +567,30 @@ export function getPracticeSuggestions(
 
   return suggestions
     .sort((a, b) => b.priority - a.priority)
-    .slice(0, 3)
-    .map(({ skillId, area, reason }) => ({ skillId, area, reason }));
+    .slice(0, 4)
+    .map(({ skillId, area, reason, focusItems }) => ({ skillId, area, reason, focusItems }));
+}
+
+/**
+ * Returns items across the whole profile that need adaptive review right now
+ * (confusions, weak recent mastery, or overdue spaced review).
+ */
+export function getAdaptiveReviewItems(
+  profile: Profile,
+  now = Date.now(),
+): ItemMastery[] {
+  const items = Object.values(profile.itemMastery ?? {});
+  return items
+    .filter(
+      (it) =>
+        Object.keys(it.confusions).length > 0 ||
+        (it.attempts >= 2 && it.recentMastery < 70) ||
+        (it.attempts >= 1 && it.nextReviewAt <= now),
+    )
+    .sort((a, b) => {
+      const confA = Object.values(a.confusions).reduce((s, n) => s + n, 0);
+      const confB = Object.values(b.confusions).reduce((s, n) => s + n, 0);
+      if (confB !== confA) return confB - confA;
+      return a.recentMastery - b.recentMastery;
+    });
 }

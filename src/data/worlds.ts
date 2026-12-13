@@ -1,6 +1,7 @@
 import { WorldId, WorldTheme } from '../types/lea';
 
 export const WORLDS: Record<WorldId, WorldTheme> = {
+  // ===== MUNDOS ORIENTADOS A NIÑA (6 mundos) =====
   sirenas: {
     id: 'sirenas',
     name: 'Reino de las Sirenas',
@@ -94,6 +95,54 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
     ambientLabel: 'Luciérnagas cálidas',
     puzzleTitle: 'Noche de Faroles',
   },
+  baile: {
+    id: 'baile',
+    name: 'Salón de Baile Real',
+    shortName: 'Salón Real',
+    group: 'nina',
+    palette: {
+      skyTop: '#fbcfe8',
+      skyBottom: '#fef3c7',
+      surfaceTint: 'rgba(255, 251, 253, 0.95)',
+      accent: '#db2777',
+      accentDark: '#9d174d',
+      secondary: '#f59e0b',
+      textOnSky: '#831843',
+      cardBorder: '#f9a8d4',
+      badgeBg: '#fce7f3',
+    },
+    objects: ['coronaFloral', 'florSolar', 'mariposa', 'farol', 'perla'],
+    rewardName: 'Corona del Salón',
+    rewardObject: 'coronaFloral',
+    particleType: 'sparks',
+    ambientLabel: 'Destellos de gala',
+    puzzleTitle: 'Salón de las Estrellas',
+  },
+  biblioteca: {
+    id: 'biblioteca',
+    name: 'Biblioteca Mágica',
+    shortName: 'Biblioteca',
+    group: 'nina',
+    palette: {
+      skyTop: '#fde68a',
+      skyBottom: '#fed7aa',
+      surfaceTint: 'rgba(255, 253, 247, 0.95)',
+      accent: '#b45309',
+      accentDark: '#78350f',
+      secondary: '#8b5cf6',
+      textOnSky: '#78350f',
+      cardBorder: '#fcd34d',
+      badgeBg: '#fef3c7',
+    },
+    objects: ['pincel', 'farol', 'estrellaFugaz', 'florMagica', 'luna'],
+    rewardName: 'Pluma de Cuentos',
+    rewardObject: 'pincel',
+    particleType: 'stars',
+    ambientLabel: 'Chispas de historias',
+    puzzleTitle: 'Estantería Encantada',
+  },
+
+  // ===== MUNDOS ORIENTADOS A NIÑO (6 mundos) =====
   heroes: {
     id: 'heroes',
     name: 'Ciudad de Héroes',
@@ -187,9 +236,56 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
     ambientLabel: 'Selva jurásica',
     puzzleTitle: 'Valle Prehistórico',
   },
+  oceano: {
+    id: 'oceano',
+    name: 'Aventura en el Océano',
+    shortName: 'Océano',
+    group: 'nino',
+    palette: {
+      skyTop: '#38bdf8',
+      skyBottom: '#0284c7',
+      surfaceTint: 'rgba(240, 249, 255, 0.95)',
+      accent: '#0369a1',
+      accentDark: '#0c4a6e',
+      secondary: '#fbbf24',
+      textOnSky: '#f0f9ff',
+      cardBorder: '#7dd3fc',
+      badgeBg: '#e0f2fe',
+      isDarkSky: true,
+    },
+    objects: ['pez', 'estrellaMar', 'concha', 'coral', 'perla'],
+    rewardName: 'Brújula Marina',
+    rewardObject: 'estrellaMar',
+    particleType: 'bubbles',
+    ambientLabel: 'Olas y arrecifes',
+    puzzleTitle: 'Arrecife Esmeralda',
+  },
+  robots: {
+    id: 'robots',
+    name: 'Taller de Robots',
+    shortName: 'Robots',
+    group: 'nino',
+    palette: {
+      skyTop: '#bae6fd',
+      skyBottom: '#e0e7ff',
+      surfaceTint: 'rgba(248, 250, 252, 0.95)',
+      accent: '#2563eb',
+      accentDark: '#1e40af',
+      secondary: '#f97316',
+      textOnSky: '#1e293b',
+      cardBorder: '#bfdbfe',
+      badgeBg: '#dbeafe',
+    },
+    objects: ['satelite', 'cohete', 'rayo', 'bloque', 'medalla'],
+    rewardName: 'Engranaje Feliz',
+    rewardObject: 'satelite',
+    particleType: 'sparks',
+    ambientLabel: 'Chispas de inventos',
+    puzzleTitle: 'Laboratorio Creativo',
+  },
 };
 
 export const WORLD_LIST: WorldTheme[] = Object.values(WORLDS);
-export const GIRL_WORLDS: WorldId[] = ['sirenas', 'hielo', 'bosque', 'luciernagas'];
-export const BOY_WORLDS: WorldId[] = ['heroes', 'plataformas', 'espacio', 'dinosaurios'];
+export const GIRL_WORLDS: WorldId[] = ['sirenas', 'hielo', 'bosque', 'luciernagas', 'baile', 'biblioteca'];
+export const BOY_WORLDS: WorldId[] = ['heroes', 'plataformas', 'espacio', 'dinosaurios', 'oceano', 'robots'];
 export const ALL_WORLD_IDS: WorldId[] = WORLD_LIST.map((w) => w.id);

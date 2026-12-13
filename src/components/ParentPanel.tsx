@@ -17,11 +17,11 @@ import {
   User,
   Volume2,
 } from 'lucide-react';
-import { ALL_AREAS } from '../data/levels';
+import { ADVENTURE_LEVELS, ALL_AREAS, getNextRecommendedLevel } from '../data/levels';
 import { WORLD_LIST } from '../data/worlds';
 import { VOICE_PACK_LIST } from '../audio/voiceCatalog';
 import { audioEngine } from '../audio/audioEngine';
-import { getPracticeSuggestions } from '../engine/adaptive';
+import { getAdaptiveReviewItems, getPracticeSuggestions } from '../engine/adaptive';
 import { createDefaultProfile, parseBackupJson } from '../storage/storage';
 import { COMPANIONS, CompanionArt } from '../art/CompanionArt';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -223,6 +223,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   }, []);
 
   const suggestions = useMemo(() => getPracticeSuggestions(activeProfile), [activeProfile]);
+  const weakItems = useMemo(() => getAdaptiveReviewItems(activeProfile).slice(0, 8), [activeProfile]);
+  const nextRecommended = useMemo(() => getNextRecommendedLevel(activeProfile), [activeProfile]);
+  const completedLevelsCount = activeProfile.completedLevels?.length ?? 0;
 
   const handleDownloadOfflineVoice = async () => {
     setDownloadingVoice(true);
@@ -362,6 +365,78 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
         {/* TAB 1: PROGRESO */}
         {tab === 'progreso' && (
           <div className="space-y-5">
+            {/* Adventure Map Summary */}
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-3xl bg-white p-4 shadow-sm">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Mapa de Aventuras
+                </div>
+                <div className="mt-1 text-2xl font-bold text-indigo-700 tabular-nums">
+                  {completedLevelsCount} / {ADVENTURE_LEVELS.length} niveles
+                </div>
+                <div className="mt-1 text-xs font-semibold text-slate-600">
+                  Siguiente sugerido: {nextRecommended.title}
+                </div>
+              </div>
+              <div className="rounded-3xl bg-white p-4 shadow-sm">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Ítems individuales seguidos
+                </div>
+                <div className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">
+                  {Object.keys(activeProfile.itemMastery ?? {}).length}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-slate-600">
+                  Letras, sílabas, palabras, números y trazos
+                </div>
+              </div>
+              <div className="rounded-3xl bg-white p-4 shadow-sm">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  En cola de repaso adaptativo
+                </div>
+                <div className="mt-1 text-2xl font-bold text-amber-600 tabular-nums">
+                  {weakItems.length}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-slate-600">
+                  Los generadores priorizan estos ítems automáticamente
+                </div>
+              </div>
+            </section>
+
+            {/* Individual Item Mastery & Active Confusions */}
+            {weakItems.length > 0 && (
+              <section className="rounded-3xl bg-white p-5 shadow-sm">
+                <h2 className="mb-1 text-lg font-bold text-slate-900">
+                  Elementos individuales a reforzar ahora
+                </h2>
+                <p className="mb-3 text-xs text-slate-500">
+                  Si el sistema detecta una confusión específica (por ejemplo, mi ↔ me), genera más ejercicios con ese contraste.
+                </p>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {weakItems.map((it) => {
+                    const confPairs = Object.entries(it.confusions).sort((a, b) => b[1] - a[1]);
+                    return (
+                      <div key={it.itemId} className="rounded-2xl border border-amber-200 bg-amber-50/50 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-base font-bold text-slate-900">{it.itemId}</span>
+                          <span className="rounded-lg bg-white px-2 py-0.5 text-xs font-bold text-amber-800">
+                            Reciente {it.recentMastery}%
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-600">
+                          Histórico: {it.historicalMastery}% · Intentos: {it.attempts}
+                        </div>
+                        {confPairs.length > 0 && (
+                          <div className="mt-1.5 text-[11px] font-bold text-rose-700">
+                            Confundido con: {confPairs.map(([k, v]) => `${k} (${v})`).join(', ')}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {/* Recommendations */}
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
@@ -439,6 +514,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
                       <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                         <span>Intentos: <strong>{attempts}</strong></span>
+                        <span>Reciente: <strong>{sk?.recentMastery ?? 0}%</strong></span>
+                        <span>Histórico: <strong>{sk?.historicalMastery ?? 0}%</strong></span>
                         <span>Autónomo 1er intento: <strong>{autonomousPct}%</strong></span>
                         <span>Con pista: <strong>{assistedCount}</strong></span>
                         <span>Estrellas: <strong>{activeProfile.areaStars[area.id] ?? 0}</strong></span>
@@ -701,17 +778,19 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-base font-bold text-slate-900">{pack.label}</span>
+                          <span className="text-base font-bold text-slate-900">
+                            {pack.categoryLabel} · {pack.label.split(' (')[1]?.replace(')', '') ?? ''}
+                          </span>
                           <span
                             className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
-                              pack.status === 'disponible'
+                              pack.status === 'parcial_reutilizado'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >
-                            {pack.status === 'disponible'
-                              ? `${pack.recordedClipsCount} MP3 reales`
-                              : 'Voz español del dispositivo'}
+                            {pack.status === 'parcial_reutilizado'
+                              ? `${pack.recordedClipsCount} MP3 (por auditar)`
+                              : 'Pendiente de lote MP3'}
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-slate-600">{pack.statusNote}</p>
@@ -872,9 +951,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        { id: 'nina', label: 'Niña (4 mundos)' },
-                        { id: 'nino', label: 'Niño (4 mundos)' },
-                        { id: 'todas', label: 'Todos (8 mundos)' },
+                        { id: 'nina', label: 'Niña (6 mundos)' },
+                        { id: 'nino', label: 'Niño (6 mundos)' },
+                        { id: 'todas', label: 'Todos (12 mundos)' },
                         { id: 'personalizado', label: 'Personalizado' },
                       ] as const
                     ).map((opt) => (

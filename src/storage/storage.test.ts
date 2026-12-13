@@ -6,6 +6,7 @@ import {
   parseBackupJson,
   createDefaultProfile,
 } from './storage';
+import { ALL_WORLD_IDS } from '../data/worlds';
 
 test('migrates legacy leah_progress_v2 stars idempotently and preserves backup', () => {
   const profile = createDefaultProfile();
@@ -20,13 +21,32 @@ test('migrates legacy leah_progress_v2 stars idempotently and preserves backup',
   assert.deepEqual(mig.backup, { count: 3, sumVisual: 2, mono: 3, abcFind: 2 });
 });
 
-test('parseBackupJson validates valid exports and rejects corrupted data safely', () => {
+test('parseBackupJson validates valid exports, normalizes v2 profiles to v3 (12 worlds + itemMastery), and rejects corrupted data', () => {
   const db = createInitialDatabase(null);
   const raw = JSON.stringify(db);
   const parsed = parseBackupJson(raw);
   assert.equal(parsed.ok, true);
   if (parsed.ok) {
     assert.equal(parsed.data.profiles[0].name, 'Leah');
+    for (const wid of ALL_WORLD_IDS) {
+      assert.equal(typeof parsed.data.profiles[0].collectibles[wid], 'number');
+    }
+  }
+
+  // Simulate older v2 backup missing itemMastery, levelStars, and new 4 worlds
+  const v2Like = JSON.parse(raw);
+  v2Like.version = 2;
+  delete v2Like.profiles[0].itemMastery;
+  delete v2Like.profiles[0].levelStars;
+  delete v2Like.profiles[0].collectibles.baile;
+  delete v2Like.profiles[0].collectibles.robots;
+  const parsedV2 = parseBackupJson(JSON.stringify(v2Like));
+  assert.equal(parsedV2.ok, true);
+  if (parsedV2.ok) {
+    assert.deepEqual(parsedV2.data.profiles[0].itemMastery, {});
+    assert.deepEqual(parsedV2.data.profiles[0].levelStars, {});
+    assert.equal(parsedV2.data.profiles[0].collectibles.baile, 0);
+    assert.equal(parsedV2.data.profiles[0].collectibles.robots, 0);
   }
 
   const badJson = parseBackupJson('{broken');

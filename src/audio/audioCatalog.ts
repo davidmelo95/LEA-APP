@@ -1,0 +1,250 @@
+import {
+  ALPHABET,
+  DECODABLE_PHRASES,
+  numberToSpanish,
+  PHONOLOGICAL_EXERCISES,
+  SYLLABLE_FAMILIES,
+  WORDS,
+} from '../data/curriculum';
+import { MOTIVATIONAL_PHRASES } from '../data/phrases';
+import { INTERACTIVE_STORIES } from '../data/stories';
+import { RECORDED_FEMENINA_CLIPS } from './voiceCatalog';
+
+export type AudioClipStatus = 'grabado_por_auditar' | 'pendiente';
+
+export interface AudioCatalogEntry {
+  id: string;
+  fileName: string;
+  category:
+    | 'instrucciones'
+    | 'letras'
+    | 'silabas'
+    | 'palabras'
+    | 'fonologia'
+    | 'frases_lectura'
+    | 'numeros'
+    | 'operaciones'
+    | 'motivacion'
+    | 'cuentos';
+  visibleText: string;
+  spokenText: string;
+  phoneticGuide: string;
+  status: AudioClipStatus;
+}
+
+function statusFor(fileName: string): AudioClipStatus {
+  return RECORDED_FEMENINA_CLIPS.has(fileName) ? 'grabado_por_auditar' : 'pendiente';
+}
+
+/**
+ * Complete auditable audio catalog separating:
+ * - visibleText (shown on screen)
+ * - spokenText (normalized natural Spanish es-MX text)
+ * - phoneticGuide (pronunciation guidance for isolated vowels, consonants, and syllables)
+ * - status ('grabado_por_auditar' for the 138 legacy MP3s vs 'pendiente' for new content)
+ */
+export function buildFullAudioCatalog(): AudioCatalogEntry[] {
+  const entries: AudioCatalogEntry[] = [];
+
+  // 1. Core spoken instructions
+  const instructions: { file: string; visible: string; spoken: string; guide: string }[] = [
+    { file: 'hello.mp3', visible: '¡Hola! Elige un juego para aprender y divertirte.', spoken: '¡Hola! Elige un juego para aprender y divertirte.', guide: 'Tono cálido, amigable, velocidad pausada (0.94x).' },
+    { file: 'inst_count.mp3', visible: 'Toca cada dibujo uno por uno y cuenta conmigo.', spoken: 'Toca cada dibujo uno por uno y cuenta en voz alta conmigo.', guide: 'Pausa clara entre cláusulas.' },
+    { file: 'count_q.mp3', visible: '¿Cuántos contaste en total?', spoken: '¿Cuántos contaste en total? Toca el número correcto.', guide: 'Entonación ascendente amable en la pregunta.' },
+    { file: 'inst_find_num.mp3', visible: 'Busca el número que escuchas.', spoken: 'Busca el número que vas a escuchar.', guide: 'Clara y pausada.' },
+    { file: 'inst_catch.mp3', visible: 'Atrapa solo el que te pido.', spoken: 'Toca solamente el que te pido.', guide: 'Enérgica pero suave.' },
+    { file: 'inst_mono_listen.mp3', visible: 'Toca la sílaba que suena.', spoken: 'Escucha bien y toca la sílaba que suena.', guide: 'Clara y pausada.' },
+    { file: 'inst_mono_choose.mp3', visible: 'Elige una familia de sílabas.', spoken: 'Elige la familia de sílabas que quieres practicar.', guide: 'Cálida.' },
+    { file: 'inst_mono_complete.mp3', visible: '¿Qué sílaba falta?', spoken: 'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?', guide: 'Pausa breve después de "dibujo".' },
+    { file: 'inst_word_build.mp3', visible: 'Toca las sílabas en orden.', spoken: 'Escucha la palabra y toca sus sílabas en orden.', guide: 'Clara y natural.' },
+    { file: 'inst_abc_explore.mp3', visible: 'Explora las 27 letras.', spoken: 'Toca cualquier letra para escuchar su nombre y su palabra.', guide: 'Invitación amable.' },
+    { file: 'inst_abc_picture.mp3', visible: 'Toca el dibujo que empieza con la letra.', spoken: 'Escucha la letra y toca el dibujo que va con ella.', guide: 'Clara.' },
+    { file: 'inst_phonological.mp3', visible: 'Escucha los sonidos con atención.', spoken: 'Escucha con atención los sonidos de las palabras y elige el dibujo.', guide: 'Ritmo lento para conciencia fonológica.' },
+    { file: 'inst_phrase_read.mp3', visible: 'Lee o toca cada palabra.', spoken: 'Lee o toca cada palabra para escucharla y elige el dibujo correcto.', guide: 'Pausada.' },
+    { file: 'inst_writing.mp3', visible: 'Sigue el camino azul con tu dedo.', spoken: 'Sigue el camino azul con tu dedo empezando en el número uno.', guide: 'Muy tranquila.' },
+    { file: 'inst_memory.mp3', visible: 'Encuentra todas las parejas.', spoken: 'Voltea dos tarjetas y encuentra todas las parejas.', guide: 'Alegre.' },
+    { file: 'inst_puzzle.mp3', visible: 'Arma el rompecabezas.', spoken: 'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.', guide: 'Pausada.' },
+  ];
+
+  for (const ins of instructions) {
+    entries.push({
+      id: ins.file.replace('.mp3', ''),
+      fileName: ins.file,
+      category: 'instrucciones',
+      visibleText: ins.visible,
+      spokenText: ins.spoken,
+      phoneticGuide: ins.guide,
+      status: statusFor(ins.file),
+    });
+  }
+
+  // 2. Alphabet (27 letters: abc_x + sel_x + isolated phoneme)
+  for (const entry of ALPHABET) {
+    entries.push({
+      id: `abc_${entry.key}`,
+      fileName: entry.clipAbc,
+      category: 'letras',
+      visibleText: `${entry.letter} de ${entry.word}`,
+      spokenText: `${entry.letter}, de ${entry.word}.`,
+      phoneticGuide: entry.phonemeHint,
+      status: statusFor(entry.clipAbc),
+    });
+    entries.push({
+      id: `sel_${entry.key}`,
+      fileName: entry.clipSelect,
+      category: 'letras',
+      visibleText: `Selecciona la ${entry.letter} de ${entry.word}`,
+      spokenText: `Selecciona la ${entry.letter} de ${entry.word}.`,
+      phoneticGuide: `Pronunciación natural mexicana de la letra ${entry.letter} (${entry.phonemeHint}).`,
+      status: statusFor(entry.clipSelect),
+    });
+  }
+
+  // 3. Syllables across all 20 families
+  for (const [famKey, list] of Object.entries(SYLLABLE_FAMILIES)) {
+    for (const s of list) {
+      const clean = s.syllable.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const fileName = s.clipFile ?? `sil_${clean}.mp3`;
+      entries.push({
+        id: `sil_${clean}`,
+        fileName,
+        category: 'silabas',
+        visibleText: s.syllable,
+        spokenText: s.syllable,
+        phoneticGuide: `Sílaba aislada "${s.syllable}" (familia ${famKey}, como en "${s.word}"). Pronunciar limpia, abierta y sin deletrear letra por letra.`,
+        status: statusFor(fileName),
+      });
+    }
+  }
+
+  // 4. All 61 decodable words
+  for (const w of WORDS) {
+    const fileName = w.clipFile ?? `word_${w.id}.mp3`;
+    entries.push({
+      id: `word_${w.id}`,
+      fileName,
+      category: 'palabras',
+      visibleText: w.word,
+      spokenText: w.word.toLowerCase(),
+      phoneticGuide: `Palabra completa "${w.word.toLowerCase()}" (${w.syllables.join('-')}), dicción clara es-MX.`,
+      status: statusFor(fileName),
+    });
+  }
+
+  // 5. Phonological awareness prompts
+  for (const ph of PHONOLOGICAL_EXERCISES) {
+    const fileName = `phono_${ph.id}.mp3`;
+    entries.push({
+      id: `phono_${ph.id}`,
+      fileName,
+      category: 'fonologia',
+      visibleText: ph.promptSpoken,
+      spokenText: ph.promptSpoken,
+      phoneticGuide: `Conciencia fonológica (${ph.kind}, palabra "${ph.promptWord}"), marcar claramente la rima o el sonido inicial.`,
+      status: statusFor(fileName),
+    });
+  }
+
+  // 6. Decodable reading phrases
+  for (const pr of DECODABLE_PHRASES) {
+    const fileName = `${pr.id}.mp3`;
+    entries.push({
+      id: pr.id,
+      fileName,
+      category: 'frases_lectura',
+      visibleText: pr.phrase,
+      spokenText: pr.phrase,
+      phoneticGuide: 'Lectura pausada de oración infantil decodificable.',
+      status: statusFor(fileName),
+    });
+  }
+
+  // 7. Numbers 1..100
+  for (let n = 1; n <= 100; n++) {
+    const fileName = `num_${n}.mp3`;
+    const spanish = numberToSpanish(n);
+    entries.push({
+      id: `num_${n}`,
+      fileName,
+      category: 'numeros',
+      visibleText: String(n),
+      spokenText: spanish,
+      phoneticGuide: `Número "${spanish}" en español mexicano (sin seseo forzado ni acento extranjero).`,
+      status: statusFor(fileName),
+    });
+  }
+
+  // 8. Core math operations (sums & subtractions up to 10)
+  const coreSums: [number, number][] = [
+    [1, 1], [1, 2], [1, 4], [2, 2], [2, 3], [2, 5],
+    [3, 3], [3, 4], [4, 3], [4, 5], [5, 3], [5, 5],
+  ];
+  for (const [a, b] of coreSums) {
+    const fileName = `sum_${a}_${b}.mp3`;
+    entries.push({
+      id: `sum_${a}_${b}`,
+      fileName,
+      category: 'operaciones',
+      visibleText: `${a} + ${b}`,
+      spokenText: `¿Cuánto es ${numberToSpanish(a)} más ${numberToSpanish(b)}?`,
+      phoneticGuide: 'Usar siempre "más" (nunca símbolo + sin normalizar).',
+      status: statusFor(fileName),
+    });
+  }
+
+  // 9. All 255 motivational phrases (1-to-1 unique file per phrase)
+  for (const p of MOTIVATIONAL_PHRASES) {
+    const fileName = p.clipFile ?? p.audioId;
+    entries.push({
+      id: p.id,
+      fileName,
+      category: 'motivacion',
+      visibleText: p.text,
+      spokenText: p.text,
+      phoneticGuide: `Contexto "${p.context}". Voz cálida, alegre y cero punitiva.`,
+      status: statusFor(fileName),
+    });
+  }
+
+  // 10. All 5 interactive stories (page narrations)
+  for (const st of INTERACTIVE_STORIES) {
+    st.pages.forEach((pg, idx) => {
+      const fileName = `story_${st.id}_p${idx + 1}.mp3`;
+      entries.push({
+        id: `story_${st.id}_p${idx + 1}`,
+        fileName,
+        category: 'cuentos',
+        visibleText: pg.fullText,
+        spokenText: pg.fullText,
+        phoneticGuide: `Narración infantil expresiva del cuento "${st.title}" (página ${idx + 1}).`,
+        status: statusFor(fileName),
+      });
+    });
+  }
+
+  return entries;
+}
+
+export function getAudioCoverageSummary() {
+  const catalog = buildFullAudioCatalog();
+  const recordedToAudit = catalog.filter((c) => c.status === 'grabado_por_auditar');
+  const pending = catalog.filter((c) => c.status === 'pendiente');
+
+  const byCategory: Record<string, { total: number; recorded: number; pending: number }> = {};
+  for (const item of catalog) {
+    if (!byCategory[item.category]) {
+      byCategory[item.category] = { total: 0, recorded: 0, pending: 0 };
+    }
+    byCategory[item.category].total += 1;
+    if (item.status === 'grabado_por_auditar') byCategory[item.category].recorded += 1;
+    else byCategory[item.category].pending += 1;
+  }
+
+  return {
+    totalCatalogClips: catalog.length,
+    recordedToAuditCount: recordedToAudit.length,
+    pendingCount: pending.length,
+    coveragePct: Math.round((recordedToAudit.length / Math.max(1, catalog.length)) * 100),
+    byCategory,
+  };
+}

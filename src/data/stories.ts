@@ -8,14 +8,15 @@ export interface StoryChoice {
 }
 
 export interface StoryQuestion {
+  id: string;
   prompt: string;
-  options: { label: string; artKey: string; correct: boolean }[];
+  options: { id: string; label: string; artKey: string; correct: boolean }[];
 }
 
 export interface StoryPage {
   id: string;
   artKeys: string[];
-  words: string[]; // tappable decodable words
+  words: string[];
   fullText: string;
   choice?: {
     prompt: string;
@@ -74,15 +75,16 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       },
       {
         id: 'p3',
-        artKeys: ['sapo', 'pato', 'luna'],
+        artKeys: ['sapo', 'pato', 'pelota'],
         words: ['Su', 'amigo', 'el', 'pato', 'llega', 'con', 'una', 'pelota.'],
         fullText: 'Su amigo el pato llega con una pelota.',
         question: {
+          id: 'q_luna_sapo_1',
           prompt: '¿Quién llegó con una pelota?',
           options: [
-            { label: 'El pato', artKey: 'pato', correct: true },
-            { label: 'El oso', artKey: 'oso', correct: false },
-            { label: 'La vaca', artKey: 'vaca', correct: false },
+            { id: 'pato', label: 'El pato', artKey: 'pato', correct: true },
+            { id: 'oso', label: 'El oso', artKey: 'oso', correct: false },
+            { id: 'vaca', label: 'La vaca', artKey: 'vaca', correct: false },
           ],
         },
       },
@@ -131,11 +133,12 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
         words: ['El', 'sol', 'brilla', 'y', 'el', 'mono', 'comparte', 'su', 'tesoro.'],
         fullText: 'El sol brilla y el mono comparte su tesoro.',
         question: {
+          id: 'q_mono_mapa_1',
           prompt: '¿Qué llevaba el mono en su mano al principio?',
           options: [
-            { label: 'Un mapa', artKey: 'mapa', correct: true },
-            { label: 'Un dado', artKey: 'dado', correct: false },
-            { label: 'Un queso', artKey: 'queso', correct: false },
+            { id: 'mapa', label: 'Un mapa', artKey: 'mapa', correct: true },
+            { id: 'dado', label: 'Un dado', artKey: 'dado', correct: false },
+            { id: 'queso', label: 'Un queso', artKey: 'queso', correct: false },
           ],
         },
       },
@@ -161,11 +164,74 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
         words: ['Juntos', 'cuentan', 'tres', 'estrellas', 'de', 'mar', 'brillantes.'],
         fullText: 'Juntos cuentan tres estrellas de mar brillantes.',
         question: {
+          id: 'q_sirena_1',
           prompt: '¿Cuántas estrellas de mar contaron juntos?',
           options: [
-            { label: 'Tres (3)', artKey: 'estrella', correct: true },
-            { label: 'Una (1)', artKey: 'luna', correct: false },
-            { label: 'Ocho (8)', artKey: 'sol', correct: false },
+            { id: 'tres', label: 'Tres (3)', artKey: 'estrella', correct: true },
+            { id: 'una', label: 'Una (1)', artKey: 'luna', correct: false },
+            { id: 'ocho', label: 'Ocho (8)', artKey: 'sol', correct: false },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'dado_dinosaurio',
+    title: 'El dado del dinosaurio',
+    subtitle: 'Palabras con D, N y T',
+    worldId: 'dinosaurios',
+    coverArt: 'dino',
+    tier: 2,
+    pages: [
+      {
+        id: 'd1',
+        artKeys: ['dino', 'dado'],
+        words: ['Un', 'dinosaurio', 'tiene', 'un', 'dado', 'en', 'su', 'nido.'],
+        fullText: 'Un dinosaurio tiene un dado en su nido.',
+      },
+      {
+        id: 'd2',
+        artKeys: ['dino', 'dona', 'naranja'],
+        words: ['Después', 'de', 'jugar,', 'comparte', 'una', 'dona', 'con', 'su', 'amiga.'],
+        fullText: 'Después de jugar, comparte una dona con su amiga.',
+        question: {
+          id: 'q_dino_1',
+          prompt: '¿Dónde guardaba el dinosaurio su dado?',
+          options: [
+            { id: 'nido', label: 'En su nido', artKey: 'nido', correct: true },
+            { id: 'casa', label: 'En una casa', artKey: 'casa', correct: false },
+            { id: 'plato', label: 'En un plato', artKey: 'plato', correct: false },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'mariposa_faro',
+    title: 'La mariposa y el faro',
+    subtitle: 'Lectura avanzada con R, F y C',
+    worldId: 'biblioteca',
+    coverArt: 'mariposa',
+    tier: 3,
+    pages: [
+      {
+        id: 'f1',
+        artKeys: ['mariposa', 'faro'],
+        words: ['La', 'mariposa', 'vuela', 'cerca', 'del', 'faro', 'luminoso.'],
+        fullText: 'La mariposa vuela cerca del faro luminoso.',
+      },
+      {
+        id: 'f2',
+        artKeys: ['foca', 'corona', 'flor'],
+        words: ['Una', 'foca', 'amable', 'le', 'regala', 'una', 'flor', 'de', 'colores.'],
+        fullText: 'Una foca amable le regala una flor de colores.',
+        question: {
+          id: 'q_faro_1',
+          prompt: '¿Qué le regaló la foca a la mariposa?',
+          options: [
+            { id: 'flor', label: 'Una flor', artKey: 'flor', correct: true },
+            { id: 'corona', label: 'Una corona', artKey: 'corona', correct: false },
+            { id: 'faro', label: 'Un faro', artKey: 'faro', correct: false },
           ],
         },
       },

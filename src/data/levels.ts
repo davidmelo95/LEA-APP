@@ -1,4 +1,5 @@
-import { AreaId, ConcreteDifficulty } from '../types/lea';
+import { AreaId, ConcreteDifficulty, Profile } from '../types/lea';
+import { MemoryVariant } from '../engine/exerciseGenerator';
 
 export interface AdventureArea {
   id: AreaId;
@@ -13,21 +14,52 @@ export interface AdventureArea {
   clipFile?: string;
 }
 
+export interface LevelParams {
+  /** Number range for counting / number recognition */
+  numberRange?: [number, number];
+  /** Max total for addition/subtraction */
+  mathMax?: number;
+  /** Exact allowed syllable families for mono / words / phrases */
+  allowedFamilies?: string[];
+  /** Specific letter keys for alphabet levels */
+  allowedLetters?: string[];
+  /** Max word tier */
+  wordMaxTier?: ConcreteDifficulty;
+  /** Phonological exercise subtype */
+  phonologicalKind?: 'rhyme' | 'initialSound' | 'syllableCount';
+  /** Writing trace category */
+  writingCategory?: 'trazos' | 'vocales' | 'numeros' | 'letras';
+  /** Memory game variant & pair count */
+  memoryVariant?: MemoryVariant;
+  memoryPairs?: number;
+  /** Puzzle concrete difficulty (1=4p, 2=6p, 3=9p, 4=12p) */
+  puzzleDifficulty?: ConcreteDifficulty;
+  /** Logic focus */
+  logicKind?: 'compare' | 'pattern' | 'oddOne';
+  /** Specific story ID */
+  storyId?: string;
+  /** Target item IDs tracked for content evidence before mastery */
+  targetItemIds: string[];
+}
+
 export interface AdventureLevel {
   id: string;
   area: AreaId;
   stageNumber: number;
   title: string;
   description: string;
+  objective: string;
   difficulty: ConcreteDifficulty;
   mechanic: string;
   skillId: string;
+  prerequisites: string[];
+  params: LevelParams;
 }
 
 /**
  * Preserves the exact order of the 5 original areas first:
  * 1. Números, 2. Sumas, 3. Monosílabos, 4. Sílabas, 5. Abecedario
- * Followed cleanly by the new LEA 2.0 core areas.
+ * Followed cleanly by the 6 new LEA 2.0 core areas.
  */
 export const CORE_AREAS: AdventureArea[] = [
   {
@@ -68,7 +100,7 @@ export const CORE_AREAS: AdventureArea[] = [
   {
     id: 'silabas',
     title: 'Sílabas',
-    subtitle: 'Armar palabras',
+    subtitle: 'Armar palabras y frases',
     artKey: 'silabas',
     colorFrom: '#2dd4bf',
     colorTo: '#0d9488',
@@ -80,13 +112,13 @@ export const CORE_AREAS: AdventureArea[] = [
   {
     id: 'abc',
     title: 'Abecedario',
-    subtitle: 'Todas las letras con su dibujo',
+    subtitle: 'Sonidos y las 27 letras',
     artKey: 'abc',
     colorFrom: '#60a5fa',
     colorTo: '#2563eb',
     group: 'core',
     skillId: 'read_abc',
-    spokenIntro: 'Abecedario. Explora y encuentra todas las letras.',
+    spokenIntro: 'Abecedario. Explora y encuentra todas las letras y sonidos.',
     clipFile: 'inst_abc_explore.mp3',
   },
 ];
@@ -162,78 +194,298 @@ export const NEW_AREAS: AdventureArea[] = [
 
 export const ALL_AREAS: AdventureArea[] = [...CORE_AREAS, ...NEW_AREAS];
 
+interface StageBlueprint {
+  title: string;
+  description: string;
+  objective: string;
+  difficulty: ConcreteDifficulty;
+  mechanic: string;
+  params: LevelParams;
+}
+
+function makeRangeTargets(prefix: string, min: number, max: number): string[] {
+  const out: string[] = [];
+  for (let n = min; n <= max && out.length < 10; n++) out.push(`${prefix}_${n}`);
+  return out;
+}
+
 /**
- * Generates the progressive level map (165 structured stages across all 11 areas,
- * every single stage playable with real progressive difficulty parameters).
+ * Generates 165 genuinely distinct, pedagogically progressive levels (15 per area × 11 areas).
+ * Every stage defines real educational parameters, explicit objectives, prerequisites, and target items.
  */
 export function buildAdventureLevels(): AdventureLevel[] {
-  const levels: AdventureLevel[] = [];
-  const stageConfigs: Record<AreaId, { mechanics: string[]; labels: string[] }> = {
-    numeros: {
-      mechanics: ['count', 'findNum', 'bubblesNum'],
-      labels: ['Cantidades 1–3', 'Cantidades 1–5', 'Cantidades 1–10', 'Números 1–20', 'Secuencias hasta 50'],
-    },
-    sumas: {
-      mechanics: ['sumVisual', 'sumStars', 'sumVisual'],
-      labels: ['Sumar hasta 5', 'Sumar hasta 8', 'Sumar hasta 10', 'Sumar hasta 15', 'Sumar hasta 20'],
-    },
-    mono: {
-      mechanics: ['monoListen', 'monoBubbles', 'monoComplete'],
-      labels: ['Familias M, P, S', 'Familias L, T, N, D', 'Mezcla básica', 'Nuevas F, B, R, C', 'Sílabas complejas'],
-    },
-    silabas: {
-      mechanics: ['buildWord', 'completeWord', 'buildWord'],
-      labels: ['2 sílabas directas', '2 sílabas variadas', '3 sílabas', 'Palabras con tildes', '4 sílabas'],
-    },
-    abc: {
-      mechanics: ['abcFind', 'abcPicture', 'abcBubbles'],
-      labels: ['Vocales', 'Consonantes fáciles', 'Abecedario completo', 'Mayúscula y minúscula', 'Sonido inicial'],
-    },
-    restas: {
-      mechanics: ['subVisual', 'subStars', 'subVisual'],
-      labels: ['Quitar hasta 5', 'Restar hasta 8', 'Restar hasta 10', 'Restar hasta 15', 'Restar hasta 20'],
-    },
-    escritura: {
-      mechanics: ['trace'],
-      labels: ['Trazos suaves', 'Vocales', 'Números 1–5', 'Consonantes M–T', 'Práctica libre'],
-    },
-    memorama: {
-      mechanics: ['memory'],
-      labels: ['4 tarjetas', '6 tarjetas', '8 tarjetas', '12 tarjetas', '16 tarjetas'],
-    },
-    rompecabezas: {
-      mechanics: ['puzzle'],
-      labels: ['4 piezas (2×2)', '6 piezas (3×2)', '9 piezas (3×3)', '12 piezas (4×3)', 'Reto libre'],
-    },
-    logica: {
-      mechanics: ['compare', 'pattern', 'oddOne'],
-      labels: ['¿Dónde hay más?', 'Patrones de 2', 'Encuentra el diferente', 'Patrones de 3', 'Comparar cantidades'],
-    },
-    cuentos: {
-      mechanics: ['story'],
-      labels: ['La luna y el sapo', 'El mono y el mapa', 'La sirena y la perla', 'Lectura lenta', 'Comprensión'],
-    },
+  const blueprintsByArea: Record<AreaId, StageBlueprint[]> = {
+    numeros: [
+      { title: 'Contar 1 al 3', description: 'Cantidades 1–3', objective: 'Contar objetos tocándolos uno por uno del 1 al 3.', difficulty: 1, mechanic: 'count', params: { numberRange: [1, 3], targetItemIds: makeRangeTargets('count', 1, 3) } },
+      { title: 'Reconocer 1 al 3', description: 'Cifras 1–3', objective: 'Identificar las cifras 1, 2 y 3 al escucharlas.', difficulty: 1, mechanic: 'findNum', params: { numberRange: [1, 3], targetItemIds: makeRangeTargets('num', 1, 3) } },
+      { title: 'Burbujas 1 al 3', description: 'Atrapa 1–3', objective: 'Relacionar sonido y cifra del 1 al 3 en movimiento.', difficulty: 1, mechanic: 'bubblesNum', params: { numberRange: [1, 3], targetItemIds: makeRangeTargets('num', 1, 3) } },
+      { title: 'Contar 1 al 5', description: 'Cantidades 1–5', objective: 'Contar colecciones de hasta 5 objetos sin repetir.', difficulty: 2, mechanic: 'count', params: { numberRange: [1, 5], targetItemIds: makeRangeTargets('count', 1, 5) } },
+      { title: 'Buscar 1 al 5', description: 'Cifras 1–5', objective: 'Reconocer cifras del 1 al 5 entre opciones cercanas.', difficulty: 2, mechanic: 'findNum', params: { numberRange: [1, 5], targetItemIds: makeRangeTargets('num', 1, 5) } },
+      { title: 'Burbujas 1 al 5', description: 'Atrapa 1–5', objective: 'Afianzar el reconocimiento visual de 1 a 5.', difficulty: 2, mechanic: 'bubblesNum', params: { numberRange: [1, 5], targetItemIds: makeRangeTargets('num', 1, 5) } },
+      { title: 'Contar 4 al 8', description: 'Cantidades 4–8', objective: 'Contar cantidades medianas del 4 al 8 en orden.', difficulty: 3, mechanic: 'count', params: { numberRange: [4, 8], targetItemIds: makeRangeTargets('count', 4, 8) } },
+      { title: 'Contar hasta 10', description: 'Cantidades 1–10', objective: 'Dominar el conteo completo hasta 10 objetos.', difficulty: 3, mechanic: 'count', params: { numberRange: [5, 10], targetItemIds: makeRangeTargets('count', 5, 10) } },
+      { title: 'Cifras 1 al 10', description: 'Buscar 1–10', objective: 'Distinguir todas las cifras del 1 al 10 (incluyendo 6 y 9).', difficulty: 3, mechanic: 'findNum', params: { numberRange: [1, 10], targetItemIds: makeRangeTargets('num', 1, 10) } },
+      { title: 'Burbujas hasta 10', description: 'Atrapa 1–10', objective: 'Consolidar números del 1 al 10 en burbujas.', difficulty: 3, mechanic: 'bubblesNum', params: { numberRange: [1, 10], targetItemIds: makeRangeTargets('num', 1, 10) } },
+      { title: 'Números 11 al 15', description: 'Decena inicial', objective: 'Reconocer los números del 11 al 15.', difficulty: 4, mechanic: 'findNum', params: { numberRange: [11, 15], targetItemIds: makeRangeTargets('num', 11, 15) } },
+      { title: 'Números 11 al 20', description: 'Hasta el 20', objective: 'Identificar cifras del 11 al 20 al escucharlas.', difficulty: 4, mechanic: 'findNum', params: { numberRange: [11, 20], targetItemIds: makeRangeTargets('num', 11, 20) } },
+      { title: 'Burbujas hasta 20', description: 'Atrapa 10–20', objective: 'Reconocer números del 10 al 20 con rapidez tranquila.', difficulty: 4, mechanic: 'bubblesNum', params: { numberRange: [10, 20], targetItemIds: makeRangeTargets('num', 10, 20) } },
+      { title: 'Números hasta 50', description: 'Decenas 20–50', objective: 'Identificar números de dos cifras hasta 50.', difficulty: 5, mechanic: 'findNum', params: { numberRange: [20, 50], targetItemIds: ['num_20', 'num_25', 'num_30', 'num_40', 'num_50'] } },
+      { title: 'Desafío hasta 100', description: 'Centena 50–100', objective: 'Reconocer números de dos cifras y el 100.', difficulty: 5, mechanic: 'findNum', params: { numberRange: [50, 100], targetItemIds: ['num_50', 'num_60', 'num_75', 'num_90', 'num_100'] } },
+    ],
+
+    sumas: [
+      { title: 'Juntar hasta 3', description: 'Sumas 1+1, 1+2', objective: 'Comprender la suma juntando 2 grupos pequeños.', difficulty: 1, mechanic: 'sumVisual', params: { mathMax: 3, targetItemIds: ['add_1_1', 'add_1_2', 'add_2_1'] } },
+      { title: 'Sumas hasta 4', description: 'Dibujos hasta 4', objective: 'Contar dos grupos de objetos que suman hasta 4.', difficulty: 1, mechanic: 'sumVisual', params: { mathMax: 4, targetItemIds: ['add_1_2', 'add_2_2', 'add_1_3'] } },
+      { title: 'Sumas hasta 5', description: 'Dibujos hasta 5', objective: 'Resolver sumas concretas hasta 5 con objetos del mundo.', difficulty: 1, mechanic: 'sumVisual', params: { mathMax: 5, targetItemIds: ['add_2_2', 'add_2_3', 'add_1_4'] } },
+      { title: 'Estrellas hasta 5', description: 'Cálculo hasta 5', objective: 'Elegir la suma correcta hasta 5 reduciendo apoyo visual.', difficulty: 1, mechanic: 'sumStars', params: { mathMax: 5, targetItemIds: ['add_1_2', 'add_2_3', 'add_3_2'] } },
+      { title: 'Sumas hasta 6', description: 'Dibujos hasta 6', objective: 'Sumar cantidades que alcanzan el 6 (incluyendo dobles 3+3).', difficulty: 2, mechanic: 'sumVisual', params: { mathMax: 6, targetItemIds: ['add_3_3', 'add_2_4', 'add_4_2'] } },
+      { title: 'Sumas hasta 7', description: 'Dibujos hasta 7', objective: 'Combinar grupos hasta 7 con voz natural.', difficulty: 2, mechanic: 'sumVisual', params: { mathMax: 7, targetItemIds: ['add_3_4', 'add_4_3', 'add_2_5'] } },
+      { title: 'Sumas hasta 8', description: 'Dibujos hasta 8', objective: 'Resolver sumas visuales hasta 8.', difficulty: 2, mechanic: 'sumVisual', params: { mathMax: 8, targetItemIds: ['add_4_4', 'add_5_3', 'add_3_5'] } },
+      { title: 'Estrellas hasta 8', description: 'Cálculo hasta 8', objective: 'Resolver sumas hasta 8 sin depender de contar cada objeto.', difficulty: 2, mechanic: 'sumStars', params: { mathMax: 8, targetItemIds: ['add_3_4', 'add_5_3', 'add_4_4'] } },
+      { title: 'Sumas hasta 9', description: 'Dibujos hasta 9', objective: 'Sumar dos colecciones hasta 9.', difficulty: 3, mechanic: 'sumVisual', params: { mathMax: 9, targetItemIds: ['add_4_5', 'add_5_4', 'add_6_3'] } },
+      { title: 'Amigos del 10', description: 'Sumas hasta 10', objective: 'Dominar sumas hasta 10 (5+5, 6+4, 7+3).', difficulty: 3, mechanic: 'sumVisual', params: { mathMax: 10, targetItemIds: ['add_5_5', 'add_6_4', 'add_7_3'] } },
+      { title: 'Estrellas del 10', description: 'Mental hasta 10', objective: 'Resolver sumas hasta 10 en formato simbólico.', difficulty: 3, mechanic: 'sumStars', params: { mathMax: 10, targetItemIds: ['add_5_5', 'add_4_5', 'add_6_4'] } },
+      { title: 'Cruzar la decena', description: 'Sumas hasta 12', objective: 'Sumar superando el 10 hasta 12.', difficulty: 4, mechanic: 'sumVisual', params: { mathMax: 12, targetItemIds: ['add_6_5', 'add_7_5', 'add_6_6'] } },
+      { title: 'Sumas hasta 15', description: 'Cálculo hasta 15', objective: 'Resolver sumas de hasta 15 con seguridad.', difficulty: 4, mechanic: 'sumStars', params: { mathMax: 15, targetItemIds: ['add_8_5', 'add_7_6', 'add_9_5'] } },
+      { title: 'Sumas hasta 18', description: 'Cálculo hasta 18', objective: 'Resolver sumas simbólicas hasta 18.', difficulty: 5, mechanic: 'sumStars', params: { mathMax: 18, targetItemIds: ['add_9_7', 'add_8_8', 'add_9_9'] } },
+      { title: 'Gran Reto 20', description: 'Sumas hasta 20', objective: 'Dominar todas las sumas hasta 20.', difficulty: 5, mechanic: 'sumStars', params: { mathMax: 20, targetItemIds: ['add_10_8', 'add_12_7', 'add_10_10'] } },
+    ],
+
+    mono: [
+      { title: 'Familia M (ma-mu)', description: 'ma · me · mi · mo · mu', objective: 'Reconocer al oído las 5 sílabas de la M.', difficulty: 1, mechanic: 'monoListen', params: { allowedFamilies: ['M'], targetItemIds: ['ma', 'me', 'mi', 'mo', 'mu'] } },
+      { title: 'Burbujas de la M', description: 'Atrapa ma-mu', objective: 'Distinguir ma, me, mi, mo y mu entre burbujas.', difficulty: 1, mechanic: 'monoBubbles', params: { allowedFamilies: ['M'], targetItemIds: ['ma', 'me', 'mi', 'mo', 'mu'] } },
+      { title: 'Familia P (pa-pu)', description: 'pa · pe · pi · po · pu', objective: 'Reconocer al oído las 5 sílabas de la P.', difficulty: 1, mechanic: 'monoListen', params: { allowedFamilies: ['P'], targetItemIds: ['pa', 'pe', 'pi', 'po', 'pu'] } },
+      { title: 'Mezcla M y P', description: 'M + P juntas', objective: 'Diferenciar sílabas con M y P (ma/pa, me/pe, mi/pi).', difficulty: 1, mechanic: 'monoComplete', params: { allowedFamilies: ['M', 'P'], targetItemIds: ['ma', 'pa', 'me', 'pe', 'mi', 'pi'] } },
+      { title: 'Familia S (sa-su)', description: 'sa · se · si · so · su', objective: 'Reconocer y leer la familia de la S.', difficulty: 1, mechanic: 'monoListen', params: { allowedFamilies: ['S'], targetItemIds: ['sa', 'se', 'si', 'so', 'su'] } },
+      { title: 'Mezcla M, P y S', description: 'Repaso M · P · S', objective: 'Consolidar las tres primeras familias silábicas.', difficulty: 2, mechanic: 'monoBubbles', params: { allowedFamilies: ['M', 'P', 'S'], targetItemIds: ['ma', 'pa', 'sa', 'me', 'pe', 'se'] } },
+      { title: 'Familia L (la-lu)', description: 'la · le · li · lo · lu', objective: 'Identificar la familia de la L.', difficulty: 2, mechanic: 'monoListen', params: { allowedFamilies: ['L'], targetItemIds: ['la', 'le', 'li', 'lo', 'lu'] } },
+      { title: 'Familia T (ta-tu)', description: 'ta · te · ti · to · tu', objective: 'Identificar la familia de la T.', difficulty: 2, mechanic: 'monoComplete', params: { allowedFamilies: ['T'], targetItemIds: ['ta', 'te', 'ti', 'to', 'tu'] } },
+      { title: 'Familia N (na-nu)', description: 'na · ne · ni · no · nu', objective: 'Diferenciar N de M (na/ma, ne/me, ni/mi).', difficulty: 2, mechanic: 'monoListen', params: { allowedFamilies: ['M', 'N'], targetItemIds: ['na', 'ne', 'ni', 'no', 'nu'] } },
+      { title: 'Familia D (da-du)', description: 'da · de · di · do · du', objective: 'Reconocer la familia de la D.', difficulty: 2, mechanic: 'monoBubbles', params: { allowedFamilies: ['D'], targetItemIds: ['da', 'de', 'di', 'do', 'du'] } },
+      { title: '7 Familias Base', description: 'M P S L T N D', objective: 'Dominar las 35 sílabas básicas mezcladas.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['ma', 'pe', 'si', 'lo', 'tu', 'na', 'de'] } },
+      { title: 'Familias F, B y V', description: 'fa · ba · va', objective: 'Incorporar las familias F, B y V del español latino.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['F', 'B', 'V'], targetItemIds: ['fa', 'fo', 'ba', 'bu', 'va'] } },
+      { title: 'Familias R, J, Ñ y CH', description: 'ra · ja · ña · cha', objective: 'Leer sílabas con R, J, Ñ y dígrafo CH.', difficulty: 4, mechanic: 'monoComplete', params: { allowedFamilies: ['R', 'J', 'Ñ', 'CH'], targetItemIds: ['ra', 'ro', 'ji', 'ña', 'cho'] } },
+      { title: 'C/QU, G/GU e Inversas', description: 'ca · que · ga · es · al', objective: 'Dominar ca/co/cu/que/qui, ga/go/gu y sílabas inversas.', difficulty: 4, mechanic: 'monoListen', params: { allowedFamilies: ['C', 'G', 'INV'], targetItemIds: ['ca', 'que', 'ga', 'es', 'al'] } },
+      { title: 'Sílabas Trabadas', description: 'pla · tra · bra', objective: 'Leer grupos consonánticos PL, TR y BR.', difficulty: 5, mechanic: 'monoBubbles', params: { allowedFamilies: ['PL', 'TR', 'BR'], targetItemIds: ['pla', 'plu', 'tre', 'tro', 'bri'] } },
+    ],
+
+    silabas: [
+      { title: 'Palabras con M', description: 'mamá · mimo', objective: 'Construir primeras palabras usando solo sílabas con M.', difficulty: 1, mechanic: 'buildWord', params: { allowedFamilies: ['M'], wordMaxTier: 1, targetItemIds: ['mama', 'mimo', 'ama'] } },
+      { title: 'Palabras con M y P', description: 'mapa · papá · puma', objective: 'Armar palabras de 2 sílabas combinando M y P.', difficulty: 1, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P'], wordMaxTier: 1, targetItemIds: ['mapa', 'papa', 'puma'] } },
+      { title: 'Palabras con M, P y S', description: 'mesa · sapo · sopa', objective: 'Construir palabras cortas con M, P y S.', difficulty: 1, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S'], wordMaxTier: 1, targetItemIds: ['mesa', 'sapo', 'sopa', 'suma'] } },
+      { title: 'Primera frase (M)', description: 'Mi mamá me ama', objective: 'Leer y comprender una frase muy breve con M.', difficulty: 1, mechanic: 'phraseRead', params: { allowedFamilies: ['M'], targetItemIds: ['phrase_mi_mama'] } },
+      { title: 'Palabras con L', description: 'pala · lupa · sala', objective: 'Armar palabras incorporando la familia L.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L'], wordMaxTier: 2, targetItemIds: ['pala', 'lupa', 'sala', 'lima'] } },
+      { title: 'Palabras con T', description: 'pato · moto · tela', objective: 'Construir palabras de 2 sílabas con T.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T'], wordMaxTier: 2, targetItemIds: ['pato', 'moto', 'tela', 'lata'] } },
+      { title: 'Palabras de 3 sílabas', description: 'tomate · pelota · maleta', objective: 'Ordenar 3 sílabas con familias ya aprendidas.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T'], wordMaxTier: 2, targetItemIds: ['tomate', 'pelota', 'maleta', 'paloma'] } },
+      { title: 'Palabras con N', description: 'luna · mono · mano', objective: 'Construir palabras con la familia N.', difficulty: 2, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], wordMaxTier: 2, targetItemIds: ['luna', 'mono', 'mano', 'nota'] } },
+      { title: 'Frases con M, P, S, L, N', description: 'El sapo ve la luna', objective: 'Leer oraciones cortas decodificables y comprenderlas.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sopa_mesa', 'phrase_sapo_salta', 'phrase_pato_pelota'] } },
+      { title: 'Palabras con D', description: 'dedo · dado · nido', objective: 'Armar palabras de 2 y 3 sílabas con D.', difficulty: 3, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], wordMaxTier: 3, targetItemIds: ['dedo', 'dado', 'nido', 'moneda'] } },
+      { title: 'Frases de 4 palabras', description: 'El mono toma su mapa', objective: 'Comprender frases completas de 4 a 5 palabras.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
+      { title: 'Palabras con F, B y V', description: 'nube · foca · vaca', objective: 'Ampliar vocabulario con F, B, V y C.', difficulty: 3, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C'], wordMaxTier: 3, targetItemIds: ['nube', 'foca', 'casa', 'vaca'] } },
+      { title: 'Palabras con R, G y Ñ', description: 'gato · piña · sirena', objective: 'Construir palabras con R suave, G y Ñ.', difficulty: 4, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], wordMaxTier: 4, targetItemIds: ['gato', 'pina', 'corona', 'sirena'] } },
+      { title: 'Comprensión avanzada', description: 'Frases largas', objective: 'Leer oraciones con R, G, C y F y elegir su sentido.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
+      { title: 'Palabras de 4 sílabas y trabadas', description: 'mariposa · plato · elefante', objective: 'Armar palabras largas y sílabas complejas.', difficulty: 5, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ', 'PL'], wordMaxTier: 5, targetItemIds: ['plato', 'mariposa', 'elefante'] } },
+    ],
+
+    abc: [
+      { title: 'Rimas divertidas', description: 'Conciencia fonológica', objective: 'Identificar palabras que riman solo escuchando y mirando dibujos.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'rhyme', targetItemIds: ['rhyme_gato', 'rhyme_luna', 'rhyme_mano', 'rhyme_sopa'] } },
+      { title: 'Sonido inicial', description: '¿Cómo empieza?', objective: 'Descubrir qué dibujos comparten el mismo sonido inicial.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'initialSound', targetItemIds: ['phoneme_m', 'phoneme_s', 'phoneme_p', 'phoneme_l'] } },
+      { title: 'Vocales A E I O U', description: 'Encuentra vocales', objective: 'Reconocer las 5 vocales por su sonido e imagen.', difficulty: 1, mechanic: 'abcPicture', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
+      { title: 'Vocales mayúscula y minúscula', description: 'A↔a · E↔e', objective: 'Emparejar cada vocal mayúscula con su minúscula.', difficulty: 1, mechanic: 'abcCase', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
+      { title: 'Contar sílabas con aplausos', description: 'Segmentación oral', objective: 'Contar oralmente cuántas sílabas tiene una palabra.', difficulty: 2, mechanic: 'phonological', params: { phonologicalKind: 'syllableCount', targetItemIds: ['sylcount_sol', 'sylcount_mesa', 'sylcount_tomate'] } },
+      { title: 'Consonantes M, P, S, L', description: 'Primeras consonantes', objective: 'Reconocer M, P, S y L con sus dibujos.', difficulty: 2, mechanic: 'abcPicture', params: { allowedLetters: ['m', 'p', 's', 'l'], targetItemIds: ['m', 'p', 's', 'l'] } },
+      { title: 'Consonantes T, N, D, F', description: 'Nuevas consonantes', objective: 'Reconocer T, N, D y F (incluyendo D de Delfín).', difficulty: 2, mechanic: 'abcPicture', params: { allowedLetters: ['t', 'n', 'd', 'f'], targetItemIds: ['t', 'n', 'd', 'f'] } },
+      { title: 'Burbujas de letras base', description: 'Vocales + M P S L', objective: 'Atrapar letras frecuentes en burbujas.', difficulty: 2, mechanic: 'abcBubbles', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u', 'm', 'p', 's', 'l', 't'], targetItemIds: ['m', 'p', 's', 'l', 't'] } },
+      { title: 'Mayúscula y minúscula (base)', description: 'M↔m · D↔d · B↔b', objective: 'Diferenciar mayúsculas y minúsculas (reforzando b/d).', difficulty: 3, mechanic: 'abcCase', params: { allowedLetters: ['m', 'p', 's', 'l', 't', 'n', 'd', 'b'], targetItemIds: ['b', 'd', 'p', 'm', 'n'] } },
+      { title: 'Consonantes B, C, G, R, J, V', description: 'Grupo intermedio', objective: 'Asociar B, C, G, R, J y V con su sonido inicial.', difficulty: 3, mechanic: 'abcPicture', params: { allowedLetters: ['b', 'c', 'g', 'r', 'j', 'v'], targetItemIds: ['b', 'c', 'g', 'r', 'j', 'v'] } },
+      { title: 'Busca en todo el ABC (1)', description: 'Selecciona la letra', objective: 'Localizar vocales y consonantes fáciles en el abecedario completo.', difficulty: 3, mechanic: 'abcFind', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u', 'm', 'p', 's', 'l', 't', 'n', 'd'], targetItemIds: ['d', 'm', 's', 'l', 'p'] } },
+      { title: 'Letras Ñ, H, Q, Y, Z', description: 'Letras especiales', objective: 'Reconocer Ñ de Ñandú, H muda, Q, Y y Z.', difficulty: 4, mechanic: 'abcPicture', params: { allowedLetters: ['nn', 'h', 'q', 'y', 'z'], targetItemIds: ['nn', 'h', 'q', 'y', 'z'] } },
+      { title: 'Burbujas del abecedario', description: 'Todas las letras', objective: 'Identificar cualquiera de las 27 letras del español.', difficulty: 4, mechanic: 'abcBubbles', params: { targetItemIds: ['nn', 'b', 'd', 'g', 'r', 'z'] } },
+      { title: 'Mayúscula y minúscula completo', description: '27 letras', objective: 'Dominar pares mayúscula/minúscula de la A a la Z.', difficulty: 5, mechanic: 'abcCase', params: { targetItemIds: ['b', 'd', 'p', 'q', 'nn', 'g'] } },
+      { title: 'Maestro del Abecedario', description: 'Las 27 letras con Ñ', objective: 'Encontrar cualquier letra del español al escuchar “Selecciona la X de Y”.', difficulty: 5, mechanic: 'abcFind', params: { targetItemIds: ['a', 'd', 'nn', 'q', 'x', 'z'] } },
+    ],
+
+    restas: [
+      { title: 'Quitar 1 (hasta 3)', description: 'Restas 2−1, 3−1', objective: 'Tocar 1 objeto para quitarlo y contar cuántos quedan.', difficulty: 1, mechanic: 'subVisual', params: { mathMax: 3, targetItemIds: ['sub_2_1', 'sub_3_1'] } },
+      { title: 'Quitar hasta 4', description: 'Restas hasta 4', objective: 'Practicar quitar 1 o 2 objetos de un grupo de 4.', difficulty: 1, mechanic: 'subVisual', params: { mathMax: 4, targetItemIds: ['sub_4_1', 'sub_4_2', 'sub_3_2'] } },
+      { title: 'Quitar hasta 5', description: 'Restas hasta 5', objective: 'Resolver restas interactivas hasta 5.', difficulty: 1, mechanic: 'subVisual', params: { mathMax: 5, targetItemIds: ['sub_5_1', 'sub_5_2', 'sub_5_3'] } },
+      { title: 'Estrellas hasta 5', description: 'Resta rápida 1–5', objective: 'Resolver restas hasta 5 en formato visual ligero.', difficulty: 1, mechanic: 'subStars', params: { mathMax: 5, targetItemIds: ['sub_4_2', 'sub_5_2', 'sub_5_3'] } },
+      { title: 'Quitar hasta 6', description: 'Restas hasta 6', objective: 'Quitar objetos de grupos de 6 sin resultados negativos.', difficulty: 2, mechanic: 'subVisual', params: { mathMax: 6, targetItemIds: ['sub_6_2', 'sub_6_3', 'sub_6_4'] } },
+      { title: 'Quitar hasta 7', description: 'Restas hasta 7', objective: 'Comprender cuánto queda al quitar en grupos de 7.', difficulty: 2, mechanic: 'subVisual', params: { mathMax: 7, targetItemIds: ['sub_7_2', 'sub_7_3', 'sub_7_4'] } },
+      { title: 'Quitar hasta 8', description: 'Restas hasta 8', objective: 'Resolver restas interactivas hasta 8.', difficulty: 2, mechanic: 'subVisual', params: { mathMax: 8, targetItemIds: ['sub_8_3', 'sub_8_4', 'sub_8_5'] } },
+      { title: 'Estrellas hasta 8', description: 'Cálculo hasta 8', objective: 'Elegir el resultado de restas hasta 8.', difficulty: 2, mechanic: 'subStars', params: { mathMax: 8, targetItemIds: ['sub_7_3', 'sub_8_4', 'sub_6_2'] } },
+      { title: 'Quitar hasta 9', description: 'Restas hasta 9', objective: 'Resolver restas con dibujos hasta 9.', difficulty: 3, mechanic: 'subVisual', params: { mathMax: 9, targetItemIds: ['sub_9_3', 'sub_9_4', 'sub_9_5'] } },
+      { title: 'Restas desde 10', description: 'Restas hasta 10', objective: 'Dominar restas quitando a partir de 10.', difficulty: 3, mechanic: 'subVisual', params: { mathMax: 10, targetItemIds: ['sub_10_3', 'sub_10_5', 'sub_10_4'] } },
+      { title: 'Estrellas hasta 10', description: 'Mental hasta 10', objective: 'Resolver restas simbólicas hasta 10.', difficulty: 3, mechanic: 'subStars', params: { mathMax: 10, targetItemIds: ['sub_10_4', 'sub_9_5', 'sub_10_6'] } },
+      { title: 'Restas hasta 12', description: 'Decena inicial', objective: 'Restar cantidades de hasta 12.', difficulty: 4, mechanic: 'subVisual', params: { mathMax: 12, targetItemIds: ['sub_12_4', 'sub_11_5', 'sub_12_6'] } },
+      { title: 'Restas hasta 15', description: 'Cálculo hasta 15', objective: 'Resolver restas hasta 15 sin apoyo gráfico.', difficulty: 4, mechanic: 'subStars', params: { mathMax: 15, targetItemIds: ['sub_15_5', 'sub_14_6', 'sub_13_4'] } },
+      { title: 'Restas hasta 18', description: 'Cálculo hasta 18', objective: 'Resolver restas hasta 18.', difficulty: 5, mechanic: 'subStars', params: { mathMax: 18, targetItemIds: ['sub_18_6', 'sub_17_8', 'sub_16_7'] } },
+      { title: 'Gran Reto Resta 20', description: 'Restas hasta 20', objective: 'Dominar restas completas hasta 20.', difficulty: 5, mechanic: 'subStars', params: { mathMax: 20, targetItemIds: ['sub_20_7', 'sub_19_8', 'sub_20_10'] } },
+    ],
+
+    escritura: [
+      { title: 'Líneas y olas', description: 'Pre-escritura 1', objective: 'Controlar el dedo en líneas rectas y curvas suaves.', difficulty: 1, mechanic: 'trace', params: { writingCategory: 'trazos', targetItemIds: ['linea_horizontal', 'linea_vertical', 'ola'] } },
+      { title: 'Zigzag y círculos', description: 'Pre-escritura 2', objective: 'Realizar cambios de dirección y círculos completos.', difficulty: 1, mechanic: 'trace', params: { writingCategory: 'trazos', targetItemIds: ['zigzag', 'circulo'] } },
+      { title: 'Trazos libres guiados', description: 'Motricidad fina', objective: 'Completar todos los caminos básicos con precisión suave.', difficulty: 1, mechanic: 'trace', params: { writingCategory: 'trazos', targetItemIds: ['linea_horizontal', 'ola', 'zigzag', 'circulo'] } },
+      { title: 'Vocales A, E, I', description: 'Primeras vocales', objective: 'Trazar las vocales A, E e I siguiendo el orden numerado.', difficulty: 2, mechanic: 'trace', params: { writingCategory: 'vocales', targetItemIds: ['vocal_A', 'vocal_E', 'vocal_I'] } },
+      { title: 'Vocales O y U', description: 'Vocales curvas', objective: 'Trazar vocales redondeadas O y U.', difficulty: 2, mechanic: 'trace', params: { writingCategory: 'vocales', targetItemIds: ['vocal_O', 'vocal_U'] } },
+      { title: 'Todas las vocales', description: 'A E I O U', objective: 'Escribir las 5 vocales con guía intermedia.', difficulty: 2, mechanic: 'trace', params: { writingCategory: 'vocales', targetItemIds: ['vocal_A', 'vocal_E', 'vocal_I', 'vocal_O', 'vocal_U'] } },
+      { title: 'Números 1, 2 y 3', description: 'Primeros números', objective: 'Trazar los números 1, 2 y 3.', difficulty: 2, mechanic: 'trace', params: { writingCategory: 'numeros', targetItemIds: ['num_1', 'num_2', 'num_3'] } },
+      { title: 'Números 4 y 5', description: 'Números 4–5', objective: 'Trazar los números 4 y 5 con dos trazos.', difficulty: 3, mechanic: 'trace', params: { writingCategory: 'numeros', targetItemIds: ['num_4', 'num_5'] } },
+      { title: 'Números 1 al 5 completos', description: 'Cifras 1–5', objective: 'Escribir del 1 al 5 con guía más delgada.', difficulty: 3, mechanic: 'trace', params: { writingCategory: 'numeros', targetItemIds: ['num_1', 'num_2', 'num_3', 'num_4', 'num_5'] } },
+      { title: 'Consonantes M y P', description: 'Trazar M y P', objective: 'Escribir las letras M y P.', difficulty: 3, mechanic: 'trace', params: { writingCategory: 'letras', targetItemIds: ['letra_M', 'letra_P'] } },
+      { title: 'Consonantes S y L', description: 'Trazar S y L', objective: 'Escribir S curva y L recta.', difficulty: 3, mechanic: 'trace', params: { writingCategory: 'letras', targetItemIds: ['letra_S', 'letra_L'] } },
+      { title: 'Consonantes D y T', description: 'Trazar D y T', objective: 'Escribir las letras D y T.', difficulty: 4, mechanic: 'trace', params: { writingCategory: 'letras', targetItemIds: ['letra_D', 'letra_T'] } },
+      { title: 'Vocales sin pista ancha', description: 'Guía fina vocales', objective: 'Trazar vocales con menos apoyo visual.', difficulty: 4, mechanic: 'trace', params: { writingCategory: 'vocales', targetItemIds: ['vocal_A', 'vocal_E', 'vocal_O', 'vocal_U'] } },
+      { title: 'Consonantes con guía fina', description: 'M P S L D T', objective: 'Escribir consonantes frecuentes con trazado fino.', difficulty: 5, mechanic: 'trace', params: { writingCategory: 'letras', targetItemIds: ['letra_M', 'letra_P', 'letra_S', 'letra_L', 'letra_D', 'letra_T'] } },
+      { title: 'Taller de caligrafía', description: 'Repaso completo', objective: 'Trazar con soltura letras y números.', difficulty: 5, mechanic: 'trace', params: { writingCategory: 'numeros', targetItemIds: ['num_1', 'num_2', 'num_3', 'num_4', 'num_5'] } },
+    ],
+
+    memorama: [
+      { title: '4 cartas · Tesoros', description: '2 parejas del mundo', objective: 'Comprender el volteo de parejas con 4 tarjetas.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 2, targetItemIds: ['mem_obj_2'] } },
+      { title: '4 cartas · Letra y dibujo', description: '2 parejas ABC', objective: 'Emparejar letra inicial con su ilustración.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 2, targetItemIds: ['mem_abc_2'] } },
+      { title: '4 cartas · Número y cantidad', description: '2 parejas numéricas', objective: 'Asociar cifra y cantidad contable en memorama.', difficulty: 1, mechanic: 'memory', params: { memoryVariant: 'numero_cantidad', memoryPairs: 2, targetItemIds: ['mem_num_2'] } },
+      { title: '6 cartas · Tesoros', description: '3 parejas del mundo', objective: 'Recordar la ubicación de 6 tarjetas temáticas.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 3, targetItemIds: ['mem_obj_3'] } },
+      { title: '6 cartas · Letra y dibujo', description: '3 parejas ABC', objective: 'Unir 3 letras con sus dibujos en memoria.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 3, targetItemIds: ['mem_abc_3'] } },
+      { title: '6 cartas · Mayúscula/minúscula', description: '3 parejas A↔a', objective: 'Asociar mayúsculas y minúsculas jugando memorama.', difficulty: 2, mechanic: 'memory', params: { memoryVariant: 'mayus_minus', memoryPairs: 3, targetItemIds: ['mem_case_3'] } },
+      { title: '8 cartas · Tesoros', description: '4 parejas del mundo', objective: 'Ejercitar memoria visual con 8 tarjetas.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 4, targetItemIds: ['mem_obj_4'] } },
+      { title: '8 cartas · Número y cantidad', description: '4 parejas numéricas', objective: 'Emparejar 4 números con sus cantidades.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'numero_cantidad', memoryPairs: 4, targetItemIds: ['mem_num_4'] } },
+      { title: '8 cartas · Sumas', description: '4 sumas inequívocas', objective: 'Asociar cada suma con su resultado único.', difficulty: 3, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 4, targetItemIds: ['mem_sum_4'] } },
+      { title: '12 cartas · Tesoros', description: '6 parejas', objective: 'Mantener concentración en tablero de 12 tarjetas.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'objetos', memoryPairs: 6, targetItemIds: ['mem_obj_6'] } },
+      { title: '12 cartas · Letra y dibujo', description: '6 parejas ABC', objective: 'Emparejar 6 letras y dibujos distintos.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 6, targetItemIds: ['mem_abc_6'] } },
+      { title: '12 cartas · Mayúscula/minúscula', description: '6 parejas A↔a', objective: 'Consolidar 6 pares de letras en memoria.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'mayus_minus', memoryPairs: 6, targetItemIds: ['mem_case_6'] } },
+      { title: '12 cartas · Sumas', description: '6 sumas', objective: 'Resolver 6 sumas en memorama.', difficulty: 4, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 6, targetItemIds: ['mem_sum_6'] } },
+      { title: '16 cartas · Letra y dibujo', description: '8 parejas ABC', objective: 'Gran tablero de 16 tarjetas alfabéticas.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'letras', memoryPairs: 8, targetItemIds: ['mem_abc_8'] } },
+      { title: '16 cartas · Gran Memorama', description: '8 parejas sumas', objective: 'Completar 8 parejas matemáticas sin confusión.', difficulty: 5, mechanic: 'memory', params: { memoryVariant: 'sumas', memoryPairs: 8, targetItemIds: ['mem_sum_8'] } },
+    ],
+
+    rompecabezas: [
+      { title: 'Rompecabezas 2×2 (1)', description: '4 piezas grandes', objective: 'Encajar 4 piezas con guía visual.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_1'] } },
+      { title: 'Rompecabezas 2×2 (2)', description: '4 piezas', objective: 'Observar bordes y colores para armar 4 piezas.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_2'] } },
+      { title: 'Rompecabezas 2×2 (3)', description: '4 piezas ágil', objective: 'Completar un tablero de 4 piezas con pocos intentos.', difficulty: 1, mechanic: 'puzzle', params: { puzzleDifficulty: 1, targetItemIds: ['puz_4_3'] } },
+      { title: 'Rompecabezas 3×2 (1)', description: '6 piezas', objective: 'Dar el salto a 6 piezas en 2 filas.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_1'] } },
+      { title: 'Rompecabezas 3×2 (2)', description: '6 piezas', objective: 'Reconocer escenas divididas en 6 partes.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_2'] } },
+      { title: 'Rompecabezas 3×2 (3)', description: '6 piezas', objective: 'Completar 6 piezas con seguridad espacial.', difficulty: 2, mechanic: 'puzzle', params: { puzzleDifficulty: 2, targetItemIds: ['puz_6_3'] } },
+      { title: 'Rompecabezas 3×3 (1)', description: '9 piezas', objective: 'Armar una escena completa en cuadrícula de 3×3.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_1'] } },
+      { title: 'Rompecabezas 3×3 (2)', description: '9 piezas', objective: 'Identificar piezas centrales y esquinas.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_2'] } },
+      { title: 'Rompecabezas 3×3 (3)', description: '9 piezas', objective: 'Armar 9 piezas en un mundo distinto.', difficulty: 3, mechanic: 'puzzle', params: { puzzleDifficulty: 3, targetItemIds: ['puz_9_3'] } },
+      { title: 'Rompecabezas 4×3 (1)', description: '12 piezas', objective: 'Avanzar a 12 piezas manteniendo calma y observación.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_1'] } },
+      { title: 'Rompecabezas 4×3 (2)', description: '12 piezas', objective: 'Completar 12 piezas con orientación visual.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_2'] } },
+      { title: 'Rompecabezas 4×3 (3)', description: '12 piezas', objective: 'Consolidar el armado de 12 piezas.', difficulty: 4, mechanic: 'puzzle', params: { puzzleDifficulty: 4, targetItemIds: ['puz_12_3'] } },
+      { title: 'Rompecabezas 4×4 (1)', description: '16 piezas', objective: 'Reto experto de 16 piezas ilustradas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_1'] } },
+      { title: 'Rompecabezas 4×4 (2)', description: '16 piezas', objective: 'Completar una gran escena de 16 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_2'] } },
+      { title: 'Maestro Rompecabezas', description: '16 piezas libre', objective: 'Dominar rompecabezas de hasta 16 piezas.', difficulty: 5, mechanic: 'puzzle', params: { puzzleDifficulty: 5, targetItemIds: ['puz_16_3'] } },
+    ],
+
+    logica: [
+      { title: '¿Dónde hay más? (1)', description: 'Comparar 1–4', objective: 'Comparar visualmente dos grupos pequeños.', difficulty: 1, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_1'] } },
+      { title: 'Patrones AB (1)', description: 'A · B · A · ?', objective: 'Descubrir qué objeto sigue en un patrón alternado.', difficulty: 1, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_1'] } },
+      { title: 'Encuentra el diferente (1)', description: 'Atención visual', objective: 'Detectar el objeto distinto entre 4 dibujos.', difficulty: 1, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_1'] } },
+      { title: '¿Dónde hay más? (2)', description: 'Comparar 1–6', objective: 'Comparar cantidades más cercanas.', difficulty: 2, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_2'] } },
+      { title: 'Patrones AB (2)', description: 'Secuencias simples', objective: 'Completar patrones variados del mundo activo.', difficulty: 2, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_2'] } },
+      { title: 'Diferente rápido (2)', description: 'Observación fina', objective: 'Identificar el elemento diferente entre objetos del mundo.', difficulty: 2, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_2'] } },
+      { title: '¿Dónde hay más? (3)', description: 'Comparar hasta 8', objective: 'Estimar y contar para saber qué grupo es mayor.', difficulty: 3, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_3'] } },
+      { title: 'Patrones ABC (1)', description: 'A · B · C · A · ?', objective: 'Reconocer patrones de 3 elementos repetidos.', difficulty: 3, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_3'] } },
+      { title: 'Diferente entre 5', description: 'Discriminación visual', objective: 'Encontrar el intruso entre más elementos.', difficulty: 3, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_3'] } },
+      { title: 'Patrones ABC (2)', description: 'Secuencias de 3', objective: 'Predecir el siguiente objeto en secuencias de 3.', difficulty: 4, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_4'] } },
+      { title: 'Comparar cantidades (4)', description: 'Diferencia de 1', objective: 'Distinguir grupos que difieren por muy pocos objetos.', difficulty: 4, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_4'] } },
+      { title: 'Reto de atención', description: 'Intruso avanzado', objective: 'Observar detalles entre objetos temáticos.', difficulty: 4, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_4'] } },
+      { title: 'Patrones expertos', description: 'Secuencias largas', objective: 'Completar patrones complejos con seguridad.', difficulty: 5, mechanic: 'pattern', params: { logicKind: 'pattern', targetItemIds: ['logic_pattern_5'] } },
+      { title: 'Comparación precisa', description: 'Grupos grandes', objective: 'Comparar grupos grandes contando con precisión.', difficulty: 5, mechanic: 'compare', params: { logicKind: 'compare', targetItemIds: ['logic_compare_5'] } },
+      { title: 'Mente Detective', description: 'Mezcla lógica', objective: 'Resolver retos variados de lógica y atención.', difficulty: 5, mechanic: 'oddOne', params: { logicKind: 'oddOne', targetItemIds: ['logic_odd_5'] } },
+    ],
+
+    cuentos: [
+      { title: 'La luna y el sapo', description: 'Cuento nivel 1', objective: 'Escuchar, tocar palabras y responder comprensión del cuento 1.', difficulty: 1, mechanic: 'story', params: { storyId: 'luna_y_sapo', targetItemIds: ['q_luna_sapo_1'] } },
+      { title: 'Relectura: La luna y el sapo', description: 'Lectura pausada', objective: 'Explorar cada palabra del cuento con lectura lenta.', difficulty: 1, mechanic: 'story', params: { storyId: 'luna_y_sapo', targetItemIds: ['q_luna_sapo_1'] } },
+      { title: 'El dado del dinosaurio', description: 'Cuento con D y N', objective: 'Escuchar y comprender la historia del dinosaurio.', difficulty: 2, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
+      { title: 'La sirena y la perla', description: 'Lectura y conteo', objective: 'Comprender un cuento que integra conteo en el mar.', difficulty: 2, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
+      { title: 'El mono y el mapa', description: 'Decisiones y comprensión', objective: 'Elegir el camino del mono y recordar el inicio de la historia.', difficulty: 2, mechanic: 'story', params: { storyId: 'mono_mapa', targetItemIds: ['q_mono_mapa_1'] } },
+      { title: 'La mariposa y el faro', description: 'Cuento nivel 3', objective: 'Leer palabras con R, F y C y responder comprensión.', difficulty: 3, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'Cuento y frase: Sapo', description: 'Comprensión lectora', objective: 'Leer frases cortas sobre el sapo y la luna.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sapo_salta', 'phrase_sopa_mesa'] } },
+      { title: 'Cuento y frase: Mono', description: 'Comprensión lectora', objective: 'Leer frases del mono y el pato.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
+      { title: 'Relectura: Dinosaurio', description: 'Fluidez lectora', objective: 'Releer tocando cada palabra con autonomía.', difficulty: 3, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
+      { title: 'Relectura: Sirena', description: 'Fluidez lectora', objective: 'Practicar comprensión y conteo en el océano.', difficulty: 3, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
+      { title: 'Frases de aventura', description: 'Oraciones largas', objective: 'Comprender oraciones con gato, sirena y mariposa.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
+      { title: 'Relectura: Mono y mapa', description: 'Otra decisión', objective: 'Explorar la otra rama de decisión del cuento.', difficulty: 4, mechanic: 'story', params: { storyId: 'mono_mapa', targetItemIds: ['q_mono_mapa_1'] } },
+      { title: 'Relectura: Mariposa y faro', description: 'Lectura autónoma', objective: 'Leer las oraciones del faro con seguridad.', difficulty: 4, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'Frases expertas', description: 'Comprensión completa', objective: 'Leer frases completas con múltiples familias.', difficulty: 5, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_mariposa_flor', 'phrase_sirena_corona'] } },
+      { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento avanzado completo.', difficulty: 5, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+    ],
   };
 
+  const levels: AdventureLevel[] = [];
   for (const area of ALL_AREAS) {
-    const cfg = stageConfigs[area.id];
-    for (let i = 0; i < 15; i++) {
-      const diff = (Math.floor(i / 3) + 1) as ConcreteDifficulty;
-      const mechanic = cfg.mechanics[i % cfg.mechanics.length];
-      const label = cfg.labels[diff - 1];
+    const stages = blueprintsByArea[area.id];
+    stages.forEach((bp, idx) => {
+      const stageNumber = idx + 1;
+      const id = `${area.id}_lv_${stageNumber}`;
+      const prerequisites = stageNumber === 1 ? [] : [`${area.id}_lv_${stageNumber - 1}`];
       levels.push({
-        id: `${area.id}_lv_${i + 1}`,
+        id,
         area: area.id,
-        stageNumber: i + 1,
-        title: `${area.title} · Etapa ${i + 1}`,
-        description: label,
-        difficulty: diff,
-        mechanic,
+        stageNumber,
+        title: bp.title,
+        description: bp.description,
+        objective: bp.objective,
+        difficulty: bp.difficulty,
+        mechanic: bp.mechanic,
         skillId: area.skillId,
+        prerequisites,
+        params: bp.params,
       });
-    }
+    });
   }
   return levels;
 }
 
 export const ADVENTURE_LEVELS: AdventureLevel[] = buildAdventureLevels();
+
+export function getLevelsForArea(area: AreaId): AdventureLevel[] {
+  return ADVENTURE_LEVELS.filter((l) => l.area === area);
+}
+
+export function getLevelById(levelId: string): AdventureLevel | undefined {
+  return ADVENTURE_LEVELS.find((l) => l.id === levelId);
+}
+
+/**
+ * A level is unlocked if all of its prerequisites are completed (stage 1 of every area is always unlocked).
+ */
+export function isLevelUnlocked(level: AdventureLevel, completedLevels: string[]): boolean {
+  if (level.prerequisites.length === 0) return true;
+  const done = new Set(completedLevels);
+  return level.prerequisites.every((req) => done.has(req));
+}
+
+/**
+ * Picks the next recommended playable level for a profile (prioritizing unlocked non-completed
+ * levels in areas with low mastery or spaced review needs, or the next stage along the core path).
+ */
+export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
+  const done = new Set(profile.completedLevels ?? []);
+  const unlockedPending = ADVENTURE_LEVELS.filter(
+    (lv) => !done.has(lv.id) && isLevelUnlocked(lv, profile.completedLevels ?? []),
+  );
+
+  if (unlockedPending.length === 0) {
+    return ADVENTURE_LEVELS[0];
+  }
+
+  // Prefer unlocked level in an area that has weak recent mastery or fewest completed stages
+  const scored = unlockedPending.map((lv) => {
+    const sk = profile.skills[lv.skillId];
+    const completedInArea = (profile.completedLevels ?? []).filter((id) =>
+      id.startsWith(`${lv.area}_lv_`),
+    ).length;
+    const isCore = CORE_AREAS.some((c) => c.id === lv.area);
+    let score = 0;
+    if (sk && sk.attempts >= 3 && sk.recentMastery < 70) score += 40;
+    if (isCore) score += 15;
+    score -= completedInArea * 4;
+    return { lv, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].lv;
+}

@@ -1,0 +1,3434 @@
+{
+  "generatedAt": "2026-12-13T00:13:45.541Z",
+  "voiceId": "femenina-natural",
+  "category": "Mujer",
+  "recommendedEdgeVoice": "es-MX-DaliaNeural",
+  "noteChildVoices": "Una voz infantil natural NO se fabrica subiendo el tono de una voz adulta; requiere voz infantil dedicada o grabación real.",
+  "summary": {
+    "totalCatalogClips": 631,
+    "presentOnDisk": 144,
+    "pendingCount": 487,
+    "coveragePercent": 23
+  },
+  "pendingByCategory": {
+    "instrucciones": 5,
+    "silabas": 60,
+    "palabras": 51,
+    "fonologia": 13,
+    "frases_lectura": 8,
+    "numeros": 90,
+    "motivacion": 248,
+    "cuentos": 12
+  },
+  "pendingFiles": [
+    {
+      "fileName": "inst_phonological.mp3",
+      "category": "instrucciones",
+      "visibleText": "Escucha los sonidos con atención.",
+      "spokenText": "Escucha con atención los sonidos de las palabras y elige el dibujo.",
+      "phoneticGuide": "Ritmo lento para conciencia fonológica."
+    },
+    {
+      "fileName": "inst_phrase_read.mp3",
+      "category": "instrucciones",
+      "visibleText": "Lee o toca cada palabra.",
+      "spokenText": "Lee o toca cada palabra para escucharla y elige el dibujo correcto.",
+      "phoneticGuide": "Pausada."
+    },
+    {
+      "fileName": "inst_writing.mp3",
+      "category": "instrucciones",
+      "visibleText": "Sigue el camino azul con tu dedo.",
+      "spokenText": "Sigue el camino azul con tu dedo empezando en el número uno.",
+      "phoneticGuide": "Muy tranquila."
+    },
+    {
+      "fileName": "inst_memory.mp3",
+      "category": "instrucciones",
+      "visibleText": "Encuentra todas las parejas.",
+      "spokenText": "Voltea dos tarjetas y encuentra todas las parejas.",
+      "phoneticGuide": "Alegre."
+    },
+    {
+      "fileName": "inst_puzzle.mp3",
+      "category": "instrucciones",
+      "visibleText": "Arma el rompecabezas.",
+      "spokenText": "Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.",
+      "phoneticGuide": "Pausada."
+    },
+    {
+      "fileName": "sil_fa.mp3",
+      "category": "silabas",
+      "visibleText": "fa",
+      "spokenText": "fa",
+      "phoneticGuide": "Sílaba aislada \"fa\" (familia F, como en \"faro\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_fe.mp3",
+      "category": "silabas",
+      "visibleText": "fe",
+      "spokenText": "fe",
+      "phoneticGuide": "Sílaba aislada \"fe\" (familia F, como en \"feria\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_fi.mp3",
+      "category": "silabas",
+      "visibleText": "fi",
+      "spokenText": "fi",
+      "phoneticGuide": "Sílaba aislada \"fi\" (familia F, como en \"fiesta\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_fo.mp3",
+      "category": "silabas",
+      "visibleText": "fo",
+      "spokenText": "fo",
+      "phoneticGuide": "Sílaba aislada \"fo\" (familia F, como en \"foca\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_fu.mp3",
+      "category": "silabas",
+      "visibleText": "fu",
+      "spokenText": "fu",
+      "phoneticGuide": "Sílaba aislada \"fu\" (familia F, como en \"fuego\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ba.mp3",
+      "category": "silabas",
+      "visibleText": "ba",
+      "spokenText": "ba",
+      "phoneticGuide": "Sílaba aislada \"ba\" (familia B, como en \"ballena\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_be.mp3",
+      "category": "silabas",
+      "visibleText": "be",
+      "spokenText": "be",
+      "phoneticGuide": "Sílaba aislada \"be\" (familia B, como en \"bebé\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bi.mp3",
+      "category": "silabas",
+      "visibleText": "bi",
+      "spokenText": "bi",
+      "phoneticGuide": "Sílaba aislada \"bi\" (familia B, como en \"bici\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bo.mp3",
+      "category": "silabas",
+      "visibleText": "bo",
+      "spokenText": "bo",
+      "phoneticGuide": "Sílaba aislada \"bo\" (familia B, como en \"bota\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bu.mp3",
+      "category": "silabas",
+      "visibleText": "bu",
+      "spokenText": "bu",
+      "phoneticGuide": "Sílaba aislada \"bu\" (familia B, como en \"búho\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_va.mp3",
+      "category": "silabas",
+      "visibleText": "va",
+      "spokenText": "va",
+      "phoneticGuide": "Sílaba aislada \"va\" (familia V, como en \"vaca\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ve.mp3",
+      "category": "silabas",
+      "visibleText": "ve",
+      "spokenText": "ve",
+      "phoneticGuide": "Sílaba aislada \"ve\" (familia V, como en \"vela\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_vi.mp3",
+      "category": "silabas",
+      "visibleText": "vi",
+      "spokenText": "vi",
+      "phoneticGuide": "Sílaba aislada \"vi\" (familia V, como en \"violín\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_vo.mp3",
+      "category": "silabas",
+      "visibleText": "vo",
+      "spokenText": "vo",
+      "phoneticGuide": "Sílaba aislada \"vo\" (familia V, como en \"volcán\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_vu.mp3",
+      "category": "silabas",
+      "visibleText": "vu",
+      "spokenText": "vu",
+      "phoneticGuide": "Sílaba aislada \"vu\" (familia V, como en \"vuelo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ra.mp3",
+      "category": "silabas",
+      "visibleText": "ra",
+      "spokenText": "ra",
+      "phoneticGuide": "Sílaba aislada \"ra\" (familia R, como en \"rana\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_re.mp3",
+      "category": "silabas",
+      "visibleText": "re",
+      "spokenText": "re",
+      "phoneticGuide": "Sílaba aislada \"re\" (familia R, como en \"reloj\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ri.mp3",
+      "category": "silabas",
+      "visibleText": "ri",
+      "spokenText": "ri",
+      "phoneticGuide": "Sílaba aislada \"ri\" (familia R, como en \"río\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ro.mp3",
+      "category": "silabas",
+      "visibleText": "ro",
+      "spokenText": "ro",
+      "phoneticGuide": "Sílaba aislada \"ro\" (familia R, como en \"rosa\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ru.mp3",
+      "category": "silabas",
+      "visibleText": "ru",
+      "spokenText": "ru",
+      "phoneticGuide": "Sílaba aislada \"ru\" (familia R, como en \"rueda\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ja.mp3",
+      "category": "silabas",
+      "visibleText": "ja",
+      "spokenText": "ja",
+      "phoneticGuide": "Sílaba aislada \"ja\" (familia J, como en \"jarra\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_je.mp3",
+      "category": "silabas",
+      "visibleText": "je",
+      "spokenText": "je",
+      "phoneticGuide": "Sílaba aislada \"je\" (familia J, como en \"jefe\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ji.mp3",
+      "category": "silabas",
+      "visibleText": "ji",
+      "spokenText": "ji",
+      "phoneticGuide": "Sílaba aislada \"ji\" (familia J, como en \"jirafa\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_jo.mp3",
+      "category": "silabas",
+      "visibleText": "jo",
+      "spokenText": "jo",
+      "phoneticGuide": "Sílaba aislada \"jo\" (familia J, como en \"joya\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ju.mp3",
+      "category": "silabas",
+      "visibleText": "ju",
+      "spokenText": "ju",
+      "phoneticGuide": "Sílaba aislada \"ju\" (familia J, como en \"jugo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_cha.mp3",
+      "category": "silabas",
+      "visibleText": "cha",
+      "spokenText": "cha",
+      "phoneticGuide": "Sílaba aislada \"cha\" (familia CH, como en \"chaleco\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_che.mp3",
+      "category": "silabas",
+      "visibleText": "che",
+      "spokenText": "che",
+      "phoneticGuide": "Sílaba aislada \"che\" (familia CH, como en \"cheque\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_chi.mp3",
+      "category": "silabas",
+      "visibleText": "chi",
+      "spokenText": "chi",
+      "phoneticGuide": "Sílaba aislada \"chi\" (familia CH, como en \"chico\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_cho.mp3",
+      "category": "silabas",
+      "visibleText": "cho",
+      "spokenText": "cho",
+      "phoneticGuide": "Sílaba aislada \"cho\" (familia CH, como en \"chocolate\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_chu.mp3",
+      "category": "silabas",
+      "visibleText": "chu",
+      "spokenText": "chu",
+      "phoneticGuide": "Sílaba aislada \"chu\" (familia CH, como en \"churro\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ca.mp3",
+      "category": "silabas",
+      "visibleText": "ca",
+      "spokenText": "ca",
+      "phoneticGuide": "Sílaba aislada \"ca\" (familia C, como en \"casa\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_co.mp3",
+      "category": "silabas",
+      "visibleText": "co",
+      "spokenText": "co",
+      "phoneticGuide": "Sílaba aislada \"co\" (familia C, como en \"copa\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_cu.mp3",
+      "category": "silabas",
+      "visibleText": "cu",
+      "spokenText": "cu",
+      "phoneticGuide": "Sílaba aislada \"cu\" (familia C, como en \"cuna\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_que.mp3",
+      "category": "silabas",
+      "visibleText": "que",
+      "spokenText": "que",
+      "phoneticGuide": "Sílaba aislada \"que\" (familia C, como en \"queso\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_qui.mp3",
+      "category": "silabas",
+      "visibleText": "qui",
+      "spokenText": "qui",
+      "phoneticGuide": "Sílaba aislada \"qui\" (familia C, como en \"quince\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ga.mp3",
+      "category": "silabas",
+      "visibleText": "ga",
+      "spokenText": "ga",
+      "phoneticGuide": "Sílaba aislada \"ga\" (familia G, como en \"gato\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_go.mp3",
+      "category": "silabas",
+      "visibleText": "go",
+      "spokenText": "go",
+      "phoneticGuide": "Sílaba aislada \"go\" (familia G, como en \"gota\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_gu.mp3",
+      "category": "silabas",
+      "visibleText": "gu",
+      "spokenText": "gu",
+      "phoneticGuide": "Sílaba aislada \"gu\" (familia G, como en \"gusano\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_gue.mp3",
+      "category": "silabas",
+      "visibleText": "gue",
+      "spokenText": "gue",
+      "phoneticGuide": "Sílaba aislada \"gue\" (familia G, como en \"juguete\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_gui.mp3",
+      "category": "silabas",
+      "visibleText": "gui",
+      "spokenText": "gui",
+      "phoneticGuide": "Sílaba aislada \"gui\" (familia G, como en \"guitarra\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_al.mp3",
+      "category": "silabas",
+      "visibleText": "al",
+      "spokenText": "al",
+      "phoneticGuide": "Sílaba aislada \"al\" (familia INV, como en \"alto\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_el.mp3",
+      "category": "silabas",
+      "visibleText": "el",
+      "spokenText": "el",
+      "phoneticGuide": "Sílaba aislada \"el\" (familia INV, como en \"elote\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_es.mp3",
+      "category": "silabas",
+      "visibleText": "es",
+      "spokenText": "es",
+      "phoneticGuide": "Sílaba aislada \"es\" (familia INV, como en \"estrella\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_en.mp3",
+      "category": "silabas",
+      "visibleText": "en",
+      "spokenText": "en",
+      "phoneticGuide": "Sílaba aislada \"en\" (familia INV, como en \"enero\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_un.mp3",
+      "category": "silabas",
+      "visibleText": "un",
+      "spokenText": "un",
+      "phoneticGuide": "Sílaba aislada \"un\" (familia INV, como en \"uno\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_pla.mp3",
+      "category": "silabas",
+      "visibleText": "pla",
+      "spokenText": "pla",
+      "phoneticGuide": "Sílaba aislada \"pla\" (familia PL, como en \"plato\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_ple.mp3",
+      "category": "silabas",
+      "visibleText": "ple",
+      "spokenText": "ple",
+      "phoneticGuide": "Sílaba aislada \"ple\" (familia PL, como en \"pleno\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_pli.mp3",
+      "category": "silabas",
+      "visibleText": "pli",
+      "spokenText": "pli",
+      "phoneticGuide": "Sílaba aislada \"pli\" (familia PL, como en \"pliegue\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_plo.mp3",
+      "category": "silabas",
+      "visibleText": "plo",
+      "spokenText": "plo",
+      "phoneticGuide": "Sílaba aislada \"plo\" (familia PL, como en \"plomo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_plu.mp3",
+      "category": "silabas",
+      "visibleText": "plu",
+      "spokenText": "plu",
+      "phoneticGuide": "Sílaba aislada \"plu\" (familia PL, como en \"pluma\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_tra.mp3",
+      "category": "silabas",
+      "visibleText": "tra",
+      "spokenText": "tra",
+      "phoneticGuide": "Sílaba aislada \"tra\" (familia TR, como en \"traje\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_tre.mp3",
+      "category": "silabas",
+      "visibleText": "tre",
+      "spokenText": "tre",
+      "phoneticGuide": "Sílaba aislada \"tre\" (familia TR, como en \"tren\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_tri.mp3",
+      "category": "silabas",
+      "visibleText": "tri",
+      "spokenText": "tri",
+      "phoneticGuide": "Sílaba aislada \"tri\" (familia TR, como en \"trigo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_tro.mp3",
+      "category": "silabas",
+      "visibleText": "tro",
+      "spokenText": "tro",
+      "phoneticGuide": "Sílaba aislada \"tro\" (familia TR, como en \"trompo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_tru.mp3",
+      "category": "silabas",
+      "visibleText": "tru",
+      "spokenText": "tru",
+      "phoneticGuide": "Sílaba aislada \"tru\" (familia TR, como en \"truco\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bra.mp3",
+      "category": "silabas",
+      "visibleText": "bra",
+      "spokenText": "bra",
+      "phoneticGuide": "Sílaba aislada \"bra\" (familia BR, como en \"brazo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bre.mp3",
+      "category": "silabas",
+      "visibleText": "bre",
+      "spokenText": "bre",
+      "phoneticGuide": "Sílaba aislada \"bre\" (familia BR, como en \"brisa\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bri.mp3",
+      "category": "silabas",
+      "visibleText": "bri",
+      "spokenText": "bri",
+      "phoneticGuide": "Sílaba aislada \"bri\" (familia BR, como en \"brillo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bro.mp3",
+      "category": "silabas",
+      "visibleText": "bro",
+      "spokenText": "bro",
+      "phoneticGuide": "Sílaba aislada \"bro\" (familia BR, como en \"brocha\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "sil_bru.mp3",
+      "category": "silabas",
+      "visibleText": "bru",
+      "spokenText": "bru",
+      "phoneticGuide": "Sílaba aislada \"bru\" (familia BR, como en \"brújula\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+    },
+    {
+      "fileName": "word_mama.mp3",
+      "category": "palabras",
+      "visibleText": "MAMÁ",
+      "spokenText": "mamá",
+      "phoneticGuide": "Palabra completa \"mamá\" (ma-má), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_mimo.mp3",
+      "category": "palabras",
+      "visibleText": "MIMO",
+      "spokenText": "mimo",
+      "phoneticGuide": "Palabra completa \"mimo\" (mi-mo), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_ama.mp3",
+      "category": "palabras",
+      "visibleText": "AMA",
+      "spokenText": "ama",
+      "phoneticGuide": "Palabra completa \"ama\" (a-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_papa.mp3",
+      "category": "palabras",
+      "visibleText": "PAPÁ",
+      "spokenText": "papá",
+      "phoneticGuide": "Palabra completa \"papá\" (pa-pá), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_puma.mp3",
+      "category": "palabras",
+      "visibleText": "PUMA",
+      "spokenText": "puma",
+      "phoneticGuide": "Palabra completa \"puma\" (pu-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pipa.mp3",
+      "category": "palabras",
+      "visibleText": "PIPA",
+      "spokenText": "pipa",
+      "phoneticGuide": "Palabra completa \"pipa\" (pi-pa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pomo.mp3",
+      "category": "palabras",
+      "visibleText": "POMO",
+      "spokenText": "pomo",
+      "phoneticGuide": "Palabra completa \"pomo\" (po-mo), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_masa.mp3",
+      "category": "palabras",
+      "visibleText": "MASA",
+      "spokenText": "masa",
+      "phoneticGuide": "Palabra completa \"masa\" (ma-sa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_peso.mp3",
+      "category": "palabras",
+      "visibleText": "PESO",
+      "spokenText": "peso",
+      "phoneticGuide": "Palabra completa \"peso\" (pe-so), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_suma.mp3",
+      "category": "palabras",
+      "visibleText": "SUMA",
+      "spokenText": "suma",
+      "phoneticGuide": "Palabra completa \"suma\" (su-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_oso.mp3",
+      "category": "palabras",
+      "visibleText": "OSO",
+      "spokenText": "oso",
+      "phoneticGuide": "Palabra completa \"oso\" (o-so), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_piso.mp3",
+      "category": "palabras",
+      "visibleText": "PISO",
+      "spokenText": "piso",
+      "phoneticGuide": "Palabra completa \"piso\" (pi-so), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pala.mp3",
+      "category": "palabras",
+      "visibleText": "PALA",
+      "spokenText": "pala",
+      "phoneticGuide": "Palabra completa \"pala\" (pa-la), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_loma.mp3",
+      "category": "palabras",
+      "visibleText": "LOMA",
+      "spokenText": "loma",
+      "phoneticGuide": "Palabra completa \"loma\" (lo-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_sala.mp3",
+      "category": "palabras",
+      "visibleText": "SALA",
+      "spokenText": "sala",
+      "phoneticGuide": "Palabra completa \"sala\" (sa-la), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pelo.mp3",
+      "category": "palabras",
+      "visibleText": "PELO",
+      "spokenText": "pelo",
+      "phoneticGuide": "Palabra completa \"pelo\" (pe-lo), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_lupa.mp3",
+      "category": "palabras",
+      "visibleText": "LUPA",
+      "spokenText": "lupa",
+      "phoneticGuide": "Palabra completa \"lupa\" (lu-pa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_lima.mp3",
+      "category": "palabras",
+      "visibleText": "LIMA",
+      "spokenText": "lima",
+      "phoneticGuide": "Palabra completa \"lima\" (li-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_mula.mp3",
+      "category": "palabras",
+      "visibleText": "MULA",
+      "spokenText": "mula",
+      "phoneticGuide": "Palabra completa \"mula\" (mu-la), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_paloma.mp3",
+      "category": "palabras",
+      "visibleText": "PALOMA",
+      "spokenText": "paloma",
+      "phoneticGuide": "Palabra completa \"paloma\" (pa-lo-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_maleta.mp3",
+      "category": "palabras",
+      "visibleText": "MALETA",
+      "spokenText": "maleta",
+      "phoneticGuide": "Palabra completa \"maleta\" (ma-le-ta), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_lata.mp3",
+      "category": "palabras",
+      "visibleText": "LATA",
+      "spokenText": "lata",
+      "phoneticGuide": "Palabra completa \"lata\" (la-ta), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_tela.mp3",
+      "category": "palabras",
+      "visibleText": "TELA",
+      "spokenText": "tela",
+      "phoneticGuide": "Palabra completa \"tela\" (te-la), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_moto.mp3",
+      "category": "palabras",
+      "visibleText": "MOTO",
+      "spokenText": "moto",
+      "phoneticGuide": "Palabra completa \"moto\" (mo-to), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_tapa.mp3",
+      "category": "palabras",
+      "visibleText": "TAPA",
+      "spokenText": "tapa",
+      "phoneticGuide": "Palabra completa \"tapa\" (ta-pa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_mano.mp3",
+      "category": "palabras",
+      "visibleText": "MANO",
+      "spokenText": "mano",
+      "phoneticGuide": "Palabra completa \"mano\" (ma-no), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_nene.mp3",
+      "category": "palabras",
+      "visibleText": "NENE",
+      "spokenText": "nene",
+      "phoneticGuide": "Palabra completa \"nene\" (ne-ne), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_nota.mp3",
+      "category": "palabras",
+      "visibleText": "NOTA",
+      "spokenText": "nota",
+      "phoneticGuide": "Palabra completa \"nota\" (no-ta), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pepino.mp3",
+      "category": "palabras",
+      "visibleText": "PEPINO",
+      "spokenText": "pepino",
+      "phoneticGuide": "Palabra completa \"pepino\" (pe-pi-no), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_tuna.mp3",
+      "category": "palabras",
+      "visibleText": "TUNA",
+      "spokenText": "tuna",
+      "phoneticGuide": "Palabra completa \"tuna\" (tu-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_lana.mp3",
+      "category": "palabras",
+      "visibleText": "LANA",
+      "spokenText": "lana",
+      "phoneticGuide": "Palabra completa \"lana\" (la-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_dado.mp3",
+      "category": "palabras",
+      "visibleText": "DADO",
+      "spokenText": "dado",
+      "phoneticGuide": "Palabra completa \"dado\" (da-do), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_nido.mp3",
+      "category": "palabras",
+      "visibleText": "NIDO",
+      "spokenText": "nido",
+      "phoneticGuide": "Palabra completa \"nido\" (ni-do), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_dona.mp3",
+      "category": "palabras",
+      "visibleText": "DONA",
+      "spokenText": "dona",
+      "phoneticGuide": "Palabra completa \"dona\" (do-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_dama.mp3",
+      "category": "palabras",
+      "visibleText": "DAMA",
+      "spokenText": "dama",
+      "phoneticGuide": "Palabra completa \"dama\" (da-ma), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_nudo.mp3",
+      "category": "palabras",
+      "visibleText": "NUDO",
+      "spokenText": "nudo",
+      "phoneticGuide": "Palabra completa \"nudo\" (nu-do), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_moneda.mp3",
+      "category": "palabras",
+      "visibleText": "MONEDA",
+      "spokenText": "moneda",
+      "phoneticGuide": "Palabra completa \"moneda\" (mo-ne-da), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_saludo.mp3",
+      "category": "palabras",
+      "visibleText": "SALUDO",
+      "spokenText": "saludo",
+      "phoneticGuide": "Palabra completa \"saludo\" (sa-lu-do), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_nube.mp3",
+      "category": "palabras",
+      "visibleText": "NUBE",
+      "spokenText": "nube",
+      "phoneticGuide": "Palabra completa \"nube\" (nu-be), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_casa.mp3",
+      "category": "palabras",
+      "visibleText": "CASA",
+      "spokenText": "casa",
+      "phoneticGuide": "Palabra completa \"casa\" (ca-sa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_gato.mp3",
+      "category": "palabras",
+      "visibleText": "GATO",
+      "spokenText": "gato",
+      "phoneticGuide": "Palabra completa \"gato\" (ga-to), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_foca.mp3",
+      "category": "palabras",
+      "visibleText": "FOCA",
+      "spokenText": "foca",
+      "phoneticGuide": "Palabra completa \"foca\" (fo-ca), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_faro.mp3",
+      "category": "palabras",
+      "visibleText": "FARO",
+      "spokenText": "faro",
+      "phoneticGuide": "Palabra completa \"faro\" (fa-ro), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_vaca.mp3",
+      "category": "palabras",
+      "visibleText": "VACA",
+      "spokenText": "vaca",
+      "phoneticGuide": "Palabra completa \"vaca\" (va-ca), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_pina.mp3",
+      "category": "palabras",
+      "visibleText": "PIÑA",
+      "spokenText": "piña",
+      "phoneticGuide": "Palabra completa \"piña\" (pi-ña), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_banana.mp3",
+      "category": "palabras",
+      "visibleText": "BANANA",
+      "spokenText": "banana",
+      "phoneticGuide": "Palabra completa \"banana\" (ba-na-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_corona.mp3",
+      "category": "palabras",
+      "visibleText": "CORONA",
+      "spokenText": "corona",
+      "phoneticGuide": "Palabra completa \"corona\" (co-ro-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_sirena.mp3",
+      "category": "palabras",
+      "visibleText": "SIRENA",
+      "spokenText": "sirena",
+      "phoneticGuide": "Palabra completa \"sirena\" (si-re-na), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_plato.mp3",
+      "category": "palabras",
+      "visibleText": "PLATO",
+      "spokenText": "plato",
+      "phoneticGuide": "Palabra completa \"plato\" (pla-to), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_mariposa.mp3",
+      "category": "palabras",
+      "visibleText": "MARIPOSA",
+      "spokenText": "mariposa",
+      "phoneticGuide": "Palabra completa \"mariposa\" (ma-ri-po-sa), dicción clara es-MX."
+    },
+    {
+      "fileName": "word_elefante.mp3",
+      "category": "palabras",
+      "visibleText": "ELEFANTE",
+      "spokenText": "elefante",
+      "phoneticGuide": "Palabra completa \"elefante\" (e-le-fan-te), dicción clara es-MX."
+    },
+    {
+      "fileName": "phono_rhyme_gato.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo rima con gato?",
+      "spokenText": "¿Qué dibujo rima con gato?",
+      "phoneticGuide": "Conciencia fonológica (rhyme, palabra \"Gato\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_rhyme_luna.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo rima con luna?",
+      "spokenText": "¿Qué dibujo rima con luna?",
+      "phoneticGuide": "Conciencia fonológica (rhyme, palabra \"Luna\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_rhyme_mano.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo rima con mano?",
+      "spokenText": "¿Qué dibujo rima con mano?",
+      "phoneticGuide": "Conciencia fonológica (rhyme, palabra \"Mano\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_rhyme_sopa.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo rima con sopa?",
+      "spokenText": "¿Qué dibujo rima con sopa?",
+      "phoneticGuide": "Conciencia fonológica (rhyme, palabra \"Sopa\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_rhyme_pala.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo rima con pala?",
+      "spokenText": "¿Qué dibujo rima con pala?",
+      "phoneticGuide": "Conciencia fonológica (rhyme, palabra \"Pala\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_phoneme_m.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo empieza con el mismo sonido que mono?",
+      "spokenText": "¿Qué dibujo empieza con el mismo sonido que mono?",
+      "phoneticGuide": "Conciencia fonológica (initialSound, palabra \"Mono\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_phoneme_s.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo empieza con el mismo sonido que sol?",
+      "spokenText": "¿Qué dibujo empieza con el mismo sonido que sol?",
+      "phoneticGuide": "Conciencia fonológica (initialSound, palabra \"Sol\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_phoneme_p.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo empieza con el mismo sonido que perro?",
+      "spokenText": "¿Qué dibujo empieza con el mismo sonido que perro?",
+      "phoneticGuide": "Conciencia fonológica (initialSound, palabra \"Perro\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_phoneme_l.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Qué dibujo empieza con el mismo sonido que león?",
+      "spokenText": "¿Qué dibujo empieza con el mismo sonido que león?",
+      "phoneticGuide": "Conciencia fonológica (initialSound, palabra \"León\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_sylcount_sol.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Cuántas sílabas tiene la palabra sol? Aplaude conmigo: sol.",
+      "spokenText": "¿Cuántas sílabas tiene la palabra sol? Aplaude conmigo: sol.",
+      "phoneticGuide": "Conciencia fonológica (syllableCount, palabra \"Sol\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_sylcount_mesa.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Cuántas sílabas tiene mesa? Aplaude: me, sa.",
+      "spokenText": "¿Cuántas sílabas tiene mesa? Aplaude: me, sa.",
+      "phoneticGuide": "Conciencia fonológica (syllableCount, palabra \"Mesa\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_sylcount_tomate.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Cuántas sílabas tiene tomate? Aplaude: to, ma, te.",
+      "spokenText": "¿Cuántas sílabas tiene tomate? Aplaude: to, ma, te.",
+      "phoneticGuide": "Conciencia fonológica (syllableCount, palabra \"Tomate\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phono_sylcount_mariposa.mp3",
+      "category": "fonologia",
+      "visibleText": "¿Cuántas sílabas tiene mariposa? Aplaude: ma, ri, po, sa.",
+      "spokenText": "¿Cuántas sílabas tiene mariposa? Aplaude: ma, ri, po, sa.",
+      "phoneticGuide": "Conciencia fonológica (syllableCount, palabra \"Mariposa\"), marcar claramente la rima o el sonido inicial."
+    },
+    {
+      "fileName": "phrase_mi_mama.mp3",
+      "category": "frases_lectura",
+      "visibleText": "Mi mamá me ama.",
+      "spokenText": "Mi mamá me ama.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_sopa_mesa.mp3",
+      "category": "frases_lectura",
+      "visibleText": "La sopa está en la mesa.",
+      "spokenText": "La sopa está en la mesa.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_sapo_salta.mp3",
+      "category": "frases_lectura",
+      "visibleText": "El sapo ve la luna.",
+      "spokenText": "El sapo ve la luna.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_pato_pelota.mp3",
+      "category": "frases_lectura",
+      "visibleText": "El pato tiene una pelota.",
+      "spokenText": "El pato tiene una pelota.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_mono_mapa.mp3",
+      "category": "frases_lectura",
+      "visibleText": "El mono toma su mapa.",
+      "spokenText": "El mono toma su mapa.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_gato_casa.mp3",
+      "category": "frases_lectura",
+      "visibleText": "El gato duerme en la casa.",
+      "spokenText": "El gato duerme en la casa.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_sirena_corona.mp3",
+      "category": "frases_lectura",
+      "visibleText": "La sirena lleva una corona.",
+      "spokenText": "La sirena lleva una corona.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "phrase_mariposa_flor.mp3",
+      "category": "frases_lectura",
+      "visibleText": "La mariposa vuela a la flor.",
+      "spokenText": "La mariposa vuela a la flor.",
+      "phoneticGuide": "Lectura pausada de oración infantil decodificable."
+    },
+    {
+      "fileName": "num_11.mp3",
+      "category": "numeros",
+      "visibleText": "11",
+      "spokenText": "once",
+      "phoneticGuide": "Número \"once\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_12.mp3",
+      "category": "numeros",
+      "visibleText": "12",
+      "spokenText": "doce",
+      "phoneticGuide": "Número \"doce\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_13.mp3",
+      "category": "numeros",
+      "visibleText": "13",
+      "spokenText": "trece",
+      "phoneticGuide": "Número \"trece\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_14.mp3",
+      "category": "numeros",
+      "visibleText": "14",
+      "spokenText": "catorce",
+      "phoneticGuide": "Número \"catorce\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_15.mp3",
+      "category": "numeros",
+      "visibleText": "15",
+      "spokenText": "quince",
+      "phoneticGuide": "Número \"quince\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_16.mp3",
+      "category": "numeros",
+      "visibleText": "16",
+      "spokenText": "dieciséis",
+      "phoneticGuide": "Número \"dieciséis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_17.mp3",
+      "category": "numeros",
+      "visibleText": "17",
+      "spokenText": "diecisiete",
+      "phoneticGuide": "Número \"diecisiete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_18.mp3",
+      "category": "numeros",
+      "visibleText": "18",
+      "spokenText": "dieciocho",
+      "phoneticGuide": "Número \"dieciocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_19.mp3",
+      "category": "numeros",
+      "visibleText": "19",
+      "spokenText": "diecinueve",
+      "phoneticGuide": "Número \"diecinueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_20.mp3",
+      "category": "numeros",
+      "visibleText": "20",
+      "spokenText": "veinte",
+      "phoneticGuide": "Número \"veinte\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_21.mp3",
+      "category": "numeros",
+      "visibleText": "21",
+      "spokenText": "veintiuno",
+      "phoneticGuide": "Número \"veintiuno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_22.mp3",
+      "category": "numeros",
+      "visibleText": "22",
+      "spokenText": "veintidós",
+      "phoneticGuide": "Número \"veintidós\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_23.mp3",
+      "category": "numeros",
+      "visibleText": "23",
+      "spokenText": "veintitrés",
+      "phoneticGuide": "Número \"veintitrés\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_24.mp3",
+      "category": "numeros",
+      "visibleText": "24",
+      "spokenText": "veinticuatro",
+      "phoneticGuide": "Número \"veinticuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_25.mp3",
+      "category": "numeros",
+      "visibleText": "25",
+      "spokenText": "veinticinco",
+      "phoneticGuide": "Número \"veinticinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_26.mp3",
+      "category": "numeros",
+      "visibleText": "26",
+      "spokenText": "veintiséis",
+      "phoneticGuide": "Número \"veintiséis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_27.mp3",
+      "category": "numeros",
+      "visibleText": "27",
+      "spokenText": "veintisiete",
+      "phoneticGuide": "Número \"veintisiete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_28.mp3",
+      "category": "numeros",
+      "visibleText": "28",
+      "spokenText": "veintiocho",
+      "phoneticGuide": "Número \"veintiocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_29.mp3",
+      "category": "numeros",
+      "visibleText": "29",
+      "spokenText": "veintinueve",
+      "phoneticGuide": "Número \"veintinueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_30.mp3",
+      "category": "numeros",
+      "visibleText": "30",
+      "spokenText": "treinta",
+      "phoneticGuide": "Número \"treinta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_31.mp3",
+      "category": "numeros",
+      "visibleText": "31",
+      "spokenText": "treinta y uno",
+      "phoneticGuide": "Número \"treinta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_32.mp3",
+      "category": "numeros",
+      "visibleText": "32",
+      "spokenText": "treinta y dos",
+      "phoneticGuide": "Número \"treinta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_33.mp3",
+      "category": "numeros",
+      "visibleText": "33",
+      "spokenText": "treinta y tres",
+      "phoneticGuide": "Número \"treinta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_34.mp3",
+      "category": "numeros",
+      "visibleText": "34",
+      "spokenText": "treinta y cuatro",
+      "phoneticGuide": "Número \"treinta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_35.mp3",
+      "category": "numeros",
+      "visibleText": "35",
+      "spokenText": "treinta y cinco",
+      "phoneticGuide": "Número \"treinta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_36.mp3",
+      "category": "numeros",
+      "visibleText": "36",
+      "spokenText": "treinta y seis",
+      "phoneticGuide": "Número \"treinta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_37.mp3",
+      "category": "numeros",
+      "visibleText": "37",
+      "spokenText": "treinta y siete",
+      "phoneticGuide": "Número \"treinta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_38.mp3",
+      "category": "numeros",
+      "visibleText": "38",
+      "spokenText": "treinta y ocho",
+      "phoneticGuide": "Número \"treinta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_39.mp3",
+      "category": "numeros",
+      "visibleText": "39",
+      "spokenText": "treinta y nueve",
+      "phoneticGuide": "Número \"treinta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_40.mp3",
+      "category": "numeros",
+      "visibleText": "40",
+      "spokenText": "cuarenta",
+      "phoneticGuide": "Número \"cuarenta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_41.mp3",
+      "category": "numeros",
+      "visibleText": "41",
+      "spokenText": "cuarenta y uno",
+      "phoneticGuide": "Número \"cuarenta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_42.mp3",
+      "category": "numeros",
+      "visibleText": "42",
+      "spokenText": "cuarenta y dos",
+      "phoneticGuide": "Número \"cuarenta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_43.mp3",
+      "category": "numeros",
+      "visibleText": "43",
+      "spokenText": "cuarenta y tres",
+      "phoneticGuide": "Número \"cuarenta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_44.mp3",
+      "category": "numeros",
+      "visibleText": "44",
+      "spokenText": "cuarenta y cuatro",
+      "phoneticGuide": "Número \"cuarenta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_45.mp3",
+      "category": "numeros",
+      "visibleText": "45",
+      "spokenText": "cuarenta y cinco",
+      "phoneticGuide": "Número \"cuarenta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_46.mp3",
+      "category": "numeros",
+      "visibleText": "46",
+      "spokenText": "cuarenta y seis",
+      "phoneticGuide": "Número \"cuarenta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_47.mp3",
+      "category": "numeros",
+      "visibleText": "47",
+      "spokenText": "cuarenta y siete",
+      "phoneticGuide": "Número \"cuarenta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_48.mp3",
+      "category": "numeros",
+      "visibleText": "48",
+      "spokenText": "cuarenta y ocho",
+      "phoneticGuide": "Número \"cuarenta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_49.mp3",
+      "category": "numeros",
+      "visibleText": "49",
+      "spokenText": "cuarenta y nueve",
+      "phoneticGuide": "Número \"cuarenta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_50.mp3",
+      "category": "numeros",
+      "visibleText": "50",
+      "spokenText": "cincuenta",
+      "phoneticGuide": "Número \"cincuenta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_51.mp3",
+      "category": "numeros",
+      "visibleText": "51",
+      "spokenText": "cincuenta y uno",
+      "phoneticGuide": "Número \"cincuenta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_52.mp3",
+      "category": "numeros",
+      "visibleText": "52",
+      "spokenText": "cincuenta y dos",
+      "phoneticGuide": "Número \"cincuenta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_53.mp3",
+      "category": "numeros",
+      "visibleText": "53",
+      "spokenText": "cincuenta y tres",
+      "phoneticGuide": "Número \"cincuenta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_54.mp3",
+      "category": "numeros",
+      "visibleText": "54",
+      "spokenText": "cincuenta y cuatro",
+      "phoneticGuide": "Número \"cincuenta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_55.mp3",
+      "category": "numeros",
+      "visibleText": "55",
+      "spokenText": "cincuenta y cinco",
+      "phoneticGuide": "Número \"cincuenta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_56.mp3",
+      "category": "numeros",
+      "visibleText": "56",
+      "spokenText": "cincuenta y seis",
+      "phoneticGuide": "Número \"cincuenta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_57.mp3",
+      "category": "numeros",
+      "visibleText": "57",
+      "spokenText": "cincuenta y siete",
+      "phoneticGuide": "Número \"cincuenta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_58.mp3",
+      "category": "numeros",
+      "visibleText": "58",
+      "spokenText": "cincuenta y ocho",
+      "phoneticGuide": "Número \"cincuenta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_59.mp3",
+      "category": "numeros",
+      "visibleText": "59",
+      "spokenText": "cincuenta y nueve",
+      "phoneticGuide": "Número \"cincuenta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_60.mp3",
+      "category": "numeros",
+      "visibleText": "60",
+      "spokenText": "sesenta",
+      "phoneticGuide": "Número \"sesenta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_61.mp3",
+      "category": "numeros",
+      "visibleText": "61",
+      "spokenText": "sesenta y uno",
+      "phoneticGuide": "Número \"sesenta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_62.mp3",
+      "category": "numeros",
+      "visibleText": "62",
+      "spokenText": "sesenta y dos",
+      "phoneticGuide": "Número \"sesenta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_63.mp3",
+      "category": "numeros",
+      "visibleText": "63",
+      "spokenText": "sesenta y tres",
+      "phoneticGuide": "Número \"sesenta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_64.mp3",
+      "category": "numeros",
+      "visibleText": "64",
+      "spokenText": "sesenta y cuatro",
+      "phoneticGuide": "Número \"sesenta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_65.mp3",
+      "category": "numeros",
+      "visibleText": "65",
+      "spokenText": "sesenta y cinco",
+      "phoneticGuide": "Número \"sesenta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_66.mp3",
+      "category": "numeros",
+      "visibleText": "66",
+      "spokenText": "sesenta y seis",
+      "phoneticGuide": "Número \"sesenta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_67.mp3",
+      "category": "numeros",
+      "visibleText": "67",
+      "spokenText": "sesenta y siete",
+      "phoneticGuide": "Número \"sesenta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_68.mp3",
+      "category": "numeros",
+      "visibleText": "68",
+      "spokenText": "sesenta y ocho",
+      "phoneticGuide": "Número \"sesenta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_69.mp3",
+      "category": "numeros",
+      "visibleText": "69",
+      "spokenText": "sesenta y nueve",
+      "phoneticGuide": "Número \"sesenta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_70.mp3",
+      "category": "numeros",
+      "visibleText": "70",
+      "spokenText": "setenta",
+      "phoneticGuide": "Número \"setenta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_71.mp3",
+      "category": "numeros",
+      "visibleText": "71",
+      "spokenText": "setenta y uno",
+      "phoneticGuide": "Número \"setenta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_72.mp3",
+      "category": "numeros",
+      "visibleText": "72",
+      "spokenText": "setenta y dos",
+      "phoneticGuide": "Número \"setenta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_73.mp3",
+      "category": "numeros",
+      "visibleText": "73",
+      "spokenText": "setenta y tres",
+      "phoneticGuide": "Número \"setenta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_74.mp3",
+      "category": "numeros",
+      "visibleText": "74",
+      "spokenText": "setenta y cuatro",
+      "phoneticGuide": "Número \"setenta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_75.mp3",
+      "category": "numeros",
+      "visibleText": "75",
+      "spokenText": "setenta y cinco",
+      "phoneticGuide": "Número \"setenta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_76.mp3",
+      "category": "numeros",
+      "visibleText": "76",
+      "spokenText": "setenta y seis",
+      "phoneticGuide": "Número \"setenta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_77.mp3",
+      "category": "numeros",
+      "visibleText": "77",
+      "spokenText": "setenta y siete",
+      "phoneticGuide": "Número \"setenta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_78.mp3",
+      "category": "numeros",
+      "visibleText": "78",
+      "spokenText": "setenta y ocho",
+      "phoneticGuide": "Número \"setenta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_79.mp3",
+      "category": "numeros",
+      "visibleText": "79",
+      "spokenText": "setenta y nueve",
+      "phoneticGuide": "Número \"setenta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_80.mp3",
+      "category": "numeros",
+      "visibleText": "80",
+      "spokenText": "ochenta",
+      "phoneticGuide": "Número \"ochenta\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_81.mp3",
+      "category": "numeros",
+      "visibleText": "81",
+      "spokenText": "ochenta y uno",
+      "phoneticGuide": "Número \"ochenta y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_82.mp3",
+      "category": "numeros",
+      "visibleText": "82",
+      "spokenText": "ochenta y dos",
+      "phoneticGuide": "Número \"ochenta y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_83.mp3",
+      "category": "numeros",
+      "visibleText": "83",
+      "spokenText": "ochenta y tres",
+      "phoneticGuide": "Número \"ochenta y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_84.mp3",
+      "category": "numeros",
+      "visibleText": "84",
+      "spokenText": "ochenta y cuatro",
+      "phoneticGuide": "Número \"ochenta y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_85.mp3",
+      "category": "numeros",
+      "visibleText": "85",
+      "spokenText": "ochenta y cinco",
+      "phoneticGuide": "Número \"ochenta y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_86.mp3",
+      "category": "numeros",
+      "visibleText": "86",
+      "spokenText": "ochenta y seis",
+      "phoneticGuide": "Número \"ochenta y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_87.mp3",
+      "category": "numeros",
+      "visibleText": "87",
+      "spokenText": "ochenta y siete",
+      "phoneticGuide": "Número \"ochenta y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_88.mp3",
+      "category": "numeros",
+      "visibleText": "88",
+      "spokenText": "ochenta y ocho",
+      "phoneticGuide": "Número \"ochenta y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_89.mp3",
+      "category": "numeros",
+      "visibleText": "89",
+      "spokenText": "ochenta y nueve",
+      "phoneticGuide": "Número \"ochenta y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_90.mp3",
+      "category": "numeros",
+      "visibleText": "90",
+      "spokenText": "noventa",
+      "phoneticGuide": "Número \"noventa\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_91.mp3",
+      "category": "numeros",
+      "visibleText": "91",
+      "spokenText": "noventa y uno",
+      "phoneticGuide": "Número \"noventa y uno\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_92.mp3",
+      "category": "numeros",
+      "visibleText": "92",
+      "spokenText": "noventa y dos",
+      "phoneticGuide": "Número \"noventa y dos\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_93.mp3",
+      "category": "numeros",
+      "visibleText": "93",
+      "spokenText": "noventa y tres",
+      "phoneticGuide": "Número \"noventa y tres\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_94.mp3",
+      "category": "numeros",
+      "visibleText": "94",
+      "spokenText": "noventa y cuatro",
+      "phoneticGuide": "Número \"noventa y cuatro\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_95.mp3",
+      "category": "numeros",
+      "visibleText": "95",
+      "spokenText": "noventa y cinco",
+      "phoneticGuide": "Número \"noventa y cinco\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_96.mp3",
+      "category": "numeros",
+      "visibleText": "96",
+      "spokenText": "noventa y seis",
+      "phoneticGuide": "Número \"noventa y seis\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_97.mp3",
+      "category": "numeros",
+      "visibleText": "97",
+      "spokenText": "noventa y siete",
+      "phoneticGuide": "Número \"noventa y siete\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_98.mp3",
+      "category": "numeros",
+      "visibleText": "98",
+      "spokenText": "noventa y ocho",
+      "phoneticGuide": "Número \"noventa y ocho\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_99.mp3",
+      "category": "numeros",
+      "visibleText": "99",
+      "spokenText": "noventa y nueve",
+      "phoneticGuide": "Número \"noventa y nueve\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "num_100.mp3",
+      "category": "numeros",
+      "visibleText": "100",
+      "spokenText": "cien",
+      "phoneticGuide": "Número \"cien\" en español mexicano (sin seseo forzado ni acento extranjero)."
+    },
+    {
+      "fileName": "phrase_ac_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tus ideas brillan como estrellas!",
+      "spokenText": "¡Tus ideas brillan como estrellas!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Acabas de despertar la magia de aprender!",
+      "spokenText": "¡Acabas de despertar la magia de aprender!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué buena observación tuviste!",
+      "spokenText": "¡Qué buena observación tuviste!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Escuchaste con mucha atención!",
+      "spokenText": "¡Escuchaste con mucha atención!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo descubriste con tu propio esfuerzo!",
+      "spokenText": "¡Lo descubriste con tu propio esfuerzo!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué mente tan despierta tienes!",
+      "spokenText": "¡Qué mente tan despierta tienes!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Bravo! Ese era justo el correcto.",
+      "spokenText": "¡Bravo! Ese era justo el correcto.",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Cada día lo haces con más seguridad!",
+      "spokenText": "¡Cada día lo haces con más seguridad!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Eso estuvo genial!",
+      "spokenText": "¡Eso estuvo genial!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran paso diste hoy!",
+      "spokenText": "¡Qué gran paso diste hoy!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu curiosidad hace magia!",
+      "spokenText": "¡Tu curiosidad hace magia!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo encontraste rapidísimo!",
+      "spokenText": "¡Lo encontraste rapidísimo!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bien te fijaste en los detalles!",
+      "spokenText": "¡Qué bien te fijaste en los detalles!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Exacto! Le atinaste a la primera.",
+      "spokenText": "¡Exacto! Le atinaste a la primera.",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué alegría ver cómo aprendes!",
+      "spokenText": "¡Qué alegría ver cómo aprendes!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Muy bien pensado!",
+      "spokenText": "¡Muy bien pensado!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_21.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Acertaste con muchísima claridad!",
+      "spokenText": "¡Acertaste con muchísima claridad!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_22.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué buen oído tienes!",
+      "spokenText": "¡Qué buen oído tienes!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_23.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Maravilloso! Ese sí era.",
+      "spokenText": "¡Maravilloso! Ese sí era.",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_24.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Te salió padrísimo!",
+      "spokenText": "¡Te salió padrísimo!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_25.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué respuesta tan bonita!",
+      "spokenText": "¡Qué respuesta tan bonita!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_26.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo resolviste con mucha calma!",
+      "spokenText": "¡Lo resolviste con mucha calma!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_27.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Choca esos cinco imaginarios!",
+      "spokenText": "¡Choca esos cinco imaginarios!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_28.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bien leíste esa pista!",
+      "spokenText": "¡Qué bien leíste esa pista!",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_29.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Así es! Lo entendiste perfecto.",
+      "spokenText": "¡Así es! Lo entendiste perfecto.",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ac_30.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Brillante! Sigamos explorando.",
+      "spokenText": "¡Brillante! Sigamos explorando.",
+      "phoneticGuide": "Contexto \"acierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Empezamos con el pie derecho!",
+      "spokenText": "¡Empezamos con el pie derecho!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Primer paso logrado con alegría!",
+      "spokenText": "¡Primer paso logrado con alegría!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bonito comienzo de aventura!",
+      "spokenText": "¡Qué bonito comienzo de aventura!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya abrimos el camino de esta misión!",
+      "spokenText": "¡Ya abrimos el camino de esta misión!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Primera estrella en camino!",
+      "spokenText": "¡Primera estrella en camino!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Muy buen arranque, peque explorador!",
+      "spokenText": "¡Muy buen arranque, peque explorador!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué inicio tan luminoso!",
+      "spokenText": "¡Qué inicio tan luminoso!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡El primer reto ya es tuyo!",
+      "spokenText": "¡El primer reto ya es tuyo!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Así se comienza una gran aventura!",
+      "spokenText": "¡Así se comienza una gran aventura!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Primer acierto de la sesión, bravo!",
+      "spokenText": "¡Primer acierto de la sesión, bravo!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Despegamos con muchísima energía!",
+      "spokenText": "¡Despegamos con muchísima energía!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bien empezaste hoy!",
+      "spokenText": "¡Qué bien empezaste hoy!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya calentaste motores para aprender!",
+      "spokenText": "¡Ya calentaste motores para aprender!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu primer paso salió de maravilla!",
+      "spokenText": "¡Tu primer paso salió de maravilla!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué forma tan linda de empezar!",
+      "spokenText": "¡Qué forma tan linda de empezar!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Abriste la puerta mágica al primer intento!",
+      "spokenText": "¡Abriste la puerta mágica al primer intento!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Excelente comienzo, vamos por más!",
+      "spokenText": "¡Excelente comienzo, vamos por más!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu aventura ya tomó vuelo!",
+      "spokenText": "¡Tu aventura ya tomó vuelo!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Primer descubrimiento completado!",
+      "spokenText": "¡Primer descubrimiento completado!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pa_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué arranque tan seguro!",
+      "spokenText": "¡Qué arranque tan seguro!",
+      "phoneticGuide": "Contexto \"primerAcierto\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Llevas varios aciertos seguidos!",
+      "spokenText": "¡Llevas varios aciertos seguidos!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué concentración tan increíble!",
+      "spokenText": "¡Qué concentración tan increíble!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Estás imparable hoy!",
+      "spokenText": "¡Estás imparable hoy!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Uno tras otro, qué bonito avanzas!",
+      "spokenText": "¡Uno tras otro, qué bonito avanzas!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Se nota todo lo que has practicado!",
+      "spokenText": "¡Se nota todo lo que has practicado!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu mente está brillando muchísimo!",
+      "spokenText": "¡Tu mente está brillando muchísimo!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué ritmo tan maravilloso llevas!",
+      "spokenText": "¡Qué ritmo tan maravilloso llevas!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Vas volando como un cometa feliz!",
+      "spokenText": "¡Vas volando como un cometa feliz!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Otro acierto seguido, qué gran enfoque!",
+      "spokenText": "¡Otro acierto seguido, qué gran enfoque!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡No hay reto que se te resista hoy!",
+      "spokenText": "¡No hay reto que se te resista hoy!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué cadena de logros tan bonita!",
+      "spokenText": "¡Qué cadena de logros tan bonita!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Sigues sumando aciertos con alegría!",
+      "spokenText": "¡Sigues sumando aciertos con alegría!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu atención está súper afinada!",
+      "spokenText": "¡Tu atención está súper afinada!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bien conectas cada respuesta!",
+      "spokenText": "¡Qué bien conectas cada respuesta!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Llevas una racha llena de magia!",
+      "spokenText": "¡Llevas una racha llena de magia!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Cada vez lo haces con más fluidez!",
+      "spokenText": "¡Cada vez lo haces con más fluidez!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Vas avanzando a pasos firmes!",
+      "spokenText": "¡Vas avanzando a pasos firmes!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué seguridad muestras en cada turno!",
+      "spokenText": "¡Qué seguridad muestras en cada turno!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Se ve que disfrutas aprender!",
+      "spokenText": "¡Se ve que disfrutas aprender!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ra_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Increíble constancia, sigue así!",
+      "spokenText": "¡Increíble constancia, sigue así!",
+      "phoneticGuide": "Contexto \"racha\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Misión cumplida! Qué orgullo tu esfuerzo.",
+      "spokenText": "¡Misión cumplida! Qué orgullo tu esfuerzo.",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Completaste toda la aventura con mucho cariño!",
+      "spokenText": "¡Completaste toda la aventura con mucho cariño!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo lograste de principio a fin!",
+      "spokenText": "¡Lo lograste de principio a fin!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran aventura acabas de terminar!",
+      "spokenText": "¡Qué gran aventura acabas de terminar!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Celebramos tu esfuerzo con estrellas brillantes!",
+      "spokenText": "¡Celebramos tu esfuerzo con estrellas brillantes!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Nivel superado! Tu colección crece.",
+      "spokenText": "¡Nivel superado! Tu colección crece.",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Llegaste a la meta con una sonrisa!",
+      "spokenText": "¡Llegaste a la meta con una sonrisa!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué trabajo tan completo hiciste hoy!",
+      "spokenText": "¡Qué trabajo tan completo hiciste hoy!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Terminaste todas las rondas como un campeón!",
+      "spokenText": "¡Terminaste todas las rondas como un campeón!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Bravo! Ya desbloqueaste el siguiente camino.",
+      "spokenText": "¡Bravo! Ya desbloqueaste el siguiente camino.",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu acompañante está saltando de alegría!",
+      "spokenText": "¡Tu acompañante está saltando de alegría!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Acabas de conquistar una nueva etapa!",
+      "spokenText": "¡Acabas de conquistar una nueva etapa!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bonito cerraste esta misión!",
+      "spokenText": "¡Qué bonito cerraste esta misión!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tus estrellas nuevas ya brillan en el álbum!",
+      "spokenText": "¡Tus estrellas nuevas ya brillan en el álbum!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Cada nivel terminado te hace más hábil!",
+      "spokenText": "¡Cada nivel terminado te hace más hábil!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Excelente cierre de aventura!",
+      "spokenText": "¡Excelente cierre de aventura!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo hiciste increíble de principio a fin!",
+      "spokenText": "¡Lo hiciste increíble de principio a fin!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Misión completada con calma y atención!",
+      "spokenText": "¡Misión completada con calma y atención!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran viaje educativo acabas de vivir!",
+      "spokenText": "¡Qué gran viaje educativo acabas de vivir!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_21.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Mereces un aplauso gigante por terminar!",
+      "spokenText": "¡Mereces un aplauso gigante por terminar!",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_fn_22.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Listo! Ya puedes celebrar este tesoro.",
+      "spokenText": "¡Listo! Ya puedes celebrar este tesoro.",
+      "phoneticGuide": "Contexto \"finNivel\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya dominas esto! Podemos probar un nuevo reto cuando quieras.",
+      "spokenText": "¡Ya dominas esto! Podemos probar un nuevo reto cuando quieras.",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Cada día lees y cuentas un poquito mejor!",
+      "spokenText": "¡Cada día lees y cuentas un poquito mejor!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran avance! Esta habilidad ya es toda tuya.",
+      "spokenText": "¡Qué gran avance! Esta habilidad ya es toda tuya.",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Subiste de nivel con tu propio esfuerzo!",
+      "spokenText": "¡Subiste de nivel con tu propio esfuerzo!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ahora ya reconoces esto con muchísima facilidad!",
+      "spokenText": "¡Ahora ya reconoces esto con muchísima facilidad!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu cerebro guardó este aprendizaje para siempre!",
+      "spokenText": "¡Tu cerebro guardó este aprendizaje para siempre!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué orgullo ver cuánto has crecido!",
+      "spokenText": "¡Qué orgullo ver cuánto has crecido!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya estás listo para descubrir retos nuevos!",
+      "spokenText": "¡Ya estás listo para descubrir retos nuevos!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo que antes parecía difícil ahora te sale muy fácil!",
+      "spokenText": "¡Lo que antes parecía difícil ahora te sale muy fácil!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Dominaste esta familia con mucha seguridad!",
+      "spokenText": "¡Dominaste esta familia con mucha seguridad!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Se nota que ya te sabes este tema de memoria!",
+      "spokenText": "¡Se nota que ya te sabes este tema de memoria!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Has practicado súper bien y ya lo dominas!",
+      "spokenText": "¡Has practicado súper bien y ya lo dominas!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué salto tan grande diste hoy!",
+      "spokenText": "¡Qué salto tan grande diste hoy!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu progreso está floreciendo como el bosque!",
+      "spokenText": "¡Tu progreso está floreciendo como el bosque!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya manejas estos sonidos con total soltura!",
+      "spokenText": "¡Ya manejas estos sonidos con total soltura!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué facilidad tienes ahora para resolverlo!",
+      "spokenText": "¡Qué facilidad tienes ahora para resolverlo!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Conquistaste este objetivo educativo!",
+      "spokenText": "¡Conquistaste este objetivo educativo!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu aprendizaje avanza paso a paso sin detenerse!",
+      "spokenText": "¡Tu aprendizaje avanza paso a paso sin detenerse!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué maravilla ver tu independencia al responder!",
+      "spokenText": "¡Qué maravilla ver tu independencia al responder!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_do_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya eres un experto en esta etapa!",
+      "spokenText": "¡Ya eres un experto en esta etapa!",
+      "phoneticGuide": "Contexto \"dominio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_1.mp3",
+      "category": "motivacion",
+      "visibleText": "Me encanta cómo lo intentas con calma.",
+      "spokenText": "Me encanta cómo lo intentas con calma.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_2.mp3",
+      "category": "motivacion",
+      "visibleText": "Tomarte tu tiempo te ayuda a pensar mejor.",
+      "spokenText": "Tomarte tu tiempo te ayuda a pensar mejor.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_3.mp3",
+      "category": "motivacion",
+      "visibleText": "Practicar poquito a poquito te hace cada día más hábil.",
+      "spokenText": "Practicar poquito a poquito te hace cada día más hábil.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué paciencia tan bonita tienes!",
+      "spokenText": "¡Qué paciencia tan bonita tienes!",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_5.mp3",
+      "category": "motivacion",
+      "visibleText": "No hay prisa, estamos aprendiendo juntos.",
+      "spokenText": "No hay prisa, estamos aprendiendo juntos.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_6.mp3",
+      "category": "motivacion",
+      "visibleText": "Cada intento entrena tu cerebro.",
+      "spokenText": "Cada intento entrena tu cerebro.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_7.mp3",
+      "category": "motivacion",
+      "visibleText": "Pensar antes de tocar es una gran idea.",
+      "spokenText": "Pensar antes de tocar es una gran idea.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_8.mp3",
+      "category": "motivacion",
+      "visibleText": "Lo más importante es seguir intentando con alegría.",
+      "spokenText": "Lo más importante es seguir intentando con alegría.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_9.mp3",
+      "category": "motivacion",
+      "visibleText": "Aprender toma tiempo y tú vas súper bien.",
+      "spokenText": "Aprender toma tiempo y tú vas súper bien.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_10.mp3",
+      "category": "motivacion",
+      "visibleText": "Me gusta mucho cómo escuchas antes de elegir.",
+      "spokenText": "Me gusta mucho cómo escuchas antes de elegir.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_11.mp3",
+      "category": "motivacion",
+      "visibleText": "Tu dedicación vale más que la rapidez.",
+      "spokenText": "Tu dedicación vale más que la rapidez.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_12.mp3",
+      "category": "motivacion",
+      "visibleText": "Respira tranquilo, aquí nadie lleva prisa.",
+      "spokenText": "Respira tranquilo, aquí nadie lleva prisa.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_13.mp3",
+      "category": "motivacion",
+      "visibleText": "Cada minuto que practicas te ayuda a crecer.",
+      "spokenText": "Cada minuto que practicas te ayuda a crecer.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_14.mp3",
+      "category": "motivacion",
+      "visibleText": "Qué bonito esfuerzo estás poniendo hoy.",
+      "spokenText": "Qué bonito esfuerzo estás poniendo hoy.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_15.mp3",
+      "category": "motivacion",
+      "visibleText": "Observar con calma siempre trae buenas ideas.",
+      "spokenText": "Observar con calma siempre trae buenas ideas.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_16.mp3",
+      "category": "motivacion",
+      "visibleText": "Estás construyendo aprendizajes muy fuertes.",
+      "spokenText": "Estás construyendo aprendizajes muy fuertes.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_17.mp3",
+      "category": "motivacion",
+      "visibleText": "Sigue a tu propio ritmo, vas de maravilla.",
+      "spokenText": "Sigue a tu propio ritmo, vas de maravilla.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_18.mp3",
+      "category": "motivacion",
+      "visibleText": "Equivocarse y volver a mirar es parte de aprender.",
+      "spokenText": "Equivocarse y volver a mirar es parte de aprender.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_19.mp3",
+      "category": "motivacion",
+      "visibleText": "Qué valiente eres al probar retos nuevos.",
+      "spokenText": "Qué valiente eres al probar retos nuevos.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_es_20.mp3",
+      "category": "motivacion",
+      "visibleText": "Tu constancia hace que todo sea posible.",
+      "spokenText": "Tu constancia hace que todo sea posible.",
+      "phoneticGuide": "Contexto \"esfuerzo\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_2.mp3",
+      "category": "motivacion",
+      "visibleText": "Estamos descubriendo cómo hacerlo. Probemos otra vez.",
+      "spokenText": "Estamos descubriendo cómo hacerlo. Probemos otra vez.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_3.mp3",
+      "category": "motivacion",
+      "visibleText": "No salió esta vez, pero ya sabemos un poquito más.",
+      "spokenText": "No salió esta vez, pero ya sabemos un poquito más.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Buen intento! Escuchemos de nuevo con calma.",
+      "spokenText": "¡Buen intento! Escuchemos de nuevo con calma.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_5.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos a probar otra opción.",
+      "spokenText": "Vamos a probar otra opción.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_6.mp3",
+      "category": "motivacion",
+      "visibleText": "Equivocarse también ayuda a aprender. Tú puedes.",
+      "spokenText": "Equivocarse también ayuda a aprender. Tú puedes.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_7.mp3",
+      "category": "motivacion",
+      "visibleText": "Casi le atinas. Miremos un poquito más de cerca.",
+      "spokenText": "Casi le atinas. Miremos un poquito más de cerca.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_8.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos a intentarlo juntos otra vez.",
+      "spokenText": "Vamos a intentarlo juntos otra vez.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_9.mp3",
+      "category": "motivacion",
+      "visibleText": "Ese era parecido, pero busquemos otro.",
+      "spokenText": "Ese era parecido, pero busquemos otro.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_10.mp3",
+      "category": "motivacion",
+      "visibleText": "No pasa nada, intentemos con otra tarjeta.",
+      "spokenText": "No pasa nada, intentemos con otra tarjeta.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Estuviste muy cerca! Escuchemos de nuevo.",
+      "spokenText": "¡Estuviste muy cerca! Escuchemos de nuevo.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_12.mp3",
+      "category": "motivacion",
+      "visibleText": "Así se aprende: probando sin miedo.",
+      "spokenText": "Así se aprende: probando sin miedo.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_13.mp3",
+      "category": "motivacion",
+      "visibleText": "Miremos bien los dibujos y probemos otra vez.",
+      "spokenText": "Miremos bien los dibujos y probemos otra vez.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_14.mp3",
+      "category": "motivacion",
+      "visibleText": "Esa opción nos dio una pista. Intentemos otra.",
+      "spokenText": "Esa opción nos dio una pista. Intentemos otra.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_15.mp3",
+      "category": "motivacion",
+      "visibleText": "Tranquilo, tienes todos los intentos que necesites.",
+      "spokenText": "Tranquilo, tienes todos los intentos que necesites.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_16.mp3",
+      "category": "motivacion",
+      "visibleText": "Escucha el sonido otra vez y elige con calma.",
+      "spokenText": "Escucha el sonido otra vez y elige con calma.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Buen esfuerzo! El correcto está muy cerquita.",
+      "spokenText": "¡Buen esfuerzo! El correcto está muy cerquita.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_18.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos a darle otra oportunidad, sé que puedes.",
+      "spokenText": "Vamos a darle otra oportunidad, sé que puedes.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_19.mp3",
+      "category": "motivacion",
+      "visibleText": "Ese se parece mucho, fijémonos en el detalle.",
+      "spokenText": "Ese se parece mucho, fijémonos en el detalle.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_20.mp3",
+      "category": "motivacion",
+      "visibleText": "Probemos uno diferente y veamos qué pasa.",
+      "spokenText": "Probemos uno diferente y veamos qué pasa.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_21.mp3",
+      "category": "motivacion",
+      "visibleText": "Tu intento cuenta muchísimo. Intentemos de nuevo.",
+      "spokenText": "Tu intento cuenta muchísimo. Intentemos de nuevo.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_er_22.mp3",
+      "category": "motivacion",
+      "visibleText": "Ya casi lo encuentras, sigue explorando.",
+      "spokenText": "Ya casi lo encuentras, sigue explorando.",
+      "phoneticGuide": "Contexto \"error\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo intentaste de nuevo y lo conseguiste!",
+      "spokenText": "¡Lo intentaste de nuevo y lo conseguiste!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡No te rendiste y lo lograste!",
+      "spokenText": "¡No te rendiste y lo lograste!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ves qué bien salió al probar otra vez!",
+      "spokenText": "¡Ves qué bien salió al probar otra vez!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué orgullo que seguiste intentando!",
+      "spokenText": "¡Qué orgullo que seguiste intentando!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Escuchaste con calma y ahora sí le atinaste!",
+      "spokenText": "¡Escuchaste con calma y ahora sí le atinaste!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bien corregiste, así se aprende de verdad!",
+      "spokenText": "¡Qué bien corregiste, así se aprende de verdad!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Volver a intentarlo funcionó de maravilla!",
+      "spokenText": "¡Volver a intentarlo funcionó de maravilla!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo descubriste tú solito al segundo intento!",
+      "spokenText": "¡Lo descubriste tú solito al segundo intento!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran perseverancia demostraste!",
+      "spokenText": "¡Qué gran perseverancia demostraste!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ahora sí! Ese era el correcto.",
+      "spokenText": "¡Ahora sí! Ese era el correcto.",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu paciencia te llevó directo a la respuesta!",
+      "spokenText": "¡Tu paciencia te llevó directo a la respuesta!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué alegría que no te rendiste!",
+      "spokenText": "¡Qué alegría que no te rendiste!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Viste que sí podías lograrlo!",
+      "spokenText": "¡Viste que sí podías lograrlo!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ese segundo intento fue brillante!",
+      "spokenText": "¡Ese segundo intento fue brillante!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Aprender de un intento anterior te hace muy sabio!",
+      "spokenText": "¡Aprender de un intento anterior te hace muy sabio!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Lo conseguiste con calma y valentía!",
+      "spokenText": "¡Lo conseguiste con calma y valentía!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran ejemplo de seguir adelante!",
+      "spokenText": "¡Qué gran ejemplo de seguir adelante!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ya lo tienes! Qué bien lo resolviste.",
+      "spokenText": "¡Ya lo tienes! Qué bien lo resolviste.",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_19.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu esfuerzo acaba de dar frutos!",
+      "spokenText": "¡Tu esfuerzo acaba de dar frutos!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_re_20.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Bravo por volver a intentarlo con una sonrisa!",
+      "spokenText": "¡Bravo por volver a intentarlo con una sonrisa!",
+      "phoneticGuide": "Contexto \"reintento\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Qué tal si buscamos una pista juntos?",
+      "spokenText": "¿Qué tal si buscamos una pista juntos?",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_2.mp3",
+      "category": "motivacion",
+      "visibleText": "Te enseño un pequeño truco: mira el que brilla.",
+      "spokenText": "Te enseño un pequeño truco: mira el que brilla.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_3.mp3",
+      "category": "motivacion",
+      "visibleText": "Escuchemos la pista con atención.",
+      "spokenText": "Escuchemos la pista con atención.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_4.mp3",
+      "category": "motivacion",
+      "visibleText": "Aquí tienes una ayudita para encontrarlo.",
+      "spokenText": "Aquí tienes una ayudita para encontrarlo.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_5.mp3",
+      "category": "motivacion",
+      "visibleText": "Fíjate en la luz dorada, ahí está la respuesta.",
+      "spokenText": "Fíjate en la luz dorada, ahí está la respuesta.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_6.mp3",
+      "category": "motivacion",
+      "visibleText": "Te iluminé una pista suave para ayudarte.",
+      "spokenText": "Te iluminé una pista suave para ayudarte.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_7.mp3",
+      "category": "motivacion",
+      "visibleText": "Mira el borde brillante, te está saludando.",
+      "spokenText": "Mira el borde brillante, te está saludando.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_8.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos a resolverlo juntos con esta ayuda.",
+      "spokenText": "Vamos a resolverlo juntos con esta ayuda.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_9.mp3",
+      "category": "motivacion",
+      "visibleText": "Pon atención al sonido y mira el que brilla.",
+      "spokenText": "Pon atención al sonido y mira el que brilla.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_10.mp3",
+      "category": "motivacion",
+      "visibleText": "Esta pequeña luz te guía hacia el correcto.",
+      "spokenText": "Esta pequeña luz te guía hacia el correcto.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_11.mp3",
+      "category": "motivacion",
+      "visibleText": "Pedir una pista es una forma inteligente de aprender.",
+      "spokenText": "Pedir una pista es una forma inteligente de aprender.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_12.mp3",
+      "category": "motivacion",
+      "visibleText": "Observa cuál tarjeta resplandece ahora.",
+      "spokenText": "Observa cuál tarjeta resplandece ahora.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_13.mp3",
+      "category": "motivacion",
+      "visibleText": "Aquí va un empujoncito amable para ti.",
+      "spokenText": "Aquí va un empujoncito amable para ti.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_14.mp3",
+      "category": "motivacion",
+      "visibleText": "Escucha despacito y sigue la pista dorada.",
+      "spokenText": "Escucha despacito y sigue la pista dorada.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_15.mp3",
+      "category": "motivacion",
+      "visibleText": "Juntos lo encontramos más fácil.",
+      "spokenText": "Juntos lo encontramos más fácil.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_16.mp3",
+      "category": "motivacion",
+      "visibleText": "Mira cómo brilla la respuesta correcta.",
+      "spokenText": "Mira cómo brilla la respuesta correcta.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_17.mp3",
+      "category": "motivacion",
+      "visibleText": "Usa esta pista y después inténtalo tú solito.",
+      "spokenText": "Usa esta pista y después inténtalo tú solito.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pi_18.mp3",
+      "category": "motivacion",
+      "visibleText": "Te doy una señal luminosa para avanzar.",
+      "spokenText": "Te doy una señal luminosa para avanzar.",
+      "phoneticGuide": "Contexto \"pista\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué alegría verte de nuevo para jugar!",
+      "spokenText": "¡Qué alegría verte de nuevo para jugar!",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Qué aventura vamos a descubrir hoy?",
+      "spokenText": "¿Qué aventura vamos a descubrir hoy?",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_4.mp3",
+      "category": "motivacion",
+      "visibleText": "Tus mundos mágicos te estaban esperando.",
+      "spokenText": "Tus mundos mágicos te estaban esperando.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Bienvenido de vuelta a LEA!",
+      "spokenText": "¡Bienvenido de vuelta a LEA!",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_6.mp3",
+      "category": "motivacion",
+      "visibleText": "Hoy es un gran día para aprender jugando.",
+      "spokenText": "Hoy es un gran día para aprender jugando.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_7.mp3",
+      "category": "motivacion",
+      "visibleText": "Tu acompañante estaba muy feliz de volver a verte.",
+      "spokenText": "Tu acompañante estaba muy feliz de volver a verte.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Listo para explorar un mundo nuevo hoy?",
+      "spokenText": "¿Listo para explorar un mundo nuevo hoy?",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_9.mp3",
+      "category": "motivacion",
+      "visibleText": "Qué gusto tenerte aquí otra vez.",
+      "spokenText": "Qué gusto tenerte aquí otra vez.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_10.mp3",
+      "category": "motivacion",
+      "visibleText": "El mapa de aventuras tiene sorpresas para ti.",
+      "spokenText": "El mapa de aventuras tiene sorpresas para ti.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_11.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos a descubrir nuevas letras y números juntos.",
+      "spokenText": "Vamos a descubrir nuevas letras y números juntos.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Hola de nuevo! Elige el juego que más te guste.",
+      "spokenText": "¡Hola de nuevo! Elige el juego que más te guste.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_13.mp3",
+      "category": "motivacion",
+      "visibleText": "Tus estrellas y tesoros te saludan hoy.",
+      "spokenText": "Tus estrellas y tesoros te saludan hoy.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¿A qué mundo mágico viajaremos primero?",
+      "spokenText": "¿A qué mundo mágico viajaremos primero?",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_15.mp3",
+      "category": "motivacion",
+      "visibleText": "Qué emoción volver a jugar contigo.",
+      "spokenText": "Qué emoción volver a jugar contigo.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_16.mp3",
+      "category": "motivacion",
+      "visibleText": "Toca cualquier aventura para comenzar.",
+      "spokenText": "Toca cualquier aventura para comenzar.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_17.mp3",
+      "category": "motivacion",
+      "visibleText": "Hoy vamos a aprender algo padrísimo.",
+      "spokenText": "Hoy vamos a aprender algo padrísimo.",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_rg_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué bonito regresar a nuestra aventura!",
+      "spokenText": "¡Qué bonito regresar a nuestra aventura!",
+      "phoneticGuide": "Contexto \"regreso\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Ganaste un tesoro nuevo para tu colección!",
+      "spokenText": "¡Ganaste un tesoro nuevo para tu colección!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Mira qué premio tan especial desbloqueaste!",
+      "spokenText": "¡Mira qué premio tan especial desbloqueaste!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_3.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu álbum de aventuras sigue creciendo!",
+      "spokenText": "¡Tu álbum de aventuras sigue creciendo!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Nuevo accesorio listo para tu acompañante!",
+      "spokenText": "¡Nuevo accesorio listo para tu acompañante!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_5.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Este tesoro mágico ahora es tuyo!",
+      "spokenText": "¡Este tesoro mágico ahora es tuyo!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué brillante se ve tu nueva recompensa!",
+      "spokenText": "¡Qué brillante se ve tu nueva recompensa!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Guardamos este premio en tu cofre especial!",
+      "spokenText": "¡Guardamos este premio en tu cofre especial!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_8.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu álbum está quedando precioso!",
+      "spokenText": "¡Tu álbum está quedando precioso!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Un recuerdo más de este mundo mágico!",
+      "spokenText": "¡Un recuerdo más de este mundo mágico!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_10.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Conseguiste una pieza única para tu colección!",
+      "spokenText": "¡Conseguiste una pieza única para tu colección!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_11.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué alegría sumar un nuevo tesoro hoy!",
+      "spokenText": "¡Qué alegría sumar un nuevo tesoro hoy!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu esfuerzo desbloqueó esta sorpresa!",
+      "spokenText": "¡Tu esfuerzo desbloqueó esta sorpresa!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Mira qué bonito brilla tu nuevo premio!",
+      "spokenText": "¡Mira qué bonito brilla tu nuevo premio!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_14.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Otro tesoro para celebrar lo que aprendiste!",
+      "spokenText": "¡Otro tesoro para celebrar lo que aprendiste!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_15.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu acompañante se verá genial con este premio!",
+      "spokenText": "¡Tu acompañante se verá genial con este premio!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_16.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Colección ampliada con éxito!",
+      "spokenText": "¡Colección ampliada con éxito!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_17.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué gran hallazgo en este mundo!",
+      "spokenText": "¡Qué gran hallazgo en este mundo!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_pr_18.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Este premio celebra toda tu dedicación!",
+      "spokenText": "¡Este premio celebra toda tu dedicación!",
+      "phoneticGuide": "Contexto \"premio\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_1.mp3",
+      "category": "motivacion",
+      "visibleText": "Respira despacito, tenemos todo el tiempo del mundo.",
+      "spokenText": "Respira despacito, tenemos todo el tiempo del mundo.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_2.mp3",
+      "category": "motivacion",
+      "visibleText": "Cuando vamos con calma, todo se escucha más claro.",
+      "spokenText": "Cuando vamos con calma, todo se escucha más claro.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_3.mp3",
+      "category": "motivacion",
+      "visibleText": "Tómate un segundito para mirar los dibujos.",
+      "spokenText": "Tómate un segundito para mirar los dibujos.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_4.mp3",
+      "category": "motivacion",
+      "visibleText": "No hay reloj ni prisas, disfruta cada juego.",
+      "spokenText": "No hay reloj ni prisas, disfruta cada juego.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_5.mp3",
+      "category": "motivacion",
+      "visibleText": "Si quieres escuchar otra vez, toca el botón de bocina.",
+      "spokenText": "Si quieres escuchar otra vez, toca el botón de bocina.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_6.mp3",
+      "category": "motivacion",
+      "visibleText": "Aprender tranquilo es mucho más divertido.",
+      "spokenText": "Aprender tranquilo es mucho más divertido.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_7.mp3",
+      "category": "motivacion",
+      "visibleText": "Mira con calma y confía en lo que escuchas.",
+      "spokenText": "Mira con calma y confía en lo que escuchas.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_8.mp3",
+      "category": "motivacion",
+      "visibleText": "Puedes repetir la instrucción todas las veces que quieras.",
+      "spokenText": "Puedes repetir la instrucción todas las veces que quieras.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_9.mp3",
+      "category": "motivacion",
+      "visibleText": "Paso a paso llegamos muy lejos.",
+      "spokenText": "Paso a paso llegamos muy lejos.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_10.mp3",
+      "category": "motivacion",
+      "visibleText": "Aquí siempre jugamos con tranquilidad y alegría.",
+      "spokenText": "Aquí siempre jugamos con tranquilidad y alegría.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_11.mp3",
+      "category": "motivacion",
+      "visibleText": "Toma aire suave y elige cuando estés listo.",
+      "spokenText": "Toma aire suave y elige cuando estés listo.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_12.mp3",
+      "category": "motivacion",
+      "visibleText": "Tu ritmo tranquilo es perfecto para aprender.",
+      "spokenText": "Tu ritmo tranquilo es perfecto para aprender.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_13.mp3",
+      "category": "motivacion",
+      "visibleText": "Escucha con paz y deja que tu mente brille.",
+      "spokenText": "Escucha con paz y deja que tu mente brille.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_ca_14.mp3",
+      "category": "motivacion",
+      "visibleText": "Vamos sin apuro, disfrutando cada descubrimiento.",
+      "spokenText": "Vamos sin apuro, disfrutando cada descubrimiento.",
+      "phoneticGuide": "Contexto \"calma\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_1.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Qué crees que pasará si tocamos esta opción?",
+      "spokenText": "¿Qué crees que pasará si tocamos esta opción?",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_2.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Mira qué interesante cómo suenan juntas estas sílabas!",
+      "spokenText": "¡Mira qué interesante cómo suenan juntas estas sílabas!",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_3.mp3",
+      "category": "motivacion",
+      "visibleText": "Cada palabra nueva abre una puerta mágica.",
+      "spokenText": "Cada palabra nueva abre una puerta mágica.",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_4.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué divertido es descubrir patrones escondidos!",
+      "spokenText": "¡Qué divertido es descubrir patrones escondidos!",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_5.mp3",
+      "category": "motivacion",
+      "visibleText": "Las letras y los números están por todas partes.",
+      "spokenText": "Las letras y los números están por todas partes.",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_6.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Escuchaste qué bonito suena esa palabra?",
+      "spokenText": "¿Escuchaste qué bonito suena esa palabra?",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_7.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Tu curiosidad te lleva a descubrir cosas increíbles!",
+      "spokenText": "¡Tu curiosidad te lleva a descubrir cosas increíbles!",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_8.mp3",
+      "category": "motivacion",
+      "visibleText": "Cada cuento guarda una sorpresa diferente.",
+      "spokenText": "Cada cuento guarda una sorpresa diferente.",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_9.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Qué padre es ver cómo se forman las palabras!",
+      "spokenText": "¡Qué padre es ver cómo se forman las palabras!",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_10.mp3",
+      "category": "motivacion",
+      "visibleText": "Contar objetos hace que los números cobren vida.",
+      "spokenText": "Contar objetos hace que los números cobren vida.",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_11.mp3",
+      "category": "motivacion",
+      "visibleText": "Explorar cada mundo siempre trae algo nuevo.",
+      "spokenText": "Explorar cada mundo siempre trae algo nuevo.",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_12.mp3",
+      "category": "motivacion",
+      "visibleText": "¿Qué secreto esconderá el siguiente nivel?",
+      "spokenText": "¿Qué secreto esconderá el siguiente nivel?",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "phrase_cu_13.mp3",
+      "category": "motivacion",
+      "visibleText": "¡Aprender es la aventura más divertida del mundo!",
+      "spokenText": "¡Aprender es la aventura más divertida del mundo!",
+      "phoneticGuide": "Contexto \"curiosidad\". Voz cálida, alegre y cero punitiva."
+    },
+    {
+      "fileName": "story_luna_y_sapo_p1.mp3",
+      "category": "cuentos",
+      "visibleText": "La luna sale y el sapo salta.",
+      "spokenText": "La luna sale y el sapo salta.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La luna y el sapo\" (página 1)."
+    },
+    {
+      "fileName": "story_luna_y_sapo_p2.mp3",
+      "category": "cuentos",
+      "visibleText": "El sapo ve una mesa con sopa y miel.",
+      "spokenText": "El sapo ve una mesa con sopa y miel.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La luna y el sapo\" (página 2)."
+    },
+    {
+      "fileName": "story_luna_y_sapo_p3.mp3",
+      "category": "cuentos",
+      "visibleText": "Su amigo el pato llega con una pelota.",
+      "spokenText": "Su amigo el pato llega con una pelota.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La luna y el sapo\" (página 3)."
+    },
+    {
+      "fileName": "story_mono_mapa_p1.mp3",
+      "category": "cuentos",
+      "visibleText": "El mono toma su mapa en la mano.",
+      "spokenText": "El mono toma su mapa en la mano.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"El mono y el mapa\" (página 1)."
+    },
+    {
+      "fileName": "story_mono_mapa_p2.mp3",
+      "category": "cuentos",
+      "visibleText": "En la isla encuentra un tomate y una piña.",
+      "spokenText": "En la isla encuentra un tomate y una piña.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"El mono y el mapa\" (página 2)."
+    },
+    {
+      "fileName": "story_mono_mapa_p3.mp3",
+      "category": "cuentos",
+      "visibleText": "El sol brilla y el mono comparte su tesoro.",
+      "spokenText": "El sol brilla y el mono comparte su tesoro.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"El mono y el mapa\" (página 3)."
+    },
+    {
+      "fileName": "story_sirena_perla_p1.mp3",
+      "category": "cuentos",
+      "visibleText": "La sirena nada junto al delfín azul.",
+      "spokenText": "La sirena nada junto al delfín azul.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La sirena y la perla\" (página 1)."
+    },
+    {
+      "fileName": "story_sirena_perla_p2.mp3",
+      "category": "cuentos",
+      "visibleText": "Juntos cuentan tres estrellas de mar brillantes.",
+      "spokenText": "Juntos cuentan tres estrellas de mar brillantes.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La sirena y la perla\" (página 2)."
+    },
+    {
+      "fileName": "story_dado_dinosaurio_p1.mp3",
+      "category": "cuentos",
+      "visibleText": "Un dinosaurio tiene un dado en su nido.",
+      "spokenText": "Un dinosaurio tiene un dado en su nido.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"El dado del dinosaurio\" (página 1)."
+    },
+    {
+      "fileName": "story_dado_dinosaurio_p2.mp3",
+      "category": "cuentos",
+      "visibleText": "Después de jugar, comparte una dona con su amiga.",
+      "spokenText": "Después de jugar, comparte una dona con su amiga.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"El dado del dinosaurio\" (página 2)."
+    },
+    {
+      "fileName": "story_mariposa_faro_p1.mp3",
+      "category": "cuentos",
+      "visibleText": "La mariposa vuela cerca del faro luminoso.",
+      "spokenText": "La mariposa vuela cerca del faro luminoso.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La mariposa y el faro\" (página 1)."
+    },
+    {
+      "fileName": "story_mariposa_faro_p2.mp3",
+      "category": "cuentos",
+      "visibleText": "Una foca amable le regala una flor de colores.",
+      "spokenText": "Una foca amable le regala una flor de colores.",
+      "phoneticGuide": "Narración infantil expresiva del cuento \"La mariposa y el faro\" (página 2)."
+    }
+  ]
+}

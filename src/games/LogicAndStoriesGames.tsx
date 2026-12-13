@@ -16,16 +16,24 @@ interface LogicProps {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   worldId: WorldId;
+  logicKindOverride?: 'compare' | 'pattern' | 'oddOne';
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
-  onAttemptLog: (correct: boolean, itemId: string, confusedWith?: string, assisted?: boolean) => void;
+  onAttemptLog: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
 }
 
 export const LogicPatternGame: React.FC<LogicProps> = ({
   roundNumber,
   difficulty,
   worldId,
+  logicKindOverride,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -38,7 +46,8 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
   const [badId, setBadId] = useState<string | null>(null);
   const [goodId, setGoodId] = useState<string | null>(null);
 
-  const forcedKind = (['compare', 'pattern', 'oddOne'] as const)[(roundNumber - 1) % 3];
+  const forcedKind =
+    logicKindOverride ?? (['compare', 'pattern', 'oddOne'] as const)[(roundNumber - 1) % 3];
   const round = useMemo(
     () => generateLogicRound(difficulty, world.objects, forcedKind),
     [difficulty, worldId, roundNumber, forcedKind],
@@ -58,18 +67,19 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
 
   const judge = (ok: boolean, id: string) => {
     if (locked) return;
+    const wasFirstTry = errors === 0;
     if (ok) {
       setLocked(true);
       setGoodId(id);
       onCompanionMood('happy');
       audioEngine.playSfx('ding');
-      onAttemptLog(true, `logic_${round.kind}`, undefined, false);
-      const praise = pickMotivationalPhrase('acierto', true);
+      onAttemptLog(true, `logic_${round.kind}`, wasFirstTry, undefined, false);
+      const praise = pickMotivationalPhrase(wasFirstTry ? 'acierto' : 'reintento', true);
       audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
         setTimeout(() => {
           onRoundComplete({
             itemId: `logic_${round.kind}`,
-            firstTry: errors === 0,
+            firstTry: wasFirstTry,
             assisted: false,
             responseMs: Date.now() - startTimeRef.current,
           });
@@ -80,18 +90,18 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
       setBadId(id);
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
-      onAttemptLog(false, `logic_${round.kind}`, id, false);
+      onAttemptLog(false, `logic_${round.kind}`, false, id, false);
       const errP = pickMotivationalPhrase('error', true);
       audioEngine.playSequence([{ clipFile: errP.clipFile, text: errP.text }]);
       setTimeout(() => setBadId(null), 500);
     }
   };
 
-  if (round.kind === 'compare') {
+  if (round.kind === 'compare' && round.leftGroup && round.rightGroup) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {(['left', 'right'] as const).map((side) => {
-          const count = side === 'left' ? round.leftCount! : round.rightCount!;
+          const group = side === 'left' ? round.leftGroup! : round.rightGroup!;
           const isGood = goodId === side;
           const isBad = badId === side;
           return (
@@ -99,7 +109,7 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
               key={side}
               type="button"
               onClick={() => judge(side === round.correctSide, side)}
-              aria-label={`Grupo con ${count} objetos`}
+              aria-label={`Grupo con ${group.count} objetos`}
               className={`lea-card lea-btn-tactile flex min-h-48 flex-col items-center justify-center gap-3 p-6 ${
                 isGood
                   ? 'bg-emerald-100 ring-4 ring-emerald-400'
@@ -109,11 +119,11 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
               }`}
             >
               <div className="flex flex-wrap justify-center gap-2">
-                {Array.from({ length: count }, (_, i) => (
-                  <WorldObjectArt key={i} kind={round.compareObj!} size={48} />
+                {Array.from({ length: group.count }, (_, i) => (
+                  <WorldObjectArt key={i} kind={group.kind} size={48} />
                 ))}
               </div>
-              <span className="text-2xl font-bold text-slate-700 tabular-nums">{count}</span>
+              <span className="text-2xl font-bold text-slate-700 tabular-nums">{group.count}</span>
             </button>
           );
         })}
@@ -143,7 +153,7 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
               <button
                 key={obj}
                 type="button"
-                onClick={() => judge(obj === round.correctObj, obj)}
+                onClick={() => judge(obj === round.correctObject, obj)}
                 aria-label={`Elegir ${obj}`}
                 className={`lea-btn-tactile flex h-24 w-24 items-center justify-center rounded-3xl p-3 ${
                   isGood
@@ -181,7 +191,7 @@ export const LogicPatternGame: React.FC<LogicProps> = ({
                   : 'bg-white ring-2 ring-sky-100'
             }`}
           >
-            <WorldObjectArt kind={item.obj} size={66} />
+            <WorldObjectArt kind={item.kind} size={66} />
           </button>
         );
       })}
@@ -195,13 +205,21 @@ interface StoryProps {
   storyId: string;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
-  onStoryComplete: (stars: 1 | 2 | 3) => void;
+  onAttemptLog?: (
+    correct: boolean,
+    itemId: string,
+    firstTry: boolean,
+    confusedWith?: string,
+    assisted?: boolean,
+  ) => void;
+  onStoryComplete: (stars: 1 | 2 | 3, accuracy: number, totalQuestions: number) => void;
 }
 
 export const InteractiveStoryGame: React.FC<StoryProps> = ({
   storyId,
   onPromptChange,
   onCompanionMood,
+  onAttemptLog,
   onStoryComplete,
 }) => {
   const story: InteractiveStory =
@@ -211,6 +229,10 @@ export const InteractiveStoryGame: React.FC<StoryProps> = ({
   const [activeWordIdx, setActiveWordIdx] = useState<number | null>(null);
   const [choiceFeedback, setChoiceFeedback] = useState<string | null>(null);
   const [questionDone, setQuestionDone] = useState(false);
+  const [wrongOptId, setWrongOptId] = useState<string | null>(null);
+  const questionErrorsRef = useRef<Record<string, number>>({});
+  const totalQuestionsAnsweredRef = useRef(0);
+  const totalFirstTryHitsRef = useRef(0);
 
   const page = story.pages[pageIdx];
 
@@ -218,12 +240,17 @@ export const InteractiveStoryGame: React.FC<StoryProps> = ({
     setPageIdx(0);
     setChoiceFeedback(null);
     setQuestionDone(false);
+    setWrongOptId(null);
+    questionErrorsRef.current = {};
+    totalQuestionsAnsweredRef.current = 0;
+    totalFirstTryHitsRef.current = 0;
   }, [storyId]);
 
   useEffect(() => {
     setActiveWordIdx(null);
     setChoiceFeedback(null);
     setQuestionDone(false);
+    setWrongOptId(null);
     onCompanionMood('idle');
     onPromptChange(story.title);
     audioEngine.setLastPrompt([{ text: page.fullText }]);
@@ -327,41 +354,68 @@ export const InteractiveStoryGame: React.FC<StoryProps> = ({
         </div>
       )}
 
-      {/* Illustrated Comprehension Question */}
+      {/* Illustrated Comprehension Question (honestly evaluated!) */}
       {page.question && (
         <div className="w-full rounded-3xl bg-amber-50 p-4 text-center">
           <p className="mb-3 text-lg font-bold text-amber-950">{page.question.prompt}</p>
           <div className="flex flex-wrap justify-center gap-3">
-            {page.question.options.map((opt) => (
-              <button
-                key={opt.label}
-                type="button"
-                onClick={() => {
-                  if (opt.correct) {
-                    setQuestionDone(true);
-                    onCompanionMood('happy');
-                    audioEngine.playSfx('ding');
-                    const winP = pickMotivationalPhrase('finNivel', true);
-                    audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
-                      setTimeout(() => onStoryComplete(3), 550);
-                    });
-                  } else {
-                    onCompanionMood('encourage');
-                    audioEngine.playSfx('wrong');
-                    audioEngine.playSequence([{ text: 'Escuchemos el cuento otra vez para descubrirlo.' }]);
-                  }
-                }}
-                className={`lea-btn-tactile flex items-center gap-2.5 rounded-2xl px-5 py-3 text-lg font-bold ${
-                  questionDone && opt.correct
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-white text-slate-800'
-                }`}
-              >
-                <EduIllustration artKey={opt.artKey} size={40} />
-                {opt.label}
-                {questionDone && opt.correct && <CheckCircle2 className="h-5 w-5" />}
-              </button>
-            ))}
+            {page.question.options.map((opt) => {
+              const isWrong = wrongOptId === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={questionDone}
+                  onClick={() => {
+                    const qId = page.question!.id;
+                    const priorErrors = questionErrorsRef.current[qId] || 0;
+                    if (opt.correct) {
+                      const wasFirstTry = priorErrors === 0;
+                      setQuestionDone(true);
+                      totalQuestionsAnsweredRef.current += 1;
+                      if (wasFirstTry) totalFirstTryHitsRef.current += 1;
+
+                      onAttemptLog?.(true, qId, wasFirstTry, undefined, false);
+                      onCompanionMood('happy');
+                      audioEngine.playSfx('ding');
+
+                      // Compute honest reading comprehension accuracy instead of hardcoded 100%
+                      const totalWrongAttempts = Object.values(questionErrorsRef.current).reduce((a, b) => a + b, 0);
+                      const totalAnswered = Math.max(1, totalQuestionsAnsweredRef.current);
+                      const accuracy = Math.round((totalAnswered / (totalAnswered + totalWrongAttempts)) * 100);
+                      const stars: 1 | 2 | 3 =
+                        totalWrongAttempts === 0 ? 3 : totalWrongAttempts === 1 ? 2 : 1;
+
+                      const winP = pickMotivationalPhrase('finNivel', true);
+                      audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
+                        setTimeout(() => onStoryComplete(stars, accuracy, totalAnswered), 550);
+                      });
+                    } else {
+                      questionErrorsRef.current[qId] = priorErrors + 1;
+                      setWrongOptId(opt.id);
+                      onAttemptLog?.(false, qId, false, opt.id, false);
+                      onCompanionMood('encourage');
+                      audioEngine.playSfx('wrong');
+                      audioEngine.playSequence([
+                        { text: 'Escuchemos el cuento otra vez para descubrirlo juntos.' },
+                      ]);
+                      setTimeout(() => setWrongOptId(null), 500);
+                    }
+                  }}
+                  className={`lea-btn-tactile flex items-center gap-2.5 rounded-2xl px-5 py-3 text-lg font-bold ${
+                    questionDone && opt.correct
+                      ? 'bg-emerald-500 text-white'
+                      : isWrong
+                        ? 'animate-lea-shake bg-rose-100 text-rose-800'
+                        : 'bg-white text-slate-800'
+                  }`}
+                >
+                  <EduIllustration artKey={opt.artKey} size={40} />
+                  {opt.label}
+                  {questionDone && opt.correct && <CheckCircle2 className="h-5 w-5" />}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
