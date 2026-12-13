@@ -91,7 +91,7 @@ export function generateCountRound(
     candidates,
     (n) => `count_${n}`,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
   const optionCount = difficulty <= 2 ? 3 : 4;
@@ -196,7 +196,7 @@ export function generateMathOpRound(
     pool,
     ([x, y]) => `${op}_${x}_${y}`,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
 
   const [a, b] = selection.chosen;
@@ -288,7 +288,7 @@ export function generateAdaptiveSyllableRound(
     needed.length ? needed : pool,
     (s) => s.syllable,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const optCount = difficulty <= 2 ? 3 : 4;
   const options = generateSyllableChoices(
@@ -322,7 +322,7 @@ export function generateWordRound(
     activePool,
     (w) => w.id,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const chosen = selection.chosen;
 
@@ -366,7 +366,7 @@ export function generateAlphabetRound(
     activePool,
     (a) => a.key,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
 
@@ -406,7 +406,7 @@ export function generatePhonologicalRound(
     pool,
     (p) => p.id,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   return {
     ...selection.chosen,
@@ -437,7 +437,7 @@ export function generatePhraseRound(
     pool,
     (p) => p.id,
     ctx?.itemMastery,
-    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng },
+    { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const entry = selection.chosen;
   const options = shuffle(
