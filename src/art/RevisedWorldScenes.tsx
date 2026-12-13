@@ -16,7 +16,7 @@ export const ACTORS:Record<WorldId,Actor[]>={
  submarinos:[['submarino',16,26,84,'swim'],['buzoAmigo',85,40,65,'swim'],['pez',85,15,43,'swim'],['pulpoAmigo',12,80,65,'bob'],['coral',88,82,67],['concha',86,91,39],['estrellaMar',12,92,37]],
  hadas:[['hadaAzul',13,14,57,'float'],['hadaVerde',84,21,61,'float'],['mariposa',30,9,27,'flutter'],['luciernaga',92,35,24,'twinkle'],['florMagica',9,78,49],['luciernaga',12,45,22,'twinkle']],
  sirenas:[['pezRayado',12,15,57,'swim'],['pezGlobo',85,25,52,'swim'],['pez',69,10,36,'swim'],['caballitoMar',8,48,36,'float'],['cangrejoRojo',11,86,60,'hop'],['concha',85,88,45],['concha',3,94,34],['estrellaMar',94,89,37],['coral',9,76,72],['coral',89,78,64],['coral',26,91,46],['coral',69,92,49]],
- bosque:[['conejitoBosque',15,69,52,'hop'],['cervatillo',83,72,65,'breathe'],['conejitoBosque',87,80,44,'hop'],['mariposa',70,11,30,'flutter']],
+ bosque:[['conejitoBosque',15,69,52,'hop'],['cervatillo',83,72,65,'breathe'],['conejitoBosque',87,80,44,'hop'],['hongoBosque',12,87,43],['bellota',91,90,28],['mariposa',70,11,30,'flutter']],
  biblioteca:[['velaViva',12,64,57,'breathe'],['teteraViva',87,67,65,'breathe'],['rosaRoja',88,13,49],['libroMagico',10,73,48],['velaViva',91,81,40,'breathe']],
  luciernagas:[['lamparaFlotante',14,12,45,'float'],['lamparaFlotante',88,18,48,'float'],['lamparaFlotante',64,8,31,'float'],['camaleonVerde',11,63,57,'breathe'],['luciernaga',83,35,23,'twinkle'],['luciernaga',26,18,19,'twinkle'],['luciernaga',91,55,22,'twinkle']],
  deseos:[['ranaVerde',13,77,48,'hop'],['nenufarRosa',86,68,53,'bob'],['luciernaga',14,13,26,'twinkle'],['luciernaga',90,10,19,'twinkle'],['nenufar',13,71,48],['nenufarRosa',75,66,55]],
