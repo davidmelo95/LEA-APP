@@ -103,3 +103,7 @@ PR #9 fase 1 validada por CI 49178035038 (SHA c794ea64). Fase 2 implementada par
 
 ### Anexo U. Segunda validación y ampliación
 Fallo inicial en abc_lv_5 corregido; CI 49179486762 exitosa para SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6. La prueba de objetivos de 90 niveles centrales pasó. Cambios posteriores en juegos auxiliares, cuentos y separación de registros requieren CI de su propio SHA; PR #9 sigue abierto. Sin nube ni fusión.
+
+
+## Anexo V. Fase 3 iniciada
+Fase 2 validada en CI 49179817738, SHA 9fed5eb4. Artefacto visual descargado e inspeccionado: nueve hojas con 628 claves y 32 portadas móviles. Redibujadas 34 ilustraciones de uso educativo, preservando catálogo, mundos, progreso. Pendiente CI del SHA actualizado y revisión visual posterior; otros dibujos requieren segunda pasada. PR #9 abierto, sin nube ni fusión.
