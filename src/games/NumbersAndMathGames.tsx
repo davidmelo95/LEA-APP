@@ -49,6 +49,7 @@ export interface RoundOutcome {
   firstTry: boolean;
   assisted: boolean;
   responseMs: number;
+  practiceExampleIds?: string[];
 }
 
 interface Props {
