@@ -427,7 +427,8 @@ export function generatePhonologicalRound(
   ctx?: AdaptiveGenContext,
 ): PhonologicalEntry {
   const kind = ctx?.levelParams?.phonologicalKind;
-  let pool = PHONOLOGICAL_EXERCISES.filter((e) => (!kind || e.kind === kind) && e.tier <= Math.max(2, difficulty));
+  const targets=new Set(ctx?.levelParams?.targetItemIds??[]);
+  let pool = PHONOLOGICAL_EXERCISES.filter((e) => (!kind || e.kind === kind) && (e.tier <= Math.max(2, difficulty)||targets.has(e.id)));
   if (pool.length === 0) {
     pool = kind ? PHONOLOGICAL_EXERCISES.filter((e) => e.kind === kind) : PHONOLOGICAL_EXERCISES;
   }
