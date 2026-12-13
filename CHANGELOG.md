@@ -87,3 +87,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo U
 - Fase 2 de cierre: avance por evidencia de objetivos de 90 niveles centrales, conteo inicial gradual, alcance de ABC, lectura independiente separada de escucha, escritura de cifras separada de reconocimiento y corrección de resta concreta.
 - Pruebas de alcance de objetivos y estructura 165 niveles. CI fase 2 pendiente; fase 1 validada. Sin nube ni fusión.
+
+
+### 13 de diciembre de 2026: Anexo U, corrección y ampliación
+- Objetivo de contar sílabas de tomate vuelve a ser alcanzable; CI 49179486762 exitosa en c32bb40e.
+- Tableros completados habilitan continuación, sin confundir exploración de memoria con lectura/cálculo. Cuentos sin preguntas no se aprueban por defecto. Separación de registros, prerrequisitos de frases y pruebas de actividades auxiliares.
+- Validación de la revisión posterior pendiente; no fusionado.
