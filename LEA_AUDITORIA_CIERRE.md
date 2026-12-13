@@ -148,3 +148,7 @@ Auditar la revisión exacta de la rama lea-ajustes-prueba-android: comparar con 
 
 ## Anexo T
 Auditar rama lea-cierre-publicacion contra dfa4c07d. PR #8 CI 49174291517 fue exitosa, pero no valida los cambios de T ni demuestra comportamiento físico. Prioridad: Atrás consecutivo sin nuevas entradas; barra Android; integridad de sirena y posición de zapatilla; SVG educativos idénticos (diagnóstico, no toda coincidencia es error); escucha de clips y alcance de TTS; progresión por evidencia, opciones iniciales y separación de objetivos. No hay escucha/inspección gráfica integral ni ejecución local de pruebas. Nube excluida.
+
+
+## Anexo U
+Hallazgos: aprobaciones por resultado global sin evidencia del objetivo en áreas distintas de mono, registros numéricos de escritura y reconocimiento compartidos, mezcla de comprensión escuchada y leída, ABC con fallback fuera de ámbito, resta concreta puntuable sin quitar. Implementación y regresiones documentadas en desarrollo. Verificar CI exacta, sesiones reales, retrocompatibilidad y ayudas; estructura 165 no equivale a auditoría semántica integral de los 165. No borrar progreso ni activar nube. Pendiente evidencia de revisión visual, audible y física.
