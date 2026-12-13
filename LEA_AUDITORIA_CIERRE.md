@@ -1,0 +1,77 @@
+# Auditoría de cierre LEA — 13 de diciembre de 2026
+
+Base: main 819f2b7. Rama: lea-cierre. Esta revisión no equivale a una certificación de todo el producto. Se revisó la especificación maestra y el código relevante a las 11 observaciones; se distinguen pruebas de unidad, pruebas de navegador y aceptación física. No se sustituye ninguna grabación original.
+
+## Matriz de revisión de todas las secciones
+
+| Regla de la especificación | Estado y evidencia | Pendiente |
+|---|---|---|
+| 1 Rol y misión | Producto educativo local, no servicio externo | Aceptación global |
+| 2 Conservación | Rama separada; 1260 MP3 idénticos por ruta y SHA frente a main 819f2b7 | Regresión de todos los flujos |
+| 3 Público | Interfaz infantil, perfil y dificultades | Ergonomía y comprensión con niños |
+| 4 Bienestar | Sin penalización por perder; ayudas, avance por esfuerzo separado de dominio | Revisión de mensajes, autonomía y accesibilidad física |
+| 5 Configuración y perfiles | Onboarding, perfiles, preferencias persistentes | Recorrido de alta, cambio y restauración |
+| 6 Adaptación | Motor de dominio por ítem, confusiones, repasos y pistas; pruebas de unidad existentes | Validación longitudinal con uso real |
+| 7 Niveles | 165 niveles y prerrequisitos; continuación | Verificar todos los niveles en ejecución y progresión sostenida |
+| 8.1 Conciencia fonológica | Rimas, sílabas, letra inicial; cuatro locuciones cambiadas sin reutilizar clips incompatibles | Grabar cuatro instrucciones corregidas en ambas voces; revisar ayudas y distractores |
+| 8.2 Vocales | Catálogo y actividades de lectura/escritura | Audición y revisión de progresión |
+| 8.3 Abecedario | 27 letras simultáneas, Ñ, cinco columnas vertical / nueve horizontal, colores | CI de 12 tamaños y aceptación visual |
+| 8.4 Familias silábicas | Catálogo, escucha, burbujas, completar; ampliación de imagen y palabra | Revisión de todas las familias y calidad de dibujos |
+| 8.5 Construcción de palabras | Selección y orden de sílabas, catálogo curricular | Revisión interactiva y fonética |
+| 8.6 Sílabas complejas | Datos y progresión de familias | Comprobar cobertura real de todos los grupos |
+| 8.7 Frases | Tres modos de lectura, 28 frases en catálogo | Comprensión sin respuestas ambiguas; audios nuevos |
+| 8.8 Cuentos | Ocho historias interactivas | Audición íntegra y continuidad por historia |
+| 9 Escritura | 65 guías, puntos secuenciales, final tras levantar dedo cerca de extremo, indicador de inicio | Prueba táctil real de todos los tipos, no sólo línea inicial |
+| 10.1 Números | Conteo, números hasta 100, estrellas numéricas incorporadas al menú y alternancia | Validar cantidades altas y narración de cada objeto |
+| 10.2 Sumas | Dibujos y estrellas, generador según rango | Validación completa de apoyos y niveles |
+| 10.3 Restas | Retiro visual y estrellas | Validación completa de apoyos y niveles |
+| 10.4 Otras habilidades | Juegos de secuencia, comparación, clasificación y patrones | Cobertura de decenas/unidades, problemas y representación |
+| 11.1 Memorama | 12 variantes y cantidad progresiva de cartas | Revisión visual y táctil de cada variante |
+| 11.2 Rompecabezas | Piezas reales de imagen dividida; niveles de cantidad | Encaje, ayuda y gesto táctil en todas las cantidades |
+| 11.3 Lógica | 11 clases en plan de sesión | Probar diferencias, laberinto, sombras y secuencia sonora individualmente |
+| 12 Mecánicas | Planificador alterna mecánicas según área y dificultad; opción fija; estrellas numéricas añadidas | No se certifican 25 mecánicas cualitativamente distintas sólo por nombres de código; faltan experiencias originales y revisión integral |
+| 13.1 Princesas/fantasía | Motivos originales; cerezos, grillo azul, torres y alfombras | Aprobar cada composición, no reproducir personajes protegidos |
+| 13.2 Aventuras | Dinosaurios reconocibles, planetas, naves, ciudades y estadio | Aprobar cada mundo y su arte |
+| 13.3 Motor | 32 mundos, paletas, música y objetos asociados | Verificar compatibilidad de todas las mecánicas |
+| 14 Guía | Avatar elegido conservado en inicio, accesorio y estado; coneja temática conservada | Atuendos temáticos específicos para los demás avatares, revisión de reacciones |
+| 15.1–15.4 Voz | Dos paquetes Muse intactos; índice de archivos reales y búsqueda normalizada; saludo grabado y reintento tras gesto; cola existente | Auditar oído, generar faltantes sin reemplazar originales; TTS español sigue disponible; saludo grabado es genérico |
+| 16 Motivación | Catálogo de frases y selección contextual existente | Escuchar y revisar frecuencia/repetición |
+| 17 Recompensas | 320 registros; condiciones visibles ahora coinciden con entrega secuencial | Personalizar ilustración y nombre de los premios genéricos restantes; probar narración de estrellas/premio |
+| 18 Interfaz | Inicio previo conservado, ampliación de letras, sílabas y estrellas | Comparar capturas con referencia aprobada; contraste de todo el flujo |
+| 19 Efectos | Efectos y movimiento reducido existente, aplicado a matemática y lectura; actores SVG adicionales | Rendimiento y calidad visual física |
+| 20 Responsive/PWA | 27 letras sin paginación; pruebas Chromium y capturas; meta theme-color dinámico | Confirmar instalación, actualización y modo avión real; Android decide barras del sistema; no se garantiza color inferior |
+| 21 Persistencia | Progreso, perfiles y migraciones existentes, sin cambios destructivos | Recarga, cierre abrupto y respaldo/restauración física |
+| 22 Padres | Configuración, audio, accesibilidad y progreso | Verificar todos los controles y protección de acceso |
+| 23 Arquitectura | React/TypeScript, Web Audio, SVG y recursos locales; sin nuevo servicio de pago | Revisar rendimiento y tamaño en Android |
+| 24 Fases | Correcciones publicadas en bloques de commits | Completar aceptación pendiente |
+| 25 Pruebas | CI de compilación, tipos y 46 pruebas; nueva prueba de navegador | No atribuir al HEAD resultados de commits anteriores; consultar ejecución exacta |
+| 26 Entrega | Historial de cambios y esta matriz | Aceptación del dueño antes de fusionar |
+| 27 Ejecución | npm install, npm run dev, npm test, npm run build | Probar instalación PWA |
+| 28.1 Rotación | Mundo fijo por sesión salvo continuidad/fijo; selector temporal | Recorrido de inicio, seis rondas, nueva sesión y retorno automático |
+| 28.2 Integración | Diez objetos por mundo; 76 claves de arte en base, nuevas capas ambientales | Variar más objetos activos y decoración por mecánica; evaluación visual |
+| 28.3 Continuidad | Recompensas e historial separados por mundo | Comprobar historias y álbum |
+| 29.1 Identidad | Estilo vectorial pastel, formas orgánicas, mayor riqueza de escena | Juicio artístico humano, no basta contar elementos |
+| 29.2 Sistema visual | Componentes y tokens reutilizables | Ajustar escala de todos los objetos e iconos |
+| 29.3 Capas | 30 mundos enriquecidos, hielo y baile conservan composición propia; terrenos específicos por familia | Algunos comparten capas y actores; todavía no son 32 composiciones artísticas plenamente aprobadas |
+| 29.4 Microinteracciones | Movimiento SVG, estrellas, guía, efectos | Revisar cada mundo y rendimiento físico |
+| 29.5 Verificación | CI genera capturas reales de 32 mundos, 12 resoluciones de ABC y casos de trazo/estrellas | Revisar resultados y aprobación visual; no confundir screenshot generado con aprobado |
+| Anexo A | Contratos y estructuras TypeScript | Revisar integridad de todos los catálogos |
+| Anexo B | Flujo base funcional | Aceptación con niña y adulto |
+| Anexo C | Preservación exacta de 630 MP3 por voz (1260) | Calidad sonora humana y grabaciones nuevas |
+| Anexo D | Inicio y rotación conservados; mejoras anteriores y nuevas | Verificar 12 tamaños, mundo fijo, cada escena, guía personalizado, contraste, audio y offline |
+
+## Evidencia asociada a commits
+
+- 8ad1e3a: ejecución 49128029845 exitosa (44 pruebas).
+- 5ee12b8: ejecución 49128244122 falló en tipo y variedad musical; corregido en a28cd65.
+- a28cd65: ejecución 49128404316 exitosa (46/46).
+- 9faaa89: ejecución 49128640994 exitosa; escenas ampliadas.
+- bfc367a: ejecución 49129014193 exitosa; avatar, accesibilidad, premios e instrucciones.
+- 1d46d70: nueva prueba Chromium; ejecución 49129094935 iniciada, no aprobada en el momento de redactar.
+- 2b681e9: acceso explícito a estrellas numéricas, variación y marcador de trazo.
+
+Ver resultados de la revisión exacta en https://github.com/davidmelo95/LEA-APP/actions. El arte, calidad auditiva, modo avión y ergonomía no quedan certificados por aprobar pruebas.
+
+## Grabaciones pendientes
+
+Los prompts de letra inicial en el catálogo usan nombres nuevos terminados en _letra.mp3 para no reproducir la instrucción antigua de sonido inicial. Consultar src/audio/audioCatalog.ts y src/audio/recordedFiles.ts; grabar las cuatro instrucciones en cada paquete Muse y actualizar el índice de archivos tras incorporarlas. No sobrescribir los 1260 originales. Las locuciones dinámicas sin equivalente exacto todavía requieren síntesis española. Generar un inventario con buildFullAudioCatalog/getAudioCoverageSummary; su cobertura mide presencia de archivos, no calidad auditiva.

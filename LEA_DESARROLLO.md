@@ -96,3 +96,7 @@ Rama de trabajo: `lea-refinamiento`. main no se modifica ni se fusiona sin revis
 5. Ejecutar pruebas completas, incluida PWA/offline y conservación de MP3 por SHA. Actualizar cumplimiento con evidencia de esta revisión.
 
 Limitación: cambios realizados vía conector GitHub, sin checkout ni entorno de dependencias ejecutable disponible en esta sesión. No se han ejecutado pruebas, compilación, revisión gráfica ni audición independiente.
+
+## 6. Cierre funcional tras pruebas del propietario (13 de diciembre de 2026)
+
+Rama lea-cierre. Se corrigen las 11 observaciones por bloques. Ver LEA_AUDITORIA_CIERRE.md para matriz completa, cambios, evidencia y pendientes. Se verificó igualdad de ruta y SHA de los 1260 archivos MP3 respecto de main 819f2b7. La nueva prueba de Chromium genera reporte y capturas como artefacto de GitHub Actions. El código de bfc367a superó CI; las revisiones posteriores deben validar su propio SHA. No declarar concluida la revisión artística, física ni sonora.
