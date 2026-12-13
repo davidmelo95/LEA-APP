@@ -1,3 +1,4 @@
+import { hasMotif, WorldMotifShape } from './WorldMotifArt';
 import React from 'react';
 import { WorldObjectKind } from '../types/lea';
 
@@ -15,6 +16,7 @@ interface Props {
  */
 export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '' }) => {
   const renderShape = () => {
+    if(hasMotif(kind))return <WorldMotifShape kind={kind}/>;
     switch (kind) {
       /* === EXACT APPROVED PROTOTYPE HERO OBJECTS === */
       case 'florMagica':
@@ -235,7 +237,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
       }
       case 'hongoBosque':
       case 'hongoPlat': {
-        const capColor = kind === 'hongoPlat' ? '#e17e76' : '#cc9abd';
+        const capColor = kind === 'hongoPlat' ? '#aa7957' : '#cc9abd';
         return (
           <g>
             <rect x="22" y="34" width="20" height="19" rx="8" fill="#f3dfc1" stroke="#d8be98" strokeWidth="2" />

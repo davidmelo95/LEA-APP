@@ -1,3 +1,4 @@
+import { MOTIF_LABELS, REVISED_MOTIFS, motifLabel } from './worldMotifs';
 import { RewardCategory, WorldId, WorldObjectKind, WorldRewardItem } from '../types/lea';
 import { ALL_WORLD_IDS, WORLDS } from './worlds';
 
@@ -127,6 +128,12 @@ for (const worldId of ALL_WORLD_IDS) {
           order: idx + 1,
         };
       });
+  // Preserve every reward ID and category. Refresh the illustration/name of generic slots.
+  const motifs=REVISED_MOTIFS[worldId];
+  if(motifs&&!custom){list.forEach((reward,i)=>{const kind=motifs[i];reward.objectKind=kind;reward.name=motifLabel(kind).replace(/^./,c=>c.toUpperCase());reward.article=guessArticle(reward.name);});}
+  // Keep unique existing custom prizes, but give the two newly requested creatures their own slots.
+  if(worldId==='hadas'){list[6]={...list[6],name:'Hada azul',objectKind:'hadaAzul',article:'una nueva'};list[7]={...list[7],name:'Hada verde y amarilla',objectKind:'hadaVerde',article:'una nueva'};}
+  if(worldId==='sirenas'){list[6]={...list[6],name:'Cangrejo rojo',objectKind:'cangrejoRojo',article:'un nuevo'};list[8]={...list[8],name:'Pez globo',objectKind:'pezGlobo',article:'un nuevo'};list[4]={...list[4],name:'Pez rayado',objectKind:'pezRayado',article:'un nuevo'};}
   // Awards are deterministic: one new collectible per completed session in this world.
   list.forEach((reward, idx) => { reward.unlockHint = idx === 0 ? 'Completa una aventura en este mundo' : `Completa otra aventura aquí después de conseguir los ${idx} tesoros anteriores`; });
   WORLD_REWARDS[worldId] = list;
