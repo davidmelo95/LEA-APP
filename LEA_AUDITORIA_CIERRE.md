@@ -144,3 +144,7 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S
 Auditar la revisión exacta de la rama lea-ajustes-prueba-android: comparar con f8d638eb9c7003daa078a0d33fa2ce9daeefa540, verificar mundos no solicitados, 320 IDs, render de motivos nuevos, tipografía, navegación, trazos y dominio numérico. La clonación al entorno local no fue posible por falta de acceso de red; cambios vía conector GitHub. No se ejecutaron lint, test, build ni Chromium localmente. Prueba física Android y aprobación estética pendientes.
+
+
+## Anexo T
+Auditar rama lea-cierre-publicacion contra dfa4c07d. PR #8 CI 49174291517 fue exitosa, pero no valida los cambios de T ni demuestra comportamiento físico. Prioridad: Atrás consecutivo sin nuevas entradas; barra Android; integridad de sirena y posición de zapatilla; SVG educativos idénticos (diagnóstico, no toda coincidencia es error); escucha de clips y alcance de TTS; progresión por evidencia, opciones iniciales y separación de objetivos. No hay escucha/inspección gráfica integral ni ejecución local de pruebas. Nube excluida.
