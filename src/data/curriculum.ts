@@ -536,7 +536,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'syllableCount',
     promptWord: 'Sol',
     promptArt: 'sol',
-    promptSpoken: '¿Cuántas sílabas tiene la palabra sol? Aplaude conmigo: sol.',
+    promptSpoken: '¿Cuántas sílabas tiene la palabra sol?',
     correctId: '1',
     options: [
       { id: '1', label: '1', spoken: 'una sílaba' },
@@ -550,7 +550,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'syllableCount',
     promptWord: 'Mesa',
     promptArt: 'mesa',
-    promptSpoken: '¿Cuántas sílabas tiene mesa? Aplaude: me, sa.',
+    promptSpoken: '¿Cuántas sílabas tiene la palabra mesa?',
     correctId: '2',
     options: [
       { id: '1', label: '1', spoken: 'una sílaba' },
@@ -564,7 +564,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'syllableCount',
     promptWord: 'Tomate',
     promptArt: 'tomate',
-    promptSpoken: '¿Cuántas sílabas tiene tomate? Aplaude: to, ma, te.',
+    promptSpoken: '¿Cuántas sílabas tiene la palabra tomate?',
     correctId: '3',
     options: [
       { id: '2', label: '2', spoken: 'dos sílabas' },
@@ -578,7 +578,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     kind: 'syllableCount',
     promptWord: 'Mariposa',
     promptArt: 'mariposa',
-    promptSpoken: '¿Cuántas sílabas tiene mariposa? Aplaude: ma, ri, po, sa.',
+    promptSpoken: '¿Cuántas sílabas tiene la palabra mariposa?',
     correctId: '4',
     options: [
       { id: '2', label: '2', spoken: 'dos sílabas' },
