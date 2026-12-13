@@ -483,6 +483,7 @@ export interface SessionRecord {
   monoMode?: {type:'random'|'family'|'single';value?:string};
   /** Guided reading goal to return to after targeted prerequisite practice. */
   returnToLevelId?: string;
+  mathChallenge?: {min:number;max:number};
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
