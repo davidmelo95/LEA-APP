@@ -364,10 +364,11 @@ const PuzzleMasterIllustration: React.FC<{
   viewBox: string;
   className?: string;
   faded?: boolean;
-}> = ({ worldId, viewBox, className = 'h-full w-full', faded = false }) => {
+  composition?:number;
+}> = ({ worldId, viewBox, className = 'h-full w-full', faded = false, composition=0 }) => {
   const world = WORLDS[worldId];
   const backdropUrl = getWorldBackdrop(worldId, false);
-  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([30,455,210,50,440,250][i])+' '+([20,25,95,245,250,285][i])+')'}><WorldObjectArt kind={kind} size={i===2?100:95}/></g>)}</svg>;
+  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.map((_,i)=>world.objects[(i+composition*3)%world.objects.length]).slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([24,124,224,324,424,524][i])+' '+([300,280,308,281,305,278][i])+')'}><WorldObjectArt kind={kind} size={70}/></g>)}</svg>;
   return (
     <svg
       viewBox={viewBox}
@@ -456,6 +457,8 @@ const PuzzleMasterIllustration: React.FC<{
         <polygon points="98,28 112,12 126,28 112,50" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
       </g>
 
+      {/* Foreground motifs vary per game, but all pieces share this exact composition. */}
+      {world.objects.map((_,i)=>world.objects[(i+composition*3)%world.objects.length]).slice(0,3).map((kind,i)=><g key={kind} transform={'translate('+[210,290,370][i]+' '+[300,325,295][i]+')'}><WorldObjectArt kind={kind} size={60}/></g>)}
       {/* Upper-center bright star accents */}
       <polygon points="210,55 216,70 232,72 220,82 223,98 210,90 197,98 200,82 188,72 204,70" fill="#fde047" />
       <polygon points="435,212 440,224 453,225 443,234 446,247 435,240 424,247 427,234 417,225 430,224" fill="#fef08a" />
@@ -498,6 +501,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     puzzlePiecesOverride ??
     (difficulty <= 1 ? 4 : difficulty === 2 ? 6 : difficulty === 3 ? 9 : difficulty === 4 ? 12 : 16);
 
+  const composition=useMemo(()=>Math.floor(Math.random()*4),[worldId,targetPieces]);
   const puzzleSpec = useMemo(() => generatePuzzlePieces(targetPieces), [targetPieces]);
   const { cols, rows, total, ordered } = puzzleSpec;
 
@@ -680,10 +684,10 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
                   }`}
                 >
                   {pieceIdx !== null ? (
-                    <PuzzleMasterIllustration worldId={worldId} viewBox={vb} />
+                    <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} />
                   ) : (
                     <>
-                      {showGhostGuide && <PuzzleMasterIllustration worldId={worldId} viewBox={vb} faded />}
+                      {showGhostGuide && <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} faded />}
                       <span
                         className="pointer-events-none absolute inset-0 border border-dashed border-white/80"
                         aria-hidden="true"
@@ -766,7 +770,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
                     : 'border-white bg-white shadow'
                 }`}
               >
-                <PuzzleMasterIllustration worldId={worldId} viewBox={vb} />
+                <PuzzleMasterIllustration worldId={worldId} composition={composition} viewBox={vb} />
               </button>
             );
           })}
