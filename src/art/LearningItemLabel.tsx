@@ -1,7 +1,7 @@
 import { MOTIF_LABELS, motifLabel } from '../data/worldMotifs';
 import React from 'react';
 import {WORLD_LIST} from '../data/worlds';
-import {WorldObjectArt} from './WorldObjectArt';
+import {WorldObjectArt,hasWorldObjectArt} from './WorldObjectArt';
 import {EduIllustration} from './EduIllustration';
 import {getIllustrationMeta} from './illustrationCatalog';
 import type {WorldObjectKind} from '../types/lea';
