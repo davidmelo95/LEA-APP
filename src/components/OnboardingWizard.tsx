@@ -344,7 +344,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {/* STEP 3: Companion + 2 Official Voices */}
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <PetPicker selected={companionId} onSelect={setCompanionId} group={genderPref}/>
+            <PetPicker key={genderPref} selected={companionId} onSelect={setCompanionId} group={genderPref}/>
             <div>
               <div className="text-sm font-extrabold text-slate-700 mb-2">
                 Elige la voz en español latinoamericano (toca para escuchar)

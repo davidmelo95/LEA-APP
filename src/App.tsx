@@ -2219,6 +2219,7 @@ export function App() {
       {/* ==================== SESSION CELEBRATION ==================== */}
       {sessionResult && (
         <SessionResultCard
+          outfitId={activeProfile.outfitId}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}
@@ -2247,6 +2248,8 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        outfitId={activeProfile.outfitId}
+        accessoryId={activeProfile.accessoryId}
         worldId={activeWorldId}
         open={pendingExitTarget !== null}
         companionId={activeProfile.companionId}

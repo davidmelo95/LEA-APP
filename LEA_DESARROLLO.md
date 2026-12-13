@@ -104,3 +104,7 @@ Rama lea-cierre. Se corrigen las 11 observaciones por bloques. Ver LEA_AUDITORIA
 ## 7. Audio, Luna y preferencias de mundos
 
 Rama lea-audio-mascota desde main 3df3b1c. Retiro de selectores de avatar sin borrar accesorios/progreso, mascota única Luna, fondo blanco en ABC, aviso offline accesible sin superposición, ajustes persistentes de mundos desde inicio y padres. Catálogo ampliado de instrucciones, preguntas, escritura, palabras, cuentos, premios y fragmentos de operaciones; corrección de número 0–100 y locución de OSO. Los 1260 MP3 existentes se conservan. Los textos nuevos no están grabados: exportar desde Padres > Voz > Descargar lista de audios pendientes o mediante npx tsx scripts/export-muse-pending.ts. Entregar a Muse el nombre exacto y texto por archivo, añadir las mismas grabaciones de cada voz en sus carpetas y ejecutar node scripts/sync-muse-manifest.mjs; luego CI. No usar el generador anterior de otras voces para sustituir los originales. Las pruebas de navegador no certifican naturalidad de la voz. La música no se ha modificado.
+
+## 8. Familia de ocho mascotas, aventura y álbum
+
+Sobre lea-audio-mascota: 370cb21 incorpora mascotas y vestuario; 8d99795 rediseña Aventura/Tesoros. Se preserva el inicio de referencia. Se mantienen los 165 niveles, 320 tesoros, recompensas y progreso. Se añaden pruebas de migración y bloqueo de ropa, navegación y persistencia de mascotas en Chromium. Los 1260 MP3 y el trabajo previo de catálogo permanecen sin cambios en esta etapa. Pendiente aprobación visual por el propietario.

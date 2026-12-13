@@ -16,7 +16,7 @@ export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onSt
  const recommended=getNextRecommendedLevel(profile);
  const [area,setArea]=useState(initialArea??recommended.area);
  const [group,setGroup]=useState<HomeCategoryId>(groupOf(initialArea??recommended.area).id);
- const [chapter,setChapter]=useState(Math.floor((recommended.stageNumber-1)/3));
+ const [chapter,setChapter]=useState(initialArea&&initialArea!==recommended.area?0:Math.floor((recommended.stageNumber-1)/3));
  const done=new Set(profile.completedLevels??[]);
  const areaLevels=getLevelsForArea(area);
  const areaInfo=ALL_AREAS.find(a=>a.id===area)!;

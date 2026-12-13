@@ -92,3 +92,7 @@ La matriz vigente se encuentra en [LEA_AUDITORIA_CIERRE.md](LEA_AUDITORIA_CIERRE
 ## 5. Actualización de requisitos: Luna, audio y preferencias
 
 Consultar Anexo F de la especificación. El requisito anterior de elegir 30 avatares queda sustituido por mascota única Luna. Aviso offline sin recuadro persistente, tarjetas ABC blancas, selector de grupo y selección personalizada persistente. El audio conserva respaldo TTS mientras se completa el catálogo de Muse; no declarar voz totalmente natural hasta grabar y verificar los faltantes. La CI exporta inventario de textos pendientes.
+
+## 6. Mascotas y navegación de colección
+
+El Anexo G sustituye la mascota única por ocho animales de la familia visual Luna. Se mantienen niveles, tesoros y accesorios; se agregan conjuntos fijos ganados y elección de mascota. Aventura y Tesoros tienen estructura ilustrada y navegación simplificada. Verificar CI del commit exacto y aceptación visual en Android; no equivale a aprobación artística.

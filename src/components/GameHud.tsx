@@ -180,6 +180,7 @@ interface ResultProps {
   worldId: WorldId;
   unlockedReward?: WorldRewardItem | null;
   isNewReward?: boolean;
+  outfitId?: 'auto'|WorldId;
   companionId: CompanionId;
   accessoryId: CompanionAccessoryId;
   showCompanion: boolean;
@@ -203,6 +204,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   worldId,
   unlockedReward,
   isNewReward = true,
+  companionId, accessoryId, outfitId, showCompanion,
   subtitle,
   reducedMotion,
   nextLevelTitle,
@@ -263,6 +265,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         <WorldObjectArt kind={rewardArtKind} size={108} />
       </div>
 
+      {showCompanion&&<div className="w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
       {/* Reward name & world subtitle */}
       <div
         className="max-w-xs rounded-xl px-4 py-2.5"
@@ -316,6 +319,8 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 };
 
 interface ExitConfirmModalProps {
+  outfitId?: 'auto'|WorldId;
+  accessoryId?: CompanionAccessoryId;
   worldId: WorldId;
   open: boolean;
   companionId: CompanionId;
@@ -329,7 +334,7 @@ interface ExitConfirmModalProps {
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   open,
   worldId,
-  companionId,
+  companionId, outfitId, accessoryId,
   onStay,
   onConfirmExit,
 }) => {
@@ -346,7 +351,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
         className="animate-lea-pop flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl p-5 text-center shadow-lg"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
-        <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} mood="curious" decorative /></div>
+        <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} outfitId={outfitId} accessory={accessoryId} mood="curious" decorative /></div>
         <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
         <p className="text-sm font-semibold text-[#595665]">
           Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?

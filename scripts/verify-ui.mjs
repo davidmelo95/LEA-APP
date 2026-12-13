@@ -94,6 +94,42 @@ try{
   await page.locator('[data-home-category="reading"]').click();
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
  });
+ await check('Aventura: cuatro caminos y etapas de tres niveles',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();
+  await page.getByTestId('adventure-redesign').waitFor();
+  assert.equal(await page.locator('[data-adventure-group]').count(),4);
+  await page.locator('[data-adventure-group="math"]').click();
+  assert.equal(await page.locator('[data-map-area]').count(),3);
+  assert.equal(await page.locator('[data-level-card]').count(),3);
+  await page.getByRole('button',{name:'Siguiente etapa'}).click();
+  assert.equal(await page.locator('[data-level-card]').count(),3);
+  await page.screenshot({path:'ui-audit/aventura.png'});
+ });
+ await check('Tesoros: colecciones, mascotas, vestidor y persistencia',async()=>{
+  await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.getByTestId('treasures-redesign').waitFor();
+  assert.equal(await page.locator('[data-reward-card]').count(),10);
+  await page.getByLabel('Elegir colección de mundo').selectOption('hielo');
+  assert.equal(await page.locator('[data-reward-card]').count(),10);
+  await page.screenshot({path:'ui-audit/tesoros.png'});
+  await page.locator('[data-album-tab="mascotas"]').click();
+  assert.equal(await page.locator('[data-avatar-option]').count(),4);
+  await page.getByRole('button',{name:'Niño',exact:true}).click();
+  assert.equal(await page.locator('[data-avatar-option]').count(),4);
+  await page.screenshot({path:'ui-audit/mascotas-nino.png'});
+  await page.locator('[data-avatar-option="leonLeo"]').click();
+  await page.locator('[data-album-tab="vestidor"]').click();
+  assert.ok(await page.locator('[data-outfit-option="auto"]').count());
+  assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
+  await page.screenshot({path:'ui-audit/vestidor.png'});
+  await home();
+  assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
+  await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('[data-album-tab="mascotas"]').click();
+  await page.getByRole('button',{name:'Niña',exact:true}).click();
+  await page.screenshot({path:'ui-audit/mascotas-nina.png'});
+  await page.locator('[data-avatar-option="conejitaLuna"]').click();
+ });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
