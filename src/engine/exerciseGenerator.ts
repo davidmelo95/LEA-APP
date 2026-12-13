@@ -107,7 +107,7 @@ export function generateCountRound(
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
 
   const distractors: number[] = [];
   for (const conf of selection.confusedDistractorIds) {
@@ -179,7 +179,17 @@ export function generateMathOpRound(
     4: 15,
     5: 20,
   };
-  const maxTotal = ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
+  // Free practice advances from concrete small sums/rests only after evidence.
+  const requestedTotal=ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
+  let learned=0;
+  if(!ctx?.levelParams?.mathMax){
+    for(let n=2;n<=requestedTotal;n++){
+      const pairs=Array.from({length:n-1},(_,i)=>op==='add'?`${op}_${i+1}_${n-i-1}`:`${op}_${n}_${i+1}`);
+      if(!pairs.every(id=>{const m=ctx?.itemMastery?.[id];return !!m&&m.recentMastery>=70&&m.firstTryCorrect>=2;}))break;
+      learned=n;
+    }
+  }
+  const maxTotal=ctx?.levelParams?.mathMax??Math.min(requestedTotal,Math.max(5,learned+2));
   const minTotal = Math.min(maxTotal,Math.max(2,ctx?.levelParams?.mathMin??2));
 
   const pairs: [number, number][] = [];
@@ -191,7 +201,7 @@ export function generateMathOpRound(
     }
   } else {
     for (let x = minTotal; x <= maxTotal; x++) {
-      for (let y = 1; y < x; y++) {
+      for (let y = 1; y <= x; y++) {
         pairs.push([x, y]);
       }
     }
@@ -215,7 +225,7 @@ export function generateMathOpRound(
 
   const [a, b] = selection.chosen;
   const answer = op === 'add' ? a + b : a - b;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
   const distractorPool: number[] = [];
   for (let n = Math.max(0, answer - 4); n <= maxTotal; n++) {
     if (n !== answer) distractorPool.push(n);
