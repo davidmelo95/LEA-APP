@@ -1730,6 +1730,359 @@ export const PRACTICE_WORDS:PracticeWord[]=[
       "to"
     ],
     "artKey": "zapato"
+  },
+  {
+    "id": "pupila",
+    "word": "pupila",
+    "syllables": [
+      "pu",
+      "pi",
+      "la"
+    ],
+    "artKey": "pupila"
+  },
+  {
+    "id": "puno_vocab",
+    "word": "puño",
+    "syllables": [
+      "pu",
+      "ño"
+    ],
+    "artKey": "puno_vocab"
+  },
+  {
+    "id": "nuca",
+    "word": "nuca",
+    "syllables": [
+      "nu",
+      "ca"
+    ],
+    "artKey": "nuca"
+  },
+  {
+    "id": "numero_vocab",
+    "word": "número",
+    "syllables": [
+      "nú",
+      "me",
+      "ro"
+    ],
+    "artKey": "numero_vocab"
+  },
+  {
+    "id": "fila",
+    "word": "fila",
+    "syllables": [
+      "fi",
+      "la"
+    ],
+    "artKey": "fila"
+  },
+  {
+    "id": "figura",
+    "word": "figura",
+    "syllables": [
+      "fi",
+      "gu",
+      "ra"
+    ],
+    "artKey": "figura"
+  },
+  {
+    "id": "fuga",
+    "word": "fuga",
+    "syllables": [
+      "fu",
+      "ga"
+    ],
+    "artKey": "fuga"
+  },
+  {
+    "id": "fusible",
+    "word": "fusible",
+    "syllables": [
+      "fu",
+      "si",
+      "ble"
+    ],
+    "artKey": "fusible"
+  },
+  {
+    "id": "video_vocab",
+    "word": "video",
+    "syllables": [
+      "vi",
+      "de",
+      "o"
+    ],
+    "artKey": "video_vocab"
+  },
+  {
+    "id": "viruta",
+    "word": "viruta",
+    "syllables": [
+      "vi",
+      "ru",
+      "ta"
+    ],
+    "artKey": "viruta"
+  },
+  {
+    "id": "vocales",
+    "word": "vocales",
+    "syllables": [
+      "vo",
+      "ca",
+      "les"
+    ],
+    "artKey": "vocales"
+  },
+  {
+    "id": "volante",
+    "word": "volante",
+    "syllables": [
+      "vo",
+      "lan",
+      "te"
+    ],
+    "artKey": "volante"
+  },
+  {
+    "id": "coche",
+    "word": "coche",
+    "syllables": [
+      "co",
+      "che"
+    ],
+    "artKey": "coche"
+  },
+  {
+    "id": "broche",
+    "word": "broche",
+    "syllables": [
+      "bro",
+      "che"
+    ],
+    "artKey": "broche"
+  },
+  {
+    "id": "paquete",
+    "word": "paquete",
+    "syllables": [
+      "pa",
+      "que",
+      "te"
+    ],
+    "artKey": "paquete"
+  },
+  {
+    "id": "raqueta",
+    "word": "raqueta",
+    "syllables": [
+      "ra",
+      "que",
+      "ta"
+    ],
+    "artKey": "raqueta"
+  },
+  {
+    "id": "chaqueta",
+    "word": "chaqueta",
+    "syllables": [
+      "cha",
+      "que",
+      "ta"
+    ],
+    "artKey": "chaqueta"
+  },
+  {
+    "id": "mosquito",
+    "word": "mosquito",
+    "syllables": [
+      "mos",
+      "qui",
+      "to"
+    ],
+    "artKey": "mosquito"
+  },
+  {
+    "id": "esquina",
+    "word": "esquina",
+    "syllables": [
+      "es",
+      "qui",
+      "na"
+    ],
+    "artKey": "esquina"
+  },
+  {
+    "id": "maquina",
+    "word": "máquina",
+    "syllables": [
+      "má",
+      "qui",
+      "na"
+    ],
+    "artKey": "maquina"
+  },
+  {
+    "id": "aguja",
+    "word": "aguja",
+    "syllables": [
+      "a",
+      "gu",
+      "ja"
+    ],
+    "artKey": "aguja"
+  },
+  {
+    "id": "laguna",
+    "word": "laguna",
+    "syllables": [
+      "la",
+      "gu",
+      "na"
+    ],
+    "artKey": "laguna"
+  },
+  {
+    "id": "higuera",
+    "word": "higuera",
+    "syllables": [
+      "hi",
+      "gue",
+      "ra"
+    ],
+    "artKey": "higuera"
+  },
+  {
+    "id": "hoguera",
+    "word": "hoguera",
+    "syllables": [
+      "ho",
+      "gue",
+      "ra"
+    ],
+    "artKey": "hoguera"
+  },
+  {
+    "id": "alga",
+    "word": "alga",
+    "syllables": [
+      "al",
+      "ga"
+    ],
+    "artKey": "alga"
+  },
+  {
+    "id": "escalera",
+    "word": "escalera",
+    "syllables": [
+      "es",
+      "ca",
+      "le",
+      "ra"
+    ],
+    "artKey": "escalera"
+  },
+  {
+    "id": "escudo",
+    "word": "escudo",
+    "syllables": [
+      "es",
+      "cu",
+      "do"
+    ],
+    "artKey": "escudo"
+  },
+  {
+    "id": "escoba",
+    "word": "escoba",
+    "syllables": [
+      "es",
+      "co",
+      "ba"
+    ],
+    "artKey": "escoba"
+  },
+  {
+    "id": "envase",
+    "word": "envase",
+    "syllables": [
+      "en",
+      "va",
+      "se"
+    ],
+    "artKey": "envase"
+  },
+  {
+    "id": "enfermera",
+    "word": "enfermera",
+    "syllables": [
+      "en",
+      "fer",
+      "me",
+      "ra"
+    ],
+    "artKey": "enfermera"
+  },
+  {
+    "id": "trece",
+    "word": "trece",
+    "syllables": [
+      "tre",
+      "ce"
+    ],
+    "artKey": "trece"
+  },
+  {
+    "id": "triciclo",
+    "word": "triciclo",
+    "syllables": [
+      "tri",
+      "ci",
+      "clo"
+    ],
+    "artKey": "triciclo"
+  },
+  {
+    "id": "trozo",
+    "word": "trozo",
+    "syllables": [
+      "tro",
+      "zo"
+    ],
+    "artKey": "trozo"
+  },
+  {
+    "id": "brazalete",
+    "word": "brazalete",
+    "syllables": [
+      "bra",
+      "za",
+      "le",
+      "te"
+    ],
+    "artKey": "brazalete"
+  },
+  {
+    "id": "abrigo",
+    "word": "abrigo",
+    "syllables": [
+      "a",
+      "bri",
+      "go"
+    ],
+    "artKey": "abrigo"
+  },
+  {
+    "id": "bruja",
+    "word": "bruja",
+    "syllables": [
+      "bru",
+      "ja"
+    ],
+    "artKey": "bruja"
   }
 ];
 export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
