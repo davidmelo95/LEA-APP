@@ -15,6 +15,9 @@ for(let i=0;i<sorted.length;i+=80){
  const page=sorted.slice(i,i+80);
  writeFileSync('ui-audit/vocabulario-'+String(1+i/80).padStart(2,'0')+'.html',shell('Vocabulario ilustrado '+(i+1)+'–'+(i+page.length),'<div class="sheet">'+page.map(w=>tile(eduMarkup(w.artKey),w.word,w.artKey)).join('')+'</div>'));
 }
+const wordKeys=new Set(vocabulary.map(w=>w.artKey));
+const other=report.educational.filter(a=>!wordKeys.has(a.key));
+writeFileSync('ui-audit/vocabulario-09.html',shell('Otras ilustraciones educativas', '<div class="sheet">'+other.map(a=>tile(eduMarkup(a.key),a.word??a.key,a.key)).join('')+'</div>'));
 for(let i=0;i<WORLD_LIST.length;i+=4){
  const page=WORLD_LIST.slice(i,i+4);
  writeFileSync('ui-audit/motivos-'+String(1+i/4).padStart(2,'0')+'.html',shell('Motivos, actividades y tesoros',page.map(w=>'<section><h2>'+esc(w.name)+'</h2><div class="world">'+terrainMarkup(w)+'<div><h2>Actividades</h2><div class="sheet">'+w.objects.map(k=>tile(worldMarkup(k),motifLabel(k),k)).join('')+'</div><h2>Tesoros</h2><div class="sheet">'+getWorldRewards(w.id).map(r=>tile(worldMarkup(r.objectKind),r.name,r.id)).join('')+'</div></div></div></section>').join('')));
