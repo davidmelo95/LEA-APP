@@ -2,12 +2,12 @@ import type {WorldId,WorldObjectKind} from '../types/lea';
 /** One shared collection of motifs for environments, games and rewards. */
 export const REVISED_MOTIFS:Record<WorldId,WorldObjectKind[]>={
   hielo: ["palacioHielo","munecoNieve","cristal","pinguino","copo","coronaHielo","gemaAzul","espejoHielo","bufanda","estrellaDeseo","varita","nubeSuave"],
-  guerreraDragon: ["dragonAmigo","pagodaFlor","florCerezo","farolChino","abanico","gemaMagica","pergamino","huevoMagico","banderin","llaveDorada"],
-  baile: ["candelabroReal","relojMedianoche","zapatoCristal","coronaHielo","cristalRosa","florMagica","mariposa","espejoHielo","estrellaDeseo","perla"],
-  velocidad: ["autoCarrera","banderaMeta","auto","rayo","moneda","medalla","banderin","cascoObra","engraje","bateria"],
-  campeones: ["copaCampeon","balonCampeon","medalla","moneda","estrellaPlat","florPlat","banderin","concha","rayo","brujula"],
-  espacio: ["astronautaAmigo","roverLunar","planeta","cohete","estrellaFugaz","luna","satelite","telescopio","bateria","brujula"],
-  submarinos: ["submarino","buzoAmigo","pulpoAmigo","pez","coral","perla","estrellaMar","caballitoMar","brujula","concha"],
+  guerreraDragon: ["dragonAmigo","pagodaFlor","florCerezo","farolChino","abanico","gemaMagica","pergamino","huevoMagico","banderin","llaveDorada","florMagica","medalla","campanilla"],
+  baile: ["candelabroReal","relojMedianoche","zapatoCristal","coronaHielo","cristalRosa","florMagica","mariposa","espejoHielo","estrellaDeseo","perla","varita","campanilla"],
+  velocidad: ["autoCarrera","banderaMeta","auto","rayo","moneda","medalla","banderin","cascoObra","engraje","bateria","estrellaPlat","nubeSuave"],
+  campeones: ["copaCampeon","balonCampeon","medalla","moneda","estrellaPlat","florPlat","banderin","concha","rayo","brujula","auto","nubeSuave"],
+  espacio: ["astronautaAmigo","roverLunar","planeta","cohete","estrellaFugaz","luna","satelite","telescopio","bateria","brujula","estrellaDeseo","gemaAzul"],
+  submarinos: ["submarino","buzoAmigo","pulpoAmigo","pez","coral","perla","estrellaMar","caballitoMar","brujula","concha","caracol","bateria"],
 
   "hadas": [
     "hadaAzul",
