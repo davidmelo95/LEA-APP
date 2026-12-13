@@ -23,7 +23,7 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
     "coral",
     "caballitoMar",
     "caracol",
-    "coronaHielo"
+    "sirenaPelirroja"
   ],
   "bosque": [
     "manzana",
@@ -265,18 +265,7 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
     "banderin",
     "auto"
   ],
-  "ninja": [
-    "ninjaAmigo",
-    "estrellaNinja",
-    "farolChino",
-    "pergamino",
-    "arco",
-    "flecha",
-    "escudo",
-    "gemaAzul",
-    "hojaMagica",
-    "banderin"
-  ],
+  "ninja": ["balonCampeon","copaCampeon","medalla","banderin","estrellaHeroe","conoObra","escudo","moneda","banderaMeta","campanilla"],
   "caballeros": [
     "caballeroAmigo",
     "caballo",
@@ -303,6 +292,7 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
   ]
 };
 export const MOTIF_LABELS:Partial<Record<WorldObjectKind,string>>={
+  balonCampeon:"Balón de fútbol", copaCampeon:"Copa de campeón", sirenaPelirroja:"Sirena", banderaMeta:"Bandera de meta",
   "hadaAzul": "Hada azul",
   "hadaVerde": "Hada verde y amarilla",
   "cangrejoRojo": "Cangrejo rojo",
