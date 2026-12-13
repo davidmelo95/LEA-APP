@@ -488,7 +488,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       <div
         className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="count"
-        data-aid-audio={learningAids.audio} data-aid-visual={learningAids.visual} data-count-total-visible={showCountTotal}
+        data-aid-audio={learningAids.audio} data-aid-visual={learningAids.visual} data-count-total-visible={showCountTotal} data-count-audio-enabled={spokenCount}
       >
         <div className="lea-count-field">
           <div
