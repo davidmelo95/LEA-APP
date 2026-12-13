@@ -17,6 +17,34 @@ const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});c
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
+ await check('Atrás: selector de mundos, puerta de padres y pantallas anidadas',async()=>{
+  await home();
+  await page.getByRole('button',{name:'Elegir mundos'}).click();
+  await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
+  await page.goBack();
+  await page.getByRole('heading',{name:'Explorar mundos'}).waitFor({state:'hidden'});
+  await page.getByTestId('home-screen').waitFor();
+  await page.getByTestId('open-parent-gate').click();
+  await page.getByRole('dialog',{name:'Acceso para padres y madres'}).waitFor();
+  await page.goBack();
+  await page.getByRole('dialog',{name:'Acceso para padres y madres'}).waitFor({state:'hidden'});
+  await page.getByTestId('home-screen').waitFor();
+  await page.locator('[data-home-category="reading"]').click();
+  await click(/Monosílabos/);await page.locator('[data-family-progress="M"]').waitFor();
+  await page.goBack();await page.getByRole('button',{name:/Monosílabos/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  await page.getByRole('button',{name:'Elegir mundos'}).click();
+  await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
+  await page.goBack();await page.getByRole('heading',{name:'Explorar mundos'}).waitFor({state:'hidden'});
+  await page.getByTestId('home-screen').waitFor();
+ });
+ await check('Manifiesto PWA: barra nativa solicitada en negro',async()=>{
+  await home();const href=await page.locator('link[rel="manifest"]').getAttribute('href');
+  assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
+  assert.equal(manifest.theme_color,'#000000');
+  assert.equal(manifest.background_color,'#000000');
+  assert.equal(await page.locator('.lea-system-inset').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
+ });
  await check('Abecedario: navegación y 27 letras',async()=>{
   await home();await page.locator('[data-home-category="reading"]').click();await click(/Abecedario/);await click(/Explorar las 27 letras/);
   await page.locator('[data-game-stage="abcExplore"]').waitFor();
