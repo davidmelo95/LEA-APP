@@ -176,7 +176,7 @@ export const LiteracyGames: React.FC<Props> = ({
       let target=original;
       if(kind==='monoComplete'){
         const scope=levelParams?.allowedFamilies ?? (monoMode.type==='family'?[monoMode.value ?? original.family]:undefined);
-        const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u'}[c]??c));
+        const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
         const candidates=WORDS.filter(w=>w.tier<=difficulty && (!scope || w.requiredFamilies.every(f=>scope.includes(f))) && w.syllables.some(s=>normalize(s)===normalize(original.syllable)) && normalize(w.word).includes(normalize(original.syllable)));
         if(candidates.length){const choice=candidates[Math.floor(Math.random()*candidates.length)];target={...original,word:choice.word.toLowerCase(),artKey:choice.artKey};}
       }
@@ -794,7 +794,7 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 3. MONO COMPLETE WORD ---- */
   if (roundData.type === 'monoComplete') {
     const { target, choices } = roundData;
-    const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u'}[c]??c));
+    const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
     const position=Math.max(0,normalize(target.word).indexOf(normalize(target.syllable)));
     const prefix=target.word.slice(0,position).toUpperCase();
     const remainder = target.word.slice(position+target.syllable.length).toUpperCase();
