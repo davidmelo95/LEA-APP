@@ -176,6 +176,18 @@ try{
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
   await page.screenshot({path:'ui-audit/mundo-'+world+'.png'});
  });
+ await check('Monosílabos: variedad contextual y objetivos de familia conservados',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
+  const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
+  assert.equal(await stage.getAttribute('data-target-syllable'),'ma');
+  assert.ok(['complete','wordSound'].includes(await stage.getAttribute('data-practice-style')));
+  assert.ok(await stage.locator('[data-practice-example]').count());
+  const choices=await stage.locator('[data-answer-option]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-answer-option')));
+  assert.ok(choices.every(s=>['ma','me','mi','mo','mu'].includes(s)));
+  await page.screenshot({path:'ui-audit/monosilabo-ma-contexto.png'});
+ });
  await check('Composición creativa y retos matemáticos: acceso con evidencia previa',async()=>{
   await home();
   // Synthetic fixture only in the isolated browser of this CI run.
