@@ -1,4 +1,4 @@
-import { DEFAULT_AIDS,visualHint,canRequestAid } from '../engine/learningAids';
+import { DEFAULT_AIDS,visualHint,canRequestAid,extraAudio } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
@@ -688,6 +688,8 @@ export const LogicPatternGame = LogicGame;
 
 interface StoryProps {
   storyId?: string;
+  learningAids?:LearningAids;
+  hintSignal?:number;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onWorldChange?: (worldId: WorldId) => void;
@@ -703,6 +705,8 @@ interface StoryProps {
 
 export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   storyId,
+  learningAids=DEFAULT_AIDS,
+  hintSignal=0,
   onPromptChange,
   onCompanionMood,
   onWorldChange,
@@ -715,7 +719,8 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   );
   const [pageIdx, setPageIdx] = useState(0);
   const [activeWordIdx, setActiveWordIdx] = useState<number | null>(null);
-  const [slowMode, setSlowMode] = useState(false);
+  const [slowMode, setSlowMode] = useState(learningAids.audio==='guided');
+  const [questionAid,setQuestionAid]=useState(false);
   const [answeredQuestion, setAnsweredQuestion] = useState(false);
   const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
   const [questionErrorsOnPage, setQuestionErrorsOnPage] = useState(0);
@@ -732,7 +737,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
     clearWordTimers();
     const rate = isSlow ? 0.78 : 1.0;
     const msPerWord = isSlow ? 520 : 340;
-    page.words.forEach((_, idx) => {
+    if(learningAids.visual==='guided'||(learningAids.visual!=='minimal'&&isSlow))page.words.forEach((_, idx) => {
       const t = window.setTimeout(() => setActiveWordIdx(idx), idx * msPerWord);
       highlightTimersRef.current.push(t);
     });
@@ -765,10 +770,18 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       setAnsweredQuestion(false);
       setWrongOptionId(null);
       setQuestionErrorsOnPage(0);
+      setQuestionAid(false);
       narratePage(page, slowMode);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStory, pageIdx]);
+
+  useEffect(()=>{
+    if(hintSignal>0&&selectedStory&&canRequestAid(learningAids)){
+      setQuestionAid(true);
+      if(learningAids.audio!=='independent')narratePage(selectedStory.pages[pageIdx],true);
+    }
+  },[hintSignal]);
 
   if (!selectedStory) {
     return (
@@ -942,10 +955,11 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                     data-answer-option={opt.id}
                     onClick={(e) => {
                       if (opt.correct) {
-                        const wasFirstTry = questionErrorsOnPage === 0;
+                        const wasAssisted=questionAid||visualHint(learningAids,questionErrorsOnPage);
+                        const wasFirstTry = questionErrorsOnPage === 0&&!wasAssisted;
                         storyStatsRef.current.questionsTotal += 1;
                         if (wasFirstTry) storyStatsRef.current.firstTryCorrect += 1;
-                        onAttemptLog?.(true, page.question!.id, wasFirstTry, undefined, false);
+                        onAttemptLog?.(true, page.question!.id, wasFirstTry, undefined, wasAssisted);
                         setAnsweredQuestion(true);
                         onCompanionMood('celebrate');
                         audioEngine.playSfx('ding');
@@ -961,14 +975,14 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                         audioEngine.playSfx('wrong');
                         emitEffectFromEvent(e, 'encourage', worldParticle);
                         const p = pickMotivationalPhrase('error', true);
-                        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+                        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,questionErrorsOnPage+1)?[{text:page.question!.prompt}]:[])]);
                         window.setTimeout(() => setWrongOptionId(null), 500);
                       }
                     }}
                     className={`lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold ${
                       isBad
                         ? 'animate-lea-shake bg-rose-100 text-rose-800'
-                        : 'bg-white text-teal-900'
+                        : opt.correct&&visualHint(learningAids,questionErrorsOnPage,questionAid)?'bg-amber-100 ring-4 ring-amber-400 text-slate-900':'bg-white text-teal-900'
                     }`}
                   >
                     <EduIllustration artKey={opt.artKey} size={32} />
