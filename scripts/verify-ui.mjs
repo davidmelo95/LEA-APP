@@ -45,6 +45,27 @@ try{
   assert.equal(manifest.background_color,'#000000');
   assert.equal(await page.locator('.lea-system-inset').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
  });
+ await check('Tarjetas: palabra visible, botón de escucha separado y controles dentro de pantalla',async()=>{
+  await page.setViewportSize({width:390,height:844});await home();await page.locator('[data-home-category="reading"]').click();await click(/Vocales y sonidos/);
+  const phon=page.locator('[data-game-stage="phonological"]');await phon.waitFor();
+  assert.ok(await phon.locator('.lea-picture-label').first().innerText());
+  assert.ok(await phon.locator('.lea-audio-pill').count()>0);
+  const choices=phon.locator('[data-answer-option]:has(svg[data-art-key])');
+  assert.ok(await choices.evaluateAll(nodes=>nodes.every(n=>n.querySelector('.lea-picture-label')?.textContent?.trim())));
+  await phon.locator('.lea-audio-pill').first().click();
+  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(100);
+   const bounds=await phon.locator('.lea-picture-label,.lea-audio-pill').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+   assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.right<=width+1&&b.bottom<=height+1),JSON.stringify(bounds));
+   await page.screenshot({path:'ui-audit/tarjetas-fonologia-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
+  const word=page.locator('[data-game-stage="buildWord"]');await word.waitFor();
+  assert.ok(await word.locator('.lea-picture-label').first().innerText());
+  assert.ok(await word.locator('.lea-audio-pill').count()>0);
+  await page.screenshot({path:'ui-audit/tarjeta-palabra.png'});
+  await home();
+ });
  await check('Abecedario: navegación y 27 letras',async()=>{
   await home();await page.locator('[data-home-category="reading"]').click();await click(/Abecedario/);await click(/Explorar las 27 letras/);
   await page.locator('[data-game-stage="abcExplore"]').waitFor();
