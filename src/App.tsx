@@ -639,12 +639,12 @@ export function App() {
           contentEvidenceReady = ev.ready;
         }
 
-        const { updated: updatedSkill } = applySessionOutcomeToSkill(
+        const updatedSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
           currentSkill,
           autonomousAccuracy,
           now,
           contentEvidenceReady,
-        );
+        ).updated;
 
         const nextCollectibles = {
           ...p.collectibles,
@@ -696,7 +696,8 @@ export function App() {
             id: `sess_${now}`,
             timestamp: now,
             area: meta.area,
-            gameType: meta.primaryMechanic,
+            gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.primaryMechanic,
+            assessment:!meta.levelParams?.phraseCompose,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
             returnToLevelId:meta.returnToLevelId,
             mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
@@ -717,8 +718,11 @@ export function App() {
           ]),
         );
 
+        const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
+        if(meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
         const nextProfile: Profile = {
           ...p,
+          advancedMathSuccesses,
           skills: { ...p.skills, [meta.skillId]: updatedSkill },
           areaStars: nextAreaStars,
           completedLevels: nextCompletedLevels,
@@ -757,6 +761,7 @@ export function App() {
           mechanic: meta.primaryMechanic,
           levelId: meta.levelId,
           returnToLevelId:meta.returnToLevelId,
+          fixedMechanic:(meta.levelParams?.mathMax??0)>20,
           difficulty: effDiff,
         },
         updatedProfileSnapshot,
@@ -773,7 +778,7 @@ export function App() {
       audioEngine.playSequence(announcement.items);
 
       const statusNote =
-        meta.levelId && !updatedProfileSnapshot.completedLevels?.includes(meta.levelId)
+        meta.levelParams?.phraseCompose?'¡Creaste tus propias oraciones!':meta.levelId && !updatedProfileSnapshot.completedLevels?.includes(meta.levelId)
           ? `¡Muy bien practicado! (${autonomousAccuracy}% — sigamos practicando para dominar este nivel)`
           : `${meta.title} · ${WORLDS[worldUsed].name}`;
 
@@ -870,7 +875,7 @@ export function App() {
       if (round >= targetRounds) {
         const autonomousHits = nextOutcomes.filter((o) => o.firstTry && !o.assisted).length;
         const autonomousPct = Math.round((autonomousHits / nextOutcomes.length) * 100);
-        const stars = computeSessionStars(autonomousPct);
+        const stars = activePlayMeta.levelParams?.phraseCompose?3:computeSessionStars(autonomousPct);
         finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length);
       } else {
         setRound((r) => r + 1);
