@@ -99,3 +99,7 @@ PR #8 fusionado (dfa4c07); CI 49174291517 exitosa. Rama lea-cierre-publicacion: 
 
 ## Anexo U: fase 2
 PR #9 fase 1 validada por CI 49178035038 (SHA c794ea64). Fase 2 implementada parcialmente: evidencia autónoma por objetivo en 90 niveles, conteo inicial, alcance ABC, lectura independiente, trazos separados de reconocimiento, resta concreta y pruebas de auditoría de los 165 niveles. Pendiente CI del SHA final y revisión de resultados, ajustes según fallos, cobertura de comprensión en cuentos y de habilidades auxiliares, escucha e ilustraciones y Android real. No fusionado; nube excluida.
+
+
+### Anexo U. Segunda validación y ampliación
+Fallo inicial en abc_lv_5 corregido; CI 49179486762 exitosa para SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6. La prueba de objetivos de 90 niveles centrales pasó. Cambios posteriores en juegos auxiliares, cuentos y separación de registros requieren CI de su propio SHA; PR #9 sigue abierto. Sin nube ni fusión.
