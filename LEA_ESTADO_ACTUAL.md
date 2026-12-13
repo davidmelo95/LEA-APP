@@ -107,3 +107,7 @@ Fallo inicial en abc_lv_5 corregido; CI 49179486762 exitosa para SHA c32bb40e2fd
 
 ## Anexo V. Fase 3 iniciada
 Fase 2 validada en CI 49179817738, SHA 9fed5eb4. Artefacto visual descargado e inspeccionado: nueve hojas con 628 claves y 32 portadas móviles. Redibujadas 34 ilustraciones de uso educativo, preservando catálogo, mundos, progreso. Pendiente CI del SHA actualizado y revisión visual posterior; otros dibujos requieren segunda pasada. PR #9 abierto, sin nube ni fusión.
+
+
+### Anexo V. Segunda pasada
+CI 49181063950 exitosa en 8f489eca, corrección de la prueba gráfica y validación de los 34 redibujos. Los 34 se inspeccionaron en hoja renderizada del artefacto 16703512911. Se incorporaron 16 acciones adicionales (50 redibujos en fase 3) y mayor cobertura de auditoría. Pendiente CI exacta y revisión gráfica de la última ampliación. Sin nube ni fusión.
