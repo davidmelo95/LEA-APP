@@ -479,6 +479,8 @@ export interface SessionRecord {
   area: AreaId;
   levelId?: string;
   gameType: string;
+  /** Optional practice scope; legacy sessions without it remain valid. */
+  monoMode?: {type:'random'|'family'|'single';value?:string};
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
