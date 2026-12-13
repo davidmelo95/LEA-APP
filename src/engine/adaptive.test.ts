@@ -114,15 +114,19 @@ test('requires level content evidence before advancing skill level', () => {
   assert.equal(s2.updated.level, 1, 'should not advance when contentEvidenceReady is false');
 
   const itemMap = {
-    ma: { ...createInitialItemMastery('ma', 'syllable', 'mono', 'read_mono', 1000), attempts: 3, recentMastery: 90, mastery: 85 },
-    me: { ...createInitialItemMastery('me', 'syllable', 'mono', 'read_mono', 1000), attempts: 2, recentMastery: 80, mastery: 75 },
-    mi: { ...createInitialItemMastery('mi', 'syllable', 'mono', 'read_mono', 1000), attempts: 2, recentMastery: 75, mastery: 72 },
+    ma: { ...createInitialItemMastery('ma', 'syllable', 'mono', 'read_mono', 1000), attempts: 3, firstTryCorrect: 2, recentMastery: 90, mastery: 85 },
+    me: { ...createInitialItemMastery('me', 'syllable', 'mono', 'read_mono', 1000), attempts: 2, firstTryCorrect: 2, recentMastery: 80, mastery: 75 },
+    mi: { ...createInitialItemMastery('mi', 'syllable', 'mono', 'read_mono', 1000), attempts: 2, firstTryCorrect: 2, recentMastery: 75, mastery: 72 },
   };
   const weakEvidence = evaluateLevelContentEvidence(['ma', 'me', 'mi', 'mo', 'mu'], { ma: itemMap.ma });
   assert.equal(weakEvidence.ready, false);
 
-  const solidEvidence = evaluateLevelContentEvidence(['ma', 'me', 'mi', 'mo', 'mu'], itemMap);
+  const partialEvidence = evaluateLevelContentEvidence(['ma', 'me', 'mi', 'mo', 'mu'], itemMap);
+  assert.equal(partialEvidence.ready, false);
+  const solidEvidence = evaluateLevelContentEvidence(['ma', 'me', 'mi'], itemMap);
   assert.equal(solidEvidence.ready, true);
+  assert.equal(evaluateLevelContentEvidence(['ma'],{ma:{...itemMap.ma,firstTryCorrect:1}},'mono').ready,false);
+  assert.equal(evaluateLevelContentEvidence(['ma'],itemMap,'numeros').ready,false);
 });
 
 test('decays item confusions gently upon autonomous mastery and surfaces overdue items in getAdaptiveReviewItems', () => {
