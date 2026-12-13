@@ -22,7 +22,7 @@ export function buildPracticePhonology(words:WordEntry[],examples:PracticeWord[]
     const n=w.syllables.length;
     if(n<1||n>5)continue;
     const options=n<=2?[1,2,3]:n===3?[2,3,4]:[3,4,5];
-    result.push({id:'practice_count_'+w.id,kind:'syllableCount',promptWord:w.word,promptArt:w.artKey,promptSpoken:'Escucha '+w.word+'. ¿Cuántas sílabas tiene?',correctId:String(n),options:options.map(v=>({id:String(v),label:String(v),spoken:spokenCounts[v]})),tier:n<=2?2:n===3?3:4});
+    result.push({id:'practice_count_'+w.id,kind:'syllableCount',promptWord:w.word,promptArt:w.artKey,promptSpoken:'¿Cuántas sílabas tiene la palabra '+w.word+'?',correctId:String(n),options:options.map(v=>({id:String(v),label:String(v),spoken:spokenCounts[v]})),tier:n<=2?2:n===3?3:4});
   }
   // Same initial syllable rather than visually matching unlearned spelling.
   const groups=new Map<string,PracticeWord[]>();
