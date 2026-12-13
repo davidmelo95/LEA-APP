@@ -97,11 +97,9 @@ export function useLeaRouter({
     }
   }, []);
 
-  // Seed initial history entry on mount so Back never exits immediately
+  // Keep real screen entries. Do not insert artificial entries on mount: Chromium can skip them.
   useEffect(() => {
-    // Keep a same-document sentinel behind the active entry, including on first launch.
     syncHistoryGuard(initialView, 'replace');
-    syncHistoryGuard(initialView, 'push');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -138,6 +136,7 @@ export function useLeaRouter({
     return { kind: 'home' };
   }, []);
 
+  const pendingInternalBack=useRef(false);
   const goBack = useCallback(
     (force = false) => {
       if(!force&&dismissRef.current?.())return;
@@ -149,9 +148,10 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
+      if(stackRef.current.length>1 && typeof window!=='undefined' && window.history.state?.leaView){pendingInternalBack.current=true;window.history.back();return;}
       const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
       stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
-      syncHistoryGuard(target, 'push');
+      syncHistoryGuard(target, 'replace');
       viewRef.current = target;
       setView(target);
     },
@@ -180,15 +180,12 @@ export function useLeaRouter({
     if (typeof window === 'undefined') return;
     const onPopState = () => {
       const current = viewRef.current;
-      if(dismissRef.current?.()){syncHistoryGuard(current,'push');return;}
-      if (current.kind === 'home' || current.kind === 'onboarding') {
-        // Keep user inside the PWA at Home instead of closing the app accidentally
-        syncHistoryGuard(current, 'push');
-        return;
-      }
+      const internal=pendingInternalBack.current;pendingInternalBack.current=false;
+      if(!internal&&dismissRef.current?.()){syncHistoryGuard(current,'replace');return;}
+      if (current.kind === 'home' || current.kind === 'onboarding') return;
       const target = computeBackTarget(current);
-      if (current.kind === 'play' && shouldConfirmRef.current()) {
-        // Re-push current state so browser stays on game while modal asks confirmation
+      if (!internal && current.kind === 'play' && shouldConfirmRef.current()) {
+        // Re-arm only when confirmation is necessary; ordinary Back never pushes history.
         syncHistoryGuard(current, 'push');
         onConfirmRef.current(target);
         return;
