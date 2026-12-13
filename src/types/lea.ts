@@ -352,7 +352,22 @@ export type WorldObjectKind =
   | 'ranaVerde'
   | 'nenufarRosa'
   | 'palmera'
-  | 'casitaArquera';
+  | 'casitaArquera'
+  | 'palacioHielo'
+  | 'munecoNieve'
+  | 'pagodaFlor'
+  | 'florCerezo'
+  | 'candelabroReal'
+  | 'relojMedianoche'
+  | 'autoCarrera'
+  | 'banderaMeta'
+  | 'copaCampeon'
+  | 'balonCampeon'
+  | 'astronautaAmigo'
+  | 'roverLunar'
+  | 'buzoAmigo'
+  | 'pulpoAmigo'
+  | 'palacioEstrellas';
 
 export type WorldParticleKind =
   | 'bubbles'
