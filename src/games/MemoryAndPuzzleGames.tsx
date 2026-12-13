@@ -76,8 +76,8 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     memoryPairsOverride ?? (difficulty <= 1 ? 3 : difficulty === 2 ? 4 : difficulty === 3 ? 6 : 8);
 
   const cards = useMemo<MemoryCardData[]>(
-    () => generateMemoryDeck(canonicalVariant, requestedPairs, world.objects),
-    [canonicalVariant, requestedPairs, world.objects],
+    () => generateMemoryDeck(canonicalVariant, requestedPairs, world.objects,Math.random,difficulty),
+    [canonicalVariant, requestedPairs, world.objects,difficulty],
   );
   const actualPairCount = Math.floor(cards.length / 2);
 
@@ -126,7 +126,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   const speakCard = (card: MemoryCardData) => {
     if (card.clipFile) {
       audioEngine.playImmediateClip({ clipFile: card.clipFile, text: card.spokenText });
-    } else if (card.kind === 'audio' || card.kind === 'text') {
+    } else if (card.kind === 'audio' || card.kind === 'text' || card.kind==='letterArt') {
       audioEngine.playImmediateClip({ text: card.spokenText });
     }
   };
