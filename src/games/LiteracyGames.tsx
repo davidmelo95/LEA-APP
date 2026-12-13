@@ -114,10 +114,10 @@ export function buildPhraseSpokenSequence(entry: DecodablePhraseEntry, mode: Phr
       { text: 'Ahora toca las palabras en orden para armar la frase.', contentType: 'instruction' as const },
     ];
   }
-  return [
-    { text: entry.phrase, contentType: 'phrase' as const },
-    { text: entry.questionPrompt, contentType: 'instruction' as const },
-  ];
+  // Reading comprehension begins with the question only; the sentence is not read for the child.
+  return mode==='read_comprehend'
+    ? [{ text: entry.questionPrompt, contentType: 'instruction' as const }]
+    : [{ text: entry.phrase, contentType: 'phrase' as const },{ text: entry.questionPrompt, contentType: 'instruction' as const }];
 }
 
 export const LiteracyGames: React.FC<Props> = ({
@@ -211,7 +211,7 @@ export const LiteracyGames: React.FC<Props> = ({
       if(!levelParams?.phraseCompose)recordSessionSignature(sessionHistoryRef.current, data.entry.id);
       // Cycle cleanly across all 3 pedagogical phrase modes (§21)
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
-      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : modes[(roundNumber - 1) % modes.length];
+      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : levelParams?.targetItemIds?.length ? (roundNumber===1?'listen_comprehend':'read_comprehend') : modes[(roundNumber - 1) % modes.length];
       roundData = {
         type: 'phraseRead',
         mode,
@@ -374,6 +374,7 @@ export const LiteracyGames: React.FC<Props> = ({
     if (locked) return;
     const wasFirstTry = errors === 0;
     const wasAssisted = assisted || scaffolding.showHint;
+    const evidenceId=roundData.type==='phraseRead'&&roundData.mode==='listen_comprehend'?'listen_'+targetId:targetId;
 
     if (chosenId === targetId) {
       setLocked(true);
@@ -381,7 +382,7 @@ export const LiteracyGames: React.FC<Props> = ({
       onCompanionMood('celebrate');
       audioEngine.playSfx(sfxKind);
       emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
-      onAttemptLog(true, targetId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
+      onAttemptLog(true, evidenceId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
       void audioEngine
         .playSequence([
@@ -391,7 +392,7 @@ export const LiteracyGames: React.FC<Props> = ({
         .then(() => {
           window.setTimeout(() => {
             onRoundComplete({
-              itemId: targetId,
+              itemId: evidenceId,
               practiceExampleIds: 'practice' in roundData?roundData.practice.exampleIds:undefined,
               firstTry: wasFirstTry && !wasAssisted,
               assisted: wasAssisted,
@@ -406,7 +407,7 @@ export const LiteracyGames: React.FC<Props> = ({
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
       emitEffectFromEvent(e, 'encourage', world.particleType);
-      onAttemptLog(false, targetId, false, chosenId, false);
+      onAttemptLog(false, evidenceId, false, chosenId, false);
       const errP = extraAudio(learningAids,nextErr) ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
       void audioEngine.playSequence([
         ...(extraAudio(learningAids,nextErr)?[{ clipFile: spokenClip, text: spokenText, contentType }]:[]),
@@ -532,7 +533,7 @@ export const LiteracyGames: React.FC<Props> = ({
         if (nextBuilt.length === entry.words.length) {
           setLocked(true);
           onCompanionMood('celebrate');
-          onAttemptLog(true, entry.id, wasFirstTry && !wasAssisted, undefined, wasAssisted);
+          onAttemptLog(true, 'order_'+entry.id, wasFirstTry && !wasAssisted, undefined, wasAssisted);
           const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
           window.setTimeout(() => {
             audioEngine.playSfx('reward');
@@ -545,7 +546,7 @@ export const LiteracyGames: React.FC<Props> = ({
               .then(() => {
                 window.setTimeout(() => {
                   onRoundComplete({
-                    itemId: entry.id,
+                    itemId: 'order_'+entry.id,
                     firstTry: wasFirstTry && !wasAssisted,
                     assisted: wasAssisted,
                     responseMs: Date.now() - startTimeRef.current,
@@ -560,7 +561,7 @@ export const LiteracyGames: React.FC<Props> = ({
         onCompanionMood('encourage');
         audioEngine.playSfx('wrong');
         emitEffectFromEvent(e, 'encourage', world.particleType);
-        onAttemptLog(false, entry.id, false, tile.word, false);
+        onAttemptLog(false, 'order_'+entry.id, false, tile.word, false);
         void audioEngine.playSequence([
           { text: tile.word.replace(/[.,¡!¿?]/g, ''), contentType: 'word' },
           { text: 'Escucha otra vez el orden de la frase.' },
@@ -570,7 +571,8 @@ export const LiteracyGames: React.FC<Props> = ({
     };
 
     const readPhraseAloud = () => {
-      const seq = buildPhraseSpokenSequence(entry, mode);
+      if(mode==='read_comprehend')setAssisted(true);
+      const seq = mode==='read_comprehend'?[{text:entry.phrase,contentType:'phrase' as const},...buildPhraseSpokenSequence(entry,mode)]:buildPhraseSpokenSequence(entry, mode);
       void audioEngine.playSequence(seq, slowPhrase ? 0.8 : undefined);
     };
 
@@ -597,6 +599,7 @@ export const LiteracyGames: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => {
+                if(mode==='read_comprehend')setAssisted(true);
                 setSlowPhrase((v) => !v);
                 void audioEngine.playSequence([{ text: entry.phrase, contentType: 'phrase' }], !slowPhrase ? 0.8 : 1.0);
               }}
@@ -639,6 +642,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   key={idx}
                   type="button"
                   onClick={(e) => {
+                    if(mode==='read_comprehend')setAssisted(true);
                     setActivePhraseWord(idx);
                     audioEngine.playSfx('pop');
                     emitEffectFromEvent(e, 'tap', world.particleType);
