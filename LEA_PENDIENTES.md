@@ -121,3 +121,11 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Identificar y corregir objetivo fonológico inaccesible en abc_lv_5; CI 49179486762 exitosa de c32bb40e.
 - [ ] Confirmar CI de ampliación: tableros, lógica, cuentos, etiquetas de finalización, trazos y separación de evidencia histórica. Prueba con un perfil nuevo y uno existente; evaluar ritmo y ayudas sin exigir caligrafía perfecta. No borrar niveles ni recompensas.
 - [ ] Fases de auditoría visual/auditiva y Android real pendientes.
+
+
+## Anexo V
+- [x] Validación de fase 2 (49179817738, 9fed5eb4).
+- [x] Inspeccionar nueve hojas originales de vocabulario y mosaicos de 32 portadas.
+- [ ] Validar los 34 redibujos con CI y nuevas capturas a tamaño de tarjeta. Revisar especialmente guitarra, manos y animales.
+- [ ] Segunda pasada: claridad de acciones (apaga, aplica, amasa, pide, tira), términos abstractos, figuras de personas, objetos especializados y coherencia de estilos restantes. Revisar motivos de actividades y recompensas y distintas resoluciones. Evitar alterar escenarios ya aprobados.
+- [ ] Fases 4 y 5: escucha de locuciones, navegación/Android físico y rendimiento. Nube fuera del alcance.
