@@ -618,9 +618,10 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
       case 'zapatoCristal':
         return (
           <g>
-            <path d="M12 46 V32 H26 L40 42 H52 C55 42 55 48 50 48 H12 Z" fill="#cde8f8" stroke="#8ab7d6" strokeWidth="2.2" strokeLinejoin="round" />
-            <circle cx="24" cy="36" r="3" fill="#ffffff" />
-            <path d="M44 20 L46 25 L51 26 L47 29 L48 34 L44 31 L40 34 L41 29 L37 26 L42 25 Z" fill="#f5d57c" />
+            <path d="M9 24Q11 17 19 19L27 28Q31 36 40 37L51 38Q60 39 59 45Q58 50 47 50H31Q24 50 21 45L17 38V53H10Z" fill="#cce6f6" stroke="#709fc2" strokeWidth="2" strokeLinejoin="round"/>
+            <path d="M11 25Q16 23 21 30L28 40Q32 44 45 44H54" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round"/>
+            <path d="M10 53H18M32 50H53" stroke="#709fc2" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M48 13L50 19 56 21 50 23 48 29 46 23 40 21 46 19Z" fill="#e6c06b"/>
           </g>
         );
       case 'alfombra':
