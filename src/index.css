@@ -892,3 +892,8 @@
 @media(max-height:540px){.lea-live-room svg{max-height:26dvh}.lea-live-dressing .lea-dressing-mirror svg{max-height:68px}}
 html{background:var(--lea-system-color,#75549f)}
 .lea-system-inset{position:fixed;bottom:0;left:0;right:0;height:env(safe-area-inset-bottom,0px);background:var(--lea-system-color);pointer-events:none;z-index:90}
+
+/* Allow sticky editors to use the document scrollport instead of a hidden overflow ancestor. */
+html,body,#root{overflow-x:clip}
+[data-world-id][data-gameplay-mode="false"]{overflow-x:clip}
+.lea-parent-shell{font-family:var(--lea-font-body);color:#332740}.lea-parent-overview{display:flex;align-items:center;gap:15px;padding:18px;border-radius:22px;background:#e9dfef}.lea-parent-option{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;background:white;min-height:78px;box-shadow:0 2px 0 #51426015;color:#332740}.lea-parent-icon{display:grid;place-items:center;width:48px;height:48px;background:#e9dff3;color:#75549f;border-radius:15px;flex:none}.lea-parent-option:nth-child(3n+2) .lea-parent-icon{background:#dfede3;color:#547f67}.lea-parent-option:nth-child(3n) .lea-parent-icon{background:#f4e6cc;color:#987338}.lea-parent-overview svg{width:100%;height:auto}

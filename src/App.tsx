@@ -2260,6 +2260,7 @@ export function App() {
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal
+        personalized={activeProfile.rewardProgress?.customWardrobe}
         wardrobe={activeProfile.rewardProgress?.wardrobe}
         outfitId={activeProfile.outfitId}
         accessoryId={activeProfile.accessoryId}
