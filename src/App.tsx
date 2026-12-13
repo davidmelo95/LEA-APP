@@ -305,6 +305,7 @@ export function App() {
       if(pendingExitTarget){setPendingExitTarget(null);return true;}
       if(showAdultGate){setShowAdultGate(false);return true;}
       if(showWorldPreview){setShowWorldPreview(false);return true;}
+      if(sessionResult){setSessionResult(null);hasActiveProgressRef.current=false;}
       return false;
     },
     shouldConfirmExit: () => hasActiveProgressRef.current && !sessionResult,
@@ -506,7 +507,7 @@ export function App() {
         writingCategory: meta.writingCategory,
         storyId: meta.storyId,
         sessionKey: sessionKeyRef.current,
-      });
+      },{replace:router.view.kind==='play'});
     },
     [rotateWorld, router, previewWorldId],
   );
@@ -995,7 +996,7 @@ export function App() {
             setActiveWorldId(pick.nextWorldId);
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
-          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoHome(true); }}
+          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoBack(true); }}
         />
         <OfflineIndicator />
       </>
