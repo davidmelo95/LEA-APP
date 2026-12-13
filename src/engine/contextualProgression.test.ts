@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDefaultProfile } from '../storage/storage';
-import { getLevelsForArea, ALL_AREAS } from '../data/levels';
+import { getLevelsForArea, ALL_AREAS, getNextRecommendedLevel, getReadingPrerequisite } from '../data/levels';
 import { getPostSessionContinuation, planSessionRoundMechanics } from './sessionPlanner';
-import { createInitialItemMastery, recordAttemptOnItem } from './adaptive';
-import { getGuidedSentences, WORDS, DECODABLE_PHRASES } from '../data/curriculum';
+import { createInitialItemMastery, recordAttemptOnItem, selectAdaptiveItem } from './adaptive';
+import { getGuidedSentences, WORDS, DECODABLE_PHRASES, GUIDED_SENTENCE_SYLLABLES, SYLLABLE_FAMILIES, getControlledPhrasePool, getWordsForFamilies } from '../data/curriculum';
 import { generateAdaptiveSyllableRound, generatePhraseRound, generateMathOpRound } from './exerciseGenerator';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
 import { ACTORS } from '../art/RevisedWorldScenes';
@@ -64,4 +64,71 @@ test('La geometría base coloca actores terrestres en terreno y barcos en agua',
 test('Las operaciones de una ronda no repiten una combinación ya usada si hay alternativas',()=>{
   const r=generateMathOpRound('add',1,['perla'],()=>.1,{excludeItemIds:['add_1_1']});
   assert.notEqual(r.itemId,'add_1_1');
+});
+
+import { EXPANDED_WORDS } from '../data/vocabularyExpansion';
+import { EXPANDED_SENTENCES } from '../data/sentenceExpansion';
+import { EXPANSION_ILLUSTRATIONS } from '../art/VocabularyExpansionArt';
+import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
+
+test('Inicio conserva el área y el nivel reciente en vez de saltar a otra materia',()=>{
+  const profile=createDefaultProfile();
+  const first=getLevelsForArea('mono')[0];
+  profile.sessions=[{id:'a',timestamp:1,area:'mono',levelId:first.id,gameType:first.mechanic,worldId:'hadas',stars:2,autonomousAccuracy:50,totalItems:6,durationSec:60}];
+  assert.equal(getNextRecommendedLevel(profile).id,first.id);
+  profile.completedLevels=[first.id];
+  assert.equal(getNextRecommendedLevel(profile).id,getLevelsForArea('mono')[1].id);
+});
+test('Lectura guiada recomienda reforzar las familias necesarias sin eliminar premios ni niveles ganados',()=>{
+  const p=createDefaultProfile(), level=getLevelsForArea('silabas')[0];
+  assert.equal(getReadingPrerequisite(level,p)?.area,'mono');
+  for(const {syllable} of SYLLABLE_FAMILIES.M){
+    p.itemMastery[syllable]={...createInitialItemMastery(syllable,'syllable','mono','read_syllables'),attempts:2,firstTryCorrect:2,correct:2,recentMastery:100,mastery:100};
+  }
+  assert.equal(getReadingPrerequisite(level,p),undefined);
+  assert.equal(getReadingPrerequisite(level,{...createDefaultProfile(),parentUnlockAllLevels:true}),undefined);
+});
+test('Selección de contenido alterna lo dominado y prioriza evidencia faltante',()=>{
+  const now=1000;
+  const mastery={ma:{...createInitialItemMastery('ma','syllable','mono','read_syllables'),firstTryCorrect:3,attempts:3,recentMastery:100,nextReviewAt:now+10000,lastPracticedAt:now}};
+  assert.equal(selectAdaptiveItem(['ma','me'],s=>s,mastery,{now,rng:()=>0}).chosen,'me');
+  assert.equal(selectAdaptiveItem(['ma','me'],s=>s,mastery,{now,rng:()=>0,preferredIds:['me']}).chosen,'me');
+  assert.equal(selectAdaptiveItem(['ma'],s=>s,mastery,{now,rng:()=>0}).chosen,'ma');
+});
+test('El catálogo ampliado contiene 150 palabras, al menos 300 oraciones y arte original registrado',()=>{
+  assert.ok(WORDS.length>=150);
+  assert.ok(DECODABLE_PHRASES.length>=300);
+  assert.equal(EXPANDED_WORDS.length,69);
+  assert.equal(Object.keys(EXPANSION_ILLUSTRATIONS).length,59);
+  const normalize=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+  const known=new Set(Object.values(SYLLABLE_FAMILIES).flat().map(s=>s.syllable));
+  const families=new Map(Object.values(SYLLABLE_FAMILIES).flat().map(s=>[s.syllable,s.family]));
+  const texts=new Set<string>();
+  for(const p of DECODABLE_PHRASES){
+    assert.ok(!texts.has(p.phrase.toLowerCase()),p.phrase);
+    texts.add(p.phrase.toLowerCase());
+  }
+  for(const w of EXPANDED_WORDS){
+    assert.equal(w.syllables.join('').toLowerCase(),w.word.toLowerCase(),w.word);
+    for(const syllable of w.syllables.map(normalize)){
+      if(/^[aeiou]$/.test(syllable))continue;
+      assert.ok(known.has(syllable),w.id+' '+syllable);
+      assert.ok(w.requiredFamilies.includes(families.get(syllable)!),w.id+' '+syllable);
+    }
+    assert.ok(ILLUSTRATION_CATALOG[w.artKey]&&RENDERED_ILLUSTRATION_KEYS.has(w.artKey));
+  }
+  for(const p of EXPANDED_SENTENCES){
+    assert.deepEqual(p.words,p.phrase.split(' '));
+    assert.ok(GUIDED_SENTENCE_SYLLABLES[p.id].every(s=>known.has(s)&&p.requiredFamilies.includes(families.get(s)!)),p.id);
+    assert.equal(new Set([p.correctArt,...p.distractors.map(d=>d.artKey)]).size,3);
+  }
+});
+test('Los niveles de lectura tienen objetivos alcanzables y no mezclan familias prohibidas',()=>{
+  for(const l of getLevelsForArea('silabas')){
+    const scope=l.params.allowedFamilies??[];
+    const pool=l.mechanic==='phraseRead'?getControlledPhrasePool(scope,l.difficulty):getWordsForFamilies(scope).filter(w=>w.tier<=(l.params.wordMaxTier??l.difficulty));
+    assert.ok(pool.length>0,l.id);
+    for(const target of l.params.targetItemIds)assert.ok(pool.some(p=>p.id===target),l.id+' '+target);
+    assert.ok(pool.every(p=>p.requiredFamilies.every(f=>scope.includes(f))));
+  }
 });
