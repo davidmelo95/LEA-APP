@@ -100,3 +100,11 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Validar borrado de trazo incorrecto, tolerancia y progresión numérica con perfil nuevo y existente.
 - [ ] Barra nativa inferior morada reportada pese al manifiesto negro: comprobar PWA instalada y actualización de WebAPK sin borrar datos; comprobar barra superior.
 - [ ] Fusionar sólo tras validación y autorización de David. Nube en pausa.
+
+
+## Anexo T: salida local sin nube
+- [ ] CI del SHA final: lint, test, build, Chromium; prueba real de dos retornos consecutivos en Android desde Abecedario, juego protegido, overlays y color del sistema.
+- [ ] Inspeccionar hojas de contacto de todas las imágenes educativas, grupos idénticos, geometría y reconocimiento semántico; redibujar las restantes que fallen. Cinco dibujos revisados por código no equivalen a auditoría visual integral.
+- [ ] Escucha de ambos bancos Muse y TTS de locuciones pendientes; corregir semántica/pronunciación sin regenerar los 1260 originales.
+- [ ] Comprobar progresión guiada y libre, evidencia autónoma, cero, conteo, decodificación y casos de ayuda. Conservar los 165 niveles y datos históricos.
+- [ ] Validación física y autorización antes de fusionar. Progreso local; nube fuera del alcance de esta publicación.
