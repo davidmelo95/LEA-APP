@@ -301,6 +301,7 @@ export function App() {
     return db.profiles.find((p) => p.id === db.activeProfileId) ?? db.profiles[0];
   }, [db]);
 
+  const greetedProfileRef = useRef<string | null>(null);
   const totalStars = useMemo(() => {
     const areaTotal = Object.values(activeProfile.areaStars).reduce((a, b) => a + (b || 0), 0);
     const sessionTotal = activeProfile.sessions.reduce((a, s) => a + s.stars, 0);
@@ -312,17 +313,33 @@ export function App() {
     [activeProfile],
   );
 
-  // Unlock local ambient music gently on first user gesture anywhere in the app
+  // Attempt audio automatically, then retry after a genuine user gesture (Android autoplay policy).
   useEffect(() => {
-    const onFirstGesture = () => {
+    if (!loaded || router.view.kind !== 'home') return;
+    const greeting = {clipFile:'hello.mp3',text:'¡Hola! Elige un juego para aprender y divertirte.'};
+    if (greetedProfileRef.current !== activeProfile.id) {
+      greetedProfileRef.current = activeProfile.id;
       musicEngine.unlockAndStart();
+      void audioEngine.playSequence([greeting]);
+    }
+    const retry = () => {
+      musicEngine.unlockAndStart();
+      if(audioEngine.wasAutoplayBlocked()) void audioEngine.playSequence([greeting]);
     };
-    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
-    window.addEventListener('keydown', onFirstGesture, { once: true });
+    window.addEventListener('pointerup',retry,{passive:true});
+    window.addEventListener('keydown',retry);
     return () => {
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+      window.removeEventListener('pointerup',retry);
+      window.removeEventListener('keydown',retry);
     };
+  }, [loaded, router.view.kind, activeProfile.id]);
+
+  // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
+  useEffect(() => {
+    const unlock = () => musicEngine.unlockAndStart();
+    window.addEventListener('pointerup',unlock,{passive:true});
+    window.addEventListener('keydown',unlock);
+    return () => { window.removeEventListener('pointerup',unlock); window.removeEventListener('keydown',unlock); };
   }, []);
 
   // Load persisted database, request persistent storage, clean legacy caches, and open OnboardingWizard if new profile
@@ -364,11 +381,11 @@ export function App() {
   useEffect(() => {
     musicEngine.setVolume(router.view.kind === 'parent' ? 0 : activeProfile.audio.musicVolume);
     if (sessionResult) {
-      musicEngine.setTheme('result');
+      musicEngine.setTheme('result',activeWorldId);
     } else if (router.view.kind === 'play') {
-      musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy');
+      musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy',activeWorldId);
     } else if (router.view.kind !== 'parent') {
-      musicEngine.setTheme(previewWorldId ? WORLDS[activeWorldId]?.musicTheme ?? 'fairy' : 'home');
+      musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy',activeWorldId);
     }
   }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult, previewWorldId]);
 
@@ -967,7 +984,7 @@ export function App() {
     audioEngine.playSfx('sparkle');
     audioEngine.playSequence([
       {
-        text: `¡Hola, ${activeProfile.name.replace(/^Leah$/i, 'Lea')}! Hoy nos espera una nueva aventura en ${world.name}.`,
+        clipFile: 'hello.mp3', text: '¡Hola! Elige un juego para aprender y divertirte.',
       },
     ]);
   };

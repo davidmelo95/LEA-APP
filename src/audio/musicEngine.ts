@@ -85,6 +85,20 @@ export const MUSIC_PATTERNS: Record<MusicThemeId, MelodyPattern> = {
   },
 };
 
+/** Deterministic world-specific arrangement: four longer phrases, different key,
+ * register, rhythm and harmony. No copyrighted melodies or external assets. */
+export function buildWorldMusicPattern(theme: MusicThemeId, worldKey: string): MelodyPattern {
+  const base = MUSIC_PATTERNS[theme];
+  let hash=0;
+  for(const c of worldKey) hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+  const transpose=[-5,-3,0,2,5][hash%5];
+  const factor=2**(transpose/12);
+  const phraseA=base.notes;
+  const phraseB=base.notes.map((_,i)=>base.notes[(i*3+2+(hash%3))%base.notes.length]);
+  const phraseC=base.notes.map((_,i)=>base.notes[(base.notes.length-1-i)]);
+  const phraseD=base.notes.map((n,i)=>i===7?base.notes[0]:n*(i===3?1.5:1));
+  return {...base,tempoMs:Math.round(base.tempoMs*(0.88+(hash%9)*0.03)),notes:[...phraseA,...phraseB,...phraseC,...phraseD].map(n=>n*factor),bass:[...base.bass,...base.bass.map(n=>n*0.75)].map(n=>n*factor)};
+}
 export interface MusicEngineState {
   theme: MusicThemeId;
   volume: number;
@@ -100,7 +114,7 @@ export function computeEffectiveMusicGain(volume: number, ducked: boolean, tabHi
   const clamped = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0));
   if (tabHidden || clamped <= 0.001) return 0;
   // Base ceiling 0.14 for cozy background ambience; duck to 24% when voice speaks.
-  const base = clamped * 0.14;
+  const base = clamped * 0.22;
   return ducked ? base * 0.24 : base;
 }
 
@@ -110,6 +124,8 @@ class LeaMusicEngine {
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
   private theme: MusicThemeId = 'home';
+  private variationKey = 'home';
+  private pattern = buildWorldMusicPattern('home','home');
   private volume = 0.28;
   private ducked = false;
   private tabHidden = false;
@@ -166,7 +182,7 @@ class LeaMusicEngine {
     if (!this.ctx || !this.masterGain || this.tabHidden || this.volume <= 0.001) return;
     if (this.ctx.state !== 'running') return;
 
-    const pattern = MUSIC_PATTERNS[this.theme] ?? MUSIC_PATTERNS.home;
+    const pattern = this.pattern;
     const freq = pattern.notes[this.step % pattern.notes.length];
     const now = this.ctx.currentTime;
     const dur = Math.min(0.95, (pattern.tempoMs / 1000) * 1.45);
@@ -213,7 +229,7 @@ class LeaMusicEngine {
   private startTimer() {
     this.pauseTimer();
     if (this.tabHidden || this.volume <= 0.001) return;
-    const pattern = MUSIC_PATTERNS[this.theme] ?? MUSIC_PATTERNS.home;
+    const pattern = this.pattern;
     this.timer = setInterval(() => this.playStep(), pattern.tempoMs);
   }
 
@@ -230,10 +246,12 @@ class LeaMusicEngine {
   }
 
   /** Smoothly crossfades to a new musical theme (only restarts rhythm when theme actually changes). */
-  public setTheme(theme: MusicThemeId) {
+  public setTheme(theme: MusicThemeId, variationKey: string = theme) {
     this.ensureVisibilityListener();
-    if (this.theme === theme) return;
+    if (this.theme === theme && this.variationKey === variationKey) return;
     this.theme = theme;
+    this.variationKey = variationKey;
+    this.pattern = buildWorldMusicPattern(theme,variationKey);
     this.step = 0;
     if (this.unlocked && !this.tabHidden && this.volume > 0.001) {
       if (this.ctx && this.masterGain) {

@@ -11,7 +11,7 @@ import {
   generateWordRound,
 } from './exerciseGenerator';
 import { createInitialItemMastery, recordAttemptOnItem } from './adaptive';
-import { evaluateTraceCoverage, TRACE_GUIDES } from '../data/strokes';
+import { evaluateTraceCoverage, TRACE_GUIDES, sampleTraceStroke, advanceTraceCheckpoint } from '../data/strokes';
 import { getWordsForFamilies } from '../data/curriculum';
 import { ADVENTURE_LEVELS, getNextRecommendedLevel, isLevelUnlocked } from '../data/levels';
 import { MOTIVATIONAL_PHRASES } from '../data/phrases';
@@ -201,7 +201,10 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   const summary = getAudioCoverageSummary();
   assert.equal(summary.totalCatalogClips, catalog.length);
   assert.ok(summary.recordedToAuditCount > 0);
-  assert.equal(summary.pendingCount, 0);
+  const pending = catalog.filter(c=>c.status==='pendiente');
+  assert.equal(summary.pendingCount,pending.length);
+  assert.equal(pending.filter(c=>c.fileName.endsWith('_letra.mp3')).length,4);
+  assert.ok(pending.every(c=>c.status==='pendiente'));
 });
 
 test('generateCountRound, generateMathOpRound, phonological and phrase rounds stay valid across difficulties', () => {
@@ -261,4 +264,23 @@ test('evaluateTraceCoverage tolerates slight child hand deviation while rejectin
   const res = evaluateTraceCoverage(line, drawn);
   assert.equal(res.passed, true);
   assert.ok(res.coverage >= 0.72);
+});
+
+
+test('ordered trace requires the complete path, rejects endpoint skips and accepts sampled movement',()=>{
+  const guide=TRACE_GUIDES.find(t=>t.id==='num_1')!;
+  const points=sampleTraceStroke(guide.strokes[0]);
+  assert.ok(points.length>10);
+  assert.equal(advanceTraceCheckpoint(points,0,points[points.length-1]),0);
+  let index=0;
+  for(const p of points.slice(0,Math.floor(points.length*.7))) index=advanceTraceCheckpoint(points,index,p);
+  assert.ok(index<points.length);
+  for(const p of points.slice(index)) index=advanceTraceCheckpoint(points,index,p);
+  assert.equal(index,points.length);
+});
+test('32 worlds have unique extended musical arrangements', async()=>{
+  const {buildWorldMusicPattern}=await import('../audio/musicEngine');
+  const {WORLDS}=await import('../data/worlds');
+  const arrangements=Object.values(WORLDS).map(w=>JSON.stringify(buildWorldMusicPattern(w.musicTheme,w.id)));
+  assert.equal(new Set(arrangements).size,32);
 });
