@@ -1,3 +1,4 @@
+import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
 import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
@@ -2039,8 +2040,9 @@ export function App() {
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
             onReplayAudio={() => audioEngine.replayPrompt()}
-            showHintBtn
+            showHintBtn={canRequestAid(getLearningAids(activeProfile,activePlayMeta.area))&&activePlayMeta.gameFamily!=='story'}
             onHint={() => {
+              if(!canRequestAid(getLearningAids(activeProfile,activePlayMeta.area)))return;
               audioEngine.playSfx('sparkle');
               setCompanionMood('encourage');
               setHintSignal((h) => h + 1);
@@ -2078,6 +2080,7 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={numericParams}
@@ -2110,6 +2113,7 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
@@ -2137,6 +2141,7 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
@@ -2163,6 +2168,7 @@ export function App() {
                 variant={activePlayMeta.memoryVariant}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 memoryPairsOverride={activePlayMeta.memoryPairsOverride}
                 onPromptChange={setPromptText}
@@ -2190,6 +2196,7 @@ export function App() {
                 difficulty={activePlayMeta.puzzleDifficultyOverride ?? currentDifficulty}
                 puzzlePiecesOverride={activePlayMeta.puzzlePiecesOverride}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
@@ -2216,6 +2223,7 @@ export function App() {
                 roundNumber={round}
                 difficulty={currentDifficulty}
                 worldId={activeWorldId}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
                 onPromptChange={setPromptText}
