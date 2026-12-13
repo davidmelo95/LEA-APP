@@ -97,7 +97,7 @@ export function generateCountRound(
     while(frontier<requestedMax){const m=ctx?.itemMastery?.[`num_${frontier+1}`];if(!m||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
   }
   const max=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(5,frontier+3)):requestedMax;
-  const min=Math.min(requestedMin,max);
+  const min=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
   for (let n = min; n <= max; n++) candidates.push(n);
 
   const selection = selectAdaptiveItem(
