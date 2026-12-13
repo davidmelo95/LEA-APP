@@ -2,6 +2,7 @@ import { DEFAULT_AIDS,visualHint,canRequestAid,extraAudio } from '../engine/lear
 import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
+import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { EduIllustration } from '../art/EduIllustration';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { WORLDS } from '../data/worlds';
@@ -388,8 +389,9 @@ export const LogicGame: React.FC<LogicProps> = ({
           <span className="text-sm font-extrabold text-indigo-900">{round.categoryLabel}</span>
           <div className="flex items-center gap-3">
             {round.categoryExamples.map((art) => (
-              <div key={art} className="rounded-2xl bg-white p-1.5 shadow">
-                <EduIllustration artKey={art} size={fit.isUltraCompactHeight ? 42 : 54} />
+              <div key={art} className="flex flex-col items-center rounded-2xl bg-white p-1.5 shadow">
+                <EduIllustration artKey={art} size={fit.isUltraCompactHeight ? 34 : 46} />
+                <span className="lea-picture-label">{ILLUSTRATION_CATALOG[art]?.word}</span>
               </div>
             ))}
           </div>
@@ -434,7 +436,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             type="button"
             data-answer-option={c.id}
             onClick={(e) => judge(c.id, c.isDifferent, e)}
-            className={`lea-tile-3d relative flex h-full max-h-48 min-h-28 items-center justify-center rounded-3xl p-3 ${
+            className={`lea-tile-3d relative flex flex-col h-full max-h-48 min-h-28 items-center justify-center rounded-3xl p-3 ${
               goodId === c.id
                 ? 'bg-emerald-500'
                 : badId === c.id
@@ -444,7 +446,7 @@ export const LogicGame: React.FC<LogicProps> = ({
                     : 'bg-white/92'
             }`}
           >
-            <EduIllustration artKey={c.baseArt} size={fit.isUltraCompactHeight ? 52 : 68} />
+            <EduIllustration artKey={c.baseArt} size={fit.isUltraCompactHeight ? 44 : 60} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[c.baseArt]?.word}</span>
             {c.extraArt && (
               <span className="absolute right-2.5 top-2.5 rounded-full bg-amber-100 p-1 shadow">
                 <EduIllustration artKey={c.extraArt} size={26} />
@@ -476,7 +478,7 @@ export const LogicGame: React.FC<LogicProps> = ({
               type="button"
               data-answer-option={cell.id}
               onClick={(e) => judge(cell.id, cell.isTarget, e)}
-              className={`lea-tile-3d flex h-full max-h-32 min-h-18 items-center justify-center rounded-2xl p-2 ${
+              className={`lea-tile-3d flex flex-col h-full max-h-32 min-h-18 items-center justify-center rounded-2xl p-2 ${
                 goodId === cell.id
                   ? 'bg-emerald-500'
                   : badId === cell.id
@@ -486,7 +488,7 @@ export const LogicGame: React.FC<LogicProps> = ({
                       : 'bg-white/85'
               }`}
             >
-              <EduIllustration artKey={cell.artKey} size={fit.isUltraCompactHeight ? 38 : 52} />
+              <EduIllustration artKey={cell.artKey} size={fit.isUltraCompactHeight ? 30 : 44} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[cell.artKey]?.word}</span>
             </button>
           ))}
         </div>
@@ -835,8 +837,8 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       <div className="lea-podium flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
         <div className="flex items-center justify-center gap-3">
           {page.artKeys.map((k, idx) => (
-            <div key={idx} className="rounded-2xl bg-white/95 p-1.5 shadow">
-              <EduIllustration artKey={k} size={fit.isUltraCompactHeight ? 44 : 60} />
+            <div key={idx} className="flex flex-col items-center rounded-2xl bg-white/95 p-1.5 shadow">
+              <EduIllustration artKey={k} size={fit.isUltraCompactHeight ? 36 : 52} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[k]?.word}</span>
             </div>
           ))}
         </div>
@@ -927,10 +929,10 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                       setPageIdx(opt.nextPageIndex);
                     });
                   }}
-                  className="lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl bg-white px-3.5 py-2 text-sm font-extrabold text-purple-900"
+                  className="lea-tile-3d flex min-h-12 flex-col items-center gap-1 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-purple-900"
                 >
                   <EduIllustration artKey={opt.artKey} size={32} />
-                  {opt.label}
+                  <span className="lea-picture-label">{ILLUSTRATION_CATALOG[opt.artKey]?.word ?? opt.label}</span>{ILLUSTRATION_CATALOG[opt.artKey]?.word?.toLowerCase()!==opt.label.toLowerCase()&&<span className="text-xs leading-tight text-center">{opt.label}</span>}
                 </button>
               ))}
             </div>
@@ -979,14 +981,14 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                         window.setTimeout(() => setWrongOptionId(null), 500);
                       }
                     }}
-                    className={`lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold ${
+                    className={`lea-tile-3d flex min-h-12 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-sm font-extrabold ${
                       isBad
                         ? 'animate-lea-shake bg-rose-100 text-rose-800'
                         : opt.correct&&visualHint(learningAids,questionErrorsOnPage,questionAid)?'bg-amber-100 ring-4 ring-amber-400 text-slate-900':'bg-white text-teal-900'
                     }`}
                   >
                     <EduIllustration artKey={opt.artKey} size={32} />
-                    {opt.label}
+                    <span className="lea-picture-label">{ILLUSTRATION_CATALOG[opt.artKey]?.word ?? opt.label}</span>{ILLUSTRATION_CATALOG[opt.artKey]?.word?.toLowerCase()!==opt.label.toLowerCase()&&<span className="text-xs leading-tight text-center">{opt.label}</span>}
                   </button>
                 );
               })}

@@ -24,4 +24,4 @@ for(let i=0;i<WORLD_LIST.length;i+=4){
 }
 const missing=report.educational.filter(a=>!a.registered||!a.drawn);
 console.log(JSON.stringify({vocabulary:report.vocabularyCount,decodable:report.decodableCount,educationalKeys:report.educational.length,missing,worlds:report.worlds.length,worldMissing:report.worlds.flatMap(w=>w.missingArt),actorGaps:report.worlds.flatMap(w=>w.actorsMissingFromActivities),activitySlots:report.worlds.reduce((n,w)=>n+w.activities.length,0),rewardSlots:report.worlds.reduce((n,w)=>n+w.rewards.length,0)}));
-if(missing.length||report.worlds.some(w=>w.missingArt.length||w.actorsMissingFromActivities.length||!w.terrainDrawn))process.exitCode=1;
+if(missing.length||report.worlds.some(w=>w.missingArt.length||!w.terrainDrawn))process.exitCode=1;

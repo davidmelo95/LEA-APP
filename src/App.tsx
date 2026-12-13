@@ -301,6 +301,13 @@ export function App() {
 
   const router = useLeaRouter({
     initialView: { kind: 'home' },
+    dismissOverlay:()=>{
+      if(pendingExitTarget){setPendingExitTarget(null);return true;}
+      if(showAdultGate){setShowAdultGate(false);return true;}
+      if(showWorldPreview){setShowWorldPreview(false);return true;}
+      if(sessionResult){setSessionResult(null);hasActiveProgressRef.current=false;}
+      return false;
+    },
     shouldConfirmExit: () => hasActiveProgressRef.current && !sessionResult,
     onRequestExitConfirm: (target) => {
       audioEngine.playSequence([{ text: '¿Quieres salir del juego o seguimos jugando?' }]);
@@ -500,7 +507,7 @@ export function App() {
         writingCategory: meta.writingCategory,
         storyId: meta.storyId,
         sessionKey: sessionKeyRef.current,
-      });
+      },{replace:router.view.kind==='play'});
     },
     [rotateWorld, router, previewWorldId],
   );
@@ -989,7 +996,7 @@ export function App() {
             setActiveWorldId(pick.nextWorldId);
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
-          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoHome(true); }}
+          onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoBack(true); }}
         />
         <OfflineIndicator />
       </>
@@ -1069,6 +1076,7 @@ export function App() {
         aria-current={activeTab === 'settings' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
+          router.armOverlay();
           setShowAdultGate(true);
         }}
       >
@@ -1374,7 +1382,7 @@ export function App() {
             <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
 
             <div className="flex items-center gap-2">
-              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => setShowWorldPreview(true)}>
+              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Elegir mundos" title="Elegir mundos" onClick={() => {router.armOverlay();setShowWorldPreview(true);}}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg><span className="text-[9px] font-bold leading-none">Mundos</span>
               </button>
               <button
@@ -2340,7 +2348,8 @@ export function App() {
           hasActiveProgressRef.current = false;
           setSessionResult(null);
           if (target) {
-            router.navigate(target, { replace: true });
+            if(target.kind==='home')router.goHome(true);
+            else router.goBack(true);
           } else {
             router.goHome(true);
           }

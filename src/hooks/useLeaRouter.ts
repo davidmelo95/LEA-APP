@@ -53,6 +53,7 @@ function encodeViewHash(view: ViewState): string {
 
 export interface LeaRouterOptions {
   initialView: ViewState;
+  dismissOverlay?:()=>boolean;
   /** Returns true if leaving the current view requires a gentle child confirmation (active game with progress). */
   shouldConfirmExit: () => boolean;
   /** Called when the user attempts to leave a protected view (e.g. Android Back button during a game). */
@@ -65,6 +66,7 @@ export interface LeaRouterOptions {
  */
 export function useLeaRouter({
   initialView,
+  dismissOverlay,
   shouldConfirmExit,
   onRequestExitConfirm,
 }: LeaRouterOptions) {
@@ -73,6 +75,7 @@ export function useLeaRouter({
   const viewRef = useRef<ViewState>(initialView);
   viewRef.current = view;
 
+  const dismissRef=useRef(dismissOverlay);dismissRef.current=dismissOverlay;
   const shouldConfirmRef = useRef(shouldConfirmExit);
   shouldConfirmRef.current = shouldConfirmExit;
 
@@ -96,13 +99,16 @@ export function useLeaRouter({
 
   // Seed initial history entry on mount so Back never exits immediately
   useEffect(() => {
+    // Keep a same-document sentinel behind the active entry, including on first launch.
     syncHistoryGuard(initialView, 'replace');
+    syncHistoryGuard(initialView, 'push');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const navigate = useCallback(
     (nextView: ViewState, options?: { replace?: boolean }) => {
       audioEngine.stopAll();
+      if(JSON.stringify(viewRef.current)===JSON.stringify(nextView))return;
       if (options?.replace) {
         stackRef.current = [...stackRef.current.slice(0, -1), nextView];
         syncHistoryGuard(nextView, 'replace');
@@ -133,6 +139,7 @@ export function useLeaRouter({
 
   const goBack = useCallback(
     (force = false) => {
+      if(!force&&dismissRef.current?.())return;
       const current = viewRef.current;
       if (current.kind === 'home' || current.kind === 'onboarding') return;
       const target = computeBackTarget(current);
@@ -163,7 +170,7 @@ export function useLeaRouter({
       }
       audioEngine.stopAll();
       stackRef.current = [target];
-      syncHistoryGuard(target, 'push');
+      syncHistoryGuard(target, 'replace');
       setView(target);
     },
     [syncHistoryGuard],
@@ -173,6 +180,7 @@ export function useLeaRouter({
     if (typeof window === 'undefined') return;
     const onPopState = () => {
       const current = viewRef.current;
+      if(dismissRef.current?.()){syncHistoryGuard(current,'push');return;}
       if (current.kind === 'home' || current.kind === 'onboarding') {
         // Keep user inside the PWA at Home instead of closing the app accidentally
         syncHistoryGuard(current, 'push');
@@ -191,6 +199,7 @@ export function useLeaRouter({
       } else {
         stackRef.current = [target];
       }
+      syncHistoryGuard(target,'push');
       setView(target);
     };
 
@@ -198,12 +207,16 @@ export function useLeaRouter({
     return () => window.removeEventListener('popstate', onPopState);
   }, [computeBackTarget, syncHistoryGuard]);
 
+  // Called directly from a tap before opening an overlay, so the browser has
+  // a same-document history entry with user activation behind it.
+  const armOverlay=useCallback(()=>syncHistoryGuard(viewRef.current,'push'),[syncHistoryGuard]);
   const canGoBack = view.kind !== 'home' && view.kind !== 'onboarding';
 
   return {
     view,
     setViewDirectly: setView,
     navigate,
+    armOverlay,
     goBack,
     goHome,
     canGoBack,

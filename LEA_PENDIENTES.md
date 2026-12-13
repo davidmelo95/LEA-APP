@@ -85,3 +85,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Integración de 32 mundos en catálogo compartido; 15 nuevos motivos, gemaAmbar explícita, actividades adicionales y 320 tesoros con IDs conservados. Corregir cualquier regresión visual identificada.
 - [ ] Confirmar CI del head final, revisar reporte auditoria-grafica.json, geometría y capturas (32 mundos × 3 tamaños, conteo y álbum por mundo, 17 hojas). Las pruebas de existencia y geometría no reemplazan inspección de las capturas ni prueba física Android.
 - [ ] Siguiente bloque: sincronización Google/Firebase opcional y gratuita, respaldo local y seguridad; locuciones pendientes de Muse. Fusionar sólo SHA validado.
+
+
+## Anexo R
+- [x] Restauración exacta de siete archivos de escenarios, catálogos y premios previos a Q; conserva datos y avances pedagógicos. No repetir la ampliación de Q sin aprobación estética.
+- [x] Pruebas iniciales de navegación interna y manifiesto negro en Chromium. Confirmar SHA final antes de fusionar.
+- [ ] Revisar la colección de 29 dibujos orgánicos y las restantes ilustraciones que David identifique; prueba en celular de etiquetas, audio, navegación Atrás y barra inferior nativa. No borrar datos de sitio sin respaldo.
+- [ ] Sincronización Google/Firebase en pausa por petición explícita. Locuciones Muse pendientes, revisión de dispositivo real y aceptación visual.
