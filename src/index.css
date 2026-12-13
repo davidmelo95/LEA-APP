@@ -920,3 +920,12 @@ html,body,#root{overflow-x:clip}
 [data-earned=true][aria-pressed=true]{outline:3px solid #72529b;outline-offset:1px}
 [data-earned=true]>span:last-child,[data-earned=false]>span:last-child{font-weight:800;font-size:11px;line-height:1.2;padding:3px 5px;border-radius:6px;background:#e0efe3;color:#285b3e}
 [data-earned=false]>span:last-child{background:#dddde2;color:#48434d}
+
+/* The Android navigation inset belongs to the OS; paint its web-owned area black. */
+html,body,#root{background-color:#000;overscroll-behavior-y:none;}
+.lea-system-inset{background:#000!important;height:env(safe-area-inset-bottom,0px);bottom:0;left:0;right:0;position:fixed;}
+.lea-audio-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:5px 11px;border:1px solid #e1ddd6;border-radius:999px;background:#fffdf9;color:#59576b;font-size:12px;font-weight:700;line-height:1.1;box-shadow:0 2px 5px #4b405414;}
+.lea-audio-pill svg{flex-shrink:0;width:17px;height:17px;stroke-width:1.8}
+.lea-audio-pill:active{background:#eee8e2;transform:scale(.97)}
+.lea-picture-label{font-size:clamp(12px,3.6vw,16px);line-height:1.1;font-weight:750;text-align:center;overflow-wrap:anywhere;color:inherit;}
+@media(max-height:480px){.lea-audio-pill{min-height:30px;padding:3px 8px;font-size:11px}.lea-picture-label{font-size:11px}}
