@@ -780,3 +780,7 @@ Mantener progreso local, los 165 niveles, IDs y recompensas. En los 90 niveles d
 
 ### Anexo U. Cierre de regresiones y juegos auxiliares
 Los objetivos explícitos de conciencia fonológica prevalecen sobre el límite de dificultad sin mezclar subtipos. Completar un memorama o rompecabezas habilita la siguiente etapa: descubrir cartas ocultas no es evidencia autónoma de alfabetización. Mostrar «Completado» en el mapa, conservar métricas y estrellas de desempeño separadas. Cuentos narrados evalúan comprensión oral, no fluidez autónoma; una ruta sin pregunta no obtiene aprobación automática. Las frases de cuentos tienen prerrequisitos de lectura igual que palabras/frases. No mezclar registros de actividades con IDs coincidentes.
+
+
+## Anexo V. Fase 3 de cierre: auditoría gráfica
+Conservar escenarios, IDs, progreso y catálogo. Corregir primero imágenes con significado equivocado o poco reconocible, después coherencia visual de vocabulario temprano; usar contornos suaves, formas orgánicas y contraste suficiente. No confundir SVG presente con ilustración pedagógicamente válida. No regenerar todo ni alterar escenarios aprobados sin necesidad.
