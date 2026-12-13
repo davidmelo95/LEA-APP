@@ -156,3 +156,7 @@ Hallazgos: aprobaciones por resultado global sin evidencia del objetivo en área
 
 ### Anexo U. Hallazgos adicionales
 La regresión detectó un objetivo bloqueado por tier fonológico; corregido y validado en c32bb40e, CI 49179486762. También se detectaron calificación de exploración de memorama como aciertos autónomos para desbloqueo, valor 70% sin preguntas en cuentos y colisión de IDs numéricos de memorama. Se separa finalización del tablero, se elimina valor artificial, se distinguen registros y se añaden pruebas. Falta validar revisión posterior, inspección física y revisión del conjunto gráfico/audio.
+
+
+## Anexo V
+Evidencia de referencia: artefacto 16703254817 de CI 49179817738. 617 palabras, 628 claves educativas registradas y dibujadas, cero grupos SVG idénticos según comparación literal; esto no descarta dibujos similares o ambiguos. Revisión directa de nueve hojas y mosaico de las 32 portadas 390x844; se detectan fallos de significado y exceso de geometría. Redibujos prioritarios de 34 claves en OrganicCardArt, detalles en desarrollo. Captura actividad sirenas muestra unión cintura-cola y captura inicio baile muestra zapatilla elevada. No prueba de barra nativa. Pendiente inspección postcambio y segunda pasada; no fusionar sin validación y autorización.
