@@ -57,3 +57,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 
 ## 13 de diciembre de 2026: Anexo O
 - Ayudas auditivas y visuales permanentes e independientes por perfil y 11 materias; conteo autónomo por omisión, registro de apoyos y normalización de respaldos. Pruebas de reglas y navegador; revisión física pendiente.
+
+
+## 13 de diciembre de 2026: Anexo P
+- Meta de 500 palabras estrictamente decodificables y 617 vocablos ilustrados totales; +247 dibujos, 100 sílabas con contexto real.
+- Ejemplos corregidos, ELEFANTE sólo oral, nivel avanzado con las 20 familias y repaso de sílabas pendientes. Reporte de cobertura separado por objetivo; revisión humana y CI final pendientes.
