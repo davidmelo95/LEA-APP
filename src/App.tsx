@@ -1049,7 +1049,7 @@ export function App() {
             id: 'vocales',
             title: 'Vocales y sonidos',
             sub: 'Rimas y conciencia fonológica paso a paso',
-            art: 'book',
+            art: 'sounds',
             onClick: () =>
               launchPlayMeta({
                 area: 'abc',
@@ -1064,21 +1064,21 @@ export function App() {
             id: 'abc',
             title: 'Abecedario',
             sub: '27 letras con Ñ, dibujos, burbujas y mayúsculas',
-            art: 'book',
+            art: 'alphabet',
             onClick: () => openArea('abc'),
           },
           {
             id: 'mono',
             title: 'Monosílabos',
             sub: 'Familias silábicas: ma, pa, sa, la y más',
-            art: 'book',
+            art: 'syllables',
             onClick: () => openArea('mono'),
           },
           {
             id: 'silabas',
             title: 'Sílabas y palabras',
             sub: 'Construye palabras ordenando sílabas',
-            art: 'book',
+            art: 'words',
             onClick: () =>
               launchPlayMeta({
                 area: 'silabas',
@@ -1093,7 +1093,7 @@ export function App() {
             id: 'frases',
             title: 'Frases cortas',
             sub: 'Escucha, lee y arma frases divertidas',
-            art: 'book',
+            art: 'phrase',
             onClick: () =>
               launchPlayMeta({
                 area: 'silabas',
@@ -1108,7 +1108,7 @@ export function App() {
             id: 'cuentos',
             title: 'Cuentos interactivos',
             sub: 'Escucha historias y responde preguntas',
-            art: 'book',
+            art: 'story',
             onClick: () => openArea('cuentos'),
           },
         ],
