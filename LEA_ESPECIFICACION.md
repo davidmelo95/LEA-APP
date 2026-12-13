@@ -784,3 +784,7 @@ Los objetivos explícitos de conciencia fonológica prevalecen sobre el límite 
 
 ## Anexo V. Fase 3 de cierre: auditoría gráfica
 Conservar escenarios, IDs, progreso y catálogo. Corregir primero imágenes con significado equivocado o poco reconocible, después coherencia visual de vocabulario temprano; usar contornos suaves, formas orgánicas y contraste suficiente. No confundir SVG presente con ilustración pedagógicamente válida. No regenerar todo ni alterar escenarios aprobados sin necesidad.
+
+
+### Anexo V. Segunda pasada gráfica
+Las acciones deben representar un gesto y su objeto/contexto, no sólo una flecha ni una mano poligonal. Auditar todas las claves de ilustración usadas, aunque dos palabras compartan texto, incluidas opciones de decisiones narrativas. Mantener el vocabulario, las rutas, los escenarios y los identificadores aprobados.
