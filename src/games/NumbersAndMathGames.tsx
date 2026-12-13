@@ -188,7 +188,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               },
             }
           : ctx;
-      const generated = generateCountRound(difficulty, world.objects, Math.random, effectiveCtx);
+      const generated = generateCountRound(difficulty, world.objects, Math.random, {...effectiveCtx,numberItemKind:kind==='count'?'count':'num'});
       recordSessionSignature(sessionHistoryRef.current, generated.itemId);
       roundData = {
         itemId: generated.itemId,
