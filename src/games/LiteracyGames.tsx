@@ -451,8 +451,8 @@ export const LiteracyGames: React.FC<Props> = ({
             const isBad = badKey === opt.id;
             const isHint = scaffolding.showHint && isCorrect;
             return (
+              <div key={opt.id} className="flex flex-col items-center gap-1">
               <button
-                key={opt.id}
                 type="button"
                 data-answer-option={opt.id}
                 aria-label={opt.label}
@@ -489,6 +489,8 @@ export const LiteracyGames: React.FC<Props> = ({
                   </>
                 )}
               </button>
+              {oralPractice&&opt.artKey&&<button type="button" aria-label={'Escuchar '+opt.spoken} className="flex h-10 min-w-12 items-center justify-center rounded-xl bg-white/90" onClick={()=>void audioEngine.playSequence([{text:opt.spoken,contentType:'word'}])}><Volume2 className="h-5 w-5 text-violet-600"/></button>}
+              </div>
             );
           })}
         </div>
