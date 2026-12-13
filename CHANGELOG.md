@@ -62,3 +62,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo P
 - Meta de 500 palabras estrictamente decodificables y 617 vocablos ilustrados totales; +247 dibujos, 100 sílabas con contexto real.
 - Ejemplos corregidos, ELEFANTE sólo oral, nivel avanzado con las 20 familias y repaso de sílabas pendientes. Reporte de cobertura separado por objetivo; revisión humana y CI final pendientes.
+
+
+## 13 de diciembre de 2026: Anexo Q
+- 32 mundos integrados en sistema de motivos compartidos, 15 SVG temáticos nuevos, gema de ámbar explícita, posiciones corregidas, rompecabezas con motivos en entorno apropiado y 320 tesoros conservados.
+- Auditoría real de 617 vocablos y 628 claves educativas; exportación de 17 hojas de contacto y reporte gráfico. Validación exacta del último SHA e inspección física pendientes.
