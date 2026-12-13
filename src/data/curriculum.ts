@@ -1,5 +1,6 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
+import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 
 export interface AlphabetEntry {
   letter: string;
@@ -388,7 +389,7 @@ export const WORDS: WordEntry[] = [
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
   const allowed = new Set(allowedFamilies);
   const exact = WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));
-  return exact.length > 0 ? exact : WORDS.slice(0, 6);
+  return exact;
 }
 
 /**
@@ -998,10 +999,12 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
   { id: 'phrase_new_dame_dado', phrase: "Dame mi dado.", words: ["Dame","mi","dado."], requiredFamilies: ["D","M"], questionPrompt: "¿Qué pide?", correctArt: 'dado', correctLabel: "Dado", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
   { id: 'phrase_new_dame_maleta', phrase: "Dame la maleta.", words: ["Dame","la","maleta."], requiredFamilies: ["D","M","L","T"], questionPrompt: "¿Qué pide?", correctArt: 'maleta', correctLabel: "Maleta", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 3 },
   { id: 'phrase_new_mi_gato_toma', phrase: "Mi gato toma sopa.", words: ["Mi","gato","toma","sopa."], requiredFamilies: ["M","G","T","S","P"], questionPrompt: "¿Qué toma mi gato?", correctArt: 'sopa', correctLabel: "Sopa", distractors: [{"label":"Un oso","artKey":"oso"},{"label":"Una luna","artKey":"luna"}], tier: 4 },
+  ...EXPANDED_SENTENCES,
 ];
 
 /** Explicit syllable evidence for guided sentence practice. Only controlled CV/vowel sentences are admitted. */
 export const GUIDED_SENTENCE_SYLLABLES: Record<string,string[]> = {
+  ...EXPANDED_SENTENCE_SYLLABLES,
   phrase_mi_mama:['mi','ma','me'],
   phrase_new_mi_mama_mima:['mi','ma','me'],
   phrase_new_mama_ama:['ma','me'],
@@ -1020,6 +1023,13 @@ export const GUIDED_SENTENCE_SYLLABLES: Record<string,string[]> = {
   phrase_new_dame_maleta:['da','me','la','ma','le','ta'],
   phrase_new_mi_gato_toma:['mi','ga','to','ma','so','pa'],
 };
+/** Controlled pool for a curricular scope; never fall back to unknown families. */
+export function getControlledPhrasePool(families: string[], difficulty: ConcreteDifficulty) {
+  const allowed=new Set(families);
+  const pool=DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]&&p.requiredFamilies.every(f=>allowed.has(f)));
+  const tiered=pool.filter(p=>p.tier<=difficulty);
+  return tiered.length?tiered:pool;
+}
 export function getGuidedSentences(mastery: Record<string,import('../types/lea').ItemMastery> = {}) {
   return DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]?.every(s=>{
     const evidence=mastery[s];
