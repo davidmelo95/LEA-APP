@@ -1166,7 +1166,7 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
 };
 
 // Keep the 32 world IDs and ten activity objects per world, replacing generic motifs.
-for(const [id,objects] of Object.entries(REVISED_MOTIFS)){const world=WORLDS[id as WorldId];world.objects=[...objects];if(id!=='hadas'&&id!=='sirenas'&&id!=='hielo'){world.rewardObject=objects[0];world.rewardName=motifLabel(objects[0]).replace(/^./,c=>c.toUpperCase());}}
+for(const [id,objects] of Object.entries(REVISED_MOTIFS)){const world=WORLDS[id as WorldId];world.objects=[...objects];if(id!=='hadas'&&id!=='sirenas'){world.rewardObject=objects[0];world.rewardName=motifLabel(objects[0]).replace(/^./,c=>c.toUpperCase());}}
 WORLDS.criaturas.group='nina';
 // Align interface and Android theme tokens with the redesigned scenery, without changing musical themes.
 const retints:Partial<Record<WorldId,Partial<WorldTheme['palette']>>>={
