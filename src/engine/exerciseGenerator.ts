@@ -19,6 +19,7 @@ import {
   VOWELS,
   WordEntry,
   WORDS,
+  DECODABLE_WORDS,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { selectAdaptiveItem } from './adaptive';
@@ -323,10 +324,10 @@ export function generateWordRound(
       if (tiered.length > 0) pool = tiered;
     }
   } else {
-    pool = WORDS.filter((w) => w.tier <= difficulty);
+    pool = DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
   }
   if(!pool.length && ctx?.levelParams?.allowedFamilies?.length) throw new Error('No hay palabras decodificables para las familias seleccionadas');
-  const activePool = pool.length > 0 ? pool : WORDS.slice(0, 10);
+  const activePool = pool.length > 0 ? pool : DECODABLE_WORDS.slice(0, 10);
 
   const selection = selectAdaptiveItem(
     activePool,
@@ -685,7 +686,7 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'palabra_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
+    const uniqueWords = DECODABLE_WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
