@@ -880,6 +880,7 @@ export function App() {
         const stars = activePlayMeta.levelParams?.phraseCompose?3:computeSessionStars(autonomousPct);
         finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length,nextOutcomes.flatMap(o=>o.practiceExampleIds??[]));
       } else {
+        setHintSignal(0);
         setRound((r) => r + 1);
       }
     },
@@ -2040,7 +2041,7 @@ export function App() {
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
             onReplayAudio={() => audioEngine.replayPrompt()}
-            showHintBtn={canRequestAid(getLearningAids(activeProfile,activePlayMeta.area))&&activePlayMeta.gameFamily!=='story'}
+            showHintBtn={canRequestAid(getLearningAids(activeProfile,activePlayMeta.area))}
             onHint={() => {
               if(!canRequestAid(getLearningAids(activeProfile,activePlayMeta.area)))return;
               audioEngine.playSfx('sparkle');
@@ -2245,6 +2246,9 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'story' && activePlayMeta.storyId && (
               <InteractiveStoryGame
+                key={sessionKeyRef.current}
+                learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
+                hintSignal={hintSignal}
                 storyId={activePlayMeta.storyId}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
