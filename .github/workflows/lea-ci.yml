@@ -28,6 +28,9 @@ jobs:
       - name: Compilar producción
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npm run build
+      - name: Exportar cobertura pedagógica por tema
+        if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
+        run: npx tsx scripts/export-practice-coverage.ts
       - name: Exportar locuciones pendientes de Muse
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npx tsx scripts/export-muse-pending.ts
