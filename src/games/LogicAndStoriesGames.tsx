@@ -929,10 +929,10 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                       setPageIdx(opt.nextPageIndex);
                     });
                   }}
-                  className="lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl bg-white px-3.5 py-2 text-sm font-extrabold text-purple-900"
+                  className="lea-tile-3d flex min-h-12 flex-col items-center gap-1 rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-purple-900"
                 >
                   <EduIllustration artKey={opt.artKey} size={32} />
-                  {opt.label}
+                  <span className="lea-picture-label">{ILLUSTRATION_CATALOG[opt.artKey]?.word ?? opt.label}</span>{ILLUSTRATION_CATALOG[opt.artKey]?.word?.toLowerCase()!==opt.label.toLowerCase()&&<span className="text-xs leading-tight text-center">{opt.label}</span>}
                 </button>
               ))}
             </div>
@@ -981,14 +981,14 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                         window.setTimeout(() => setWrongOptionId(null), 500);
                       }
                     }}
-                    className={`lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold ${
+                    className={`lea-tile-3d flex min-h-12 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-sm font-extrabold ${
                       isBad
                         ? 'animate-lea-shake bg-rose-100 text-rose-800'
                         : opt.correct&&visualHint(learningAids,questionErrorsOnPage,questionAid)?'bg-amber-100 ring-4 ring-amber-400 text-slate-900':'bg-white text-teal-900'
                     }`}
                   >
                     <EduIllustration artKey={opt.artKey} size={32} />
-                    {opt.label}
+                    <span className="lea-picture-label">{ILLUSTRATION_CATALOG[opt.artKey]?.word ?? opt.label}</span>{ILLUSTRATION_CATALOG[opt.artKey]?.word?.toLowerCase()!==opt.label.toLowerCase()&&<span className="text-xs leading-tight text-center">{opt.label}</span>}
                   </button>
                 );
               })}
