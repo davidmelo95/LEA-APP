@@ -171,6 +171,41 @@ try{
    await page.locator('[data-parent-tab="'+tab+'"]').click();assert.ok(!(await page.locator('[data-testid="parent-redesign"]').innerText()).includes('img_w_'));await page.screenshot({path:'ui-audit/padres-'+tab+'.png'});await page.getByRole('button',{name:'Todos los ajustes'}).click();
   }
  });
+ await check('Ayudas por materia persistentes y conteo autónomo o guiado',async()=>{
+  const openParent=async()=>{
+    await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
+    const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+    const numbers=(await gate.locator('label[for="adult-math-input"]').innerText()).match(/\d+/g).map(Number);
+    await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+    await page.locator('[data-parent-tab="aprendizaje"]').click();
+    await page.locator('[data-learning-aids]').waitFor();
+  };
+  const startCount=async()=>{await home();await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);const stage=page.locator('[data-game-stage="count"]');await stage.waitFor();return stage;};
+  await openParent();assert.equal(await page.locator('[data-aid-area]').count(),11);
+  await page.locator('select[data-aid-audio="numeros"]').selectOption('independent');
+  await page.locator('select[data-aid-visual="numeros"]').selectOption('minimal');
+  await page.locator('select[data-aid-audio="mono"]').selectOption('guided');
+  await page.screenshot({path:'ui-audit/ayudas-por-materia.png'});
+  const independent=await startCount();
+  assert.equal(await independent.getAttribute('data-count-audio-enabled'),'false');
+  assert.equal(await independent.getAttribute('data-count-total-visible'),'false');
+  await independent.locator('.lea-obj-btn').first().click();
+  assert.ok(!(await independent.locator('.lea-feedback-bar').innerText()).match(/Contados:\s*\d/));
+  assert.equal(await independent.locator('.lea-obj-hit').count(),0);
+  await page.screenshot({path:'ui-audit/conteo-autonomo.png'});
+  await openParent();
+  assert.equal(await page.locator('select[data-aid-audio="mono"]').inputValue(),'guided');
+  assert.equal(await page.locator('select[data-aid-visual="numeros"]').inputValue(),'minimal');
+  await page.locator('select[data-aid-audio="numeros"]').selectOption('guided');
+  await page.locator('select[data-aid-visual="numeros"]').selectOption('guided');
+  const guided=await startCount();
+  assert.equal(await guided.getAttribute('data-count-audio-enabled'),'true');
+  assert.equal(await guided.getAttribute('data-count-total-visible'),'true');
+  await guided.locator('.lea-obj-btn').first().click();
+  assert.match(await guided.locator('.lea-feedback-bar').innerText(),/Contados:\s*1/);
+  await page.screenshot({path:'ui-audit/conteo-guiado.png'});
+  await openParent();await click('Restablecer ayudas recomendadas');await home();
+ });
  for(const world of worldIds)await check('Mundo '+world,async()=>{
   await home(world);await page.locator('[data-scene-world="'+world+'"]').waitFor();
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
