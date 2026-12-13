@@ -921,8 +921,9 @@ export function App() {
       difficulty: currentDifficulty,
       hasAllowedFamilies: Boolean(activePlayMeta.levelParams?.allowedFamilies?.length),
       numericMax:numericParams?.numberRange?.[1],
+      concreteMathOnly: !activePlayMeta.levelParams?.mathMax && (activePlayMeta.primaryMechanic==='sumVisual'||activePlayMeta.primaryMechanic==='subVisual') && !Array.from({length:5},(_,i)=>i+1).every(n=>{const m=activeProfile.itemMastery?.[`count_${n}`];return !!m&&m.recentMastery>=70&&m.firstTryCorrect>=2;}),
     });
-  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1]]);
+  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1],activeProfile.itemMastery]);
 
   const activeRoundPlan = roundPlans[Math.max(0, Math.min(round - 1, roundPlans.length - 1))];
 
