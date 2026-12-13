@@ -1526,7 +1526,7 @@ export function App() {
             activeWorldId={activeWorldId}
             onRewardProgress={(action)=>updateActiveProfile(p=>({...p,rewardProgress:action(p),updatedAt:Date.now()}))}
             onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
-            onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
+            onPreviewWorld={(wId: WorldId) => { if(getEligibleWorlds(activeProfile.worldRotation).includes(wId)){setPreviewWorldId(wId);setActiveWorldId(wId);handleGoHome();} }}
           />
           {renderBottomNav('rewards')}
         </div>

@@ -96,3 +96,7 @@ Consultar Anexo F de la especificación. El requisito anterior de elegir 30 avat
 ## 6. Mascotas y navegación de colección
 
 El Anexo G sustituye la mascota única por ocho animales de la familia visual Luna. Se mantienen niveles, tesoros y accesorios; se agregan conjuntos fijos ganados y elección de mascota. Aventura y Tesoros tienen estructura ilustrada y navegación simplificada. Verificar CI del commit exacto y aceptación visual en Android; no equivale a aprobación artística.
+
+## 7. Motivación ampliada
+
+Anexo H: catálogo de 96 prendas combinables, 64 decoraciones, 40 trofeos, 16 colecciones de estampitas, ocho misiones y biblioteca progresiva. Se conserva el catálogo original de 320 tesoros y 32 conjuntos. Requisitos deterministas, sin caducidad ni gasto. Validación del SHA exacto mediante CI; revisión de arte, ergonomía y equilibrio de desbloqueos con uso real todavía necesaria. Las prendas y muebles comparten formas base con variaciones de color y tema; no afirmar 160 siluetas dibujadas individualmente.
