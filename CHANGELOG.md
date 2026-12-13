@@ -71,3 +71,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 
 ## 13 de diciembre de 2026: Anexo R
 - Restauración exacta del arte previo a Q, 29 redibujos orgánicos de tarjetas, palabras visibles, audio discreto, preguntas silábicas naturales, navegación Atrás y manifiesto PWA negro. Conserva currículo y progreso. Revisión física y aprobación estética pendientes; nube en pausa.
+
+
+## 13 de diciembre de 2026: Anexo S (rama de trabajo)
+- Fútbol en lugar de ninja, mejoras puntuales de baile real, océano, sirenas y arquera; conserva IDs históricos.
+- Audio sin texto, tipografía más suave, separación fonológica, objetos de conteo delimitados, trazos tolerantes y borrado de gestos rechazados, historial interno y progresión numérica libre por evidencia.
+- Pendiente validar CI y Android, incluida barra inferior nativa; no fusionado.
