@@ -905,3 +905,5 @@ html,body,#root{overflow-x:clip}
 @media(orientation:landscape){.lea-theme-actor{max-width:12vh}.lea-revised-scene>svg{opacity:.97}}
 
 .lea-room-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #fff6e7;background:#6e5796d9;color:#fff;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;box-shadow:0 2px 5px #51426033}.lea-room-hotspot[aria-pressed=true]{background:#5c927b;outline:3px solid #f9e8b6}.lea-room-pet{pointer-events:none}
+
+.lea-live-room .lea-room-preview{width:min(100%,320px,42dvh);aspect-ratio:6/5}.lea-live-room .lea-room-preview>svg{height:100%;width:100%;max-height:none}.lea-room-hotspot{min-height:34px;min-width:34px}

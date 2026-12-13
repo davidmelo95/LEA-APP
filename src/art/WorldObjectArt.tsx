@@ -760,3 +760,7 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
     </svg>
   );
 };
+
+/** Actual supported legacy illustration identifiers; new motifs are registered separately. */
+export const RENDERED_WORLD_OBJECT_KEYS=new Set<string>(["florMagica","concha","cristal","perla","estrellaMar","coral","pez","caracol","caballitoMar","copo","coronaHielo","pinguino","gemaAzul","espejoHielo","bufanda","manzana","florSolar","florPlat","hongoBosque","hongoPlat","mariposa","bellota","hojaMagica","campanilla","farol","luciernaga","pincel","coronaFloral","libroMagico","llaveDorada","estrellaDeseo","brujula","engraje","telescopio","cascoObra","banderin","cristalRosa","nubeSuave","escudo","rayo","estrellaHeroe","estrellaPlat","estrellaFugaz","capa","medalla","moneda","bloque","planeta","cohete","luna","satelite","huevoDino","huella","hojaDino","dinoBebe","varita","alaHada","pocion","semilla","gemaMagica","farolChino","abanico","zapatoCristal","alfombra","arco","nenufar","telarana","martillo","bateria","auto","trenJuguete","submarino","camion","pergamino","huevoMagico","gemaAmbar"]);
+export const hasWorldObjectArt=(kind:string)=>RENDERED_WORLD_OBJECT_KEYS.has(kind)||hasMotif(kind as WorldObjectKind);

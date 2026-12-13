@@ -367,7 +367,7 @@ const PuzzleMasterIllustration: React.FC<{
 }> = ({ worldId, viewBox, className = 'h-full w-full', faded = false }) => {
   const world = WORLDS[worldId];
   const backdropUrl = getWorldBackdrop(worldId, false);
-  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([30,455,210,50,440,250][i])+' '+([20,25,95,245,250,285][i])+')'}><WorldObjectArt kind={kind} size={i===2?100:95}/></g>)}</svg>;
+  if(REVISED_MOTIFS[worldId])return <svg viewBox={viewBox} preserveAspectRatio="none" className={className} style={{opacity:faded?0.24:1}} aria-hidden="true"><g transform="scale(1.53846 .57971)"><RevisedWorldTerrain world={world}/></g>{world.objects.slice(0,6).map((kind,i)=><g key={kind} transform={'translate('+([30,455,210,50,440,250][i])+' '+([20,25,95,245,250,285][i])+')'}><WorldObjectArt kind={kind} size={i===2?100:95}/></g>)}</svg>;
   return (
     <svg
       viewBox={viewBox}
