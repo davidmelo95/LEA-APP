@@ -901,6 +901,7 @@ export function App() {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
       Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
+      (activePlayMeta.gameFamily==='logic' && activePlayMeta.levelId!=='logica_lv_15') ||
       activePlayMeta.literacyKind === 'abcExplore' ||
       activePlayMeta.gameFamily === 'memory' ||
       activePlayMeta.gameFamily === 'puzzle' ||
