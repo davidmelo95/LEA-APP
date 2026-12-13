@@ -20,6 +20,9 @@ export interface LevelParams {
   mathMax?: number;
   /** Exact allowed syllable families for mono / words / phrases */
   allowedFamilies?: string[];
+  /** Explicit sentence pool for practice with mastered syllables only */
+  allowedPhraseIds?: string[];
+  phraseOrderOnly?: boolean;
   /** Specific letter keys for alphabet levels */
   allowedLetters?: string[];
   /** Max word tier */
