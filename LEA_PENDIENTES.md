@@ -40,3 +40,14 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Probar desbloqueo de oraciones guiadas con evidencia autónoma de cada sílaba, formación por fichas y lectura audible. Revisar pronunciaciones pendientes. Probar progresión de dominios y familias entre áreas; no convertir práctica libre explícita en bloqueo arbitrario.
 - [ ] Ampliar todavía más vocabulario ilustrado, fraseo, operaciones y mecánicas con deduplicación entre sesiones, dificultad medible y cobertura de prerrequisitos; establecer métricas y probar sin aburrimiento ni saltos de contenido. Lo añadido ahora es una primera ampliación, no objetivo terminado.
 - [ ] Investigar/decidir sincronización opcional, privacidad de perfiles infantiles, reglas de seguridad, conflictos simultáneos y límites del plan gratuito; no habilitar servicios hasta decisión del propietario. Firebase Spark: https://firebase.google.com/docs/firestore/quotas ; Drive: https://developers.google.com/workspace/drive/api/guides/appdata .
+
+
+## Etapas autorizadas (Anexo L): estado y siguientes pasos
+- [x] Validación anterior PR #6: 49153383511, éxito para dbf67126; nuevas revisiones requieren CI propia.
+- [ ] Motor acumulativo: continuidad entre sesiones, retorno al objetivo, alcance estricto y prioridad de evidencia implementados en rama; comprobar integración y cobertura de todas las áreas, revisar objetivos no alcanzables y evitar bucles de refuerzo. Comprobar progreso y retorno tras recarga/actualización.
+- [ ] Vocabulario: 150/500, faltan 350 palabras únicas ilustradas, semánticamente claras y silabeadas. No contar sinónimos/diminutivos únicamente para rellenar; comprobar dificultad y audio.
+- [x] Meta cuantitativa inicial de oraciones: 311/300 en catálogo (267 nuevas por matriz curada); pendiente revisión humana, variedad sintáctica, distractores, pronunciación y comprensión.
+- [ ] Retos hasta 100: universo teórico 9,900 operaciones; verificar UI móvil, exactitud, audio y desbloqueos, no usar visuales masivas. Composición propia guiada por elecciones y no evaluada: verificar usabilidad, separación de métricas y persistencia.
+- [ ] Auditar individualmente 32 mundos (capturas CI + observación humana de terreno, agua, altura, perspectiva, movimiento, contraste y motivos); no dar estética por aprobada sólo por CI.
+- [ ] Firebase Spark autorizado como objetivo, no configurado: diseño de reglas por UID, autenticación de adulto, respaldo cifrado en tránsito, resolución de conflictos de progreso y premios, exclusión de datos sensibles innecesarios, uso dentro de cuota y pruebas offline. Requiere proyecto/configuración por el propietario; nunca habilitar pago obligatorio.
+- [ ] Integración final: comprobar CI exacta, revisar diff/audio y respaldos, fusionar cambios validados; prueba física Android, audio Muse faltante, offline y experiencia infantil. No afirmar terminadas las seis etapas.
