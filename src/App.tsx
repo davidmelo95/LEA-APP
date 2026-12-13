@@ -617,7 +617,7 @@ export function App() {
   );
 
   const finishSession = useCallback(
-    (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number) => {
+    (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number, practiceExampleIds: string[] = []) => {
       const now = Date.now();
       const durationSec = Math.max(5, Math.round((now - sessionStartRef.current) / 1000));
       const worldUsed = activeWorldId;
@@ -698,6 +698,7 @@ export function App() {
             area: meta.area,
             gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.primaryMechanic,
             assessment:!meta.levelParams?.phraseCompose,
+            practiceExampleIds:practiceExampleIds.length?Array.from(new Set(practiceExampleIds)).slice(0,40):undefined,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
             returnToLevelId:meta.returnToLevelId,
             mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
@@ -876,7 +877,7 @@ export function App() {
         const autonomousHits = nextOutcomes.filter((o) => o.firstTry && !o.assisted).length;
         const autonomousPct = Math.round((autonomousHits / nextOutcomes.length) * 100);
         const stars = activePlayMeta.levelParams?.phraseCompose?3:computeSessionStars(autonomousPct);
-        finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length);
+        finishSession(activePlayMeta, stars, autonomousPct, nextOutcomes.length,nextOutcomes.flatMap(o=>o.practiceExampleIds??[]));
       } else {
         setRound((r) => r + 1);
       }
@@ -2095,6 +2096,10 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'literacy' && activePlayMeta.literacyKind && (
               <LiteracyGames
+                key={sessionKeyRef.current}
+                recentPracticeExampleIds={(activeProfile.sessions??[]).filter(s=>s.area==='mono').slice(-8).flatMap(s=>s.practiceExampleIds??[])}
+                practiceSessionIndex={activeProfile.rewardProgress?.sessionsByArea?.mono??0}
+                allowPracticeVariants={!activeProfile.fixedMechanicMode}
                 reducedMotion={activeProfile.accessibility.reducedMotion}
                 kind={(activeRoundPlan?.mechanic as LiteracyGameKind) ?? activePlayMeta.literacyKind}
                 monoMode={activePlayMeta.monoMode}
