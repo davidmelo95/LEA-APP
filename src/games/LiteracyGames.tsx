@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,extraAudio,visualHint,canRequestAid } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { SentenceComposer, creativeSentencePool } from '../components/SentenceComposer';
@@ -58,6 +60,7 @@ interface Props {
   roundNumber: number;
   difficulty: ConcreteDifficulty;
   hintSignal: number;
+  learningAids?:LearningAids;
   reducedMotion?: boolean;
   itemMastery?: Record<string, ItemMastery>;
   levelParams?: LevelParams;
@@ -124,6 +127,7 @@ export const LiteracyGames: React.FC<Props> = ({
   roundNumber,
   difficulty,
   hintSignal,
+  learningAids=DEFAULT_AIDS,
   reducedMotion = false,
   itemMastery,
   levelParams,
@@ -346,17 +350,16 @@ export const LiteracyGames: React.FC<Props> = ({
   }, [cacheKey]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setErrors((e) => Math.max(e, 2));
       const p = pickMotivationalPhrase('pista', false);
       onCompanionMood('encourage');
-      void audioEngine.playSequence([{ text: p.text }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: p.text }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
-  const scaffolding = getErrorScaffolding(errors);
+  const scaffolding = {...getErrorScaffolding(errors),showHint:visualHint(learningAids,errors,assisted)};
   const compact = fit.isUltraCompactHeight || fit.isCompactHeight;
 
   const judgeChoice = (
@@ -404,9 +407,9 @@ export const LiteracyGames: React.FC<Props> = ({
       audioEngine.playSfx('wrong');
       emitEffectFromEvent(e, 'encourage', world.particleType);
       onAttemptLog(false, targetId, false, chosenId, false);
-      const errP = nextErr >= 2 ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
+      const errP = extraAudio(learningAids,nextErr) ? pickMotivationalPhrase('pista', false) : pickMotivationalPhrase('error', true);
       void audioEngine.playSequence([
-        { clipFile: spokenClip, text: spokenText, contentType },
+        ...(extraAudio(learningAids,nextErr)?[{ clipFile: spokenClip, text: spokenText, contentType }]:[]),
         { clipFile: errP.clipFile, text: errP.text },
       ]);
       window.setTimeout(() => setBadKey(null), 480);
