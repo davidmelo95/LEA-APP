@@ -107,3 +107,5 @@ test('Rangos de números y operaciones conservan el objetivo, sin distractores m
     if(max>10)assert.ok(planSessionRoundMechanics('numeros','findNum',6,{numericMax:max}).every(r=>r.mechanic!=='count'));
   }
 });
+
+ test('Reconocimiento libre no salta a decenas sin evidencia de los primeros números',()=>{for(const seed of [.01,.2,.5,.9,.99]){const r=generateCountRound(5,['perla'],()=>seed,{levelParams:{numberRange:[1,100],targetItemIds:[]},numberItemKind:'num',itemMastery:{}});assert.ok(r.target>=1&&r.target<=5);assert.ok(r.options.every(n=>n<=5));}});
