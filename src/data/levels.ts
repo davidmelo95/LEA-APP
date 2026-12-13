@@ -292,7 +292,7 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'Palabras con F, B y V', description: 'nube · foca · vaca', objective: 'Ampliar vocabulario con F, B, V y C.', difficulty: 3, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C'], wordMaxTier: 3, targetItemIds: ['nube', 'foca', 'casa', 'vaca'] } },
       { title: 'Palabras con R, G y Ñ', description: 'gato · piña · sirena', objective: 'Construir palabras con R suave, G y Ñ.', difficulty: 4, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], wordMaxTier: 4, targetItemIds: ['gato', 'pina', 'corona', 'sirena'] } },
       { title: 'Comprensión avanzada', description: 'Frases largas', objective: 'Leer oraciones con R, G, C y F y elegir su sentido.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_exp_decora_lola_casa', 'phrase_exp_mira_tito_nube', 'phrase_exp_lava_dani_ropa'] } },
-      { title: 'Palabras de 4 sílabas y trabadas', description: 'mariposa · plato · elefante', objective: 'Armar palabras largas y sílabas complejas.', difficulty: 5, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ', 'PL'], wordMaxTier: 5, targetItemIds: ['plato', 'mariposa', 'elefante'] } },
+      { title: 'Palabras de 4 sílabas y trabadas', description: 'mariposa · plato · trineo', objective: 'Armar palabras largas con todas las familias ya dominadas.', difficulty: 5, mechanic: 'buildWord', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'J', 'Ñ', 'CH', 'INV', 'PL', 'TR', 'BR'], wordMaxTier: 5, targetItemIds: ['plato', 'mariposa', 'trineo'] } },
     ],
 
     abc: [
@@ -551,7 +551,9 @@ export function getReadingPrerequisite(level: AdventureLevel, profile: Profile):
   const matching=levels.filter(l=>l.params.allowedFamilies?.some(f=>missing.includes(f)));
   const target=matching.find(l=>!done.has(l.id))??matching[0];
   if(!target)return undefined;
-  return levels.find(l=>!done.has(l.id)&&l.stageNumber<=target.stageNumber&&isLevelUnlocked(l,profile.completedLevels??[],profile))??target;
+  const chosen=levels.find(l=>!done.has(l.id)&&l.stageNumber<=target.stageNumber&&isLevelUnlocked(l,profile.completedLevels??[],profile))??target;
+  const needed=(chosen.params.allowedFamilies??[]).flatMap(f=>SYLLABLE_FAMILIES[f]??[]).filter(s=>{const e=profile.itemMastery?.[s.syllable];return e?.category!=='syllable'||e.firstTryCorrect<2||e.recentMastery<70;}).map(s=>s.syllable);
+  return needed.length?{...chosen,params:{...chosen.params,targetItemIds:needed}}:chosen;
 }
 
 function getNextLearningTarget(profile: Profile): AdventureLevel {
