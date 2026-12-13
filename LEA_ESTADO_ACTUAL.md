@@ -91,3 +91,7 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S: revisión posterior a PR #7
 Cambios de prueba física en rama lea-ajustes-prueba-android; no fusionados. Fútbol sustituye tema ninja conservando IDs; ajustes puntuales de baile, océano, sirenas y arquera, audio, tipografía, fonología, conteo, trazos, navegación y progresión libre de números. Ver especificación Anexo S y desarrollo. La barra nativa inferior sigue pendiente de prueba física; no modificar otros mundos. Validación CI de esta rama pendiente de comprobar, nube en pausa.
+
+
+## Anexo T: primera ronda de cierre
+PR #8 fusionado (dfa4c07); CI 49174291517 exitosa. Rama lea-cierre-publicacion: ajustes de navegación real, tema negro Android, sirena y zapatilla, cinco dibujos de actividades, auditoría de SVG duplicados, robustez de voz y mejoras iniciales de aritmética y lectura. Nube explícitamente fuera de la publicación actual. La revisión física del propietario encontró persistencia de Atrás y barra morada en S; no declarar solucionados hasta repetir prueba. CI de T y revisión semántica/auditiva completa pendientes.
