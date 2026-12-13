@@ -104,3 +104,8 @@ Anexo H: catálogo de 96 prendas combinables, 64 decoraciones, 40 trofeos, 16 co
 ## 8. Revisión UX y ambientes
 
 Anexo I: 25 mundos renovados, 50 motivos añadidos y compartidos con actividades y recompensas. El resto conserva su arte. Modo personalizado independiente, Dino, casita y vestidor con vista previa, siete secciones de padres y saldo separado de estrellas. Verificar CI del SHA exacto; no equivale a validación artística humana ni color de navegación nativa. Los premios genéricos actualizados mantienen ID y propiedad; posibles locuciones pendientes para sus nombres nuevos. Audios originales intactos.
+
+
+## Evidencia posterior a la fusión de PR #4 (13 de diciembre de 2026)
+
+La versión funcional `main 01945553f33cda8e4acd11303ba572433bba5db2` superó [GitHub Actions 49148432961](https://github.com/davidmelo95/LEA-APP/actions/runs/49148432961). Se comprobaron los estados exitosos de TypeScript, pruebas, compilación, exportación de locuciones pendientes, Chromium y capturas/reporte. El head `de421eae9903dca4eeb828ec4932bc238567a05c` también superó [49147688854](https://github.com/davidmelo95/LEA-APP/actions/runs/49147688854). No se inspeccionaron todas las capturas ni se verificó el total exacto de pruebas en este relevo. Anexo I y [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md) recogen el estado de producto vigente; [LEA_PENDIENTES.md](LEA_PENDIENTES.md) separa validación física, locuciones y mantenimiento. La evidencia anterior se mantiene como historia, no como certificado del HEAD futuro. Pendiente Android real y aprobación visual/auditiva.
