@@ -1,6 +1,7 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
-import { PRACTICE_DECODABLE_WORDS } from './practiceVocabulary';
+import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS } from './practiceVocabulary';
+import { buildPracticePhonology } from './practicePhonology';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 
 export interface AlphabetEntry {
@@ -580,6 +581,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     ],
     tier: 4,
   },
+  ...buildPracticePhonology(WORDS,PRACTICE_WORDS),
 ];
 
 export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
