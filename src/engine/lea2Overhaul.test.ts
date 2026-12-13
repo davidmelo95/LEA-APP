@@ -398,3 +398,5 @@ test('PWA ICONS: smiling-book-only SVGs (no lea. text) and all 5 PNG assets pres
   }
 });
 
+
+ test('Un fallo al reproducir una locución no bloquea la cola siguiente',async()=>{const spoken:string[]=[];const q=new SpeechQueueController(async item=>{if(item.text==='fallo')throw new Error('clip');spoken.push(item.text);});await q.playPrioritySequence([{text:'fallo'},{text:'siguiente'}]);assert.deepEqual(spoken,['siguiente']);});
