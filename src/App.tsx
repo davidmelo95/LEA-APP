@@ -1515,7 +1515,7 @@ export function App() {
               updateActiveProfile((p) => ({ ...p, companionId: normalizePet(id,p.genderPref), updatedAt: Date.now() }))
             }
             onSelectAccessory={(id: CompanionAccessoryId) =>
-              updateActiveProfile((p) => ({ ...p, accessoryId: id, updatedAt: Date.now() }))
+              updateActiveProfile((p) => ({ ...p, accessoryId: id, unlockedAccessories:[...new Set([...(p.unlockedAccessories??[]),id])], updatedAt: Date.now() }))
             }
             activeWorldId={activeWorldId}
             onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
