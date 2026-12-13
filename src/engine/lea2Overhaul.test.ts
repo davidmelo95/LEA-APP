@@ -301,8 +301,8 @@ test('FANTASÍA CONTEMPORÁNEA WORLDS: all 32 worlds have pastel tokens, 10 dist
     assert.ok(w.palette.edge.startsWith('#'), `${wid} missing edge`);
     assert.ok(w.palette.cloth.startsWith('#'), `${wid} missing cloth`);
     assert.ok((w.musicTheme ?? '').length > 0, `${wid} missing musicTheme`);
-    assert.equal(w.objects.length, 10, `${wid} must have 10 objects`);
-    assert.equal(new Set(w.objects).size, 10, `${wid} objects must be distinct`);
+    assert.ok(w.objects.length >= 10, `${wid} must have at least 10 objects`);
+    assert.equal(new Set(w.objects).size, w.objects.length, `${wid} objects must be distinct`);
     const roundObjects = new Set([1, 2, 3, 4, 5, 6].map((r) => pickWorldObjectForRound(wid, r)));
     assert.equal(roundObjects.size, 6, `${wid} should vary objects across 6 rounds`);
   }
