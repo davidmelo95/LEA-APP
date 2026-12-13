@@ -836,6 +836,8 @@ export function App() {
         // Number tracing must not teach the recognition engine that a numeral has been identified.
         const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:itemId;
         const previousItem=p.itemMastery?.[evidenceId];
+        const oldTrace=area==='numeros'&&previousItem?.area==='escritura'&&itemId.startsWith('num_')?{...previousItem,itemId:'trace_'+itemId,category:'writing' as const}:undefined;
+        const preservedTrace=oldTrace&&!p.itemMastery?.[oldTrace.itemId]?{[oldTrace.itemId]:oldTrace}:{};
         const currentItem =
           (previousItem?.area===area?previousItem:undefined) ??
           createInitialItemMastery(evidenceId, inferItemCategory(area, evidenceId), area, skillId, now);
@@ -866,7 +868,7 @@ export function App() {
         return {
           ...p,
           skills: { ...p.skills, [skillId]: updatedSkill },
-          itemMastery: { ...(p.itemMastery ?? {}), [evidenceId]: updatedItem },
+          itemMastery: { ...(p.itemMastery ?? {}), ...preservedTrace, [evidenceId]: updatedItem },
           recentAttempts: nextAttempts,
           updatedAt: now,
         };
