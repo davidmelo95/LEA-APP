@@ -13,7 +13,7 @@ import {
   PlayTriangleIcon,
   StarGlyphIcon,
 } from './art/CategoryIcons';
-import { getGuidedSentences } from './data/curriculum';
+import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
@@ -315,6 +315,9 @@ export function App() {
     return Math.max(activeProfile.totalStarsEarned ?? 0, areaTotal, sessionTotal);
   }, [activeProfile]);
 
+  const lastSession=activeProfile.sessions?.[activeProfile.sessions.length-1];
+  const lastMonoMode=lastSession?.area==='mono'&&!lastSession.levelId?lastSession.monoMode:undefined;
+  const resumeMono=lastMonoMode && (lastMonoMode.type==='family'&&Boolean(SYLLABLE_FAMILIES[lastMonoMode.value??'']) || lastMonoMode.type==='single'&&Object.values(SYLLABLE_FAMILIES).some(f=>f.some(s=>s.syllable===lastMonoMode.value)));
   const recommendedLevel = useMemo(
     () => getNextRecommendedLevel(activeProfile),
     [activeProfile],
@@ -693,6 +696,7 @@ export function App() {
             timestamp: now,
             area: meta.area,
             gameType: meta.primaryMechanic,
+            monoMode: meta.area==='mono'?meta.monoMode:undefined,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -1413,7 +1417,10 @@ export function App() {
                 onClick={() => {
                   musicEngine.unlockAndStart();
                   audioEngine.playSfx('sparkle');
-                  launchLevel(recommendedLevel);
+                  if(resumeMono&&lastMonoMode){
+                    const kind:LiteracyGameKind=lastSession?.gameType==='monoComplete'?'monoComplete':lastSession?.gameType==='monoBubbles'?'monoBubbles':'monoListen';
+                    launchPlayMeta({area:'mono',skillId:'read_syllables',title:'Seguir con '+lastMonoMode.value,gameFamily:'literacy',primaryMechanic:kind,literacyKind:kind,monoMode:lastMonoMode});
+                  }else launchLevel(recommendedLevel);
                 }}
                 className="lea-resume-btn mt-2"
               >
@@ -1423,7 +1430,7 @@ export function App() {
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
                   <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
-                    {recommendedAreaInfo.title} · Nivel {recommendedLevel.stageNumber}
+                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
                   </small>
                 </span>
                 <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
