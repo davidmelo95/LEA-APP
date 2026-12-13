@@ -1,0 +1,29 @@
+# LEA: estado actual y relevo
+
+Corte: 13 de diciembre de 2026. Última versión funcional comprobada: main 01945553f33cda8e4acd11303ba572433bba5db2, [PR #4](https://github.com/davidmelo95/LEA-APP/pull/4). Esta actualización documental no cambia código. Verificar HEAD y CI al retomar.
+
+## Misión y arquitectura
+PWA educativa local-first de lectoescritura y matemáticas tempranas; español latinoamericano, 11 áreas y 165 niveles, aprendizaje adaptativo, perfiles y progreso local (IndexedDB y espejo localStorage), respaldo JSON. React/TypeScript/Vite/Tailwind y vite-plugin-pwa; Node 24 en CI. Referencia de inicio y actividades: LEA_diseno_aprobado.html. La app clásica se conserva. No hay necesidad de pagar APIs o servidores para el funcionamiento educativo local.
+
+## Decisiones vigentes (resumen; consultar anexos D–I)
+- 32 mundos: 15 niña y 17 niño; rotación al empezar sesión, no dentro de seis rondas. Selección por grupo, personalizada y fija; previsualización temporal sin cambiar preferencias.
+- Ocho mascotas: conejita, gatita, osita, perrita, dinosaurio, león, perrito y osito. Luna conserva línea visual; Dino redibujado. Modo manual de seis prendas sin accesorios automáticos del mundo; conjunto fijo independiente.
+- 320 tesoros (10 por mundo) con IDs preservados, 32 conjuntos, 102 prendas (96 de desbloqueo educativo + 6 tienda), 72 decoraciones (64 + 8 tienda), 40 trofeos, 16 colecciones de cuatro estampitas, ocho misiones y ocho cuentos existentes. Casita de ocho zonas; vestidor y casita con vista previa persistente en móvil. Tienda opcional de 2–4 estrellas; saldo separado del acumulado histórico. Sin dinero real, caducidad o azar compulsivo.
+- Dos voces oficiales Muse (630 + 630 MP3 originales intactos, preservación obligatoria). Algunos textos nuevos aún necesitan grabaciones; respaldo TTS en español. No se certifica naturalidad de todo el audio. Música local, independiente y constante por sesión.
+- Inicio y navegación aprobados como referencia, tarjetas ABC blancas de borde pastel con las 27 letras visibles, panel de padres por siete tareas y etiquetas ilustradas legibles.
+- Renovación de 25 mundos con 50 motivos originales, siete composiciones conservadas. Los nuevos motivos se comparten en actividades y premios y, cuando corresponde, prendas, muebles y estampitas; no reemplazan el significado pedagógico. Océano: barco café con vela crema, flores rosa suave, cerdito blanco manchado, olas, conchas y estrellas de mar. Torre: torre visible, camaleón verde animado, luciérnagas y faroles amarillos. Consultar Anexo I para los otros mundos. Referencias conceptuales sin personajes oficiales.
+- theme-color e inset inferior gestionados por PWA; barra inferior nativa depende del navegador/sistema.
+
+## Evidencia de la versión funcional
+- PR #4, head de421eae9903dca4eeb828ec4932bc238567a05c: [CI exitosa](https://github.com/davidmelo95/LEA-APP/actions/runs/49147688854).
+- main 01945553f33cda8e4acd11303ba572433bba5db2: [CI posterior a fusión](https://github.com/davidmelo95/LEA-APP/actions/runs/49148432961) completada con éxito. Se verificaron estados de pasos: tipos, pruebas, build, exportación Muse, Chromium y capturas/reporte. No se ha contado manualmente el total de pruebas ni inspeccionado todas las capturas en este relevo.
+- Esto no certifica estética, calidad auditiva, rendimiento físico ni modo avión real. No reutilizar números históricos de pruebas como si fueran de HEAD.
+
+## Siguiente paso
+1. Revisar main actualizado y sincronizar Google AI Studio o entorno local con GitHub.
+2. Probar versión instalada en Android real: barra de navegación del sistema, avatar manual, vestidor/casita, los mundos renovados y sus motivos en actividades y premios. Revisar artefactos de CI y registrar observaciones con captura, dispositivo, ruta y SHA.
+3. Priorizar correcciones observadas, sin rediseños arbitrarios. Completar locuciones faltantes y pruebas físicas de offline, guardado y tacto. Ver [pendientes](LEA_PENDIENTES.md).
+4. Actualizar estos documentos por cada bloque de trabajo.
+
+## Decisiones sustituidas que no deben reaparecer
+30 avatares y luego Luna única fueron etapas sustituidas por ocho mascotas; cuatro voces y voces infantiles simuladas se retiraron. La prohibición absoluta de gasto de estrellas del Anexo H se ajustó sólo para la tienda opcional del I, no para los premios educativos. Rotar entre actividades de una misma sesión contradice Anexo D. La app de demostración visual no reemplaza la lógica educativa. Los textos históricos del README y de auditorías no son el estado vigente.
