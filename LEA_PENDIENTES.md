@@ -92,3 +92,11 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Pruebas iniciales de navegación interna y manifiesto negro en Chromium. Confirmar SHA final antes de fusionar.
 - [ ] Revisar la colección de 29 dibujos orgánicos y las restantes ilustraciones que David identifique; prueba en celular de etiquetas, audio, navegación Atrás y barra inferior nativa. No borrar datos de sitio sin respaldo.
 - [ ] Sincronización Google/Firebase en pausa por petición explícita. Locuciones Muse pendientes, revisión de dispositivo real y aceptación visual.
+
+
+## Anexo S
+- [ ] Confirmar CI del SHA final y revisar capturas de los cinco mundos modificados, tipografía, audio y tarjetas en móvil.
+- [ ] Reproducir Atrás en Android desde Inicio > Lectura > Abecedario, incluidos gestos, salida de juego y overlays.
+- [ ] Validar borrado de trazo incorrecto, tolerancia y progresión numérica con perfil nuevo y existente.
+- [ ] Barra nativa inferior morada reportada pese al manifiesto negro: comprobar PWA instalada y actualización de WebAPK sin borrar datos; comprobar barra superior.
+- [ ] Fusionar sólo tras validación y autorización de David. Nube en pausa.
