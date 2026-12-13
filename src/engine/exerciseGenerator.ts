@@ -88,9 +88,16 @@ export function generateCountRound(
     4: [4, 15],
     5: [6, 20],
   };
-  const [min, max] = ctx?.levelParams?.numberRange ?? defaultRanges[difficulty];
+  const [requestedMin, requestedMax] = ctx?.levelParams?.numberRange ?? defaultRanges[difficulty];
   const candidates: number[] = [];
   const itemKind=ctx?.numberItemKind??'count';
+  // Free recognition progresses through contiguous evidence, not global difficulty alone.
+  let frontier=0;
+  if(itemKind==='num' && !ctx?.levelParams?.targetItemIds?.length){
+    while(frontier<requestedMax){const m=ctx?.itemMastery?.[`num_${frontier+1}`];if(!m||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
+  }
+  const max=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(5,frontier+3)):requestedMax;
+  const min=Math.min(requestedMin,max);
   for (let n = min; n <= max; n++) candidates.push(n);
 
   const selection = selectAdaptiveItem(
