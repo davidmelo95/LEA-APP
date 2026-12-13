@@ -72,7 +72,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const [completed, setCompleted] = useState(false);
   const [assisted, setAssisted] = useState(false);
   const [guideGlow, setGuideGlow] = useState(false);
-  const writingEvidence=(id:string)=>itemMastery?.[id.startsWith('num_')?'trace_'+id:id];
+  const writingEvidence=(id:string)=>itemMastery?.[id.startsWith('num_')?'trace_'+id:id]??(itemMastery?.[id]?.area==='escritura'?itemMastery[id]:undefined);
   const [demoDot, setDemoDot] = useState<{ x: number; y: number } | null>(null);
 
 
