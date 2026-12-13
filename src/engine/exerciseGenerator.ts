@@ -317,7 +317,7 @@ export function generateAdaptiveSyllableRound(
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
-  const optCount = difficulty <= 2 ? 3 : 4;
+  const optCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
   const options = generateSyllableChoices(
     selection.chosen,
     pool,
