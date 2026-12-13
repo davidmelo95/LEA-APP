@@ -1,3 +1,4 @@
+import { normalizeLearningAids } from '../engine/learningAids';
 import { normalizeRewardProgress } from '../data/motivation';
 import { normalizePet, canEquipOutfit } from '../data/pets';
 import {
@@ -105,6 +106,7 @@ export function normalizeProfile(raw: Profile): Profile {
     onboardingCompleted,
     priorityAreas: Array.isArray(raw.priorityAreas) ? raw.priorityAreas : [],
     fixedMechanicMode: Boolean(raw.fixedMechanicMode),
+    learningAids:normalizeLearningAids(raw.learningAids),
     parentUnlockAllLevels: Boolean(raw.parentUnlockAllLevels),
     audio: {
       voiceId: normalizeVoiceId(raw.audio?.voiceId),
@@ -158,6 +160,7 @@ export function createDefaultProfile(options?: {
     onboardingCompleted: options?.onboardingCompleted ?? false,
     priorityAreas: [],
     fixedMechanicMode: false,
+    learningAids:normalizeLearningAids(undefined),
     parentUnlockAllLevels: false,
     companionId: normalizePet(options?.companionId,options?.genderPref),
     outfitId: 'auto',
