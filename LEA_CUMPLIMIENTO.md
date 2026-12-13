@@ -189,3 +189,7 @@ La prueba de objetivos de 90 niveles pasó tras corregir el filtro fonológico (
 
 ## Anexo V
 CI 49179817738 exitosa en 9fed5eb4. Inspección visual de las nueve hojas de contacto originales y 32 portadas móviles. 34 redibujos, conservando identificadores; las pruebas de SVG no certifican reconocimiento por niños. Pendiente CI y revisión visual de los redibujos, otras imágenes, actividades y recompensas; sin verificación física de Android. No declarar completa la fase visual.
+
+
+### Anexo V. Segunda pasada
+CI 49181063950 valida 34 redibujos y prueba corregida en 8f489eca. Inspección visual de hoja renderizada de 34 claves. La segunda pasada añade 16 acciones y amplía el alcance de auditoría sin cambiar vocabulario, niveles, IDs ni mundos. CI exacta e inspección de redibujos adicionales pendientes; sin validación física.
