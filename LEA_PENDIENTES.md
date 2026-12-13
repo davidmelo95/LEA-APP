@@ -51,3 +51,11 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Auditar individualmente 32 mundos (capturas CI + observación humana de terreno, agua, altura, perspectiva, movimiento, contraste y motivos); no dar estética por aprobada sólo por CI.
 - [ ] Firebase Spark autorizado como objetivo, no configurado: diseño de reglas por UID, autenticación de adulto, respaldo cifrado en tránsito, resolución de conflictos de progreso y premios, exclusión de datos sensibles innecesarios, uso dentro de cuota y pruebas offline. Requiere proyecto/configuración por el propietario; nunca habilitar pago obligatorio.
 - [ ] Integración final: comprobar CI exacta, revisar diff/audio y respaldos, fusionar cambios validados; prueba física Android, audio Muse faltante, offline y experiencia infantil. No afirmar terminadas las seis etapas.
+
+
+## Anexo M: variedad real dentro de cada tema
+- [ ] Objetivo 500 palabras decodificables ilustradas: 256/500, faltan 244. Banco contextual oral 370 vocablos únicos; no sumar ambos bancos como si fueran disjuntos.
+- [ ] Cobertura por sílaba: las siete familias base tienen >=3 ejemplos por sílaba, M >=7. Reforzar brechas medidas (fu, vu, ñi, ñu, el, un, ple, pli, plo, plu, tra). Para casos raros mantener práctica aislada si no existen palabras concretas fiables; no inventar ni tratar diptongos como sílabas simples.
+- [ ] Probar práctica repetida M/P/etc., ejemplo no repetido si hay alternativa, respuesta de misma familia, hueco sin letras futuras y persistencia de historial. Validar semántica de 163 nuevos SVG en teléfono y escuchar nuevas locuciones. Revisión de rimas y segmentación por humano.
+- [ ] Auditar por tema y nivel: leer reporte cobertura-pedagogica.json generado en CI; verificar variedad de las 11 áreas, ampliar trazos/escritura, memoramas, rompecabezas, lógica y cuentos donde haya brechas. Separar cantidad de mecanismos y cantidad de ejercicios únicos; matemáticas dentro del rango enseñado y exactitud de itemId count/num.
+- [ ] Verificar CI final del PR #6, incluida nueva prueba de navegador y reporte. No cerrar el incremento antes de esa evidencia ni fusionar una revisión no validada. La prueba física sigue aparte.
