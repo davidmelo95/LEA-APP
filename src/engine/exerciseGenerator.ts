@@ -283,7 +283,7 @@ export function generateAdaptiveSyllableRound(
   ctx?: AdaptiveGenContext,
 ): { target: SyllableEntry; options: SyllableEntry[]; reason: string } {
   const pool = getSyllablePool(difficulty, mode, ctx?.levelParams);
-  const needed = pool.filter(s=>ctx?.levelParams?.targetItemIds.includes(s.syllable) && !ctx?.excludeItemIds?.includes(s.syllable) && (ctx?.itemMastery?.[s.syllable]?.recentMastery ?? 0)<70);
+  const needed = pool.filter(s=>ctx?.levelParams?.targetItemIds.includes(s.syllable) && !ctx?.excludeItemIds?.includes(s.syllable) && ((ctx?.itemMastery?.[s.syllable]?.recentMastery ?? 0)<70||(ctx?.itemMastery?.[s.syllable]?.firstTryCorrect??0)<2));
   const selection = selectAdaptiveItem(
     needed.length ? needed : pool,
     (s) => s.syllable,
