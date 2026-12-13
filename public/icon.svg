@@ -1,20 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#6366f1" />
+      <stop offset="52%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
     </linearGradient>
-    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="star" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#fef08a" />
       <stop offset="100%" stop-color="#f59e0b" />
     </linearGradient>
+    <linearGradient id="bookCover" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="50%" stop-color="#f472b6" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="pageL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+    <linearGradient id="pageR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="176" fill="rgba(255,255,255,0.16)" />
-  <path d="M256 108 L291 186 L376 196 L313 254 L330 338 L256 296 L182 338 L199 254 L136 196 L221 186 Z" fill="url(#star)" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" />
-  <circle cx="232" cy="232" r="10" fill="#451a03" />
-  <circle cx="280" cy="232" r="10" fill="#451a03" />
-  <path d="M236 258 Q256 276 276 258" fill="none" stroke="#451a03" stroke-width="10" stroke-linecap="round" />
-  <circle cx="216" cy="248" r="9" fill="#fb7185" opacity="0.7" />
-  <circle cx="296" cy="248" r="9" fill="#fb7185" opacity="0.7" />
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <circle cx="256" cy="212" r="168" fill="rgba(255,255,255,0.16)" />
+
+  <!-- Rainbow magic arcs -->
+  <path d="M114 260 Q256 76 398 260" fill="none" stroke="#fde047" stroke-width="18" stroke-linecap="round" opacity="0.72" />
+  <path d="M146 260 Q256 120 366 260" fill="none" stroke="#f472b6" stroke-width="14" stroke-linecap="round" opacity="0.78" />
+
+  <!-- Sparkles -->
+  <path d="M98 156 L106 134 L114 156 L136 164 L114 172 L106 194 L98 172 L76 164 Z" fill="#fef08a" />
+  <path d="M402 146 L408 130 L414 146 L430 152 L414 158 L408 174 L402 158 L386 152 Z" fill="#f9a8d4" />
+
+  <!-- Open magical storybook -->
+  <path d="M78 286 C134 246 208 256 256 290 C304 256 378 246 434 286 L412 368 C362 340 302 346 256 374 C210 346 150 340 100 368 Z" fill="url(#bookCover)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" />
+  <path d="M96 274 C148 238 212 248 256 282 L256 356 C212 328 154 320 112 346 Z" fill="url(#pageL)" />
+  <path d="M416 274 C364 238 300 248 256 282 L256 356 C300 328 358 320 400 346 Z" fill="url(#pageR)" />
+  <line x1="138" y1="292" x2="218" y2="306" stroke="#93c5fd" stroke-width="10" stroke-linecap="round" />
+  <line x1="142" y1="320" x2="210" y2="332" stroke="#c4b5fd" stroke-width="10" stroke-linecap="round" />
+  <line x1="374" y1="292" x2="294" y2="306" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" />
+  <line x1="370" y1="320" x2="302" y2="332" stroke="#fda4af" stroke-width="10" stroke-linecap="round" />
+
+  <!-- Smiling Golden Star -->
+  <path d="M256 64 L288 134 L365 144 L308 197 L323 273 L256 235 L189 273 L204 197 L147 144 L224 134 Z" fill="url(#star)" stroke="#ffffff" stroke-width="12" stroke-linejoin="round" />
+  <circle cx="233" cy="172" r="9.5" fill="#451a03" />
+  <circle cx="279" cy="172" r="9.5" fill="#451a03" />
+  <circle cx="216" cy="186" r="8" fill="#fb7185" opacity="0.72" />
+  <circle cx="296" cy="186" r="8" fill="#fb7185" opacity="0.72" />
+  <path d="M236 196 Q256 214 276 196" fill="none" stroke="#451a03" stroke-width="9" stroke-linecap="round" />
+
+  <!-- Official LEA Wordmark -->
+  <text x="256" y="458" text-anchor="middle" font-family="Fredoka, Quicksand, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="96" letter-spacing="10" fill="#ffffff">LEA</text>
 </svg>

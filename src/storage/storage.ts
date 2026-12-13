@@ -19,20 +19,11 @@ const IDB_NAME = 'lea_app_idb';
 const IDB_STORE = 'state';
 
 function createEmptyCollectibles(): Record<WorldId, number> {
-  return {
-    sirenas: 0,
-    hielo: 0,
-    bosque: 0,
-    luciernagas: 0,
-    baile: 0,
-    biblioteca: 0,
-    heroes: 0,
-    plataformas: 0,
-    espacio: 0,
-    dinosaurios: 0,
-    oceano: 0,
-    robots: 0,
-  };
+  const rec = {} as Record<WorldId, number>;
+  for (const id of ALL_WORLD_IDS) {
+    rec[id] = 0;
+  }
+  return rec;
 }
 
 /**

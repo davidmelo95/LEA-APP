@@ -15,6 +15,18 @@ export type AudioClipStatus = 'grabado_por_auditar' | 'pendiente';
 export interface AudioCatalogEntry {
   id: string;
   fileName: string;
+  voiceId: 'femenina-natural';
+  contentType:
+    | 'instrucciones'
+    | 'letras'
+    | 'silabas'
+    | 'palabras'
+    | 'fonologia'
+    | 'frases_lectura'
+    | 'numeros'
+    | 'operaciones'
+    | 'motivacion'
+    | 'cuentos';
   category:
     | 'instrucciones'
     | 'letras'
@@ -28,6 +40,7 @@ export interface AudioCatalogEntry {
     | 'cuentos';
   visibleText: string;
   spokenText: string;
+  expectedPronunciation: string;
   phoneticGuide: string;
   status: AudioClipStatus;
 }
@@ -40,11 +53,12 @@ function statusFor(fileName: string): AudioClipStatus {
  * Complete auditable audio catalog separating:
  * - visibleText (shown on screen)
  * - spokenText (normalized natural Spanish es-MX text)
- * - phoneticGuide (pronunciation guidance for isolated vowels, consonants, and syllables)
+ * - expectedPronunciation (explicit phonetic guide for isolated vowels, consonants, syllables)
+ * - voiceId / contentType / fileName
  * - status ('grabado_por_auditar' for the 138 legacy MP3s vs 'pendiente' for new content)
  */
 export function buildFullAudioCatalog(): AudioCatalogEntry[] {
-  const entries: AudioCatalogEntry[] = [];
+  const entries: Omit<AudioCatalogEntry, 'voiceId' | 'contentType' | 'expectedPronunciation'>[] = [];
 
   // 1. Core spoken instructions
   const instructions: { file: string; visible: string; spoken: string; guide: string }[] = [
@@ -222,7 +236,12 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
     });
   }
 
-  return entries;
+  return entries.map((e) => ({
+    ...e,
+    voiceId: 'femenina-natural' as const,
+    contentType: e.category,
+    expectedPronunciation: e.phoneticGuide,
+  }));
 }
 
 export function getAudioCoverageSummary() {

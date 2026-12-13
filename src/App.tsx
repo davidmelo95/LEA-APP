@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ACCESSORIES, CompanionArt } from './art/CompanionArt';
 import { EduIllustration } from './art/EduIllustration';
+import { LeaLogo } from './art/LeaLogo';
 import { WorldObjectArt } from './art/WorldObjectArt';
 import { WorldStage } from './components/WorldStage';
 import { ChildTopBar, InstructionBanner, SessionResultCard } from './components/GameHud';
@@ -60,6 +61,7 @@ import {
   AreaId,
   CompanionAccessoryId,
   CompanionId,
+  CompanionMood,
   ConcreteDifficulty,
   LeaDatabase,
   Profile,
@@ -192,7 +194,7 @@ export function App() {
   // Session runtime state
   const [round, setRound] = useState(1);
   const [promptText, setPromptText] = useState('');
-  const [companionMood, setCompanionMood] = useState<'idle' | 'happy' | 'thinking' | 'encourage'>('idle');
+  const [companionMood, setCompanionMood] = useState<CompanionMood>('idle');
   const [hintSignal, setHintSignal] = useState(0);
   const [sessionOutcomes, setSessionOutcomes] = useState<RoundOutcome[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
@@ -686,17 +688,24 @@ export function App() {
   return (
     <WorldStage
       worldId={activeWorldId}
+      gameplayMode={view.screen === 'play'}
       reducedMotion={activeProfile.accessibility.reducedMotion}
       quietAmbient={
         activeProfile.accessibility.quietAmbient ||
         (view.screen === 'play' && view.gameFamily === 'writing')
       }
     >
-      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-3 py-3 sm:px-6 sm:py-5">
+      <div
+        className={
+          view.screen === 'play'
+            ? 'mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden px-2 py-1 sm:px-4 sm:py-2'
+            : 'mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-3 py-3 sm:px-6 sm:py-5'
+        }
+      >
         {/* ==================== HOME SCREEN ==================== */}
         {view.screen === 'home' && (
           <div className="flex flex-1 flex-col">
-            {/* Compact Living Top Bar */}
+            {/* Compact Living Top Bar with Official LEA Logo */}
             <header className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
@@ -708,27 +717,25 @@ export function App() {
                     },
                   ]);
                 }}
-                className="lea-card flex items-center gap-3 px-3.5 py-2 text-left transition-transform active:scale-95"
+                className="lea-card flex items-center gap-2.5 px-3 py-1.5 text-left transition-transform active:scale-95 sm:gap-3 sm:px-3.5 sm:py-2"
               >
                 {activeProfile.accessibility.showCompanion && (
                   <CompanionArt
                     id={activeProfile.companionId}
                     accessory={activeProfile.accessoryId}
                     mood="happy"
-                    size={54}
+                    size={52}
                     className="animate-lea-float shrink-0"
                   />
                 )}
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">
-                      LEA
-                    </span>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <LeaLogo variant="compact" animated={!activeProfile.accessibility.reducedMotion} />
                     <span className="rounded-xl bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
                       {activeProfile.name}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-bold text-slate-500">
+                  <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-slate-500">
                     <Volume2 className="h-3.5 w-3.5 text-orange-500" />
                     Tócame para escuchar
                   </div>
@@ -1526,21 +1533,29 @@ export function App() {
           </>
         )}
 
-        {/* ==================== ACTIVE GAME PLAY ==================== */}
+        {/* ==================== ACTIVE GAME PLAY (ZERO-SCROLL FIT) ==================== */}
         {view.screen === 'play' && (
-          <div className="flex flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="active-gameplay-stage">
             <ChildTopBar
               title={view.title}
               worldId={activeWorldId}
               onHome={view.levelId ? () => setView({ screen: 'map', initialArea: view.area }) : goHome}
               onReplayAudio={() => audioEngine.replayPrompt()}
-              showHintBtn={
-                view.gameFamily === 'math' ||
-                (view.gameFamily === 'literacy' && view.literacyKind !== 'abcExplore')
-              }
+              showHintBtn
               onHint={() => {
                 audioEngine.playSfx('sparkle');
+                setCompanionMood('encourage');
                 setHintSignal((h) => h + 1);
+                if (
+                  view.gameFamily === 'memory' ||
+                  view.gameFamily === 'puzzle' ||
+                  view.gameFamily === 'writing' ||
+                  view.gameFamily === 'logic' ||
+                  view.gameFamily === 'story' ||
+                  view.literacyKind === 'abcExplore'
+                ) {
+                  audioEngine.replayPrompt();
+                }
               }}
             />
 
@@ -1555,7 +1570,7 @@ export function App() {
               totalRounds={isMultiRoundGame ? totalRoundsForBar : undefined}
             />
 
-            <main className="flex-1 pb-6">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
               {view.gameFamily === 'math' && view.mathKind && (
                 <NumbersAndMathGames
                   kind={view.mathKind}
@@ -1580,6 +1595,7 @@ export function App() {
                   monoMode={view.monoMode}
                   roundNumber={round}
                   difficulty={currentDifficulty}
+                  worldId={activeWorldId}
                   hintSignal={hintSignal}
                   itemMastery={activeProfile.itemMastery}
                   levelParams={view.levelParams}
@@ -1597,6 +1613,7 @@ export function App() {
                   category={view.writingCategory}
                   roundNumber={round}
                   difficulty={currentDifficulty}
+                  worldId={activeWorldId}
                   levelParams={view.levelParams}
                   onPromptChange={setPromptText}
                   onCompanionMood={setCompanionMood}

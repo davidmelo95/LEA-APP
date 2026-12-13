@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:13:45.541Z",
+  "generatedAt": "2026-12-13T01:03:50.274Z",
   "voiceId": "femenina-natural",
   "category": "Mujer",
   "recommendedEdgeVoice": "es-MX-DaliaNeural",
@@ -208,7 +208,7 @@
       "category": "silabas",
       "visibleText": "je",
       "spokenText": "je",
-      "phoneticGuide": "Sílaba aislada \"je\" (familia J, como en \"jefe\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"je\" (familia J, como en \"jengibre\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_ji.mp3",
@@ -243,7 +243,7 @@
       "category": "silabas",
       "visibleText": "che",
       "spokenText": "che",
-      "phoneticGuide": "Sílaba aislada \"che\" (familia CH, como en \"cheque\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"che\" (familia CH, como en \"chef\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_chi.mp3",
@@ -341,7 +341,7 @@
       "category": "silabas",
       "visibleText": "al",
       "spokenText": "al",
-      "phoneticGuide": "Sílaba aislada \"al\" (familia INV, como en \"alto\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"al\" (familia INV, como en \"almohada\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_el.mp3",
@@ -362,7 +362,7 @@
       "category": "silabas",
       "visibleText": "en",
       "spokenText": "en",
-      "phoneticGuide": "Sílaba aislada \"en\" (familia INV, como en \"enero\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"en\" (familia INV, como en \"ensalada\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_un.mp3",
@@ -383,21 +383,21 @@
       "category": "silabas",
       "visibleText": "ple",
       "spokenText": "ple",
-      "phoneticGuide": "Sílaba aislada \"ple\" (familia PL, como en \"pleno\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"ple\" (familia PL, como en \"cumple\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_pli.mp3",
       "category": "silabas",
       "visibleText": "pli",
       "spokenText": "pli",
-      "phoneticGuide": "Sílaba aislada \"pli\" (familia PL, como en \"pliegue\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"pli\" (familia PL, como en \"pliego\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_plo.mp3",
       "category": "silabas",
       "visibleText": "plo",
       "spokenText": "plo",
-      "phoneticGuide": "Sílaba aislada \"plo\" (familia PL, como en \"plomo\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
+      "phoneticGuide": "Sílaba aislada \"plo\" (familia PL, como en \"diploma\"). Pronunciar limpia, abierta y sin deletrear letra por letra."
     },
     {
       "fileName": "sil_plu.mp3",

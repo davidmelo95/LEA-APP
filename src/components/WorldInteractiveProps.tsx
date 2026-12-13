@@ -1,115 +1,123 @@
 import React, { useState } from 'react';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { audioEngine } from '../audio/audioEngine';
+import { WORLDS } from '../data/worlds';
+import { emitEffectFromEvent } from '../engine/effectsBus';
 import { WorldId, WorldObjectKind } from '../types/lea';
 
 interface Props {
   worldId: WorldId;
+  quietAmbient?: boolean;
+  gameplayMode?: boolean;
 }
 
-interface ScenicPropDef {
+interface PropConfig {
   id: string;
   label: string;
-  objectKind: WorldObjectKind;
+  obj: WorldObjectKind;
+  reaction: string;
   positionClass: string;
-  floatDelay: string;
-  reactionText: string;
+  sfx: 'pop' | 'sparkle' | 'snap';
 }
 
-const PROPS_BY_WORLD: Record<WorldId, ScenicPropDef[]> = {
-  sirenas: [
-    { id: 'clam', label: 'Concha marina interactiva', objectKind: 'concha', positionClass: 'left-3 bottom-6', floatDelay: '0s', reactionText: '¡Burbujas!' },
-    { id: 'fish', label: 'Pez curioso', objectKind: 'pez', positionClass: 'right-4 bottom-8', floatDelay: '1.2s', reactionText: '¡Glup!' },
-  ],
-  hielo: [
-    { id: 'penguin', label: 'Pingüino saludando', objectKind: 'pinguino', positionClass: 'left-3 bottom-6', floatDelay: '0.2s', reactionText: '¡Hola!' },
-    { id: 'crystal', label: 'Cristal de aurora', objectKind: 'cristal', positionClass: 'right-4 bottom-8', floatDelay: '1.1s', reactionText: '¡Brilla!' },
-  ],
-  bosque: [
-    { id: 'flower', label: 'Flor mágica del bosque', objectKind: 'florMagica', positionClass: 'left-3 bottom-6', floatDelay: '0s', reactionText: '¡Florece!' },
-    { id: 'butterfly', label: 'Mariposa viajera', objectKind: 'mariposa', positionClass: 'right-4 bottom-10', floatDelay: '0.9s', reactionText: '¡Aleteo!' },
-  ],
-  luciernagas: [
-    { id: 'lantern', label: 'Farol brillante', objectKind: 'farol', positionClass: 'left-3 bottom-6', floatDelay: '0.3s', reactionText: '¡Luz!' },
-    { id: 'firefly', label: 'Luciérnaga dorada', objectKind: 'luciernaga', positionClass: 'right-4 bottom-10', floatDelay: '1.4s', reactionText: '¡Chispa!' },
-  ],
-  baile: [
-    { id: 'crown', label: 'Corona brillante', objectKind: 'coronaFloral', positionClass: 'left-3 bottom-6', floatDelay: '0.1s', reactionText: '¡Gala!' },
-    { id: 'pearl', label: 'Perla musical', objectKind: 'perla', positionClass: 'right-4 bottom-8', floatDelay: '1.0s', reactionText: '¡Danza!' },
-  ],
-  biblioteca: [
-    { id: 'quill', label: 'Pincel de cuentos', objectKind: 'pincel', positionClass: 'left-3 bottom-6', floatDelay: '0.2s', reactionText: '¡Magia!' },
-    { id: 'moon', label: 'Luna lectora', objectKind: 'luna', positionClass: 'right-4 bottom-8', floatDelay: '1.3s', reactionText: '¡Cuento!' },
-  ],
-  heroes: [
-    { id: 'shield', label: 'Escudo estelar', objectKind: 'escudo', positionClass: 'left-3 bottom-6', floatDelay: '0s', reactionText: '¡Poder!' },
-    { id: 'bolt', label: 'Rayo de energía', objectKind: 'rayo', positionClass: 'right-4 bottom-8', floatDelay: '0.8s', reactionText: '¡Zas!' },
-  ],
-  plataformas: [
-    { id: 'coin', label: 'Moneda dorada giratoria', objectKind: 'moneda', positionClass: 'left-3 bottom-6', floatDelay: '0.2s', reactionText: '¡Plin!' },
-    { id: 'star', label: 'Estrella saltarina', objectKind: 'estrellaPlat', positionClass: 'right-4 bottom-8', floatDelay: '1.1s', reactionText: '¡Salto!' },
-  ],
-  espacio: [
-    { id: 'rocket', label: 'Cohete explorador', objectKind: 'cohete', positionClass: 'left-3 bottom-6', floatDelay: '0.1s', reactionText: '¡Despegue!' },
-    { id: 'planet', label: 'Planeta con anillos', objectKind: 'planeta', positionClass: 'right-4 bottom-8', floatDelay: '1.2s', reactionText: '¡Órbita!' },
-  ],
-  dinosaurios: [
-    { id: 'egg', label: 'Huevo de dinosaurio', objectKind: 'huevoDino', positionClass: 'left-3 bottom-6', floatDelay: '0.2s', reactionText: '¡Crac!' },
-    { id: 'dino', label: 'Dinosaurio bebé', objectKind: 'dinoBebe', positionClass: 'right-4 bottom-8', floatDelay: '1.0s', reactionText: '¡Ruar!' },
-  ],
-  oceano: [
-    { id: 'starfish', label: 'Estrella de mar', objectKind: 'estrellaMar', positionClass: 'left-3 bottom-6', floatDelay: '0.2s', reactionText: '¡Splash!' },
-    { id: 'coral', label: 'Coral colorido', objectKind: 'coral', positionClass: 'right-4 bottom-8', floatDelay: '1.1s', reactionText: '¡Ola!' },
-  ],
-  robots: [
-    { id: 'sat', label: 'Robot satélite', objectKind: 'satelite', positionClass: 'left-3 bottom-6', floatDelay: '0.1s', reactionText: '¡Bip-bop!' },
-    { id: 'medal', label: 'Engranaje invento', objectKind: 'medalla', positionClass: 'right-4 bottom-8', floatDelay: '1.2s', reactionText: '¡Clic!' },
-  ],
-};
+function propsForWorld(worldId: WorldId): PropConfig[] {
+  const world = WORLDS[worldId];
+  const [o1, o2] = world.objects;
+
+  if (worldId === 'hadas') {
+    return [
+      {
+        id: 'hadas_varita',
+        label: 'Tocar varita mágica de hada',
+        obj: 'varita',
+        reaction: '¡Polvo de hadas!',
+        positionClass: 'bottom-2.5 left-2.5 sm:bottom-4 sm:left-4',
+        sfx: 'sparkle',
+      },
+      {
+        id: 'hadas_flor',
+        label: 'Tocar flor encantada',
+        obj: 'florMagica',
+        reaction: '¡Pétalos mágicos!',
+        positionClass: 'bottom-2.5 right-2.5 sm:bottom-4 sm:right-4',
+        sfx: 'pop',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: `${worldId}_prop_left`,
+      label: `Explorar ${world.shortName}`,
+      obj: o1,
+      reaction: `¡${world.ambientLabel}!`,
+      positionClass: 'bottom-2.5 left-2.5 sm:bottom-4 sm:left-4',
+      sfx: 'sparkle',
+    },
+    {
+      id: `${worldId}_prop_right`,
+      label: `Sorpresa de ${world.shortName}`,
+      obj: o2 ?? world.rewardObject,
+      reaction: `¡${world.rewardName}!`,
+      positionClass: 'bottom-2.5 right-2.5 sm:bottom-4 sm:right-4',
+      sfx: 'pop',
+    },
+  ];
+}
 
 /**
- * Living interactive scenic props placed gently in the bottom-left and bottom-right corners
- * on wider viewports (lg+) so they enrich every world with tactile delight without ever
- * obstructing central gameplay cards.
+ * Interactive scenic world props (§5):
+ * Now ALWAYS visible and tappable on mobile, tablets, and desktop (removed `hidden xl:block`!)
+ * Positioned in unobtrusive bottom corners so they never cover game answers while making
+ * every world feel genuinely alive and interactive.
  */
-export const WorldInteractiveProps: React.FC<Props> = ({ worldId }) => {
-  const [poppedId, setPoppedId] = useState<string | null>(null);
-  const props = PROPS_BY_WORLD[worldId] ?? PROPS_BY_WORLD.sirenas;
+export const WorldInteractiveProps: React.FC<Props> = ({
+  worldId,
+  quietAmbient = false,
+  gameplayMode = false,
+}) => {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const world = WORLDS[worldId];
+  if (quietAmbient) return null;
 
-  const triggerProp = (prop: ScenicPropDef) => {
-    setPoppedId(prop.id);
-    audioEngine.playSfx('sparkle');
-    setTimeout(() => {
-      setPoppedId((curr) => (curr === prop.id ? null : curr));
-    }, 950);
-  };
+  const propsList = propsForWorld(worldId);
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-10 hidden overflow-hidden xl:block"
+      className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
       aria-label="Elementos interactivos del escenario"
+      data-world-props-layer="true"
     >
-      {props.map((prop) => {
-        const active = poppedId === prop.id;
+      {propsList.map((prop, idx) => {
+        const isPop = activeId === prop.id;
+        const pos = gameplayMode
+          ? idx === 0
+            ? 'top-[40%] left-1.5 sm:top-auto sm:bottom-3.5 sm:left-3.5'
+            : 'top-[40%] right-1.5 sm:top-auto sm:bottom-3.5 sm:right-3.5'
+          : prop.positionClass;
         return (
-          <button
-            key={`${worldId}_${prop.id}`}
-            type="button"
-            data-world-prop={prop.id}
-            onClick={() => triggerProp(prop)}
-            aria-label={prop.label}
-            style={{ animationDelay: prop.floatDelay }}
-            className={`pointer-events-auto animate-lea-float fixed ${prop.positionClass} flex flex-col items-center rounded-3xl bg-white/55 p-2.5 shadow-md backdrop-blur-xs transition-transform hover:scale-110 active:scale-95 ${
-              active ? 'scale-120 bg-amber-100/90 ring-4 ring-amber-300' : ''
-            }`}
-          >
-            {active && (
-              <span className="animate-lea-pop mb-1 rounded-xl bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950 shadow-xs">
-                {prop.reactionText}
-              </span>
-            )}
-            <WorldObjectArt kind={prop.objectKind} size={52} />
-          </button>
+          <div key={prop.id} className={`pointer-events-auto absolute ${pos}`}>
+            <button
+              type="button"
+              data-world-prop={prop.id}
+              onClick={(e) => {
+                audioEngine.playSfx(prop.sfx);
+                emitEffectFromEvent(e, 'celebrate', world.particleType, {
+                  label: prop.reaction,
+                  count: 10,
+                });
+                setActiveId(prop.id);
+                window.setTimeout(() => setActiveId(null), 900);
+              }}
+              aria-label={prop.label}
+              title={prop.label}
+              className={`group relative flex items-center justify-center rounded-full border-2 border-white/90 bg-white/85 shadow-lg backdrop-blur-sm transition-transform hover:scale-110 active:scale-90 ${
+                gameplayMode ? 'h-11 w-11 sm:h-13 sm:w-13' : 'h-13 w-13 sm:h-15 sm:w-15'
+              } ${isPop ? 'animate-lea-celebrate scale-115 bg-amber-100/95' : 'animate-lea-float'}`}
+            >
+              <WorldObjectArt kind={prop.obj} size={gameplayMode ? 28 : 38} />
+            </button>
+          </div>
         );
       })}
     </div>

@@ -218,8 +218,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [newWorldPref, setNewWorldPref] = useState<WorldPreferenceGroup>('todas');
   const [newCompanion, setNewCompanion] = useState<Profile['companionId']>('coral');
 
+  const [audioNotice, setAudioNotice] = useState<string | null>(() => audioEngine.getNotice().message);
+
   useEffect(() => {
     audioEngine.getOfflineVoicePackCount().then(setCachedCount).catch(() => {});
+    return audioEngine.subscribeNotice((notice) => setAudioNotice(notice.message));
   }, []);
 
   const suggestions = useMemo(() => getPracticeSuggestions(activeProfile), [activeProfile]);
@@ -766,6 +769,15 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 LEA prioriza clips de voz humana natural pregrabados y nunca cambia a voz en inglés.
               </p>
 
+              {audioNotice && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900"
+                >
+                  <strong>Aviso de voz del dispositivo:</strong> {audioNotice}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;
@@ -951,9 +963,15 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        { id: 'nina', label: 'Niña (6 mundos)' },
-                        { id: 'nino', label: 'Niño (6 mundos)' },
-                        { id: 'todas', label: 'Todos (12 mundos)' },
+                        {
+                          id: 'nina',
+                          label: `Niña (${WORLD_LIST.filter((w) => w.group === 'nina').length} mundos)`,
+                        },
+                        {
+                          id: 'nino',
+                          label: `Niño (${WORLD_LIST.filter((w) => w.group === 'nino').length} mundos)`,
+                        },
+                        { id: 'todas', label: `Todos (${WORLD_LIST.length} mundos)` },
                         { id: 'personalizado', label: 'Personalizado' },
                       ] as const
                     ).map((opt) => (

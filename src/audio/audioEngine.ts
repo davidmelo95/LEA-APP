@@ -1,12 +1,82 @@
 import { AudioSettings, VoiceId } from '../types/lea';
 import { RECORDED_FEMENINA_CLIPS, VOICE_PACKS } from './voiceCatalog';
 
+export type SpeechContentType = 'instruction' | 'letter' | 'syllable' | 'word' | 'number' | 'math' | 'phrase' | 'story';
+
 export interface SpeechItem {
   clipFile?: string;
   text: string;
+  contentType?: SpeechContentType;
 }
 
 export type SfxKind = 'pop' | 'ding' | 'wrong' | 'flip' | 'snap' | 'sparkle' | 'fanfare';
+
+export interface AudioNotice {
+  hasSpanishTtsVoice: boolean;
+  message: string | null;
+}
+
+type NoticeListener = (notice: AudioNotice) => void;
+
+const SPANISH_LETTER_NAMES: Record<string, string> = {
+  a: 'a', b: 'be', c: 'ce', d: 'de', e: 'e', f: 'efe', g: 'ge', h: 'hache',
+  i: 'i', j: 'jota', k: 'ka', l: 'ele', m: 'eme', n: 'ene', ñ: 'eñe', o: 'o',
+  p: 'pe', q: 'cu', r: 'erre', s: 'ese', t: 'te', u: 'u', v: 'uve', w: 'doble u',
+  x: 'equis', y: 'ye', z: 'zeta',
+};
+
+/**
+ * Normalizes Spanish text for natural Latin American pronunciation (§14):
+ * - Converts math operators (+, −, ×, =) to natural Spanish words.
+ * - Converts isolated uppercase letters/syllables (e.g., "MA", "ME", "MI") to lowercase
+ *   or natural phonetic form so TTS engines NEVER spell them out or read them as English acronyms.
+ */
+export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechContentType): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  if (contentType === 'letter' || (/^[A-ZÑ]$/.test(trimmed) && trimmed.length === 1)) {
+    const lower = trimmed.toLowerCase();
+    return SPANISH_LETTER_NAMES[lower] ?? lower;
+  }
+
+  if (contentType === 'syllable' || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+
+  return trimmed
+    .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2')
+    .replace(/(\d+)\s*[−-]\s*(\d+)/g, '$1 menos $2')
+    .replace(/(\d+)\s*×\s*(\d+)/g, '$1 por $2')
+    .replace(/\s*=\s*\?/g, '')
+    .replace(/\s*=\s*/g, ' igual a ')
+    .replace(/\b([A-ZÑ]{2,3})\b/g, (m) => m.toLowerCase())
+    .trim();
+}
+
+/**
+ * Pure helper so unit tests can verify strict Spanish voice selection and zero English fallback.
+ */
+export function selectStrictSpanishVoice(
+  voices: Pick<SpeechSynthesisVoice, 'name' | 'lang'>[],
+  voiceId: VoiceId,
+): Pick<SpeechSynthesisVoice, 'name' | 'lang'> | null {
+  const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
+  if (spanishVoices.length === 0) return null;
+
+  const pack = VOICE_PACKS[voiceId];
+  for (const kw of pack.preferredTtsKeywords) {
+    const found = spanishVoices.find(
+      (v) => v.name.toLowerCase().includes(kw) || v.lang.toLowerCase().includes(kw),
+    );
+    if (found) return found;
+  }
+
+  const mx = spanishVoices.find((v) => /^es-mx/i.test(v.lang));
+  if (mx) return mx;
+  const latam = spanishVoices.find((v) => /^es-(419|us|co|ar|cl|pe|ec|uy|ve)/i.test(v.lang));
+  return latam ?? spanishVoices[0];
+}
 
 class LeaAudioEngine {
   private settings: AudioSettings = {
@@ -22,6 +92,10 @@ class LeaAudioEngine {
   private audioCtx: AudioContext | null = null;
   private cachedUrls = new Map<string, string>();
   private lastPrompt: SpeechItem[] = [];
+  private voicesLoaded = false;
+  private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
+  private notice: AudioNotice = { hasSpanishTtsVoice: true, message: null };
+  private noticeListeners = new Set<NoticeListener>();
 
   public configure(next: AudioSettings) {
     this.settings = { ...next };
@@ -29,6 +103,26 @@ class LeaAudioEngine {
 
   public getSettings(): AudioSettings {
     return { ...this.settings };
+  }
+
+  public getNotice(): AudioNotice {
+    return { ...this.notice };
+  }
+
+  public subscribeNotice(listener: NoticeListener): () => void {
+    this.noticeListeners.add(listener);
+    listener(this.notice);
+    return () => {
+      this.noticeListeners.delete(listener);
+    };
+  }
+
+  private setNotice(next: AudioNotice) {
+    if (this.notice.hasSpanishTtsVoice === next.hasSpanishTtsVoice && this.notice.message === next.message) {
+      return;
+    }
+    this.notice = next;
+    this.noticeListeners.forEach((fn) => fn(this.notice));
   }
 
   public setLastPrompt(items: SpeechItem[]) {
@@ -60,11 +154,35 @@ class LeaAudioEngine {
     }
   }
 
-  /**
-   * Plays a sequence of spoken items, cancelling any stale speech immediately.
-   * Uses real pre-recorded MP3 clips when available for the active voice pack,
-   * and falls back strictly to an explicit Spanish voice (never English).
-   */
+  public async waitForVoices(timeoutMs = 1100): Promise<SpeechSynthesisVoice[]> {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    const existing = window.speechSynthesis.getVoices();
+    if (existing.length > 0) {
+      this.voicesLoaded = true;
+      return existing;
+    }
+    if (this.voicesLoaded) return existing;
+    if (this.voiceLoadPromise) return this.voiceLoadPromise;
+
+    this.voiceLoadPromise = new Promise<SpeechSynthesisVoice[]>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        this.voicesLoaded = true;
+        window.speechSynthesis.removeEventListener?.('voiceschanged', onChange);
+        resolve(window.speechSynthesis.getVoices());
+      };
+      const onChange = () => {
+        if (window.speechSynthesis.getVoices().length > 0) finish();
+      };
+      window.speechSynthesis.addEventListener?.('voiceschanged', onChange);
+      window.setTimeout(finish, timeoutMs);
+    });
+
+    return this.voiceLoadPromise;
+  }
+
   public async playSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
     this.stopAll();
     const token = this.playToken;
@@ -73,15 +191,11 @@ class LeaAudioEngine {
       if (token !== this.playToken) return;
       const playedRecorded = await this.tryPlayRecordedClip(item.clipFile, token, rateOverride);
       if (!playedRecorded && token === this.playToken) {
-        await this.speakSpanishTTS(item.text, token, rateOverride);
+        await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType);
       }
     }
   }
 
-  /**
-   * Plays a quick non-blocking number/syllable clip for rapid counting touches
-   * so consecutive taps never swallow each other silently.
-   */
   public playImmediateClip(item: SpeechItem): void {
     this.playSequence([item]).catch(() => {});
   }
@@ -92,7 +206,6 @@ class LeaAudioEngine {
     rateOverride?: number,
   ): Promise<boolean> {
     if (!clipFile || typeof window === 'undefined') return false;
-    // Currently natural MP3s are available for 'femenina-natural'
     if (this.settings.voiceId !== 'femenina-natural') return false;
     if (!RECORDED_FEMENINA_CLIPS.has(clipFile)) return false;
 
@@ -124,63 +237,47 @@ class LeaAudioEngine {
     });
   }
 
-  private pickSpanishVoice(voiceId: VoiceId): SpeechSynthesisVoice | null {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
-    if (spanishVoices.length === 0) return null;
+  public normalizeSpanishForSpeech(raw: string, contentType?: SpeechContentType): string {
+    return normalizeSpanishForSpeech(raw, contentType);
+  }
 
-    const pack = VOICE_PACKS[voiceId];
-    for (const kw of pack.preferredTtsKeywords) {
-      const found = spanishVoices.find(
-        (v) => v.name.toLowerCase().includes(kw) || v.lang.toLowerCase().includes(kw),
-      );
-      if (found) return found;
+  private async speakSpanishTTS(
+    text: string,
+    token: number,
+    rateOverride?: number,
+    contentType?: SpeechContentType,
+  ): Promise<void> {
+    const normalized = this.normalizeSpanishForSpeech(text, contentType);
+    if (
+      !normalized ||
+      token !== this.playToken ||
+      typeof window === 'undefined' ||
+      !('speechSynthesis' in window)
+    ) {
+      return;
     }
-    // Prefer Latin American Spanish over European Spanish when available
-    const latam = spanishVoices.find((v) =>
-      /es-(mx|419|us|co|ar|cl|pe)/i.test(v.lang),
-    );
-    return latam ?? spanishVoices[0];
-  }
 
-  /**
-   * Normalizes visual symbols (+, −, =, ×) into natural spoken Spanish before synthesis.
-   */
-  public normalizeSpanishForSpeech(raw: string): string {
-    return raw
-      .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2')
-      .replace(/(\d+)\s*[−-]\s*(\d+)/g, '$1 menos $2')
-      .replace(/(\d+)\s*×\s*(\d+)/g, '$1 por $2')
-      .replace(/\s*=\s*\?/g, '')
-      .replace(/\s*=\s*/g, ' igual a ')
-      .trim();
-  }
+    const voices = await this.waitForVoices(1100);
+    if (token !== this.playToken) return;
 
-  private speakSpanishTTS(text: string, token: number, rateOverride?: number): Promise<void> {
+    const spanishVoice = selectStrictSpanishVoice(voices, this.settings.voiceId) as SpeechSynthesisVoice | null;
+
+    if (!spanishVoice) {
+      this.setNotice({
+        hasSpanishTtsVoice: false,
+        message:
+          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los 138 audios grabados en español y se bloquea el inglés.',
+      });
+      return;
+    }
+
+    this.setNotice({ hasSpanishTtsVoice: true, message: null });
+
     return new Promise<void>((resolve) => {
-      const normalized = this.normalizeSpanishForSpeech(text);
-      if (
-        !normalized ||
-        token !== this.playToken ||
-        typeof window === 'undefined' ||
-        !('speechSynthesis' in window)
-      ) {
-        resolve();
-        return;
-      }
-
-      const spanishVoice = this.pickSpanishVoice(this.settings.voiceId);
-      // Strict rule (§15.2): NEVER use an English voice as fallback.
-      if (!spanishVoice && window.speechSynthesis.getVoices().length > 0) {
-        resolve();
-        return;
-      }
-
       const pack = VOICE_PACKS[this.settings.voiceId];
       const utter = new SpeechSynthesisUtterance(normalized);
-      utter.lang = 'es-MX';
-      if (spanishVoice) utter.voice = spanishVoice;
+      utter.lang = spanishVoice.lang || 'es-MX';
+      utter.voice = spanishVoice;
       utter.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
       const baseRate = rateOverride ?? this.settings.speechRate;
       utter.rate = Math.max(0.68, Math.min(1.2, baseRate + pack.ttsRateOffset));
@@ -198,9 +295,6 @@ class LeaAudioEngine {
     });
   }
 
-  /**
-   * Pre-caches all 138 real MP3 clips into Cache API for full offline tablet play.
-   */
   public async downloadVoicePackOffline(
     voiceId: VoiceId,
     onProgress?: (loaded: number, total: number) => void,
@@ -221,7 +315,7 @@ class LeaAudioEngine {
         }
         cached++;
       } catch {
-        // continue gracefully on individual failure
+        // continue gracefully
       }
       onProgress?.(cached, files.length);
     }
@@ -239,9 +333,6 @@ class LeaAudioEngine {
     }
   }
 
-  /**
-   * Gentle procedural Web Audio API sound effects (works 100% offline).
-   */
   public playSfx(kind: SfxKind) {
     if (typeof window === 'undefined' || this.settings.sfxVolume <= 0.01) return;
     try {
@@ -287,7 +378,6 @@ class LeaAudioEngine {
         tone(988, 0.07, 0.08, 'sine');
         tone(1175, 0.14, 0.14, 'sine');
       } else if (kind === 'wrong') {
-        // Gentle, warm, non-punitive wooden marimba drop
         tone(330, 0, 0.14, 'sine');
         tone(277, 0.11, 0.18, 'sine');
       } else if (kind === 'fanfare') {

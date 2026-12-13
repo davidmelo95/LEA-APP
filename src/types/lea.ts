@@ -23,23 +23,108 @@ export type ConcreteDifficulty = 1 | 2 | 3 | 4 | 5;
 
 export type WorldPreferenceGroup = 'nina' | 'nino' | 'todas' | 'personalizado';
 
+/**
+ * Full 32-world catalog (Spec §13.1 + §13.2 + mandatory Jardín de las Hadas).
+ * Preserves all 12 legacy WorldId keys for 100% profile backwards compatibility.
+ */
 export type WorldId =
+  // 14 Niña / Fantasía / Cuentos
   | 'sirenas'
   | 'hielo'
+  | 'hadas'
+  | 'guerreraDragon'
   | 'bosque'
-  | 'luciernagas'
   | 'baile'
   | 'biblioteca'
-  | 'heroes'
-  | 'plataformas'
-  | 'espacio'
-  | 'dinosaurios'
+  | 'luciernagas'
+  | 'suenos'
+  | 'milEstrellas'
   | 'oceano'
-  | 'robots';
+  | 'arquera'
+  | 'deseos'
+  | 'reinoDragones'
+  // 18 Niño / Aventuras / Superhéroes / Videojuegos
+  | 'heroes'
+  | 'trueno'
+  | 'estrellasGuardianes'
+  | 'detectives'
+  | 'legendarios'
+  | 'velocidad'
+  | 'robots'
+  | 'plataformas'
+  | 'campeones'
+  | 'espacio'
+  | 'juguetes'
+  | 'dinosaurios'
+  | 'monstruos'
+  | 'submarinos'
+  | 'construccion'
+  | 'ninja'
+  | 'caballeros'
+  | 'criaturas';
 
-export type CompanionId = 'coral' | 'chispa' | 'bit' | 'brisa' | 'astro' | 'dino';
+/**
+ * 30 truly distinct original animated companions (Spec §12).
+ * Preserves the 6 legacy IDs ('coral', 'chispa', 'bit', 'brisa', 'astro', 'dino').
+ */
+export type CompanionId =
+  | 'coral'
+  | 'chispa'
+  | 'bit'
+  | 'brisa'
+  | 'astro'
+  | 'dino'
+  | 'hadaLila'
+  | 'sirenaNube'
+  | 'princesaSol'
+  | 'unicornioEstrella'
+  | 'mariposaLuz'
+  | 'gatitoMiel'
+  | 'conejitaLuna'
+  | 'dragoncitoRosa'
+  | 'cisneCristal'
+  | 'zorritaBosque'
+  | 'panditaBambu'
+  | 'ositoNieve'
+  | 'superRayo'
+  | 'capitanEscudo'
+  | 'heroinaEstrella'
+  | 'guardianTrueno'
+  | 'ninjaSombra'
+  | 'robotChispita'
+  | 'astronautaLeo'
+  | 'pilotoTurbo'
+  | 'pirataOlas'
+  | 'caballeroValor'
+  | 'buhoSabio'
+  | 'zorroExplorador';
 
-export type CompanionAccessoryId = 'none' | 'corona' | 'estrella' | 'lentes' | 'capa' | 'flor';
+export type CompanionMood =
+  | 'idle'
+  | 'happy'
+  | 'surprised'
+  | 'curious'
+  | 'thinking'
+  | 'celebrate'
+  | 'encourage'
+  | 'rest';
+
+/**
+ * 10 unlockable accessories + 'none' (preserves legacy 'estrella' normalized to 'medalla' or kept seamlessly).
+ */
+export type CompanionAccessoryId =
+  | 'none'
+  | 'corona'
+  | 'sombrero'
+  | 'alas'
+  | 'capa'
+  | 'lentes'
+  | 'casco'
+  | 'varita'
+  | 'mochila'
+  | 'flor'
+  | 'medalla'
+  | 'estrella';
 
 export type VoiceId =
   | 'femenina-natural'
@@ -104,7 +189,42 @@ export type WorldObjectKind =
   | 'huella'
   | 'hojaDino'
   | 'dinoBebe'
-  | 'gemaAmbar';
+  | 'gemaAmbar'
+  // Expanded original objects for Jardín de las Hadas & 32-world catalog
+  | 'varita'
+  | 'alaHada'
+  | 'pocion'
+  | 'semilla'
+  | 'gemaMagica'
+  | 'farolChino'
+  | 'abanico'
+  | 'zapatoCristal'
+  | 'alfombra'
+  | 'arco'
+  | 'nenufar'
+  | 'telarana'
+  | 'martillo'
+  | 'bateria'
+  | 'auto'
+  | 'trenJuguete'
+  | 'submarino'
+  | 'camion'
+  | 'pergamino'
+  | 'huevoMagico';
+
+export type WorldParticleKind =
+  | 'bubbles'
+  | 'snow'
+  | 'petals'
+  | 'fireflies'
+  | 'sparks'
+  | 'coins'
+  | 'stars'
+  | 'leaves'
+  | 'fairyDust'
+  | 'crystals'
+  | 'flowers'
+  | 'lightning';
 
 export interface WorldPalette {
   skyTop: string;
@@ -129,9 +249,22 @@ export interface WorldTheme {
   objects: WorldObjectKind[];
   rewardName: string;
   rewardObject: WorldObjectKind;
-  particleType: 'bubbles' | 'snow' | 'petals' | 'fireflies' | 'sparks' | 'coins' | 'stars' | 'leaves';
+  particleType: WorldParticleKind;
   ambientLabel: string;
   puzzleTitle: string;
+  sceneFamily:
+    | 'underwater'
+    | 'ice'
+    | 'fairy'
+    | 'forest'
+    | 'palace'
+    | 'night'
+    | 'city'
+    | 'platform'
+    | 'space'
+    | 'prehistoric'
+    | 'workshop'
+    | 'adventure';
 }
 
 /**
@@ -148,15 +281,10 @@ export interface ItemMastery {
   correct: number;
   firstTryCorrect: number;
   assistedCorrect: number;
-  /** Rolling window of the last 8 autonomous outcomes (true = 1st-try autonomous hit) */
   recentAutonomous: boolean[];
-  /** Historical lifetime mastery (0..100) */
   historicalMastery: number;
-  /** Recent performance mastery over rolling window (0..100) */
   recentMastery: number;
-  /** Combined adaptive mastery weighted toward recent progress (0..100) */
   mastery: number;
-  /** Map of confused item IDs -> count (e.g. for item 'mi': { me: 3 }) */
   confusions: Record<string, number>;
   lastPracticedAt: number;
   nextReviewAt: number;
@@ -169,12 +297,11 @@ export interface SkillProgress {
   correct: number;
   firstTryCorrect: number;
   assistedCorrect: number;
-  /** Rolling window of last 12 autonomous outcomes for recent vs historical separation */
   recentAutonomous: boolean[];
   sessionsCompleted: number;
   historicalMastery: number;
   recentMastery: number;
-  mastery: number; // 0..100
+  mastery: number;
   level: ConcreteDifficulty;
   confusions: Record<string, number>;
   lastPracticedAt: number;
@@ -203,17 +330,17 @@ export interface SessionRecord {
   gameType: string;
   worldId: WorldId;
   stars: 1 | 2 | 3;
-  autonomousAccuracy: number; // 0..100
+  autonomousAccuracy: number;
   totalItems: number;
   durationSec: number;
 }
 
 export interface AudioSettings {
   voiceId: VoiceId;
-  voiceVolume: number; // 0..1
-  sfxVolume: number; // 0..1
-  musicVolume: number; // 0..1
-  speechRate: number; // 0.7..1.25
+  voiceVolume: number;
+  sfxVolume: number;
+  musicVolume: number;
+  speechRate: number;
 }
 
 export interface AccessibilitySettings {
@@ -248,10 +375,8 @@ export interface Profile {
   accessibility: AccessibilitySettings;
   worldRotation: WorldRotationSettings;
   skills: Record<string, SkillProgress>;
-  /** Granular mastery per individual item (letter, syllable, word, number, op, trace, etc.) */
   itemMastery: Record<string, ItemMastery>;
   areaStars: Partial<Record<AreaId, number>>;
-  /** Map of levelId -> highest stars earned (1..3) */
   levelStars: Record<string, 1 | 2 | 3>;
   completedLevels: string[];
   collectibles: Record<WorldId, number>;

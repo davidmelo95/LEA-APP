@@ -346,6 +346,187 @@ export const WorldObjectArt: React.FC<Props> = ({ kind, size = 56, className = '
             <circle cx="47" cy="34" r="3" fill="#fbbf24" />
           </g>
         );
+      case 'varita':
+        return (
+          <g>
+            <line x1="14" y1="52" x2="36" y2="30" stroke="#ec4899" strokeWidth="5.5" strokeLinecap="round" />
+            <path d="M40 10 L44 20 L55 21 L46.5 28 L49 38 L40 32.5 L31 38 L33.5 28 L25 21 L36 20 Z" fill="#fde047" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="24" cy="18" r="2.5" fill="#f9a8d4" />
+            <circle cx="52" cy="40" r="2.2" fill="#a855f7" />
+          </g>
+        );
+      case 'alaHada':
+        return (
+          <g>
+            <ellipse cx="22" cy="26" rx="14" ry="11" transform="rotate(-18 22 26)" fill="#f5d0fe" stroke="#e879f9" strokeWidth="2" />
+            <ellipse cx="42" cy="26" rx="14" ry="11" transform="rotate(18 42 26)" fill="#f5d0fe" stroke="#e879f9" strokeWidth="2" />
+            <ellipse cx="24" cy="43" rx="9" ry="8" fill="#bae6fd" stroke="#38bdf8" strokeWidth="1.8" />
+            <ellipse cx="40" cy="43" rx="9" ry="8" fill="#bae6fd" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="34" r="4" fill="#fde047" />
+          </g>
+        );
+      case 'pocion':
+        return (
+          <g>
+            <rect x="26" y="10" width="12" height="7" rx="3" fill="#92400e" />
+            <rect x="24" y="16" width="16" height="6" rx="3" fill="#cbd5e1" />
+            <circle cx="32" cy="39" r="16" fill="#a855f7" stroke="#e9d5ff" strokeWidth="2.5" />
+            <path d="M18 40 C22 49 42 49 46 40 Z" fill="#34d399" />
+            <circle cx="27" cy="34" r="3" fill="#ffffff" opacity="0.65" />
+          </g>
+        );
+      case 'semilla':
+        return (
+          <g>
+            <path d="M32 14 C44 22 46 38 32 52 C18 38 20 22 32 14 Z" fill="#22c55e" stroke="#86efac" strokeWidth="2.5" />
+            <path d="M32 20 Q36 34 32 48" stroke="#fef08a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          </g>
+        );
+      case 'gemaMagica':
+        return (
+          <g>
+            <polygon points="32,8 52,24 44,54 20,54 12,24" fill="#c084fc" stroke="#f5d0fe" strokeWidth="2.5" strokeLinejoin="round" />
+            <polygon points="32,8 52,24 32,32 12,24" fill="#fae8ff" opacity="0.82" />
+            <circle cx="26" cy="22" r="2.5" fill="#ffffff" />
+          </g>
+        );
+      case 'farolChino':
+        return (
+          <g>
+            <rect x="24" y="10" width="16" height="5" rx="2" fill="#facc15" />
+            <ellipse cx="32" cy="31" rx="18" ry="16" fill="#ef4444" stroke="#fca5a5" strokeWidth="2" />
+            <path d="M24 16 Q21 31 24 46 M40 16 Q43 31 40 46" stroke="#facc15" strokeWidth="2" fill="none" />
+            <rect x="24" y="46" width="16" height="4" rx="2" fill="#facc15" />
+            <line x1="32" y1="50" x2="32" y2="57" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" />
+          </g>
+        );
+      case 'abanico':
+        return (
+          <g>
+            <path d="M10 42 C10 20 22 14 32 14 C42 14 54 20 54 42 L32 50 Z" fill="#f43f5e" stroke="#fecdd3" strokeWidth="2.2" />
+            <path d="M32 50 L18 22 M32 50 L32 14 M32 50 L46 22" stroke="#fde047" strokeWidth="2" />
+            <circle cx="32" cy="49" r="3.5" fill="#fbbf24" />
+          </g>
+        );
+      case 'zapatoCristal':
+        return (
+          <g>
+            <path d="M12 46 V32 H26 L40 42 H52 C55 42 55 48 50 48 H12 Z" fill="#bae6fd" stroke="#38bdf8" strokeWidth="2.5" strokeLinejoin="round" />
+            <circle cx="24" cy="36" r="3" fill="#ffffff" />
+            <path d="M44 20 L46 25 L51 26 L47 29 L48 34 L44 31 L40 34 L41 29 L37 26 L42 25 Z" fill="#fde047" />
+          </g>
+        );
+      case 'alfombra':
+        return (
+          <g>
+            <polygon points="10,40 24,20 54,24 40,46" fill="#9333ea" stroke="#facc15" strokeWidth="2.5" strokeLinejoin="round" />
+            <polygon points="18,38 27,25 46,28 37,41" fill="#f43f5e" stroke="#fde047" strokeWidth="1.5" />
+          </g>
+        );
+      case 'arco':
+        return (
+          <g>
+            <path d="M18 14 C44 16 44 48 18 50" fill="none" stroke="#92400e" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="18" y1="14" x2="18" y2="50" stroke="#e2e8f0" strokeWidth="2" />
+            <line x1="14" y1="32" x2="52" y2="32" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" />
+            <polygon points="54,32 45,27 45,37" fill="#facc15" />
+          </g>
+        );
+      case 'nenufar':
+        return (
+          <g>
+            <path d="M10 42 C10 30 22 24 34 26 L30 36 L44 28 C52 32 54 44 44 49 C32 54 12 52 10 42 Z" fill="#22c55e" stroke="#86efac" strokeWidth="2" />
+            <circle cx="32" cy="28" r="8" fill="#f472b6" />
+            <circle cx="32" cy="28" r="4" fill="#fde047" />
+          </g>
+        );
+      case 'telarana':
+        return (
+          <g stroke="#e0f2fe" strokeWidth="2.2" fill="none">
+            <circle cx="32" cy="32" r="22" fill="#1e3a8a" fillOpacity="0.35" stroke="#93c5fd" />
+            <circle cx="32" cy="32" r="14" />
+            <circle cx="32" cy="32" r="7" />
+            <line x1="10" y1="32" x2="54" y2="32" />
+            <line x1="32" y1="10" x2="32" y2="54" />
+            <line x1="16" y1="16" x2="48" y2="48" />
+            <line x1="48" y1="16" x2="16" y2="48" />
+          </g>
+        );
+      case 'martillo':
+        return (
+          <g>
+            <rect x="28" y="28" width="8" height="26" rx="3" fill="#92400e" />
+            <rect x="14" y="12" width="36" height="18" rx="5" fill="#94a3b8" stroke="#e2e8f0" strokeWidth="2.5" />
+            <polygon points="34,14 28,22 33,22 31,28 38,20 33,20" fill="#fde047" />
+          </g>
+        );
+      case 'bateria':
+        return (
+          <g>
+            <rect x="24" y="10" width="16" height="6" rx="2" fill="#94a3b8" />
+            <rect x="16" y="16" width="32" height="38" rx="7" fill="#0ea5e9" stroke="#bae6fd" strokeWidth="2.5" />
+            <polygon points="35,22 25,36 32,36 30,48 40,33 33,33" fill="#fde047" />
+          </g>
+        );
+      case 'auto':
+        return (
+          <g>
+            <path d="M10 38 L16 24 H44 L54 36 V44 H10 Z" fill="#ef4444" stroke="#fca5a5" strokeWidth="2" strokeLinejoin="round" />
+            <rect x="20" y="27" width="12" height="8" rx="2" fill="#bae6fd" />
+            <rect x="35" y="27" width="10" height="8" rx="2" fill="#bae6fd" />
+            <circle cx="20" cy="45" r="6" fill="#1e293b" />
+            <circle cx="44" cy="45" r="6" fill="#1e293b" />
+            <circle cx="20" cy="45" r="2.5" fill="#fde047" />
+            <circle cx="44" cy="45" r="2.5" fill="#fde047" />
+          </g>
+        );
+      case 'trenJuguete':
+        return (
+          <g>
+            <rect x="12" y="24" width="38" height="20" rx="5" fill="#3b82f6" stroke="#93c5fd" strokeWidth="2" />
+            <rect x="34" y="14" width="14" height="12" rx="3" fill="#facc15" />
+            <rect x="16" y="16" width="7" height="9" rx="2" fill="#ef4444" />
+            <circle cx="20" cy="46" r="5" fill="#1e293b" />
+            <circle cx="40" cy="46" r="5" fill="#1e293b" />
+          </g>
+        );
+      case 'submarino':
+        return (
+          <g>
+            <rect x="28" y="14" width="8" height="12" rx="3" fill="#f59e0b" />
+            <ellipse cx="32" cy="36" rx="22" ry="13" fill="#facc15" stroke="#fef08a" strokeWidth="2.5" />
+            <circle cx="23" cy="36" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="2" />
+            <circle cx="37" cy="36" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="2" />
+          </g>
+        );
+      case 'camion':
+        return (
+          <g>
+            <rect x="10" y="20" width="28" height="24" rx="4" fill="#facc15" stroke="#ca8a04" strokeWidth="2" />
+            <path d="M38 26 H50 L54 34 V44 H38 Z" fill="#f97316" stroke="#c2410c" strokeWidth="2" strokeLinejoin="round" />
+            <rect x="41" y="29" width="8" height="6" rx="1.5" fill="#bae6fd" />
+            <circle cx="20" cy="46" r="5.5" fill="#1e293b" />
+            <circle cx="44" cy="46" r="5.5" fill="#1e293b" />
+          </g>
+        );
+      case 'pergamino':
+        return (
+          <g>
+            <rect x="16" y="14" width="32" height="36" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="2.2" />
+            <rect x="12" y="10" width="40" height="6" rx="3" fill="#b45309" />
+            <rect x="12" y="48" width="40" height="6" rx="3" fill="#b45309" />
+            <line x1="22" y1="25" x2="42" y2="25" stroke="#92400e" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="22" y1="34" x2="38" y2="34" stroke="#92400e" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        );
+      case 'huevoMagico':
+        return (
+          <g>
+            <path d="M32 10 C45 10 50 28 48 40 C46 50 40 55 32 55 C24 55 18 50 16 40 C14 28 19 10 32 10 Z" fill="#c084fc" stroke="#f5d0fe" strokeWidth="2.5" />
+            <path d="M18 32 L26 26 L32 34 L40 26 L46 32" fill="none" stroke="#fde047" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="32" cy="43" r="4" fill="#38bdf8" />
+          </g>
+        );
       case 'gemaAmbar':
       default:
         return (

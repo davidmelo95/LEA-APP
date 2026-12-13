@@ -1,28 +1,41 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, EyeOff, RotateCcw } from 'lucide-react';
-import { WorldObjectArt } from '../art/WorldObjectArt';
 import { EduIllustration } from '../art/EduIllustration';
-import { WORLD_BACKDROPS } from '../art/worldBackdrops';
+import { WorldObjectArt } from '../art/WorldObjectArt';
+import { ALPHABET, CORE_SYLLABLES, numberClip, numberToSpanish } from '../data/curriculum';
 import { WORLDS } from '../data/worlds';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
-import {
-  generateMemoryDeck,
-  MemoryCardData,
-  MemoryVariant,
-  shuffle,
-} from '../engine/exerciseGenerator';
-import { ConcreteDifficulty, WorldId } from '../types/lea';
+import { emitEffectFromEvent } from '../engine/effectsBus';
+import { shuffle } from '../engine/exerciseGenerator';
+import { useViewportFit } from '../hooks/useViewportFit';
+import { CompanionMood, ConcreteDifficulty, WorldId, WorldObjectKind } from '../types/lea';
 
-/* ==================== MEMORAMA EDUCATIVO ==================== */
+/* ===================== MEMORAMA EDUCATIVO (ZERO-SCROLL DYNAMIC GRID) ===================== */
+import { MemoryVariant as EngineMemoryVariant } from '../engine/exerciseGenerator';
+
+export type MemoryVariant = EngineMemoryVariant | 'visual' | 'numbers' | 'letters' | 'syllables';
+
+interface MemoryCard {
+  uid: string;
+  pairId: string;
+  label: string;
+  sublabel?: string;
+  artKey?: string;
+  worldObj?: WorldObjectKind;
+  spoken: string;
+  clipFile?: string;
+}
 
 interface MemoryProps {
   variant: MemoryVariant;
-  difficulty: ConcreteDifficulty;
   worldId: WorldId;
+  difficulty: ConcreteDifficulty;
   memoryPairsOverride?: number;
+  hintSignal?: number;
   onPromptChange: (text: string) => void;
-  onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
+  onCompanionMood: (mood: CompanionMood) => void;
+  onSessionDone?: (stats: { pairs: number; attempts: number; wrongFlips: number; usedHint: boolean }) => void;
+  onGameComplete?: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
   onAttemptLog?: (
     correct: boolean,
     itemId: string,
@@ -30,175 +43,262 @@ interface MemoryProps {
     confusedWith?: string,
     assisted?: boolean,
   ) => void;
-  onGameComplete: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
 }
 
-export const MemoryMatchGame: React.FC<MemoryProps> = ({
+export const MemoryGame: React.FC<MemoryProps> = ({
   variant,
-  difficulty,
   worldId,
+  difficulty,
   memoryPairsOverride,
+  hintSignal = 0,
   onPromptChange,
   onCompanionMood,
-  onAttemptLog,
+  onSessionDone,
   onGameComplete,
+  onAttemptLog,
 }) => {
   const world = WORLDS[worldId];
-  const pairCount =
-    memoryPairsOverride ??
-    (difficulty === 1 ? 2 : difficulty === 2 ? 3 : difficulty === 3 ? 4 : difficulty === 4 ? 6 : 8);
+  const fit = useViewportFit();
+  const pairCount = memoryPairsOverride ?? (difficulty <= 1 ? 3 : difficulty === 2 ? 4 : difficulty === 3 ? 6 : 8);
 
-  const [deck, setDeck] = useState<MemoryCardData[]>(() =>
-    generateMemoryDeck(variant, pairCount, world.objects),
-  );
-  const [flippedUids, setFlippedUids] = useState<string[]>([]);
-  const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
-  const [moves, setMoves] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const pairErrorsRef = useRef<Record<string, number>>({});
+  const normalizedVariant: 'visual' | 'numbers' | 'letters' | 'syllables' =
+    variant === 'objetos'
+      ? 'visual'
+      : variant === 'numero_cantidad' || variant === 'sumas'
+        ? 'numbers'
+        : variant === 'letras' || variant === 'mayus_minus'
+          ? 'letters'
+          : variant;
+
+  const cards = useMemo<MemoryCard[]>(() => {
+    const pairs: MemoryCard[] = [];
+
+    if (normalizedVariant === 'visual') {
+      const objs = shuffle([...world.objects, ...world.objects.slice(0, 3)]).slice(0, pairCount);
+      objs.forEach((obj, idx) => {
+        const pairId = `obj-${idx}-${obj}`;
+        pairs.push(
+          { uid: `${pairId}-a`, pairId, label: '', worldObj: obj, spoken: 'pareja encontrada' },
+          { uid: `${pairId}-b`, pairId, label: '', worldObj: obj, spoken: 'pareja encontrada' },
+        );
+      });
+    } else if (normalizedVariant === 'numbers') {
+      const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, pairCount);
+      nums.forEach((n) => {
+        const pairId = `num-${n}`;
+        pairs.push(
+          {
+            uid: `${pairId}-a`,
+            pairId,
+            label: String(n),
+            spoken: numberToSpanish(n),
+            clipFile: numberClip(n),
+          },
+          {
+            uid: `${pairId}-b`,
+            pairId,
+            label: `${n}`,
+            sublabel: '●'.repeat(Math.min(5, n)) + (n > 5 ? '+' : ''),
+            spoken: numberToSpanish(n),
+            clipFile: numberClip(n),
+          },
+        );
+      });
+    } else if (normalizedVariant === 'letters') {
+      const picks = shuffle(ALPHABET.slice(0, 14)).slice(0, pairCount);
+      picks.forEach((a) => {
+        const pairId = `abc-${a.key}`;
+        pairs.push(
+          { uid: `${pairId}-a`, pairId, label: a.letter, spoken: `${a.letter} de ${a.word}`, clipFile: a.clipAbc },
+          { uid: `${pairId}-b`, pairId, label: a.lower, artKey: a.artKey, spoken: a.word, clipFile: a.clipAbc },
+        );
+      });
+    } else {
+      const picks = shuffle(CORE_SYLLABLES).slice(0, pairCount);
+      picks.forEach((s) => {
+        const pairId = `sil-${s.syllable}`;
+        pairs.push(
+          { uid: `${pairId}-a`, pairId, label: s.syllable, spoken: s.syllable, clipFile: s.clipFile },
+          { uid: `${pairId}-b`, pairId, label: s.word, artKey: s.artKey, spoken: s.word, clipFile: s.clipFile },
+        );
+      });
+    }
+    return shuffle(pairs);
+  }, [variant, worldId, pairCount, world.objects]);
+
+  const [flipped, setFlipped] = useState<string[]>([]);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState(0);
+  const [wrongFlips, setWrongFlips] = useState(0);
+  const [usedHint, setUsedHint] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [hintPairId, setHintPairId] = useState<string | null>(null);
+  const missedPairsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    setDeck(generateMemoryDeck(variant, pairCount, world.objects));
-    setFlippedUids([]);
-    setMatchedPairIds([]);
-    setMoves(0);
-    setBusy(false);
-    pairErrorsRef.current = {};
-    const intro = 'Voltea dos tarjetas y encuentra todas las parejas.';
-    onPromptChange(intro);
-    audioEngine.setLastPrompt([{ text: intro }]);
-    audioEngine.playSequence([{ text: intro }]);
-  }, [variant, pairCount, worldId]);
+    setFlipped([]);
+    setMatched([]);
+    setAttempts(0);
+    setWrongFlips(0);
+    setUsedHint(false);
+    setLocked(false);
+    setHintPairId(null);
+    missedPairsRef.current = new Set();
+    onPromptChange('Voltea dos tarjetas y encuentra todas las parejas mágicas.');
+    const items = [{ clipFile: 'inst_memory.mp3', text: 'Voltea dos tarjetas y encuentra todas las parejas.' }];
+    audioEngine.setLastPrompt(items);
+    audioEngine.playSequence(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cards]);
 
-  const handleCardClick = (card: MemoryCardData) => {
-    if (busy || flippedUids.includes(card.uid) || matchedPairIds.includes(card.pairId)) return;
-
-    audioEngine.playSfx('flip');
-    if (card.clipFile) {
-      audioEngine.playImmediateClip({ clipFile: card.clipFile, text: card.spokenText });
+  useEffect(() => {
+    if (hintSignal > 0) {
+      setUsedHint(true);
+      const remaining = cards.find((c) => !matched.includes(c.pairId));
+      if (remaining) {
+        setHintPairId(remaining.pairId);
+        onCompanionMood('encourage');
+        window.setTimeout(() => setHintPairId(null), 1900);
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hintSignal]);
 
-    const nextFlipped = [...flippedUids, card.uid];
-    setFlippedUids(nextFlipped);
+  const handleCardClick = (card: MemoryCard, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (locked || flipped.includes(card.uid) || matched.includes(card.pairId)) return;
+    audioEngine.playSfx('flip');
+    emitEffectFromEvent(e, 'tap', world.particleType);
+    const nextFlipped = [...flipped, card.uid];
+    setFlipped(nextFlipped);
 
     if (nextFlipped.length === 2) {
-      setBusy(true);
-      const nextMoves = moves + 1;
-      setMoves(nextMoves);
-      const [firstUid, secondUid] = nextFlipped;
-      const first = deck.find((c) => c.uid === firstUid)!;
-      const second = deck.find((c) => c.uid === secondUid)!;
+      setLocked(true);
+      const nextAttempts = attempts + 1;
+      setAttempts(nextAttempts);
+      const first = cards.find((c) => c.uid === nextFlipped[0])!;
+      const second = card;
 
       if (first.pairId === second.pairId) {
-        const hadErrors = (pairErrorsRef.current[first.pairId] || 0) > 0;
-        onAttemptLog?.(true, `mem_${first.pairId}`, !hadErrors, undefined, false);
+        const nextMatched = [...matched, first.pairId];
+        setMatched(nextMatched);
+        onCompanionMood('celebrate');
+        audioEngine.playSfx('ding');
+        emitEffectFromEvent(e, 'celebrate', world.particleType);
+        const wasFirstTry = !missedPairsRef.current.has(first.pairId) && hintPairId !== first.pairId;
+        onAttemptLog?.(true, first.pairId, wasFirstTry, undefined, hintPairId === first.pairId);
+        if (card.clipFile) {
+          audioEngine.playImmediateClip({ clipFile: card.clipFile, text: card.spoken });
+        }
 
-        const nextMatched = [...matchedPairIds, first.pairId];
-        setTimeout(() => {
-          setMatchedPairIds(nextMatched);
-          setFlippedUids([]);
-          setBusy(false);
-          onCompanionMood('happy');
-          audioEngine.playSfx('ding');
-
+        window.setTimeout(() => {
+          setFlipped([]);
+          setLocked(false);
           if (nextMatched.length === pairCount) {
-            const idealMoves = pairCount;
-            const ratio = Math.min(100, Math.round((idealMoves / Math.max(idealMoves, nextMoves)) * 100));
-            const stars: 1 | 2 | 3 = ratio >= 70 ? 3 : ratio >= 45 ? 2 : 1;
-            const winP = pickMotivationalPhrase('finNivel', true);
-            audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
-              setTimeout(() => onGameComplete(stars, ratio, pairCount), 450);
-            });
-          } else {
-            const praise = pickMotivationalPhrase('acierto', true);
-            audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]);
+            const p = pickMotivationalPhrase('finNivel', true);
+            audioEngine.playSfx('fanfare');
+            audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+            onSessionDone?.({ pairs: pairCount, attempts: nextAttempts, wrongFlips, usedHint });
+            const acc = Math.max(25, Math.min(100, Math.round((pairCount / Math.max(pairCount, nextAttempts)) * 100)));
+            const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
+            onGameComplete?.(stars, acc, pairCount);
           }
         }, 420);
       } else {
-        pairErrorsRef.current[first.pairId] = (pairErrorsRef.current[first.pairId] || 0) + 1;
-        onAttemptLog?.(false, `mem_${first.pairId}`, false, `mem_${second.pairId}`, false);
-        setTimeout(() => {
-          setFlippedUids([]);
-          setBusy(false);
-          onCompanionMood('encourage');
-        }, 880);
+        const nextWrong = wrongFlips + 1;
+        setWrongFlips(nextWrong);
+        missedPairsRef.current.add(first.pairId);
+        missedPairsRef.current.add(second.pairId);
+        onCompanionMood('encourage');
+        onAttemptLog?.(false, first.pairId, false, second.pairId, false);
+        window.setTimeout(() => {
+          setFlipped([]);
+          setLocked(false);
+        }, 720);
       }
     }
   };
 
-  const gridCols =
-    deck.length <= 4
-      ? 'grid-cols-2 max-w-md'
-      : deck.length <= 6
-        ? 'grid-cols-3 max-w-xl'
-        : deck.length <= 8
-          ? 'grid-cols-4 max-w-2xl'
-          : 'grid-cols-4 max-w-3xl';
+  // Optimal grid columns & rows for zero-scroll fit on every viewport!
+  const totalCards = cards.length;
+  let cols = 4;
+  if (fit.isLandscape) {
+    cols = totalCards <= 6 ? 3 : totalCards <= 8 ? 4 : totalCards <= 12 ? 4 : 4;
+    if (fit.width >= 600 && totalCards >= 12) cols = totalCards === 12 ? 6 : 8;
+    if (fit.width >= 600 && totalCards === 6) cols = 6;
+  } else {
+    cols = totalCards <= 6 ? 3 : totalCards <= 8 ? 4 : totalCards <= 12 ? 3 : 4;
+  }
+  const rows = Math.ceil(totalCards / cols);
+  const iconSize = fit.isUltraCompactHeight ? 30 : rows >= 4 ? 34 : 44;
 
   return (
-    <div className="lea-card flex flex-col items-center gap-4 p-4 sm:p-6">
-      <div className="flex items-center gap-5 text-sm font-bold text-slate-600">
+    <div
+      className="lea-glass-stage flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-3xl p-2.5 sm:p-4"
+      data-game-stage="memorama"
+    >
+      <div className="flex shrink-0 items-center justify-between text-xs font-extrabold text-slate-600 sm:text-sm">
         <span>
-          Parejas:{' '}
-          <strong className="text-lg text-emerald-600 tabular-nums">
-            {matchedPairIds.length}/{pairCount}
-          </strong>
+          Parejas: {matched.length} / {pairCount}
         </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Turnos: <strong className="text-lg text-slate-800 tabular-nums">{moves}</strong>
-        </span>
+        <span>Intentos: {attempts}</span>
       </div>
 
-      <div className={`grid w-full gap-3 sm:gap-4 ${gridCols}`}>
-        {deck.map((card, idx) => {
-          const isMatched = matchedPairIds.includes(card.pairId);
-          const isFlipped = isMatched || flippedUids.includes(card.uid);
+      <div
+        className="grid min-h-0 flex-1 gap-1.5 sm:gap-2.5"
+        style={{
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+        }}
+      >
+        {cards.map((card) => {
+          const isOpen = flipped.includes(card.uid) || matched.includes(card.pairId);
+          const isMatched = matched.includes(card.pairId);
+          const isHint = hintPairId === card.pairId && !isOpen;
           return (
             <button
               key={card.uid}
               type="button"
-              onClick={() => handleCardClick(card)}
-              aria-label={isFlipped ? `Tarjeta ${card.spokenText}` : `Tarjeta cerrada ${idx + 1}`}
-              className="lea-flip-scene aspect-[4/5] w-full min-h-28 focus-visible:rounded-3xl"
+              data-answer-option={card.pairId}
+              onClick={(e) => handleCardClick(card, e)}
+              aria-label={isOpen ? `Tarjeta abierta ${card.spoken}` : 'Tarjeta volteada'}
+              className={`lea-flip-scene min-h-12 w-full rounded-2xl focus:outline-none ${
+                isHint ? 'animate-lea-hint rounded-2xl ring-4 ring-amber-400' : ''
+              }`}
             >
-              <div className={`lea-flip-card relative h-full w-full ${isFlipped ? 'is-flipped' : ''}`}>
-                {/* Card Back (World-themed) */}
+              <div className={`lea-flip-card relative h-full w-full ${isOpen ? 'is-flipped' : ''}`}>
+                {/* Card Back */}
                 <div
-                  className="lea-flip-face absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-4 border-white shadow-md"
+                  className="lea-flip-face absolute inset-0 flex items-center justify-center rounded-2xl border-2 border-white shadow-md"
                   style={{
                     background: `linear-gradient(135deg, ${world.palette.accent}, ${world.palette.secondary})`,
                   }}
                 >
-                  <WorldObjectArt kind={world.rewardObject} size={46} className="opacity-90" />
+                  <WorldObjectArt kind={world.rewardObject} size={Math.max(26, iconSize - 6)} />
                 </div>
 
                 {/* Card Front */}
                 <div
-                  className={`lea-flip-face lea-flip-back absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-3xl border-4 p-2 shadow-md ${
+                  className={`lea-flip-face lea-flip-back absolute inset-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 p-1 text-center shadow-md ${
                     isMatched
-                      ? 'border-emerald-400 bg-emerald-50'
-                      : 'border-sky-200 bg-white'
+                      ? 'border-emerald-400 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300'
+                      : 'border-sky-100 bg-white text-slate-800'
                   }`}
                 >
-                  {card.kind === 'object' && card.objectKind && (
-                    <WorldObjectArt kind={card.objectKind} size={62} />
+                  {card.worldObj && <WorldObjectArt kind={card.worldObj} size={iconSize} />}
+                  {card.artKey && <EduIllustration artKey={card.artKey} size={iconSize} />}
+                  {card.label && (
+                    <span
+                      className={`font-extrabold leading-none ${
+                        card.artKey ? 'text-xs sm:text-sm' : 'text-2xl sm:text-3xl'
+                      }`}
+                    >
+                      {card.label}
+                    </span>
                   )}
-                  {card.kind === 'letterArt' && card.artKey && (
-                    <>
-                      <EduIllustration artKey={card.artKey} size={54} />
-                      {card.label && <span className="text-xs font-bold text-slate-600">{card.label}</span>}
-                    </>
-                  )}
-                  {card.kind === 'text' && (
-                    <span className="text-3xl font-bold text-slate-800 sm:text-4xl">{card.label}</span>
-                  )}
-                  {card.kind === 'count' && card.objectKind && (
-                    <div className="flex flex-wrap items-center justify-center gap-0.5 p-1">
-                      {Array.from({ length: card.count || 1 }, (_, i) => (
-                        <WorldObjectArt key={i} kind={card.objectKind!} size={22} />
-                      ))}
-                    </div>
+                  {card.sublabel && (
+                    <span className="text-[10px] tracking-widest text-amber-500 sm:text-xs">
+                      {card.sublabel}
+                    </span>
                   )}
                 </div>
               </div>
@@ -210,13 +310,17 @@ export const MemoryMatchGame: React.FC<MemoryProps> = ({
   );
 };
 
-/* ==================== ROMPECABEZAS INTERACTIVO ==================== */
+export const MemoryMatchGame = MemoryGame;
 
+/* ===================== ROMPECABEZAS TEMÁTICO (ZERO-SCROLL ADAPTIVE) ===================== */
 interface PuzzleProps {
-  difficulty: ConcreteDifficulty;
   worldId: WorldId;
+  difficulty: ConcreteDifficulty;
+  hintSignal?: number;
   onPromptChange: (text: string) => void;
-  onCompanionMood: (mood: 'idle' | 'happy' | 'thinking' | 'encourage') => void;
+  onCompanionMood: (mood: CompanionMood) => void;
+  onSessionDone?: (stats: { pieces: number; mistakes: number; usedHint: boolean }) => void;
+  onGameComplete?: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
   onAttemptLog?: (
     correct: boolean,
     itemId: string,
@@ -224,226 +328,223 @@ interface PuzzleProps {
     confusedWith?: string,
     assisted?: boolean,
   ) => void;
-  onGameComplete: (stars: 1 | 2 | 3, accuracy: number, totalItems: number) => void;
 }
 
 export const PuzzleGame: React.FC<PuzzleProps> = ({
-  difficulty,
   worldId,
+  difficulty,
+  hintSignal = 0,
   onPromptChange,
   onCompanionMood,
-  onAttemptLog,
+  onSessionDone,
   onGameComplete,
+  onAttemptLog,
 }) => {
   const world = WORLDS[worldId];
-  const imageSrc = WORLD_BACKDROPS[worldId] ?? WORLD_BACKDROPS.sirenas!;
-  const grid = useMemo(() => {
-    if (difficulty === 1) return { cols: 2, rows: 2 }; // 4 pieces
-    if (difficulty === 2) return { cols: 3, rows: 2 }; // 6 pieces
-    if (difficulty === 3) return { cols: 3, rows: 3 }; // 9 pieces
-    if (difficulty === 4) return { cols: 4, rows: 3 }; // 12 pieces
-    return { cols: 4, rows: 4 }; // 16 pieces for expert level 5
-  }, [difficulty]);
+  const fit = useViewportFit();
+  const cols = difficulty <= 2 ? 2 : 3;
+  const rows = difficulty <= 1 ? 2 : difficulty === 2 ? 2 : difficulty === 3 ? 2 : 3;
+  const total = cols * rows;
 
-  const totalPieces = grid.cols * grid.rows;
-  const [placed, setPlaced] = useState<Record<number, boolean>>({});
-  const [trayPieces, setTrayPieces] = useState<number[]>(() =>
-    shuffle(Array.from({ length: totalPieces }, (_, i) => i)),
+  const pieceObjects = useMemo<WorldObjectKind[]>(
+    () => Array.from({ length: total }, (_, idx) => world.objects[idx % world.objects.length]),
+    [total, world.objects],
   );
+
+  const [trayPieces, setTrayPieces] = useState<number[]>(() =>
+    shuffle(Array.from({ length: total }, (_, i) => i)),
+  );
+  const [placed, setPlaced] = useState<(number | null)[]>(() => Array(total).fill(null));
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null);
-  const [showGhost, setShowGhost] = useState(true);
-  const [wrongSlot, setWrongSlot] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const pieceErrorsRef = useRef<Record<number, number>>({});
+  const [usedHint, setUsedHint] = useState(false);
+  const [wrongSlot, setWrongSlot] = useState<number | null>(null);
+  const [hintSlot, setHintSlot] = useState<number | null>(null);
+  const [justSnappedSlot, setJustSnappedSlot] = useState<number | null>(null);
+  const missedPiecesRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    const pieces = shuffle(Array.from({ length: totalPieces }, (_, i) => i));
-    setPlaced({});
-    setTrayPieces(pieces);
-    setSelectedPiece(pieces[0] ?? null);
+    const initial = shuffle(Array.from({ length: total }, (_, i) => i));
+    setTrayPieces(initial);
+    setPlaced(Array(total).fill(null));
+    setSelectedPiece(initial[0] ?? null);
     setMistakes(0);
-    pieceErrorsRef.current = {};
-    const intro = 'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.';
-    onPromptChange(intro);
-    audioEngine.setLastPrompt([{ text: intro }]);
-    audioEngine.playSequence([{ text: intro }]);
-  }, [totalPieces, worldId]);
+    setUsedHint(false);
+    setHintSlot(null);
+    missedPiecesRef.current = new Set();
+    onPromptChange(`Arma el rompecabezas: ${world.puzzleTitle}.`);
+    const items = [
+      {
+        clipFile: 'inst_puzzle.mp3',
+        text: 'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.',
+      },
+    ];
+    audioEngine.setLastPrompt(items);
+    audioEngine.playSequence(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worldId, total]);
 
-  const placedCount = Object.keys(placed).length;
+  useEffect(() => {
+    if (hintSignal > 0 && selectedPiece !== null) {
+      setUsedHint(true);
+      setHintSlot(selectedPiece);
+      onCompanionMood('encourage');
+      window.setTimeout(() => setHintSlot(null), 2000);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hintSignal, selectedPiece]);
 
-  const tryPlacePiece = (pieceIndex: number, slotIndex: number) => {
-    if (placed[slotIndex]) return;
-    const itemId = `puz_${totalPieces}_p${pieceIndex}`;
-    if (pieceIndex === slotIndex) {
-      const hadError = (pieceErrorsRef.current[pieceIndex] || 0) > 0;
-      onAttemptLog?.(true, itemId, !hadError, undefined, showGhost);
-
-      const nextPlaced = { ...placed, [slotIndex]: true };
-      const remaining = trayPieces.filter((p) => p !== pieceIndex);
+  const placeInSlot = (slotIdx: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (selectedPiece === null || placed[slotIdx] !== null) return;
+    if (selectedPiece === slotIdx) {
+      const nextPlaced = [...placed];
+      nextPlaced[slotIdx] = selectedPiece;
+      const nextTray = trayPieces.filter((p) => p !== selectedPiece);
       setPlaced(nextPlaced);
-      setTrayPieces(remaining);
-      setSelectedPiece(remaining[0] ?? null);
-      audioEngine.playSfx('snap');
-      onCompanionMood('happy');
+      setTrayPieces(nextTray);
+      setSelectedPiece(nextTray[0] ?? null);
+      setJustSnappedSlot(slotIdx);
+      window.setTimeout(() => setJustSnappedSlot(null), 350);
 
-      if (Object.keys(nextPlaced).length === totalPieces) {
-        const accuracy = Math.max(20, Math.round((totalPieces / (totalPieces + mistakes)) * 100));
-        const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
-        const winP = pickMotivationalPhrase('finNivel', true);
+      audioEngine.playSfx('snap');
+      emitEffectFromEvent(e, 'snap', world.particleType, { label: `#${slotIdx + 1}` });
+      onCompanionMood('celebrate');
+      const wasFirstTry = !missedPiecesRef.current.has(slotIdx) && hintSlot !== slotIdx;
+      onAttemptLog?.(true, `puzzle_${worldId}_${slotIdx + 1}`, wasFirstTry, undefined, hintSlot === slotIdx);
+
+      if (nextTray.length === 0) {
+        const p = pickMotivationalPhrase('finNivel', true);
         audioEngine.playSfx('fanfare');
-        audioEngine.playSequence([{ clipFile: winP.clipFile, text: winP.text }]).then(() => {
-          setTimeout(() => onGameComplete(stars, accuracy, totalPieces), 600);
-        });
+        emitEffectFromEvent(e, 'celebrate', world.particleType);
+        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+        window.setTimeout(() => {
+          onSessionDone?.({ pieces: total, mistakes, usedHint });
+          const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
+          const stars: 1 | 2 | 3 = acc >= 80 && !usedHint ? 3 : acc >= 55 ? 2 : 1;
+          onGameComplete?.(stars, acc, total);
+        }, 450);
       }
     } else {
-      pieceErrorsRef.current[pieceIndex] = (pieceErrorsRef.current[pieceIndex] || 0) + 1;
-      onAttemptLog?.(false, itemId, false, `slot_${slotIndex}`, false);
       setMistakes((m) => m + 1);
-      setWrongSlot(slotIndex);
-      audioEngine.playSfx('wrong');
+      missedPiecesRef.current.add(selectedPiece);
+      setWrongSlot(slotIdx);
       onCompanionMood('encourage');
-      setTimeout(() => setWrongSlot(null), 450);
+      audioEngine.playSfx('wrong');
+      emitEffectFromEvent(e, 'encourage', world.particleType);
+      onAttemptLog?.(false, `puzzle_${worldId}_${selectedPiece + 1}`, false, `slot_${slotIdx + 1}`, false);
+      window.setTimeout(() => setWrongSlot(null), 420);
     }
   };
 
-  const pieceBgStyle = (pieceIdx: number): React.CSSProperties => {
-    const col = pieceIdx % grid.cols;
-    const row = Math.floor(pieceIdx / grid.cols);
-    const posX = grid.cols === 1 ? 0 : (col / (grid.cols - 1)) * 100;
-    const posY = grid.rows === 1 ? 0 : (row / (grid.rows - 1)) * 100;
-    return {
-      backgroundImage: `url(${imageSrc})`,
-      backgroundSize: `${grid.cols * 100}% ${grid.rows * 100}%`,
-      backgroundPosition: `${posX}% ${posY}%`,
-    };
+  const renderPieceVisual = (idx: number, compactSize: boolean) => {
+    const row = Math.floor(idx / cols);
+    const col = idx % cols;
+    const hueShift = (idx * 35) % 140;
+    const size = compactSize ? (fit.isUltraCompactHeight ? 28 : 34) : fit.isUltraCompactHeight ? 34 : 46;
+    return (
+      <div
+        className="flex h-full w-full flex-col items-center justify-center rounded-xl p-1"
+        style={{
+          background: `linear-gradient(135deg, ${world.palette.skyTop}, ${world.palette.skyBottom})`,
+          filter: `hue-rotate(${hueShift * 0.14}deg)`,
+        }}
+      >
+        <WorldObjectArt kind={pieceObjects[idx]} size={size} />
+        <span className="mt-0.5 rounded-full bg-white/90 px-2 text-[11px] font-extrabold text-slate-700">
+          {row * cols + col + 1}
+        </span>
+      </div>
+    );
   };
 
   return (
-    <div className="lea-card flex flex-col items-center gap-4 p-4 sm:p-6">
-      <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <div className="text-base font-bold text-slate-700">
-          {world.puzzleTitle} ·{' '}
-          <span className="text-emerald-600 tabular-nums">
-            {placedCount}/{totalPieces} piezas
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowGhost((g) => !g)}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl bg-sky-50 px-3.5 py-2 text-sm font-bold text-sky-800 hover:bg-sky-100"
-          >
-            {showGhost ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-            Guía
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const pieces = shuffle(Array.from({ length: totalPieces }, (_, i) => i));
-              setPlaced({});
-              setTrayPieces(pieces);
-              setSelectedPiece(pieces[0] ?? null);
-              setMistakes(0);
-              pieceErrorsRef.current = {};
-            }}
-            aria-label="Reiniciar rompecabezas"
-            className="flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200"
-          >
-            <RotateCcw className="h-4 w-4" />
-          </button>
-        </div>
+    <div
+      className={`lea-glass-stage flex min-h-0 flex-1 overflow-hidden rounded-3xl p-2.5 sm:p-4 ${
+        fit.useTwoColumn ? 'flex-row items-stretch gap-3' : 'flex-col items-stretch justify-between gap-2.5'
+      }`}
+      data-game-stage="rompecabezas"
+    >
+      {/* Puzzle Board */}
+      <div
+        className="grid min-h-0 flex-1 gap-1.5 rounded-2xl p-2 shadow-inner sm:gap-2 sm:p-3"
+        style={{
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+          background: `linear-gradient(180deg, ${world.palette.badgeBg}, rgba(255,255,255,0.85))`,
+        }}
+      >
+        {placed.map((pieceIdx, slotIdx) => {
+          const isHint = hintSlot === slotIdx;
+          const isBad = wrongSlot === slotIdx;
+          const isSnapped = justSnappedSlot === slotIdx;
+          return (
+            <button
+              key={slotIdx}
+              type="button"
+              data-answer-option={`slot_${slotIdx + 1}`}
+              onClick={(e) => placeInSlot(slotIdx, e)}
+              aria-label={`Espacio ${slotIdx + 1} del rompecabezas`}
+              className={`flex min-h-12 items-center justify-center rounded-xl border-2 transition-all ${
+                pieceIdx !== null
+                  ? `border-emerald-400 bg-white p-0.5 shadow ${isSnapped ? 'animate-lea-snap' : ''}`
+                  : isBad
+                    ? 'animate-lea-shake border-rose-400 bg-rose-50'
+                    : isHint
+                      ? 'animate-lea-hint border-amber-400 bg-amber-50 ring-4 ring-amber-300'
+                      : 'border-dashed border-slate-300 bg-white/75 hover:border-sky-400'
+              }`}
+            >
+              {pieceIdx !== null ? (
+                renderPieceVisual(pieceIdx, false)
+              ) : (
+                <div className="flex flex-col items-center gap-0.5 opacity-45">
+                  <WorldObjectArt kind={pieceObjects[slotIdx]} size={fit.isUltraCompactHeight ? 24 : 30} />
+                  <span className="text-sm font-extrabold text-slate-600">{slotIdx + 1}</span>
+                </div>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Puzzle Board */}
-      <div className="relative w-full max-w-[600px] overflow-hidden rounded-3xl border-4 border-sky-200 bg-slate-100 shadow-inner">
-        {showGhost && (
-          <img
-            src={imageSrc}
-            alt=""
-            aria-hidden="true"
-            referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
-          />
-        )}
-        <div
-          className="relative grid aspect-[16/9] w-full"
-          style={{
-            gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
-            gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
-          }}
-        >
-          {Array.from({ length: totalPieces }, (_, slotIdx) => {
-            const isPlaced = Boolean(placed[slotIdx]);
-            const isWrong = wrongSlot === slotIdx;
+      {/* Piece Tray */}
+      <div
+        className={`flex shrink-0 flex-col justify-center gap-1.5 ${
+          fit.useTwoColumn
+            ? 'w-[42%] max-w-[260px] border-l-2 border-white/70 pl-3'
+            : 'border-t-2 border-white/70 pt-2'
+        }`}
+      >
+        <p className="text-center text-xs font-extrabold uppercase tracking-wide text-slate-600">
+          {trayPieces.length > 0 ? 'Elige una pieza y ponla en su número' : '¡Rompecabezas completo!'}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          {trayPieces.map((pIdx) => {
+            const selected = selectedPiece === pIdx;
             return (
               <button
-                key={slotIdx}
+                key={pIdx}
                 type="button"
-                onClick={() => {
-                  if (selectedPiece !== null) tryPlacePiece(selectedPiece, slotIdx);
+                onClick={(e) => {
+                  audioEngine.playSfx('pop');
+                  emitEffectFromEvent(e, 'tap', world.particleType);
+                  setSelectedPiece(pIdx);
                 }}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const data = Number(e.dataTransfer.getData('text/plain'));
-                  if (!Number.isNaN(data)) tryPlacePiece(data, slotIdx);
-                }}
-                aria-label={isPlaced ? `Pieza ${slotIdx + 1} colocada` : `Espacio ${slotIdx + 1}`}
-                style={isPlaced ? pieceBgStyle(slotIdx) : undefined}
-                className={`relative border border-white/75 transition-all ${
-                  isPlaced
-                    ? 'animate-lea-pop'
-                    : isWrong
-                      ? 'animate-lea-shake bg-rose-200/60'
-                      : 'hover:bg-amber-200/30'
-                }`}
+                aria-label={`Pieza ${pIdx + 1}`}
+                className={`lea-btn-tactile rounded-2xl p-1 transition-all ${
+                  fit.isUltraCompactHeight
+                    ? 'h-14 w-14'
+                    : fit.isCompactHeight
+                      ? 'h-16 w-16'
+                      : 'h-19 w-19 sm:h-21 sm:w-21'
+                } ${selected ? 'scale-105 bg-amber-400 ring-4 ring-amber-200' : 'bg-white'}`}
               >
-                {!isPlaced && (
-                  <span className="rounded-lg bg-white/75 px-2 py-0.5 text-sm font-bold text-slate-600">
-                    {slotIdx + 1}
-                  </span>
-                )}
+                {renderPieceVisual(pIdx, true)}
               </button>
             );
           })}
         </div>
       </div>
-
-      {/* Piece Tray */}
-      {trayPieces.length > 0 && (
-        <div className="w-full">
-          <p className="mb-2 text-center text-sm font-bold text-slate-600">
-            Elige una pieza y toca su lugar arriba (o arrástrala):
-          </p>
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {trayPieces.map((pieceIdx) => {
-              const isSelected = selectedPiece === pieceIdx;
-              return (
-                <button
-                  key={pieceIdx}
-                  type="button"
-                  draggable
-                  onDragStart={(e) => {
-                    setSelectedPiece(pieceIdx);
-                    e.dataTransfer.setData('text/plain', String(pieceIdx));
-                  }}
-                  onClick={() => {
-                    setSelectedPiece(pieceIdx);
-                    audioEngine.playSfx('pop');
-                  }}
-                  aria-label={`Pieza del rompecabezas ${pieceIdx + 1}`}
-                  style={pieceBgStyle(pieceIdx)}
-                  className={`h-18 w-28 rounded-2xl border-4 shadow-md transition-transform sm:h-20 sm:w-32 ${
-                    isSelected
-                      ? 'scale-105 border-amber-400 ring-4 ring-amber-300/60'
-                      : 'border-white hover:scale-103'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
