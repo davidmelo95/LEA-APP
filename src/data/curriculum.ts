@@ -1,4 +1,5 @@
 import { ConcreteDifficulty } from '../types/lea';
+import { EXPANDED_WORDS } from './vocabularyExpansion';
 
 export interface AlphabetEntry {
   letter: string;
@@ -381,6 +382,7 @@ export const WORDS: WordEntry[] = [
   { id: 'pluma', word: 'PLUMA', syllables: ["plu","ma"], requiredFamilies: ["PL","M"], artKey: 'pluma', tier: 5 },
   { id: 'brocha', word: 'BROCHA', syllables: ["bro","cha"], requiredFamilies: ["BR","CH"], artKey: 'brocha', tier: 5 },
   { id: 'chocolate', word: 'CHOCOLATE', syllables: ["cho","co","la","te"], requiredFamilies: ["CH","C","L","T"], artKey: 'chocolate', tier: 5 },
+  ...EXPANDED_WORDS,
 ];
 
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
