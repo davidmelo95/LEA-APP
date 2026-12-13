@@ -1,3 +1,4 @@
+import { AUDIO_AID_LABELS,VISUAL_AID_LABELS,getLearningAids,normalizeLearningAids } from '../engine/learningAids';
 import { LearningItemLabel } from '../art/LearningItemLabel';
 import { starBalance } from '../data/motivation';
 import { WorldObjectArt } from '../art/WorldObjectArt';
@@ -782,6 +783,31 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   />
                 </label>
               </div>
+
+              <section className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 sm:p-4" data-learning-aids>
+                <h3 className="font-bold text-slate-900">Ayudas por materia</h3>
+                <p className="mt-1 text-sm text-slate-600">Se guardan para {activeProfile.name} en todas las sesiones. No cambian el nivel de dificultad. Las instrucciones, los sonidos que forman parte del ejercicio y la felicitación al responder se conservan.</p>
+                <p className="mt-2 text-xs text-slate-600">En números y sumas, sin ayuda extra significa que la voz no cuenta por el niño. La guía visual reforzada puede mostrar el conteo acumulado. En escritura, incluso con ayudas mínimas se mantiene el modelo tenue necesario para trazar.</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {ALL_AREAS.map(area=>{
+                    const aids=getLearningAids(activeProfile,area.id);
+                    return <div key={area.id} className="rounded-xl bg-white p-3" data-aid-area={area.id}>
+                      <h4 className="mb-2 text-sm font-bold text-slate-800">{area.title}</h4>
+                      <label className="mb-2 block text-xs font-semibold text-slate-600">Ayuda auditiva
+                        <select aria-label={'Ayuda auditiva para '+area.title} data-aid-audio={area.id} value={aids.audio} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800" onChange={e=>{const audio=e.target.value as typeof aids.audio;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),audio}},updatedAt:Date.now()}));}}>
+                          {Object.entries(AUDIO_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+                        </select>
+                      </label>
+                      <label className="block text-xs font-semibold text-slate-600">Ayuda visual
+                        <select aria-label={'Ayuda visual para '+area.title} data-aid-visual={area.id} value={aids.visual} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800" onChange={e=>{const visual=e.target.value as typeof aids.visual;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),visual}},updatedAt:Date.now()}));}}>
+                          {Object.entries(VISUAL_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+                        </select>
+                      </label>
+                    </div>;
+                  })}
+                </div>
+                <button type="button" className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-700" onClick={()=>onUpdateProfile(p=>({...p,learningAids:normalizeLearningAids(undefined),updatedAt:Date.now()}))}>Restablecer ayudas recomendadas</button>
+              </section>
 
               <details className="mt-5">
                 <summary className="mb-2 text-sm font-bold text-slate-700 cursor-pointer">Dificultad por materia (avanzado)</summary>
