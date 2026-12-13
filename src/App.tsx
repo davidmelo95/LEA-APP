@@ -1497,6 +1497,7 @@ export function App() {
             onPlayLevel={launchLevel}
             onStartAdaptiveReview={launchAdaptiveReview}
             onOpenFreePractice={(area) => openArea(area)}
+            onStory={(id)=>{const story=INTERACTIVE_STORIES.find(s=>s.id===id);if(story)launchPlayMeta({area:'cuentos',skillId:'read_stories',title:story.title,gameFamily:'story',primaryMechanic:'story',storyId:id},true);}}
           />
           {renderBottomNav('map')}
         </div>

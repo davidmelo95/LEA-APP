@@ -867,3 +867,20 @@
 .lea-dressing-mirror{width:50%;max-width:180px;min-width:100px;padding:8px;background:#fffaf3;border:3px solid #e7d2a5;border-radius:50% 50% 22px 22px}
 .lea-dressing-mirror .lea-mascot-svg{width:100%;height:auto}
 @media(max-width:360px){.lea-collection-panel{padding:9px}.lea-collection-hero{padding:11px}.lea-hero-art{width:72px;height:72px}.lea-hero-art svg{width:60px;height:60px}.lea-level-stop{padding:7px;gap:5px}.lea-treasure-tile svg{max-width:49px;height:auto}}
+
+/* Reward spaces: illustrated cards, bounded pages and accessible touch targets. */
+.lea-album-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lea-album-tabs button{min-height:58px;min-width:0;padding:7px 3px}
+.lea-color-choice{width:44px;height:44px;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #cab9d3}
+.lea-color-choice[aria-pressed=true]{box-shadow:0 0 0 3px #7d609d}
+.lea-room-preview{position:relative;background:#eadcf3;overflow:hidden;border-radius:18px;border:3px solid #d4c2e3}
+.lea-room-pet{position:absolute;bottom:5%;left:38%;width:28%}
+.lea-room-pet .lea-mascot-svg{width:100%;height:auto}
+.lea-trophy-card,.lea-sticker{display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0;border-radius:16px;background:#f8edda;padding:9px;overflow-wrap:anywhere}
+.lea-trophy-card .lea-progress-track{width:100%}
+.lea-sticker{border:2px dashed #b7a4c8;min-height:130px}
+.lea-next-gift{display:flex;align-items:center;gap:7px;background:#fff5df;color:#44354f;border:1px solid #e4cfa7;border-radius:15px;padding:6px 9px;width:100%;max-width:310px;font-size:12px;line-height:1.15;text-align:left}
+.lea-next-gift svg{width:44px;height:42px;flex-shrink:0}
+.lea-next-gift .lea-progress-track{height:5px;margin-top:3px}
+[data-testid="session-result-card"]{justify-content:safe center;overflow-y:auto}
+@media(max-height:480px){.lea-next-gift{padding:3px 6px}.lea-next-gift svg{height:28px;width:30px}}

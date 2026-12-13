@@ -1,3 +1,4 @@
+import { MagicMissions, StoryShelf } from './MotivationCollection';
 import React,{useState} from 'react';
 import {Lock,Play,Volume2,ChevronLeft,ChevronRight,RefreshCw,Check} from 'lucide-react';
 import {CategoryArtIcon,HOME_CATEGORIES,StarGlyphIcon,CategoryArtKind} from '../art/CategoryIcons';
@@ -6,13 +7,13 @@ import {getAdaptiveReviewItems} from '../engine/adaptive';
 import {audioEngine} from '../audio/audioEngine';
 import {AreaId,HomeCategoryId,Profile,LevelStatus} from '../types/lea';
 
-interface Props{profile:Profile;initialArea?:AreaId;onPlayLevel:(level:AdventureLevel)=>void;onStartAdaptiveReview:()=>void;onOpenFreePractice:(area:AreaId)=>void}
+interface Props{profile:Profile;initialArea?:AreaId;onPlayLevel:(level:AdventureLevel)=>void;onStartAdaptiveReview:()=>void;onOpenFreePractice:(area:AreaId)=>void;onStory:(id:string)=>void}
 const GROUPS:Record<HomeCategoryId,AreaId[]>={reading:['abc','mono','silabas','cuentos'],writing:['escritura'],math:['numeros','sumas','restas'],games:['memorama','rompecabezas','logica']};
 const ART:Record<AreaId,CategoryArtKind>={abc:'alphabet',mono:'syllables',silabas:'words',cuentos:'story',escritura:'pencil',numeros:'math',sumas:'math',restas:'math',memorama:'puzzle',rompecabezas:'puzzle',logica:'sounds'};
 const STATUS:Record<LevelStatus,string>={mastered:'Dominado',needs_review:'Repasar',practiced:'Practicado',in_progress:'En progreso',available:'¡A jugar!',locked:'Por descubrir'};
 const groupOf=(area:AreaId)=>HOME_CATEGORIES.find(c=>GROUPS[c.id].includes(area))??HOME_CATEGORIES[0];
 const Stars=({count}:{count:number})=><span className="inline-flex gap-0.5" aria-label={count+' estrellas'}>{[1,2,3].map(i=><span key={i} style={{opacity:i<=count?1:.23}}><StarGlyphIcon size={17}/></span>)}</span>;
-export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onStartAdaptiveReview,onOpenFreePractice})=>{
+export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onStartAdaptiveReview,onOpenFreePractice,onStory})=>{
  const recommended=getNextRecommendedLevel(profile);
  const [area,setArea]=useState(initialArea??recommended.area);
  const [group,setGroup]=useState<HomeCategoryId>(groupOf(initialArea??recommended.area).id);
@@ -46,5 +47,7 @@ export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onSt
    <button type="button" className="lea-collection-secondary w-full" onClick={()=>onOpenFreePractice(area)}>Practicar libremente</button>
   </section>
   <section className="lea-collection-panel flex items-center gap-3 !bg-[#fff0d6]"><CategoryArtIcon kind="sounds" className="!w-14 !h-14"/><div className="flex-1"><h3 className="font-black">Repaso mágico</h3><p className="text-xs">{review.length?'Practica lo que más te ayuda hoy.':'Una aventura rápida para seguir aprendiendo.'}</p></div><button type="button" data-testid="adaptive-review-btn" className="lea-collection-small" aria-label="Practicar repaso" onClick={onStartAdaptiveReview}><RefreshCw size={22}/></button></section>
+  <MagicMissions profile={profile} onPractice={onOpenFreePractice}/>
+  <StoryShelf profile={profile} onStory={onStory}/>
  </div>;
 };
