@@ -362,17 +362,15 @@ export function App() {
 
   // Keep gentle local ambient music aligned to current screen & world (constant across rounds 1..6!)
   useEffect(() => {
+    musicEngine.setVolume(router.view.kind === 'parent' ? 0 : activeProfile.audio.musicVolume);
     if (sessionResult) {
       musicEngine.setTheme('result');
     } else if (router.view.kind === 'play') {
       musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy');
-    } else if (router.view.kind === 'parent') {
-      musicEngine.setVolume(0);
-    } else {
-      musicEngine.setVolume(activeProfile.audio.musicVolume);
-      musicEngine.setTheme('home');
+    } else if (router.view.kind !== 'parent') {
+      musicEngine.setTheme(previewWorldId ? WORLDS[activeWorldId]?.musicTheme ?? 'fairy' : 'home');
     }
-  }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult]);
+  }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult, previewWorldId]);
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
     const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
@@ -976,10 +974,11 @@ export function App() {
 
   // Shared bottom nav bar (Inicio, Aventura, Tesoros, Padres) matching LEA_diseno_aprobado.html
   const renderBottomNav = (activeTab: 'home' | 'map' | 'rewards' | 'settings') => (
-    <nav className="lea-bottom-nav mt-4" aria-label="Navegación principal">
+    <nav className="lea-bottom-nav" aria-label="Navegación principal">
       <button
         type="button"
         data-active={activeTab === 'home' ? 'true' : 'false'}
+        aria-current={activeTab === 'home' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           handleGoHome(true);
@@ -992,6 +991,7 @@ export function App() {
         type="button"
         data-testid="open-adventure-map"
         data-active={activeTab === 'map' ? 'true' : 'false'}
+        aria-current={activeTab === 'map' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           audioEngine.playSequence([{ text: 'Mi aventura. Elige tu siguiente nivel.' }]);
@@ -1005,6 +1005,7 @@ export function App() {
         type="button"
         data-testid="open-rewards-album"
         data-active={activeTab === 'rewards' ? 'true' : 'false'}
+        aria-current={activeTab === 'rewards' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           audioEngine.playSequence([{ text: 'Tus tesoros, estrellas y amigos.' }]);
@@ -1018,6 +1019,7 @@ export function App() {
         type="button"
         data-testid="open-parent-gate"
         data-active={activeTab === 'settings' ? 'true' : 'false'}
+        aria-current={activeTab === 'settings' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           setShowAdultGate(true);
@@ -1430,7 +1432,7 @@ export function App() {
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
             <p>Vista previa temporal. El mundo elegido se conserva durante la siguiente sesión.</p>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); rotateWorld(); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(getQueryOverride().worldId ?? selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
             <div className="lea-preview-list">
               {Object.values(WORLDS).map((item) => (
                 <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
@@ -1449,7 +1451,7 @@ export function App() {
 
       {/* ==================== ADVENTURE MAP ==================== */}
       {router.view.kind === 'map' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Mi aventura"
             worldId={activeWorldId}
@@ -1474,7 +1476,7 @@ export function App() {
 
       {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
       {router.view.kind === 'album' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Mis tesoros"
             worldId={activeWorldId}
