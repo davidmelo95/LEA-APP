@@ -109,3 +109,5 @@ test('Rangos de números y operaciones conservan el objetivo, sin distractores m
 });
 
  test('Reconocimiento libre no salta a decenas sin evidencia de los primeros números',()=>{for(const seed of [.01,.2,.5,.9,.99]){const r=generateCountRound(5,['perla'],()=>seed,{levelParams:{numberRange:[1,100],targetItemIds:[]},numberItemKind:'num',itemMastery:{}});assert.ok(r.target>=1&&r.target<=5);assert.ok(r.options.every(n=>n<=5));}});
+
+ test('Aritmética libre de un perfil nuevo inicia con cantidades hasta cinco incluso si la dificultad general es alta',()=>{for(const op of ['add','sub'] as const)for(const seed of [.01,.2,.5,.9,.99]){const r=generateMathOpRound(op,5,['perla'],()=>seed,{itemMastery:{}});assert.ok((op==='add'?r.a+r.b:r.a)<=5);assert.ok(r.options.every(n=>n>=0&&n<=5));}});
