@@ -484,6 +484,8 @@ export interface SessionRecord {
   /** Guided reading goal to return to after targeted prerequisite practice. */
   returnToLevelId?: string;
   mathChallenge?: {min:number;max:number};
+  /** Creative sessions earn rewards but do not measure academic accuracy. */
+  assessment?: boolean;
   worldId: WorldId;
   stars: 1 | 2 | 3;
   autonomousAccuracy: number;
@@ -559,6 +561,8 @@ export interface Profile {
   practicedLevels?: string[];
   completedLevels: string[];
   totalStarsEarned?: number;
+  /** Persistent successful challenge counts, independent of the last 80 sessions. */
+  advancedMathSuccesses?: Record<string,number>;
   collectibles: Record<WorldId, number>;
   unlockedRewardIds?: string[];
   recentAttempts: AttemptRecord[];
