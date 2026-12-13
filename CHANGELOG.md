@@ -1,5 +1,12 @@
 # Historial de cambios de LEA
 
+## 13 de diciembre de 2026 — plan integral autorizado (Anexo L)
+- CI del PR #6 previo aprobada; ampliar de manera incremental sin fusionar revisiones no comprobadas.
+- Continuidad de Inicio por área/familia, refuerzo con retorno al objetivo de lectura, selección adaptativa con evidencia y menor repetición.
+- +69 palabras (150 totales), +59 SVG originales, +267 oraciones (311 totales). Composición propia guiada y retos matemáticos opcionales hasta 100.
+- Pruebas unitarias y navegador ampliadas. Pendiente nueva CI, 350 palabras, auditoría visual, nube y aceptación física.
+
+
 Registro acumulativo por bloque y PR. No confundir fechas de registro con fechas de cada commit. El historial Git conserva los cambios granulares; esta síntesis inicial no pretende reconstruir conversaciones ausentes ni cada commit antiguo. Las decisiones completas están en LEA_ESPECIFICACION.md y la evidencia en LEA_CUMPLIMIENTO.md y LEA_AUDITORIA_CIERRE.md.
 
 ## En curso — revisión física y refuerzo pedagógico (13 de diciembre de 2026)
