@@ -550,7 +550,7 @@ export function getReadingPrerequisite(level: AdventureLevel, profile: Profile):
   return levels.find(l=>!done.has(l.id)&&l.stageNumber<=target.stageNumber&&isLevelUnlocked(l,profile.completedLevels??[],profile))??target;
 }
 
-export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
+function getNextLearningTarget(profile: Profile): AdventureLevel {
   const done = new Set(profile.completedLevels ?? []);
   const practiced = new Set(profile.practicedLevels ?? []);
   const priorityAreas = new Set(profile.priorityAreas ?? []);
@@ -567,10 +567,12 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
   // Resume the last explicitly chosen curriculum area before balancing unrelated areas.
   const last=profile.sessions?.[profile.sessions.length-1];
   if(last){
+    const goal=last.returnToLevelId?getLevelById(last.returnToLevelId):undefined;
+    if(goal?.area==='silabas'&&!done.has(goal.id)&&isLevelUnlocked(goal,profile.completedLevels??[],profile))return goal;
     const current=last.levelId?getLevelById(last.levelId):undefined;
     const same=(current&&!done.has(current.id)&&isLevelUnlocked(current,profile.completedLevels??[],profile)?current:undefined)
       ?? unlockedPending.find(l=>l.area===last.area);
-    if(same)return getReadingPrerequisite(same,profile)??same;
+    if(same)return same;
   }
   const scored = unlockedPending.map((lv) => {
     const sk = profile.skills[lv.skillId];
@@ -589,6 +591,15 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const selected=scored[0].lv;
-  return getReadingPrerequisite(selected,profile)??selected;
+  return scored[0].lv;
+}
+
+/** A guided detour has a named destination, so it never becomes an unrelated new path. */
+export function getGuidedRecommendation(profile: Profile): {level: AdventureLevel;returnToLevelId?:string} {
+  const goal=getNextLearningTarget(profile);
+  const prerequisite=getReadingPrerequisite(goal,profile);
+  return prerequisite?{level:prerequisite,returnToLevelId:goal.id}:{level:goal};
+}
+export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
+  return getGuidedRecommendation(profile).level;
 }
