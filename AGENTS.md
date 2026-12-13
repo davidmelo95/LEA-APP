@@ -5,7 +5,7 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 ## Antes de editar
 1. Identificar repositorio davidmelo95/LEA-APP, rama y SHA reales; revisar cambios locales y no descartarlos. No confundir con repositorios antiguos.
 2. Leer [estado actual](LEA_ESTADO_ACTUAL.md), [pendientes](LEA_PENDIENTES.md), [especificación completa](LEA_ESPECIFICACION.md), [historial técnico](LEA_DESARROLLO.md), [cumplimiento](LEA_CUMPLIMIENTO.md), [auditoría](LEA_AUDITORIA_CIERRE.md) y [changelog](CHANGELOG.md). Consultar LEA_diseno_aprobado.html como referencia visual.
-3. Resolver conflictos de producto por la decisión explícita más reciente del propietario; los anexos D–I prevalecen sobre criterios anteriores incompatibles, especialmente G sobre F e I sobre H sólo en lo que modifica. El estado actual es un índice, no una sustitución de la especificación. El código y CI del SHA exacto son evidencia de implementación, no autorización para cambiar requisitos. Ante contradicciones no resueltas, registrarlas y pedir decisión antes de cambios destructivos.
+3. Resolver conflictos de producto por la decisión explícita más reciente del propietario; los anexos D–K prevalecen sobre criterios anteriores incompatibles, especialmente G sobre F e I sobre H sólo en lo que modifica. El estado actual es un índice, no una sustitución de la especificación. El código y CI del SHA exacto son evidencia de implementación, no autorización para cambiar requisitos. Ante contradicciones no resueltas, registrarlas y pedir decisión antes de cambios destructivos.
 4. Trabajar incrementalmente en rama de trabajo; no fusionar main sin autorización del propietario ni sin comprobar la validación pertinente. No reescribir historial, eliminar recursos ni revertir trabajo ajeno. No inventar decisiones o resultados.
 
 ## Reglas de producto no negociables
@@ -14,7 +14,9 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 - Ocho mascotas de la familia visual Luna; no recuperar los 30 avatares ni restringir a Luna única. Atuendo personalizado excluye capas temáticas automáticas; conjunto fijo conserva su tema. Mundo fijo durante las seis rondas; rotación entre sesiones; vista previa no cambia preferencias.
 - Mantener identidad visual aprobada, inicio, navegación, gráficos originales reconocibles, motivos coherentes entre mundos, actividades y premios; no usar diseños oficiales de franquicias. No reemplazar ilustraciones semánticas por adornos.
 - Estrellas históricas totalStarsEarned independientes del saldo (resta spentStars). Tienda opcional limitada a 2–4 estrellas, sin dinero real, sin doble cobro, sin gasto obligatorio ni penalización. Conservar desbloqueos gratuitos.
-- No prometer que una PWA controla universalmente la barra nativa Android; probar físicamente.
+- Área inferior negra por Anexo K. No prometer que una PWA controla universalmente la barra nativa Android; probar físicamente.
+- Continuación de sesión conserva el contenido/familia/sílaba seleccionados; no saltar de área por recomendación global. Práctica guiada con evidencia de dominio y frases que usan sílabas aprendidas; práctica libre sigue disponible. Variedad y dificultad deben medirse, no inferirse de cantidad de juegos.
+- Nube sólo opcional, aprobada por el adulto y con seguridad por cuenta; no exigir conexión ni pago. Propuesta pendiente de aprobación.
 
 ## Flujo de cada tarea
 - Registrar petición relevante, preferencias, aceptación y decisiones rechazadas; distinguir propuestas de requisitos aprobados. Si no hay historial disponible, anotarlo sin inventar.
