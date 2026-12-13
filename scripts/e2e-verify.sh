@@ -6,13 +6,14 @@ trap 'playwright-cli close >/dev/null 2>&1 || true' EXIT
 mkdir -p .playwright-cli
 
 URL="${LEA_TEST_URL:-http://localhost:3000}"
-SHOT_PREFIX="${LEA_SHOT_PREFIX:-r2}"
+SHOT_PREFIX="${LEA_SHOT_PREFIX:-fc1}"
 
 echo "[LEA E2E] Opening $URL in headless Chromium..."
 playwright-cli open --browser=chromium "$URL" >/dev/null
 
 playwright-cli run-code "async (page) => {
   const errors = [];
+  const failed404 = [];
   page.on('pageerror', (err) => errors.push('PAGEERROR: ' + err.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
@@ -22,8 +23,13 @@ playwright-cli run-code "async (page) => {
       }
     }
   });
+  page.on('response', (res) => {
+    if (res.status() === 404 && !res.url().includes('favicon')) {
+      failed404.push(res.url());
+    }
+  });
 
-  // Reset storage for deterministic first-launch onboarding check
+  // 1. Reset storage for deterministic first-launch onboarding check
   await page.evaluate(async () => {
     localStorage.clear();
     if (window.indexedDB && window.indexedDB.databases) {
@@ -34,20 +40,14 @@ playwright-cli run-code "async (page) => {
     }
   });
 
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('${URL}', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-testid=\"onboarding-wizard\"]', { timeout: 10000 });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-onboarding.png', timeout: 20000 });
-
-  // Step 1: enter name
-  await page.fill('[data-testid=\"onboarding-name-input\"]', 'Sofía');
+  await page.fill('[data-testid=\"onboarding-name-input\"]', 'Leah');
   await page.click('[data-testid=\"onboarding-next\"]');
-  await page.waitForTimeout(150);
-
-  // Step 2: worlds
+  await page.waitForTimeout(120);
   await page.click('[data-testid=\"onboarding-next\"]');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(120);
 
   // Step 3: verify ONLY 2 official voices exist (no child voices!)
   const femBtn = await page.locator('[data-testid=\"onboarding-voice-femenina-natural\"]').count();
@@ -57,43 +57,76 @@ playwright-cli run-code "async (page) => {
     throw new Error('Invalid onboarding voice list: fem=' + femBtn + ' masc=' + mascBtn + ' infantil=' + childVoiceMentions);
   }
   await page.click('[data-testid=\"onboarding-next\"]');
-  await page.waitForTimeout(150);
-
-  // Step 4: finish onboarding
+  await page.waitForTimeout(120);
   await page.click('[data-testid=\"onboarding-finish\"]');
-  await page.waitForSelector('[data-testid=\"home-primary-cta\"]', { timeout: 10000 });
+  await page.waitForSelector('[data-testid=\"home-screen\"]', { timeout: 10000 });
 
   // Reload to confirm onboardingCompleted persists
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[data-testid=\"home-primary-cta\"]', { timeout: 10000 });
-  const onboardingAfterReload = await page.locator('[data-testid=\"onboarding-wizard\"]').count();
-  if (onboardingAfterReload !== 0) {
+  await page.waitForSelector('[data-testid=\"home-screen\"]', { timeout: 10000 });
+  if (await page.locator('[data-testid=\"onboarding-wizard\"]').count() !== 0) {
     throw new Error('Onboarding wizard reappeared after reload!');
   }
 
-  // Open Adventure Map and launch recommended level (Counting stage 1)
-  await page.click('[data-testid=\"open-adventure-map\"]');
-  await page.waitForSelector('[data-testid=\"play-recommended-level\"]', { timeout: 10000 });
-  await page.click('[data-testid=\"play-recommended-level\"]');
-  await page.waitForSelector('[data-testid=\"active-gameplay-stage\"]', { timeout: 10000 });
-  await page.waitForTimeout(300);
+  // 2. Visual Capture: Hadas Home (390x844) + Greeting Contrast Verification
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('${URL}/?autostart=1&world=hadas', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid=\"home-screen\"]', { timeout: 10000 });
+  await page.waitForTimeout(350);
+  const contrastCheck = await page.evaluate(() => {
+    const title = document.querySelector('.lea-greeting-title');
+    const bubble = document.querySelector('.lea-greeting-bubble');
+    if (!title || !bubble) return null;
+    const tStyle = getComputedStyle(title);
+    const bStyle = getComputedStyle(bubble);
+    return { titleColor: tStyle.color, bubbleBg: bStyle.backgroundColor, titleText: title.textContent?.trim() };
+  });
+  if (!contrastCheck || contrastCheck.titleColor !== 'rgb(51, 39, 64)') {
+    throw new Error('Greeting contrast check failed: ' + JSON.stringify(contrastCheck));
+  }
+  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-home-hadas-390.png', timeout: 20000 });
 
-  // Audit ALL 12 target CSS resolutions in active gameplay
+  // 3. Visual Capture: Hielo Home (390x844) — confirm castle landmark + 18 animated falling snowflakes
+  await page.goto('${URL}/?autostart=1&world=hielo', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-scene-world=\"hielo\"]', { timeout: 10000 });
+  await page.waitForTimeout(350);
+  const iceCheck = await page.evaluate(() => {
+    const castle = document.querySelector('[data-landmark=\"hielo-crystal-castle\"]');
+    const flakes = Array.from(document.querySelectorAll('.animate-lea-snow, .animate-lea-snowfall'));
+    const animName = flakes[0] ? getComputedStyle(flakes[0]).animationName : 'none';
+    return { hasCastle: !!castle, flakes: flakes.length, animName };
+  });
+  if (!iceCheck.hasCastle || iceCheck.flakes < 18 || iceCheck.animName !== 'lea-snowfall') {
+    throw new Error('Ice world castle or continuous snowfall missing: ' + JSON.stringify(iceCheck));
+  }
+  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-home-hielo-390.png', timeout: 20000 });
+
+  // 4. Visual Capture: Desktop Home (1440x900)
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('${URL}/?autostart=1&world=hadas', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid=\"home-screen\"]', { timeout: 10000 });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-home-desktop-1440.png', timeout: 20000 });
+
+  // 5. Test Category Submenu -> Matemáticas -> Sumas (visual capture + 12-resolution audit)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  await page.click('[data-home-category=\"math\"]');
+  await page.waitForTimeout(200);
+  await page.locator('button:has-text(\"Sumas\")').first().click();
+  await page.waitForSelector('[data-testid=\"active-gameplay-stage\"]', { timeout: 10000 });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-activity-sumas-hadas-390.png', timeout: 20000 });
+
+  // Audit ALL 13 CSS resolutions in active gameplay (zero scroll, zero clipped choices)
   const viewports = [
-    [320, 568], [360, 640], [390, 844], [412, 915],
-    [640, 360], [844, 390], [768, 1024], [1024, 768],
-    [800, 1280], [1280, 800], [1440, 900], [1920, 1080]
+    [320, 568], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932],
+    [667, 375], [768, 1024], [844, 390], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]
   ];
   const vpIssues = [];
   for (const [w, h] of viewports) {
     await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(150);
-    if (w === 360 && h === 640) {
-      await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-play-mobile-portrait.png', timeout: 20000 });
-    }
-    if (w === 640 && h === 360) {
-      await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-play-mobile-landscape.png', timeout: 20000 });
-    }
+    await page.waitForTimeout(140);
     const metrics = await page.evaluate(() => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -105,11 +138,9 @@ playwright-cli run-code "async (page) => {
       const stage = document.querySelector('[data-game-stage]');
       const opts = Array.from(document.querySelectorAll('[data-answer-option]'));
       const clippedOpts = [];
-      let minTouch = 999;
       for (const el of opts) {
         const r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) continue;
-        minTouch = Math.min(minTouch, r.width, r.height);
         if (r.bottom > vh + 6 || r.right > vw + 4 || r.top < -2 || r.left < -2) {
           clippedOpts.push({ text: el.textContent?.trim(), top: Math.round(r.top), bottom: Math.round(r.bottom) });
         }
@@ -120,7 +151,6 @@ playwright-cli run-code "async (page) => {
         hasInstr: !!instr,
         hasStage: !!stage,
         optCount: opts.length,
-        minTouch: Math.round(minTouch),
         clippedOpts
       };
     });
@@ -129,9 +159,9 @@ playwright-cli run-code "async (page) => {
     }
   }
 
-  // Trigger an interactive attempt so session has active progress, then test ExitConfirmModal
+  // 6. Test ExitConfirmModal after answering 1 option
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(120);
   await page.locator('[data-answer-option]').first().click();
   await page.waitForTimeout(200);
   await page.click('[data-testid=\"hud-back\"]');
@@ -139,61 +169,89 @@ playwright-cli run-code "async (page) => {
   await page.click('[data-testid=\"exit-confirm-btn\"]');
   await page.waitForTimeout(250);
 
-  // Return Home and open Rompecabezas (verify split-image jigsaw board & screenshot)
-  if (await page.locator('[data-testid=\"hud-home\"]').count() > 0) {
-    await page.click('[data-testid=\"hud-home\"]');
-  } else if (await page.locator('[data-testid=\"hud-back\"]').count() > 0) {
-    await page.click('[data-testid=\"hud-back\"]');
-  }
-  await page.waitForSelector('[data-testid=\"home-primary-cta\"]', { timeout: 10000 });
-  await page.locator('button:has-text(\"Rompecabezas\")').first().click();
+  // 7. Return Home & verify Tesoros (320 rewards) and Parent Panel (2 voices + Music slider)
+  await page.goto('${URL}/?autostart=1&world=sirenas', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid=\"home-screen\"]', { timeout: 10000 });
+  await page.click('[data-testid=\"open-rewards-album\"]');
   await page.waitForTimeout(250);
-  // Launch 6-piece puzzle from Rompecabezas area submenu
-  await page.locator('button:has-text(\"6 piezas\"), button:has-text(\"4 piezas\")').first().click();
-  await page.waitForSelector('[data-game-stage=\"rompecabezas\"]', { timeout: 8000 });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-puzzle-desktop.png', timeout: 20000 });
+  const albumHas320 = await page.evaluate(() => /320/.test(document.body.innerText));
+  if (!albumHas320) throw new Error('Rewards album did not display 320 collectibles counter');
 
-  // Return Home (untouched puzzle exits immediately)
-  await page.click('[data-testid=\"hud-home\"]');
-  await page.waitForSelector('[data-testid=\"open-parent-gate\"]', { timeout: 10000 });
-
-  // Open Parent Panel via math gate & verify ONLY 2 official voices exist
   await page.click('[data-testid=\"open-parent-gate\"]');
   await page.waitForTimeout(200);
   const gateText = await page.evaluate(() => document.body.innerText);
   const m = gateText.match(/(\d+)\s*\+\s*(\d+)\s*\?/);
   if (!m) throw new Error('Could not read parent gate arithmetic prompt');
-  const ans = String(Number(m[1]) + Number(m[2]));
-  await page.locator('#adult-math-input').fill(ans);
+  await page.locator('#adult-math-input').fill(String(Number(m[1]) + Number(m[2])));
   await page.locator('button[type=\"submit\"]').first().click();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(250);
 
   await page.locator('button:has-text(\"Voz\"), button:has-text(\"Audio\")').first().click();
   await page.waitForSelector('[data-testid=\"voice-selector-grid\"]', { timeout: 5000 });
-  const voiceInfo = await page.evaluate(() => {
+  const parentCheck = await page.evaluate(() => {
     const grid = document.querySelector('[data-testid=\"voice-selector-grid\"]');
     const txt = grid ? grid.textContent || '' : '';
     const cards = grid ? grid.children.length : 0;
-    return { cards, hasFem: /femenina/i.test(txt), hasMasc: /masculina/i.test(txt), hasInfantil: /infantil/i.test(txt) };
+    const hasMusicSlider = !!document.querySelector('[data-testid=\"music-volume-slider\"]');
+    const hasMusicMute = !!document.querySelector('[data-testid=\"music-mute-toggle\"]');
+    return { cards, hasFem: /femenina/i.test(txt), hasMasc: /masculina/i.test(txt), hasInfantil: /infantil/i.test(txt), hasMusicSlider, hasMusicMute };
   });
-
-  if (voiceInfo.cards !== 2 || !voiceInfo.hasFem || !voiceInfo.hasMasc || voiceInfo.hasInfantil) {
-    throw new Error('Parent voice grid invalid: ' + JSON.stringify(voiceInfo));
+  if (parentCheck.cards !== 2 || !parentCheck.hasFem || !parentCheck.hasMasc || parentCheck.hasInfantil || !parentCheck.hasMusicSlider || !parentCheck.hasMusicMute) {
+    throw new Error('Parent audio/music panel invalid: ' + JSON.stringify(parentCheck));
   }
 
+  // 8. Capture 32-World Composite Visual Gallery (8x4 grid of every single world's living SVG scene)
+  const worldIds = [
+    'hadas','sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas',
+    'suenos','milEstrellas','oceano','arquera','deseos','reinoDragones','heroes','trueno',
+    'estrellasGuardianes','detectives','legendarios','velocidad','robots','plataformas','campeones','espacio',
+    'juguetes','dinosaurios','monstruos','submarinos','construccion','ninja','caballeros','criaturas'
+  ];
+  await page.setViewportSize({ width: 390, height: 690 });
+  const svgs = [];
+  for (const wid of worldIds) {
+    await page.goto('${URL}/?autostart=1&world=' + wid, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-scene-world=\"' + wid + '\"]', { timeout: 8000 });
+    const info = await page.evaluate((id) => {
+      const el = document.querySelector('[data-scene-world=\"' + id + '\"] svg');
+      const lm = el ? el.querySelector('[data-landmark]')?.getAttribute('data-landmark') : null;
+      return { id, landmark: lm, html: el ? el.outerHTML : '' };
+    }, wid);
+    if (!info.landmark || !info.html) {
+      throw new Error('Missing world SVG or landmark for ' + wid);
+    }
+    svgs.push(info);
+  }
+
+  // Render an 8x4 visual gallery of all 32 worlds in one crisp screenshot
+  await page.setViewportSize({ width: 1600, height: 1440 });
+  await page.setContent(\`<!doctype html><html><head><style>
+    body{margin:0;padding:12px;background:#f4f2f8;font-family:system-ui,sans-serif;}
+    .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;}
+    .cell{position:relative;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);aspect-ratio:390/690;}
+    .cell svg{width:100%;height:100%;display:block;}
+    .lbl{position:absolute;bottom:4px;left:4px;right:4px;background:rgba(255,253,247,.92);color:#332740;font-size:11px;font-weight:800;text-align:center;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  </style></head><body><div class=\"grid\">\${svgs.map(s => '<div class=\"cell\">' + s.html + '<div class=\"lbl\">' + s.id + '</div></div>').join('')}</div></body></html>\`);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: '.playwright-cli/${SHOT_PREFIX}-worlds-32-gallery.png', fullPage: true, timeout: 25000 });
+
   console.log(JSON.stringify({
-    status: vpIssues.length === 0 && errors.length === 0 ? 'PASS' : 'ISSUES_FOUND',
+    status: vpIssues.length === 0 && errors.length === 0 && failed404.length === 0 ? 'PASS' : 'ISSUES_FOUND',
+    contrastCheck,
+    iceCheck,
+    parentCheck,
     viewportsChecked: viewports.length,
+    worldsVerified: svgs.length,
+    uniqueLandmarks: new Set(svgs.map(s => s.landmark)).size,
     vpIssues,
-    voiceInfo,
+    failed404,
     consoleErrors: errors
   }, null, 2));
 
-  if (errors.length > 0) {
-    throw new Error('Runtime console/page errors: ' + errors.join(' | '));
+  if (errors.length > 0 || failed404.length > 0) {
+    throw new Error('Runtime errors: ' + JSON.stringify({ errors, failed404 }));
   }
   if (vpIssues.length > 0) {
-    throw new Error('Viewport layout issues found in ' + vpIssues.length + ' resolutions: ' + JSON.stringify(vpIssues));
+    throw new Error('Viewport layout issues in ' + vpIssues.length + ' resolutions: ' + JSON.stringify(vpIssues));
   }
 }"

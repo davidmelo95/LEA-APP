@@ -11,6 +11,41 @@ export type AreaId =
   | 'logica'
   | 'cuentos';
 
+export type HomeCategoryId = 'reading' | 'writing' | 'math' | 'games';
+
+export type MusicThemeId =
+  | 'home'
+  | 'fairy'
+  | 'sea'
+  | 'ice'
+  | 'forest'
+  | 'space'
+  | 'heroes'
+  | 'palace'
+  | 'workshop'
+  | 'result';
+
+export type RewardCategory =
+  | 'accesorio'
+  | 'vestuario'
+  | 'objeto_magico'
+  | 'decoracion'
+  | 'mascota'
+  | 'medalla'
+  | 'tesoro'
+  | 'variante';
+
+export interface WorldRewardItem {
+  id: string;
+  worldId: WorldId;
+  name: string;
+  category: RewardCategory;
+  objectKind: WorldObjectKind;
+  unlockHint: string;
+  article: 'un nuevo' | 'una nueva' | 'unos nuevos' | 'unas nuevas';
+  order: number;
+}
+
 export type DifficultyMode =
   | 'auto'
   | 'principiante'
@@ -245,7 +280,24 @@ export type WorldObjectKind =
   | 'submarino'
   | 'camion'
   | 'pergamino'
-  | 'huevoMagico';
+  | 'huevoMagico'
+  // Additional rich thematic educational objects (10-15 per world)
+  | 'hojaMagica'
+  | 'campanilla'
+  | 'caracol'
+  | 'caballitoMar'
+  | 'espejoHielo'
+  | 'bufanda'
+  | 'libroMagico'
+  | 'llaveDorada'
+  | 'estrellaDeseo'
+  | 'brujula'
+  | 'engraje'
+  | 'telescopio'
+  | 'cascoObra'
+  | 'banderin'
+  | 'cristalRosa'
+  | 'nubeSuave';
 
 export type WorldParticleKind =
   | 'bubbles'
@@ -272,12 +324,21 @@ export interface WorldPalette {
   cardBorder: string;
   badgeBg: string;
   isDarkSky?: boolean;
+  // Fantasía contemporánea approved tokens (matching LEA_diseno_aprobado.html)
+  ink: string;
+  soft: string;
+  sky: string;
+  hills: [string, string, string];
+  land: string;
+  edge: string;
+  cloth: string;
 }
 
 export interface WorldTheme {
   id: WorldId;
   name: string;
   shortName: string;
+  musicTheme?: MusicThemeId;
   group: 'nina' | 'nino';
   backdropImage?: string;
   palette: WorldPalette;
@@ -422,6 +483,7 @@ export interface Profile {
   completedLevels: string[];
   totalStarsEarned?: number;
   collectibles: Record<WorldId, number>;
+  unlockedRewardIds?: string[];
   recentAttempts: AttemptRecord[];
   sessions: SessionRecord[];
   createdAt: number;

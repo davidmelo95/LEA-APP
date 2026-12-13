@@ -173,16 +173,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       data-testid="onboarding-wizard"
       className="min-h-dvh w-full flex flex-col items-center justify-center p-2 sm:p-5 overflow-y-auto"
     >
-      <div className="w-full max-w-3xl rounded-[2rem] bg-white/95 border-4 border-white shadow-[0_18px_40px_rgba(14,116,144,0.22)] p-4 sm:p-6 flex flex-col gap-4">
+      <div className="lea-card w-full max-w-3xl p-4 sm:p-6 flex flex-col gap-4">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <LeaLogo variant="compact" className="h-11 w-auto" />
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-sky-600">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#75549f]">
                 Paso {step} de 4
               </div>
-              <h1 className="text-lg sm:text-2xl font-black text-slate-800 leading-tight">
+              <h1 className="text-lg sm:text-2xl font-extrabold text-[#332740] leading-tight">
                 {step === 1 && '¿Quién va a jugar hoy?'}
                 {step === 2 && 'Elige tus mundos mágicos'}
                 {step === 3 && 'Tu amigo y la voz guía'}
@@ -195,7 +195,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             <button
               type="button"
               onClick={() => audioEngine.replayPrompt()}
-              className="lea-btn w-11 h-11 rounded-full bg-sky-100 text-sky-700 border-2 border-sky-200 flex items-center justify-center"
+              className="lea-iconbtn"
               aria-label="Escuchar explicación"
             >
               <Volume2 className="w-5 h-5" />
@@ -204,7 +204,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               type="button"
               data-testid="onboarding-skip"
               onClick={onSkip}
-              className="lea-btn px-3 py-2 rounded-full bg-slate-100 text-slate-600 font-extrabold text-xs sm:text-sm border border-slate-200"
+              className="lea-btn px-3.5 py-2 rounded-2xl bg-[#f3eef8] text-[#463356] font-bold text-xs sm:text-sm"
             >
               Omitir
             </button>
@@ -216,9 +216,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           {[1, 2, 3, 4].map((s) => (
             <div
               key={s}
-              className={`h-2.5 rounded-full transition-all ${
-                s <= step ? 'bg-gradient-to-r from-sky-400 to-fuchsia-500' : 'bg-slate-200'
-              }`}
+              className="h-2 rounded-full transition-all"
+              style={{ backgroundColor: s <= step ? '#75549f' : '#e6dfef' }}
             />
           ))}
         </div>
@@ -226,9 +225,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {/* STEP 1: Name, Age & Optional Style */}
         {step === 1 && (
           <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center">
-            <div className="flex flex-col items-center justify-center p-3 rounded-3xl bg-gradient-to-b from-sky-50 to-pink-50 border-2 border-sky-100">
+            <div className="flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
               <CompanionArt id={companionId} mood="happy" size={112} />
-              <span className="mt-1 text-xs font-extrabold text-sky-700">¡Hola, {name || 'amigo'}!</span>
+              <span className="mt-1 text-xs font-extrabold text-[#463356]">¡Hola, {name || 'amigo'}!</span>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -563,7 +562,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 audioEngine.playSfx('pop');
                 setStep((s) => (s + 1) as 1 | 2 | 3 | 4);
               }}
-              className="lea-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-fuchsia-500 text-white font-black text-base shadow-lg flex items-center gap-2"
+              className="lea-btn px-6 py-3 rounded-2xl bg-[#75549f] text-white font-extrabold text-base flex items-center gap-2"
             >
               Siguiente
               <ArrowRight className="w-5 h-5" />
@@ -573,7 +572,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               type="button"
               data-testid="onboarding-finish"
               onClick={handleFinish}
-              className="lea-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-base shadow-lg flex items-center gap-2"
+              className="lea-btn px-6 py-3 rounded-2xl bg-[#406d5f] text-white font-extrabold text-base flex items-center gap-2"
             >
               <Sparkles className="w-5 h-5" />
               ¡Empezar a jugar!

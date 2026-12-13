@@ -1,19 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, Map as MapIcon } from 'lucide-react';
+import { ACCESSORIES } from './art/CompanionArt';
 import {
-  BookOpen,
-  Compass,
-  Lock,
-  Map as MapIcon,
-  Play,
-  Sparkles,
-  Star,
-  Trophy,
-  Volume2,
-} from 'lucide-react';
-import { ACCESSORIES, CompanionArt } from './art/CompanionArt';
+  BottomNavIcon,
+  CategoryArtIcon,
+  CategoryArtKind,
+  HOME_CATEGORIES,
+  ListenSpeakerIcon,
+  PlayTriangleIcon,
+  StarGlyphIcon,
+} from './art/CategoryIcons';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
-import { WorldObjectArt } from './art/WorldObjectArt';
+import { ThematicCompanion } from './art/ThematicCompanion';
 import { WorldStage } from './components/WorldStage';
 import {
   ChildTopBar,
@@ -32,23 +31,19 @@ import { WritingTraceGame } from './games/WritingTraceGame';
 import { MemoryMatchGame, PuzzleGame } from './games/MemoryAndPuzzleGames';
 import { InteractiveStoryGame, LogicPatternGame } from './games/LogicAndStoriesGames';
 import { OfflineIndicator } from './pwa/OfflineIndicator';
-import { PWAInstallButton } from './pwa/PWAInstallButton';
-import { audioEngine } from './audio/audioEngine';
+import { audioEngine, buildStarRewardAnnouncement } from './audio/audioEngine';
+import { musicEngine } from './audio/musicEngine';
 import {
-  ADVENTURE_LEVELS,
   AdventureLevel,
   ALL_AREAS,
-  CORE_AREAS,
   didMasterLevel,
-  getLevelById,
   getNextRecommendedLevel,
   LevelParams,
-  NEW_AREAS,
 } from './data/levels';
+import { pickNextWorldReward } from './data/rewardsCatalog';
 import { INTERACTIVE_STORIES } from './data/stories';
 import { TraceCategory } from './data/strokes';
-import { WORLDS } from './data/worlds';
-import { pickMotivationalPhrase } from './data/phrases';
+import { ALL_WORLD_IDS, WORLDS } from './data/worlds';
 import {
   applySessionOutcomeToSkill,
   computeSessionStars,
@@ -80,11 +75,13 @@ import {
   CompanionId,
   CompanionMood,
   ConcreteDifficulty,
+  HomeCategoryId,
   LeaDatabase,
   LogicKind,
   MemoryVariant,
   Profile,
   WorldId,
+  WorldRewardItem,
 } from './types/lea';
 
 interface ActivePlayMeta {
@@ -112,6 +109,8 @@ interface SessionResultState {
   area: AreaId;
   stars: 1 | 2 | 3;
   subtitle: string;
+  unlockedReward: WorldRewardItem | null;
+  isNewReward: boolean;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
 }
@@ -209,7 +208,6 @@ function buildMetaFromAction(action: PostSessionAction): ActivePlayMeta {
   if (action.level) {
     const base = buildPlayMetaFromLevel(action.level);
     if (action.kind === 'reinforce_alt') {
-      // Launch same level using the alternate reinforcement mechanic
       return {
         ...base,
         primaryMechanic: action.mechanic,
@@ -257,10 +255,13 @@ function buildMetaFromAction(action: PostSessionAction): ActivePlayMeta {
   return { ...base, gameFamily: 'logic', logicKindOverride: (action.logicKind ?? action.mechanic) as LogicKind };
 }
 
-function shouldSkipOnboardingViaQuery(): boolean {
-  if (typeof window === 'undefined') return false;
+function getQueryOverride(): { skipOnboarding: boolean; worldId?: WorldId } {
+  if (typeof window === 'undefined') return { skipOnboarding: false };
   const params = new URLSearchParams(window.location.search);
-  return params.get('autostart') === '1' || params.get('skipOnboarding') === '1';
+  const skipOnboarding = params.get('autostart') === '1' || params.get('skipOnboarding') === '1';
+  const rawWorld = params.get('world') as WorldId | null;
+  const worldId = rawWorld && ALL_WORLD_IDS.includes(rawWorld) ? rawWorld : undefined;
+  return { skipOnboarding, worldId };
 }
 
 export function App() {
@@ -304,18 +305,28 @@ export function App() {
     return Math.max(activeProfile.totalStarsEarned ?? 0, areaTotal, sessionTotal);
   }, [activeProfile]);
 
-  const totalTreasures = useMemo(() => {
-    return Object.values(activeProfile.collectibles).reduce((a, b) => a + (b || 0), 0);
-  }, [activeProfile]);
-
   const recommendedLevel = useMemo(
     () => getNextRecommendedLevel(activeProfile),
     [activeProfile],
   );
 
+  // Unlock local ambient music gently on first user gesture anywhere in the app
+  useEffect(() => {
+    const onFirstGesture = () => {
+      musicEngine.unlockAndStart();
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', onFirstGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+  }, []);
+
   // Load persisted database, request persistent storage, clean legacy caches, and open OnboardingWizard if new profile
   useEffect(() => {
     let mounted = true;
+    const query = getQueryOverride();
     requestPersistentStorage().catch(() => {});
     audioEngine.cleanupLegacyAudioCaches().catch(() => {});
 
@@ -325,11 +336,15 @@ export function App() {
       const prof =
         loadedDb.profiles.find((p) => p.id === loadedDb.activeProfileId) ?? loadedDb.profiles[0];
       audioEngine.configure(prof.audio);
-      const initialPick = selectNextWorld(prof.worldRotation);
-      setActiveWorldId(initialPick.nextWorldId);
+      if (query.worldId) {
+        setActiveWorldId(query.worldId);
+      } else {
+        const initialPick = selectNextWorld(prof.worldRotation);
+        setActiveWorldId(initialPick.nextWorldId);
+      }
       setLoaded(true);
 
-      if (!prof.onboardingCompleted && !shouldSkipOnboardingViaQuery()) {
+      if (!prof.onboardingCompleted && !query.skipOnboarding) {
         router.navigate({ kind: 'onboarding' }, { replace: true });
       }
     });
@@ -342,6 +357,20 @@ export function App() {
   useEffect(() => {
     audioEngine.configure(activeProfile.audio);
   }, [activeProfile.audio]);
+
+  // Keep gentle local ambient music aligned to current screen & world (constant across rounds 1..6!)
+  useEffect(() => {
+    if (sessionResult) {
+      musicEngine.setTheme('result');
+    } else if (router.view.kind === 'play') {
+      musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy');
+    } else if (router.view.kind === 'parent') {
+      musicEngine.setVolume(0);
+    } else {
+      musicEngine.setVolume(activeProfile.audio.musicVolume);
+      musicEngine.setTheme('home');
+    }
+  }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult]);
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
     const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
@@ -410,7 +439,9 @@ export function App() {
   const launchPlayMeta = useCallback(
     (meta: ActivePlayMeta, shouldRotate = true) => {
       audioEngine.stopAll();
-      if (shouldRotate) {
+      const query = getQueryOverride();
+      // Keep world fixed during the entire session (rounds 1..6); only rotate when starting a new session
+      if (shouldRotate && !query.worldId) {
         rotateWorld();
       }
       setSessionResult(null);
@@ -538,6 +569,21 @@ export function App() {
     [router],
   );
 
+  const openCategoryMenu = useCallback(
+    (category: HomeCategoryId) => {
+      audioEngine.playSfx('pop');
+      const spoken: Record<HomeCategoryId, string> = {
+        reading: 'Lectura. Elige tu aventura de letras, sílabas o cuentos.',
+        writing: 'Escritura. Elige qué quieres trazar hoy.',
+        math: 'Matemáticas. Elige números, sumas o restas.',
+        games: 'Juegos. Elige memorama, rompecabezas o lógica.',
+      };
+      audioEngine.playSequence([{ text: spoken[category] }]);
+      router.navigate({ kind: 'categoryMenu', category });
+    },
+    [router],
+  );
+
   const finishSession = useCallback(
     (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number) => {
       const now = Date.now();
@@ -547,7 +593,9 @@ export function App() {
 
       const mastered = didMasterLevel(autonomousAccuracy);
 
-      // Update profile with mastery-gated completedLevels, practicedLevels, levelBestAccuracy & independent totalStarsEarned
+      // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
+      const pickedReward = pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []);
+
       let updatedProfileSnapshot: Profile = activeProfile;
       updateActiveProfile((p) => {
         const currentSkill =
@@ -571,12 +619,17 @@ export function App() {
           [worldUsed]: (p.collectibles[worldUsed] || 0) + 1,
         };
 
+        const prevRewardIds = p.unlockedRewardIds ?? [];
+        const nextUnlockedRewardIds =
+          pickedReward.isNew && !prevRewardIds.includes(pickedReward.reward.id)
+            ? [...prevRewardIds, pickedReward.reward.id]
+            : prevRewardIds;
+
         const nextAreaStars = {
           ...p.areaStars,
           [meta.area]: Math.max(p.areaStars[meta.area] || 0, stars),
         };
 
-        // CRITICAL MASTERY GATE: Only mark level mastered (`completedLevels`) if autonomousAccuracy >= 70%!
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
           meta.levelId && mastered && !prevCompleted.includes(meta.levelId)
@@ -639,6 +692,7 @@ export function App() {
           levelStars: nextLevelStars,
           totalStarsEarned: nextTotalStarsEarned,
           collectibles: nextCollectibles,
+          unlockedRewardIds: nextUnlockedRewardIds,
           sessions: nextSessions,
           unlockedAccessories,
           updatedAt: now,
@@ -672,9 +726,14 @@ export function App() {
         { autonomousAccuracy, stars },
       );
 
-      const winPhrase = pickMotivationalPhrase('finNivel', true);
+      // Exact star & reward Spanish narration (Spec §17)
+      const announcement = buildStarRewardAnnouncement(
+        stars,
+        pickedReward.reward,
+        pickedReward.isNew,
+      );
       audioEngine.playSfx('fanfare');
-      audioEngine.playSequence([{ clipFile: winPhrase.clipFile, text: winPhrase.text }]);
+      audioEngine.playSequence(announcement.items);
 
       const statusNote =
         meta.levelId && !mastered
@@ -685,6 +744,8 @@ export function App() {
         area: meta.area,
         stars,
         subtitle: statusNote,
+        unlockedReward: pickedReward.reward,
+        isNewReward: pickedReward.isNew,
         lastMeta: meta,
         continuation,
       });
@@ -780,7 +841,6 @@ export function App() {
     [activePlayMeta, activeProfile.sessionLength, finishSession, round, router.view.kind, sessionOutcomes],
   );
 
-  // Plan varied compatible mechanics per round (respecting fixedMechanicMode!)
   const totalRoundsForBar =
     router.view.kind === 'play' && activePlayMeta?.gameFamily === 'writing'
       ? Math.min(4, activeProfile.sessionLength)
@@ -794,7 +854,6 @@ export function App() {
 
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
-    // Never alternate away from explicit abcExplore or single-round games
     const isFixed =
       Boolean(activeProfile.fixedMechanicMode) ||
       activePlayMeta.literacyKind === 'abcExplore' ||
@@ -901,6 +960,346 @@ export function App() {
   const recommendedAreaInfo =
     ALL_AREAS.find((a) => a.id === recommendedLevel.area) ?? ALL_AREAS[0];
 
+  const speakHomeGreeting = () => {
+    musicEngine.unlockAndStart();
+    audioEngine.playSfx('sparkle');
+    audioEngine.playSequence([
+      {
+        text: `¡Hola, ${activeProfile.name}! Hoy nos espera una nueva aventura en ${world.name}.`,
+      },
+    ]);
+  };
+
+  // Shared bottom nav bar (Inicio, Aventura, Tesoros, Padres) matching LEA_diseno_aprobado.html
+  const renderBottomNav = (activeTab: 'home' | 'map' | 'rewards' | 'settings') => (
+    <nav className="lea-bottom-nav mt-4" aria-label="Navegación principal">
+      <button
+        type="button"
+        data-active={activeTab === 'home' ? 'true' : 'false'}
+        onClick={() => {
+          audioEngine.playSfx('pop');
+          handleGoHome(true);
+        }}
+      >
+        <BottomNavIcon kind="home" />
+        Inicio
+      </button>
+      <button
+        type="button"
+        data-testid="open-adventure-map"
+        data-active={activeTab === 'map' ? 'true' : 'false'}
+        onClick={() => {
+          audioEngine.playSfx('pop');
+          audioEngine.playSequence([{ text: 'Mi aventura. Elige tu siguiente nivel.' }]);
+          router.navigate({ kind: 'map' });
+        }}
+      >
+        <BottomNavIcon kind="map" />
+        Aventura
+      </button>
+      <button
+        type="button"
+        data-testid="open-rewards-album"
+        data-active={activeTab === 'rewards' ? 'true' : 'false'}
+        onClick={() => {
+          audioEngine.playSfx('pop');
+          audioEngine.playSequence([{ text: 'Tus tesoros, estrellas y amigos.' }]);
+          router.navigate({ kind: 'album' });
+        }}
+      >
+        <BottomNavIcon kind="rewards" />
+        Tesoros
+      </button>
+      <button
+        type="button"
+        data-testid="open-parent-gate"
+        data-active={activeTab === 'settings' ? 'true' : 'false'}
+        onClick={() => {
+          audioEngine.playSfx('pop');
+          setShowAdultGate(true);
+        }}
+      >
+        <BottomNavIcon kind="settings" />
+        Padres
+      </button>
+    </nav>
+  );
+
+  // Category submenu definitions preserving 100% of existing educational areas & modalities
+  const renderCategorySubmenu = (category: HomeCategoryId) => {
+    type CatEntry = {
+      id: string;
+      title: string;
+      sub: string;
+      art: CategoryArtKind;
+      onClick: () => void;
+    };
+
+    const meta: Record<HomeCategoryId, { title: string; items: CatEntry[] }> = {
+      reading: {
+        title: 'Lectura',
+        items: [
+          {
+            id: 'vocales',
+            title: 'Vocales y sonidos',
+            sub: 'Rimas y conciencia fonológica paso a paso',
+            art: 'book',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'abc',
+                skillId: 'read_abc',
+                title: 'Vocales y sonidos',
+                gameFamily: 'literacy',
+                primaryMechanic: 'phonological',
+                literacyKind: 'phonological',
+              }),
+          },
+          {
+            id: 'abc',
+            title: 'Abecedario',
+            sub: '27 letras con Ñ, dibujos, burbujas y mayúsculas',
+            art: 'book',
+            onClick: () => openArea('abc'),
+          },
+          {
+            id: 'mono',
+            title: 'Monosílabos',
+            sub: 'Familias silábicas: ma, pa, sa, la y más',
+            art: 'book',
+            onClick: () => openArea('mono'),
+          },
+          {
+            id: 'silabas',
+            title: 'Sílabas y palabras',
+            sub: 'Construye palabras ordenando sílabas',
+            art: 'book',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'silabas',
+                skillId: 'read_words',
+                title: 'Construir palabras',
+                gameFamily: 'literacy',
+                primaryMechanic: 'buildWord',
+                literacyKind: 'buildWord',
+              }),
+          },
+          {
+            id: 'frases',
+            title: 'Frases cortas',
+            sub: 'Escucha, lee y arma frases divertidas',
+            art: 'book',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'silabas',
+                skillId: 'read_words',
+                title: 'Leer frases cortas',
+                gameFamily: 'literacy',
+                primaryMechanic: 'phraseRead',
+                literacyKind: 'phraseRead',
+              }),
+          },
+          {
+            id: 'cuentos',
+            title: 'Cuentos interactivos',
+            sub: 'Escucha historias y responde preguntas',
+            art: 'book',
+            onClick: () => openArea('cuentos'),
+          },
+        ],
+      },
+      writing: {
+        title: 'Escritura',
+        items: [
+          {
+            id: 'trazos',
+            title: 'Trazos suaves',
+            sub: 'Líneas, olas y caminos guiados',
+            art: 'pencil',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'escritura',
+                skillId: 'write_trace',
+                title: 'Escritura · Trazos',
+                gameFamily: 'writing',
+                primaryMechanic: 'trace',
+                writingCategory: 'trazos',
+              }),
+          },
+          {
+            id: 'figuras',
+            title: 'Figuras y formas',
+            sub: 'Círculo, triángulo y estrella',
+            art: 'pencil',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'escritura',
+                skillId: 'write_trace',
+                title: 'Escritura · Figuras',
+                gameFamily: 'writing',
+                primaryMechanic: 'trace',
+                writingCategory: 'figuras',
+              }),
+          },
+          {
+            id: 'vocales',
+            title: 'Vocales y letras',
+            sub: 'Practica mayúsculas, minúsculas y las 27 letras',
+            art: 'pencil',
+            onClick: () => openArea('escritura'),
+          },
+          {
+            id: 'numeros',
+            title: 'Números del 0 al 9',
+            sub: 'Traza cada número con guía de flechas',
+            art: 'pencil',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'escritura',
+                skillId: 'write_trace',
+                title: 'Escritura · Números',
+                gameFamily: 'writing',
+                primaryMechanic: 'trace',
+                writingCategory: 'numeros',
+              }),
+          },
+          {
+            id: 'silabas',
+            title: 'Sílabas y palabras',
+            sub: 'Escribe ma, pa, sol, oso y luna',
+            art: 'pencil',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'escritura',
+                skillId: 'write_trace',
+                title: 'Escritura · Palabras',
+                gameFamily: 'writing',
+                primaryMechanic: 'trace',
+                writingCategory: 'palabras',
+              }),
+          },
+        ],
+      },
+      math: {
+        title: 'Matemáticas',
+        items: [
+          {
+            id: 'conteo',
+            title: 'Números y conteo',
+            sub: 'Cuenta objetos del mundo paso a paso',
+            art: 'math',
+            onClick: () =>
+              launchPlayMeta({
+                area: 'numeros',
+                skillId: 'math_count',
+                title: 'Cuenta y toca',
+                gameFamily: 'math',
+                primaryMechanic: 'count',
+                mathKind: 'count',
+              }),
+          },
+          {
+            id: 'sumas',
+            title: 'Sumas',
+            sub: 'Junta objetos o atrapa estrellas de suma',
+            art: 'math',
+            onClick: () => openArea('sumas'),
+          },
+          {
+            id: 'restas',
+            title: 'Restas',
+            sub: 'Quita objetos y descubre cuántos quedan',
+            art: 'math',
+            onClick: () => openArea('restas'),
+          },
+          {
+            id: 'burbujas',
+            title: 'Burbujas mágicas y números',
+            sub: 'Busca el número o atrapa burbujas flotantes',
+            art: 'math',
+            onClick: () => openArea('numeros'),
+          },
+        ],
+      },
+      games: {
+        title: 'Juegos',
+        items: [
+          {
+            id: 'memorama',
+            title: 'Memorama',
+            sub: '12 modalidades: dibujos, letras, sílabas y sumas',
+            art: 'puzzle',
+            onClick: () => openArea('memorama'),
+          },
+          {
+            id: 'rompecabezas',
+            title: 'Rompecabezas',
+            sub: 'Desde 2 hasta 36 piezas con guía suave',
+            art: 'puzzle',
+            onClick: () => openArea('rompecabezas'),
+          },
+          {
+            id: 'logica',
+            title: 'Lógica y observación',
+            sub: 'Patrones, sombras, laberintos y secuencias',
+            art: 'puzzle',
+            onClick: () => openArea('logica'),
+          },
+          {
+            id: 'repaso',
+            title: 'Repaso mágico adaptativo',
+            sub: 'Practica justo lo que necesitas reforzar',
+            art: 'gift',
+            onClick: () => launchAdaptiveReview(),
+          },
+        ],
+      },
+    };
+
+    const current = meta[category];
+
+    return (
+      <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
+        <div className="mb-3 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => handleGoBack()}
+            aria-label="Regresar"
+            className="lea-iconbtn text-2xl font-bold"
+          >
+            ‹
+          </button>
+          <h2
+            className="rounded-xl px-3 py-1.5 text-xl font-extrabold"
+            style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
+          >
+            {current.title}
+          </h2>
+        </div>
+
+        <div className="flex flex-1 flex-col gap-3">
+          {current.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              data-category-item={item.id}
+              onClick={item.onClick}
+              className="lea-menu-item"
+            >
+              <CategoryArtIcon kind={item.art} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-extrabold leading-tight">{item.title}</span>
+                <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
+            </button>
+          ))}
+        </div>
+
+        {renderBottomNav('home')}
+      </div>
+    );
+  };
+
   return (
     <WorldStage
       worldId={activeWorldId}
@@ -911,1051 +1310,880 @@ export function App() {
         (isPlayingScreen && activePlayMeta?.gameFamily === 'writing')
       }
     >
-      <div
-        className={
-          isPlayingScreen
-            ? 'mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden px-2 py-1 sm:px-4 sm:py-2'
-            : 'mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-3 py-3 sm:px-6 sm:py-5'
-        }
-      >
-        {/* ==================== REDESIGNED LIVING-WORLD HOME SCREEN ==================== */}
-        {router.view.kind === 'home' && (
-          <div className="flex flex-1 flex-col">
-            <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
+      {router.view.kind === 'home' && (
+        <div
+          className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
+          data-testid="home-screen"
+        >
+          {/* 1. Compact Top Bar: Brand left, Stars + Audio button right */}
+          <header className="flex items-center justify-between gap-2">
+            <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
+
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  audioEngine.playSfx('sparkle');
-                  audioEngine.playSequence([
-                    {
-                      text: `¡Hola ${activeProfile.name}! Estamos en ${world.name}. Toca continuar aprendiendo o elige un juego.`,
-                    },
-                  ]);
+                  audioEngine.playSfx('pop');
+                  router.navigate({ kind: 'album' });
                 }}
-                className="lea-cloud-banner flex items-center gap-2.5 px-3 py-1.5 text-left transition-transform active:scale-95"
+                aria-label={`Tienes ${totalStars} estrellas. Abrir mis tesoros`}
+                className="lea-stars-pill"
               >
-                {activeProfile.accessibility.showCompanion && (
-                  <CompanionArt
-                    id={activeProfile.companionId}
-                    accessory={activeProfile.accessoryId}
-                    mood="happy"
-                    size={50}
-                    className="animate-lea-float shrink-0"
-                  />
-                )}
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <LeaLogo variant="compact" animated={!activeProfile.accessibility.reducedMotion} />
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900">
-                      {activeProfile.name}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-slate-600">
-                    <Volume2 className="h-3.5 w-3.5 text-orange-500" />
-                    {world.shortName} · Tócame
-                  </div>
-                </div>
+                <StarGlyphIcon size={19} />
+                <span className="tabular-nums">{totalStars}</span>
               </button>
 
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioEngine.playSfx('sparkle');
-                    const nextId = rotateWorld();
-                    audioEngine.playSequence([{ text: `¡Viajamos a ${WORLDS[nextId].name}!` }]);
-                  }}
-                  aria-label={`Mundo actual ${world.name}. Toca para cambiar de mundo`}
-                  className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-white/95 px-3 text-xs font-extrabold text-slate-800 sm:text-sm"
-                >
-                  <WorldObjectArt kind={world.rewardObject} size={28} />
-                  <Compass className="h-4 w-4 text-sky-600" />
-                </button>
+              <button
+                type="button"
+                onClick={speakHomeGreeting}
+                aria-label="Escuchar saludo"
+                className="lea-iconbtn"
+              >
+                <ListenSpeakerIcon size={22} />
+              </button>
+            </div>
+          </header>
 
+          {/* Main Home Body: exact vertical order on mobile, balanced 2-column showcase on desktop */}
+          <main className="my-auto flex flex-col lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-4">
+            {/* Left/Top Column: Animated Thematic Mascot + Greeting Bubble + Continuar jugando */}
+            <div className="flex flex-col lg:col-span-5">
+              <div className="my-1.5 text-center sm:my-3">
+                {activeProfile.accessibility.showCompanion && (
+                  <ThematicCompanion
+                    worldId={activeWorldId}
+                    mood={companionMood}
+                    accessory={activeProfile.accessoryId}
+                    reducedMotion={activeProfile.accessibility.reducedMotion}
+                    onTap={speakHomeGreeting}
+                  />
+                )}
+
+                <div className="lea-greeting-bubble mt-0.5">
+                  <h1 className="lea-greeting-title">¡Hola, {activeProfile.name}!</h1>
+                  <p className="lea-greeting-sub">Hoy nos espera una nueva aventura.</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-testid="home-primary-cta"
+                onClick={() => {
+                  musicEngine.unlockAndStart();
+                  audioEngine.playSfx('sparkle');
+                  launchLevel(recommendedLevel);
+                }}
+                className="lea-resume-btn mt-2"
+              >
+                <span className="lea-play-box">
+                  <PlayTriangleIcon size={24} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
+                  <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
+                    {recommendedAreaInfo.title} · Nivel {recommendedLevel.stageNumber}
+                  </small>
+                </span>
+                <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            </div>
+
+            {/* Right/Bottom Column: "¿Qué quieres aprender?" + 4 Pastel Category Tiles */}
+            <div className="flex flex-col lg:col-span-7">
+              <h2 className="lea-section-title mt-4 mb-2.5 lg:mt-0">¿Qué quieres aprender?</h2>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5" data-testid="home-category-grid">
+                {HOME_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    data-home-category={cat.id}
+                    onClick={() => openCategoryMenu(cat.id)}
+                    className="lea-category-tile"
+                    style={{ backgroundColor: cat.tileBg }}
+                  >
+                    <CategoryArtIcon kind={cat.art} />
+                    <span>{cat.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </main>
+
+          {/* 7. Bottom Navigation Bar: Inicio, Aventura, Tesoros, Padres */}
+          {renderBottomNav('home')}
+        </div>
+      )}
+
+      {/* ==================== 4 CATEGORY SUBMENUS ==================== */}
+      {router.view.kind === 'categoryMenu' && renderCategorySubmenu(router.view.category)}
+
+      {/* ==================== ADVENTURE MAP ==================== */}
+      {router.view.kind === 'map' && (
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+          <ChildTopBar
+            title="Mi aventura"
+            worldId={activeWorldId}
+            onBack={() => handleGoBack()}
+            onHome={() => handleGoHome()}
+            onReplayAudio={() =>
+              audioEngine.playSequence([
+                { text: 'Mi aventura. Elige un nivel desbloqueado o toca jugar para continuar.' },
+              ])
+            }
+          />
+          <AdventureMap
+            profile={activeProfile}
+            initialArea={router.view.focusArea}
+            onPlayLevel={launchLevel}
+            onStartAdaptiveReview={launchAdaptiveReview}
+            onOpenFreePractice={(area) => openArea(area)}
+          />
+          {renderBottomNav('map')}
+        </div>
+      )}
+
+      {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
+      {router.view.kind === 'album' && (
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+          <ChildTopBar
+            title="Mis tesoros"
+            worldId={activeWorldId}
+            onBack={() => handleGoBack()}
+            onHome={() => handleGoHome()}
+          />
+          <RewardsAlbum
+            profile={activeProfile}
+            totalStars={totalStars}
+            onSelectCompanion={(id: CompanionId) =>
+              updateActiveProfile((p) => ({ ...p, companionId: id, updatedAt: Date.now() }))
+            }
+            onSelectAccessory={(id: CompanionAccessoryId) =>
+              updateActiveProfile((p) => ({ ...p, accessoryId: id, updatedAt: Date.now() }))
+            }
+            onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
+          />
+          {renderBottomNav('rewards')}
+        </div>
+      )}
+
+      {/* ==================== MONOSÍLABOS HUB ==================== */}
+      {router.view.kind === 'monoHub' && (
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+          <ChildTopBar
+            title="Monosílabos"
+            worldId={activeWorldId}
+            onBack={() => handleGoBack()}
+            onHome={() => handleGoHome()}
+            onReplayAudio={() => {
+              const a = ALL_AREAS.find((x) => x.id === 'mono');
+              if (a) audioEngine.playSequence([{ clipFile: a.clipFile, text: a.spokenIntro }]);
+            }}
+            rightSlot={
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playSfx('pop');
+                  router.navigate({ kind: 'map', focusArea: 'mono' });
+                }}
+                className="lea-stars-pill px-3 text-xs font-bold"
+              >
+                <MapIcon className="h-4 w-4" />
+                <span className="hidden sm:inline">Niveles</span>
+              </button>
+            }
+          />
+          <MonoSelectorHub
+            onStart={(sel: MonoLaunchSelection) => {
+              launchPlayMeta({
+                area: 'mono',
+                skillId: 'read_syllables',
+                title:
+                  sel.type === 'random'
+                    ? 'Monosílabos · Mezclados'
+                    : sel.type === 'family'
+                      ? `Familia de la ${sel.value}`
+                      : `Sílaba ${sel.value}`,
+                gameFamily: 'literacy',
+                primaryMechanic: sel.mechanic,
+                literacyKind: sel.mechanic,
+                monoMode: { type: sel.type, value: sel.value },
+              });
+            }}
+          />
+        </div>
+      )}
+
+      {/* ==================== AREA SUBMENUS (FANTASÍA CONTEMPORÁNEA CARDS) ==================== */}
+      {router.view.kind === 'areaMenu' && (
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+          {(() => {
+            const areaId = router.view.area;
+            const areaInfo = ALL_AREAS.find((a) => a.id === areaId);
+            return (
+              <ChildTopBar
+                title={areaInfo?.title ?? 'Elige tu juego'}
+                worldId={activeWorldId}
+                onBack={() => handleGoBack()}
+                onHome={() => handleGoHome()}
+                onReplayAudio={() => {
+                  if (areaInfo) {
+                    audioEngine.playSequence([{ clipFile: areaInfo.clipFile, text: areaInfo.spokenIntro }]);
+                  }
+                }}
+                rightSlot={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioEngine.playSfx('pop');
+                      router.navigate({ kind: 'map', focusArea: areaId });
+                    }}
+                    className="lea-stars-pill px-3 text-xs font-bold"
+                  >
+                    <MapIcon className="h-4 w-4" />
+                    <span className="hidden sm:inline">Niveles</span>
+                  </button>
+                }
+              />
+            );
+          })()}
+
+          {router.view.area === 'silabas' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {(
+                [
+                  { kind: 'buildWord' as LiteracyGameKind, title: 'Construir palabras', sub: 'Escucha y ordena las sílabas paso a paso', art: 'silabas', bg: '#f0e5fa' },
+                  { kind: 'phraseRead' as LiteracyGameKind, title: 'Leer frases cortas', sub: 'Escucha, lee o arma frases divertidas', art: 'cuentos', bg: '#e2edf7' },
+                ]
+              ).map((item) => (
                 <button
+                  key={item.kind}
                   type="button"
-                  data-testid="open-adventure-map"
-                  onClick={() => {
-                    audioEngine.playSfx('pop');
-                    audioEngine.playSequence([{ text: 'Mapa de aventuras. Elige tu siguiente nivel.' }]);
-                    router.navigate({ kind: 'map' });
-                  }}
-                  aria-label="Abrir mapa de aventuras con 165 niveles"
-                  className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-indigo-600 px-3 text-xs font-extrabold text-white sm:px-3.5 sm:text-sm"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'silabas',
+                      skillId: 'read_words',
+                      title: item.title,
+                      gameFamily: 'literacy',
+                      primaryMechanic: item.kind,
+                      literacyKind: item.kind,
+                    })
+                  }
+                  className="lea-menu-item"
                 >
-                  <MapIcon className="h-5 w-5" />
-                  <span>Mapa</span>
-                  <span className="rounded-lg bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums">
-                    {(activeProfile.completedLevels ?? []).length}/{ADVENTURE_LEVELS.length}
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <EduIllustration artKey={item.art} size={44} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'numeros' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {(
+                [
+                  { kind: 'count' as MathGameKind, title: 'Cuenta y toca', sub: 'Toca cada objeto y cuenta en voz alta', art: 'numeros', bg: '#e2f0e4' },
+                  { kind: 'findNum' as MathGameKind, title: 'Busca el número', sub: 'Escucha y elige el número correcto', art: 'estrella', bg: '#fff0d6' },
+                  { kind: 'bubblesNum' as MathGameKind, title: 'Burbujas mágicas', sub: 'Atrapa la burbuja con el número', art: 'globo', bg: '#e2edf7' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.kind}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'numeros',
+                      skillId: 'math_count',
+                      title: item.title,
+                      gameFamily: 'math',
+                      primaryMechanic: item.kind,
+                      mathKind: item.kind,
+                    })
+                  }
+                  className="lea-menu-item sm:flex-col sm:text-center"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <EduIllustration artKey={item.art} size={44} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
                   </span>
                 </button>
+              ))}
+            </div>
+          )}
 
+          {router.view.area === 'sumas' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {(
+                [
+                  { kind: 'sumVisual' as MathGameKind, title: 'Suma con dibujos', sub: 'Junta los objetos del mundo y descubre el total', bg: '#e2f0e4' },
+                  { kind: 'sumStars' as MathGameKind, title: 'Estrellas de suma', sub: 'Atrapa la estrella dorada con el resultado', bg: '#fff0d6' },
+                ]
+              ).map((item) => (
                 <button
+                  key={item.kind}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'sumas',
+                      skillId: 'math_add',
+                      title: item.title,
+                      gameFamily: 'math',
+                      primaryMechanic: item.kind,
+                      mathKind: item.kind,
+                    })
+                  }
+                  className="lea-menu-item"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <EduIllustration artKey="sumas" size={44} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'restas' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {(
+                [
+                  { kind: 'subVisual' as MathGameKind, title: 'Quita y descubre', sub: 'Toca los objetos y cuenta cuántos quedan', bg: '#fff0d6' },
+                  { kind: 'subStars' as MathGameKind, title: 'Estrellas de resta', sub: 'Atrapa la estrella con la respuesta correcta', bg: '#f0e5fa' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.kind}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'restas',
+                      skillId: 'math_sub',
+                      title: item.title,
+                      gameFamily: 'math',
+                      primaryMechanic: item.kind,
+                      mathKind: item.kind,
+                    })
+                  }
+                  className="lea-menu-item"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <EduIllustration artKey="restas" size={44} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'abc' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(
+                [
+                  { kind: 'phonological' as LiteracyGameKind, title: 'Rimas y sonidos', sub: 'Conciencia fonológica y sonidos iniciales', art: 'gato', bg: '#f0e5fa' },
+                  { kind: 'abcFind' as LiteracyGameKind, title: 'Busca la letra', sub: '“Selecciona la D de Delfín”', art: 'delfin', bg: '#e2edf7' },
+                  { kind: 'abcPicture' as LiteracyGameKind, title: 'Toca el dibujo', sub: '¿Qué dibujo empieza con esta letra?', art: 'abeja', bg: '#fff0d6' },
+                  { kind: 'abcBubbles' as LiteracyGameKind, title: 'Burbujas de letras', sub: 'Atrapa la burbuja de la letra correcta', art: 'estrella', bg: '#e2f0e4' },
+                  { kind: 'abcCase' as LiteracyGameKind, title: 'Mayúscula y minúscula', sub: 'Empareja A con a, M con m', art: 'abc', bg: '#f0e5fa' },
+                  { kind: 'abcExplore' as LiteracyGameKind, title: 'Explorar las 27 letras', sub: 'Toca cualquier letra de la A a la Z (con Ñ)', art: 'cuentos', bg: '#fff0d6' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.kind}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'abc',
+                      skillId: 'read_abc',
+                      title: item.title,
+                      gameFamily: 'literacy',
+                      primaryMechanic: item.kind,
+                      literacyKind: item.kind,
+                    })
+                  }
+                  className="lea-menu-item"
+                >
+                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <EduIllustration artKey={item.art} size={42} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'escritura' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(
+                [
+                  { cat: 'trazos' as TraceCategory, title: 'Trazos suaves', sub: 'Líneas, olas y zigzag', bg: '#e2f0e4' },
+                  { cat: 'figuras' as TraceCategory, title: 'Figuras', sub: 'Círculo, triángulo y estrella', bg: '#e2edf7' },
+                  { cat: 'vocales' as TraceCategory, title: 'Vocales', sub: 'Mayúsculas y minúsculas', bg: '#f0e5fa' },
+                  { cat: 'numeros' as TraceCategory, title: 'Números 0 al 9', sub: 'Traza cada dígito', bg: '#fff0d6' },
+                  { cat: 'letras' as TraceCategory, title: 'Abecedario (27)', sub: 'De la A a la Z con Ñ', bg: '#f0e5fa' },
+                  { cat: 'silabas' as TraceCategory, title: 'Sílabas', sub: 'ma, pa, sa, lu', bg: '#e2f0e4' },
+                  { cat: 'palabras' as TraceCategory, title: 'Palabras', sub: 'sol, oso, luna', bg: '#fff0d6' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.cat}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'escritura',
+                      skillId: 'write_trace',
+                      title: `Escritura · ${item.title}`,
+                      gameFamily: 'writing',
+                      primaryMechanic: 'trace',
+                      writingCategory: item.cat,
+                    })
+                  }
+                  className="lea-menu-item"
+                >
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
+                    <CategoryArtIcon kind="pencil" className="h-9 w-9" />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'memorama' && (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {(
+                [
+                  { variant: 'imagen_imagen', title: 'Imagen ↔ Imagen', sub: 'Tesoros y dibujos' },
+                  { variant: 'letra_letra', title: 'Letra ↔ Letra', sub: 'Parejas del ABC' },
+                  { variant: 'mayus_minus', title: 'A ↔ a', sub: 'Mayúscula y minúscula' },
+                  { variant: 'letra_dibujo', title: 'Letra ↔ Dibujo', sub: 'Sonido inicial' },
+                  { variant: 'silaba_silaba', title: 'Sílaba ↔ Sílaba', sub: 'ma, pe, si, lo' },
+                  { variant: 'silaba_imagen', title: 'Sílaba ↔ Dibujo', sub: 'Sílaba con palabra' },
+                  { variant: 'palabra_imagen', title: 'Palabra ↔ Dibujo', sub: 'Lectura directa' },
+                  { variant: 'numero_cantidad', title: 'Número ↔ Cantidad', sub: 'Cuenta exacta' },
+                  { variant: 'suma_resultado', title: 'Suma ↔ Resultado', sub: 'Cálculo mental' },
+                  { variant: 'resta_resultado', title: 'Resta ↔ Resultado', sub: 'Diferencias únicas' },
+                  { variant: 'sonido_imagen', title: 'Sonido ↔ Dibujo', sub: 'Memoria auditiva' },
+                  { variant: 'sonido_letra', title: 'Sonido ↔ Letra', sub: 'Escucha la letra' },
+                ] as { variant: MemoryVariant; title: string; sub: string }[]
+              ).map((item) => (
+                <button
+                  key={item.variant}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'memorama',
+                      skillId: 'logic_memory',
+                      title: `Memorama · ${item.title}`,
+                      gameFamily: 'memory',
+                      primaryMechanic: 'memory',
+                      memoryVariant: item.variant,
+                    })
+                  }
+                  className="lea-menu-item"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e2edf7]">
+                    <EduIllustration artKey="memorama" size={36} />
+                  </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-extrabold">{item.title}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'rompecabezas' && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {(
+                [
+                  { pieces: 2 as const, diff: 1 as ConcreteDifficulty, title: '2 piezas', sub: 'Primer paso' },
+                  { pieces: 4 as const, diff: 1 as ConcreteDifficulty, title: '4 piezas', sub: 'Muy fácil' },
+                  { pieces: 6 as const, diff: 2 as ConcreteDifficulty, title: '6 piezas', sub: 'Fácil' },
+                  { pieces: 9 as const, diff: 3 as ConcreteDifficulty, title: '9 piezas', sub: 'Intermedio' },
+                  { pieces: 12 as const, diff: 3 as ConcreteDifficulty, title: '12 piezas', sub: 'Aventura' },
+                  { pieces: 16 as const, diff: 4 as ConcreteDifficulty, title: '16 piezas', sub: 'Avanzado' },
+                  { pieces: 25 as const, diff: 5 as ConcreteDifficulty, title: '25 piezas', sub: 'Experto' },
+                  { pieces: 36 as const, diff: 5 as ConcreteDifficulty, title: '36 piezas', sub: 'Gran maestro' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.pieces}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'rompecabezas',
+                      skillId: 'logic_puzzle',
+                      title: `Rompecabezas · ${item.title}`,
+                      gameFamily: 'puzzle',
+                      primaryMechanic: 'puzzle',
+                      puzzlePiecesOverride: item.pieces,
+                      puzzleDifficultyOverride: item.diff,
+                    })
+                  }
+                  className="lea-menu-item flex-col items-center text-center"
+                >
+                  <CategoryArtIcon kind="puzzle" className="h-11 w-11" />
+                  <span className="block text-base font-extrabold">{item.title}</span>
+                  <span className="block text-xs font-semibold text-[#595665]">{item.sub}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'logica' && (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              {(
+                [
+                  { kind: 'compare' as LogicKind, title: 'Más o menos', sub: 'Compara cantidades' },
+                  { kind: 'pattern' as LogicKind, title: 'Patrones', sub: '¿Qué sigue?' },
+                  { kind: 'oddOne' as LogicKind, title: 'El diferente', sub: 'Observación fina' },
+                  { kind: 'sequence' as LogicKind, title: 'Secuencias', sub: 'De menor a mayor' },
+                  { kind: 'classify' as LogicKind, title: 'Clasificar', sub: '¿A qué grupo va?' },
+                  { kind: 'differences' as LogicKind, title: 'Diferencias', sub: 'Encuentra el detalle' },
+                  { kind: 'hidden' as LogicKind, title: 'Objeto oculto', sub: 'Ojos de detective' },
+                  { kind: 'shadows' as LogicKind, title: 'Sombras', sub: 'Une la silueta' },
+                  { kind: 'shapes' as LogicKind, title: 'Figuras', sub: 'Círculo, rombo y más' },
+                  { kind: 'maze' as LogicKind, title: 'Laberinto', sub: 'Sigue el camino' },
+                  { kind: 'soundSeq' as LogicKind, title: 'Secuencia sonora', sub: 'Escucha el orden' },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.kind}
+                  type="button"
+                  onClick={() =>
+                    launchPlayMeta({
+                      area: 'logica',
+                      skillId: 'logic_patterns',
+                      title: `Lógica · ${item.title}`,
+                      gameFamily: 'logic',
+                      primaryMechanic: item.kind,
+                      logicKindOverride: item.kind,
+                    })
+                  }
+                  className="lea-menu-item flex-col items-center text-center"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e2edf7]">
+                    <EduIllustration artKey="logica" size={36} />
+                  </div>
+                  <span className="block text-sm font-extrabold">{item.title}</span>
+                  <span className="block text-[11px] font-semibold text-[#595665]">{item.sub}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {router.view.area === 'cuentos' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {INTERACTIVE_STORIES.map((story) => (
+                <button
+                  key={story.id}
                   type="button"
                   onClick={() => {
-                    audioEngine.playSfx('pop');
-                    audioEngine.playSequence([{ text: 'Tus estrellas, tesoros y acompañantes.' }]);
-                    router.navigate({ kind: 'album' });
+                    setActiveWorldId(story.worldId);
+                    launchPlayMeta(
+                      {
+                        area: 'cuentos',
+                        skillId: 'read_stories',
+                        title: story.title,
+                        gameFamily: 'story',
+                        primaryMechanic: 'story',
+                        storyId: story.id,
+                      },
+                      false,
+                    );
                   }}
-                  aria-label="Abrir álbum de premios y acompañantes"
-                  className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-amber-400 px-3 text-xs font-extrabold text-amber-950 sm:text-sm"
+                  className="lea-menu-item flex-col items-center text-center"
                 >
-                  <Trophy className="h-5 w-5" />
-                  <span>{totalStars}★</span>
-                  {totalTreasures > 0 && (
-                    <span className="hidden rounded-lg bg-amber-200 px-1.5 py-0.5 text-xs sm:inline">
-                      {totalTreasures}
-                    </span>
-                  )}
-                </button>
-
-                <PWAInstallButton compact />
-
-                <button
-                  type="button"
-                  data-testid="open-parent-gate"
-                  onClick={() => setShowAdultGate(true)}
-                  aria-label="Panel para padres"
-                  className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-slate-900/85 px-3 text-xs font-bold text-white backdrop-blur-xs"
-                >
-                  <Lock className="h-4 w-4" />
-                  <span className="hidden sm:inline">Padres</span>
-                </button>
-              </div>
-            </header>
-
-            {/* ONE Dominant Primary Action Hero: ¡Continuar aprendiendo! */}
-            <section aria-label="Tu siguiente aventura" className="mb-4">
-              <div className="lea-cloud-banner flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl p-1.5 shadow-md"
-                    style={{
-                      background: `linear-gradient(135deg, ${recommendedAreaInfo.colorFrom}, ${recommendedAreaInfo.colorTo})`,
-                    }}
-                  >
-                    <EduIllustration artKey={recommendedAreaInfo.artKey} size={50} />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f0e5fa] p-2">
+                    <EduIllustration artKey={story.coverArt} size={52} />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-700">
-                      <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                      Siguiente aventura · Nivel {recommendedLevel.stageNumber}
-                    </div>
-                    <div className="text-lg font-black text-slate-900 sm:text-xl">
-                      {recommendedAreaInfo.title}: {recommendedLevel.title}
-                    </div>
-                    <div className="text-xs font-semibold text-slate-600">{recommendedLevel.objective}</div>
-                  </div>
-                </div>
-
-                <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-                  <button
-                    type="button"
-                    data-testid="home-primary-cta"
-                    onClick={() => {
-                      audioEngine.playSfx('sparkle');
-                      launchLevel(recommendedLevel);
-                    }}
-                    className="lea-btn-tactile flex h-13 flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 text-base font-black text-white shadow-lg sm:flex-none"
-                  >
-                    <Play className="h-5 w-5 fill-current" />
-                    ¡Continuar aprendiendo!
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 1: Core Areas */}
-            <section aria-label="Aventuras principales" className="mb-4">
-              <div className="mb-2 flex items-center justify-between px-1">
-                <h2
-                  className="text-base font-black sm:text-lg"
-                  style={{
-                    color: world.palette.textOnSky,
-                    textShadow: world.palette.isDarkSky
-                      ? '0 2px 8px rgba(0,0,0,0.45)'
-                      : '0 2px 6px rgba(255,255,255,0.9)',
-                  }}
-                >
-                  Aventuras principales
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
-                {CORE_AREAS.map((area) => {
-                  const starsEarned = activeProfile.areaStars[area.id] || 0;
-                  const isAbc = area.id === 'abc';
-                  return (
-                    <button
-                      key={area.id}
-                      type="button"
-                      data-area-card={area.id}
-                      onClick={() => openArea(area.id)}
-                      className={`lea-tile-3d group relative flex overflow-hidden rounded-3xl p-3.5 text-left text-white shadow-lg sm:p-4 ${
-                        isAbc
-                          ? 'col-span-2 flex-row items-center justify-between gap-4'
-                          : 'flex-col items-center justify-between text-center sm:flex-row sm:text-left'
-                      }`}
-                      style={{
-                        background: `linear-gradient(135deg, ${area.colorFrom} 0%, ${area.colorTo} 100%)`,
-                      }}
-                    >
-                      <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3.5">
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/25 p-1.5 backdrop-blur-xs transition-transform group-hover:scale-105 sm:h-18 sm:w-18">
-                          <EduIllustration artKey={area.artKey} size={58} />
-                        </div>
-                        <div>
-                          <div className="text-lg font-black leading-tight drop-shadow-xs sm:text-xl">
-                            {area.title}
-                          </div>
-                          <div className="mt-0.5 text-xs font-semibold text-white/90">
-                            {area.subtitle}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-1.5 flex items-center gap-0.5 rounded-2xl bg-black/15 px-2.5 py-1 sm:mt-0">
-                        {[1, 2, 3].map((i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 sm:h-5 sm:w-5 ${
-                              i <= starsEarned
-                                ? 'fill-amber-300 text-amber-200'
-                                : 'fill-white/20 text-white/40'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Section 2: More Games & Stories */}
-            <section aria-label="Más juegos y cuentos" className="pb-6">
-              <div className="mb-2 flex items-center gap-2 px-1">
-                <Sparkles className="h-4 w-4 text-amber-400" />
-                <h2
-                  className="text-base font-black sm:text-lg"
-                  style={{
-                    color: world.palette.textOnSky,
-                    textShadow: world.palette.isDarkSky
-                      ? '0 2px 8px rgba(0,0,0,0.45)'
-                      : '0 2px 6px rgba(255,255,255,0.9)',
-                  }}
-                >
-                  Juegos creativos, lógica y cuentos
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
-                {NEW_AREAS.map((area) => {
-                  const starsEarned = activeProfile.areaStars[area.id] || 0;
-                  return (
-                    <button
-                      key={area.id}
-                      type="button"
-                      data-area-card={area.id}
-                      onClick={() => openArea(area.id)}
-                      className="lea-tile-3d group flex flex-col items-center justify-between rounded-3xl p-3.5 text-center text-white shadow-lg"
-                      style={{
-                        background: `linear-gradient(145deg, ${area.colorFrom} 0%, ${area.colorTo} 100%)`,
-                      }}
-                    >
-                      <div className="mb-1.5 flex h-15 w-15 items-center justify-center rounded-2xl bg-white/25 p-1.5 transition-transform group-hover:scale-105">
-                        <EduIllustration artKey={area.artKey} size={50} />
-                      </div>
-                      <div className="text-base font-black leading-tight drop-shadow-xs sm:text-lg">
-                        {area.title}
-                      </div>
-                      <div className="mt-0.5 text-[11px] font-semibold text-white/90">
-                        {area.subtitle}
-                      </div>
-                      <div className="mt-2 flex items-center gap-0.5 rounded-xl bg-black/15 px-2 py-0.5">
-                        {[1, 2, 3].map((i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${
-                              i <= starsEarned
-                                ? 'fill-amber-300 text-amber-200'
-                                : 'fill-white/20 text-white/40'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* ==================== ADVENTURE MAP ==================== */}
-        {router.view.kind === 'map' && (
-          <>
-            <ChildTopBar
-              title="Mapa de Aventuras"
-              worldId={activeWorldId}
-              onBack={() => handleGoBack()}
-              onHome={() => handleGoHome()}
-              onReplayAudio={() =>
-                audioEngine.playSequence([
-                  { text: 'Mapa de aventuras. Elige un nivel desbloqueado o toca jugar para continuar.' },
-                ])
-              }
-            />
-            <AdventureMap
-              profile={activeProfile}
-              initialArea={router.view.focusArea}
-              onPlayLevel={launchLevel}
-              onStartAdaptiveReview={launchAdaptiveReview}
-              onOpenFreePractice={(area) => openArea(area)}
-            />
-          </>
-        )}
-
-        {/* ==================== ALBUM & COMPANIONS ==================== */}
-        {router.view.kind === 'album' && (
-          <>
-            <ChildTopBar
-              title="Tus Tesoros y Amigos"
-              worldId={activeWorldId}
-              onBack={() => handleGoBack()}
-              onHome={() => handleGoHome()}
-            />
-            <RewardsAlbum
-              profile={activeProfile}
-              totalStars={totalStars}
-              onSelectCompanion={(id: CompanionId) =>
-                updateActiveProfile((p) => ({ ...p, companionId: id, updatedAt: Date.now() }))
-              }
-              onSelectAccessory={(id: CompanionAccessoryId) =>
-                updateActiveProfile((p) => ({ ...p, accessoryId: id, updatedAt: Date.now() }))
-              }
-              onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
-            />
-          </>
-        )}
-
-        {/* ==================== MONOSÍLABOS HUB ==================== */}
-        {router.view.kind === 'monoHub' && (
-          <>
-            <ChildTopBar
-              title="Monosílabos"
-              worldId={activeWorldId}
-              onBack={() => handleGoBack()}
-              onHome={() => handleGoHome()}
-              onReplayAudio={() => {
-                const a = ALL_AREAS.find((x) => x.id === 'mono');
-                if (a) audioEngine.playSequence([{ clipFile: a.clipFile, text: a.spokenIntro }]);
-              }}
-              rightSlot={
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioEngine.playSfx('pop');
-                    router.navigate({ kind: 'map', focusArea: 'mono' });
-                  }}
-                  className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-indigo-600 px-3 text-xs font-bold text-white sm:text-sm"
-                >
-                  <MapIcon className="h-5 w-5" />
-                  <span className="hidden sm:inline">Niveles</span>
+                  <span className="block text-base font-extrabold">{story.title}</span>
+                  <span className="block text-xs font-semibold text-[#595665]">{story.subtitle}</span>
                 </button>
-              }
-            />
-            <MonoSelectorHub
-              onStart={(sel: MonoLaunchSelection) => {
-                launchPlayMeta({
-                  area: 'mono',
-                  skillId: 'read_syllables',
-                  title:
-                    sel.type === 'random'
-                      ? 'Monosílabos · Mezclados'
-                      : sel.type === 'family'
-                        ? `Familia de la ${sel.value}`
-                        : `Sílaba ${sel.value}`,
-                  gameFamily: 'literacy',
-                  primaryMechanic: sel.mechanic,
-                  literacyKind: sel.mechanic,
-                  monoMode: { type: sel.type, value: sel.value },
-                });
-              }}
-            />
-          </>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
-        {/* ==================== AREA SUBMENUS ==================== */}
-        {router.view.kind === 'areaMenu' && (
-          <>
-            {(() => {
-              const areaId = router.view.area;
-              const areaInfo = ALL_AREAS.find((a) => a.id === areaId);
-              return (
-                <ChildTopBar
-                  title={areaInfo?.title ?? 'Elige tu juego'}
-                  worldId={activeWorldId}
-                  onBack={() => handleGoBack()}
-                  onHome={() => handleGoHome()}
-                  onReplayAudio={() => {
-                    if (areaInfo) {
-                      audioEngine.playSequence([{ clipFile: areaInfo.clipFile, text: areaInfo.spokenIntro }]);
-                    }
-                  }}
-                  rightSlot={
-                    <button
-                      type="button"
-                      onClick={() => {
-                        audioEngine.playSfx('pop');
-                        router.navigate({ kind: 'map', focusArea: areaId });
-                      }}
-                      className="lea-btn-tactile flex h-12 items-center gap-1.5 rounded-2xl bg-indigo-600 px-3 text-xs font-bold text-white sm:text-sm"
-                    >
-                      <MapIcon className="h-5 w-5" />
-                      <span className="hidden sm:inline">Niveles</span>
-                    </button>
-                  }
-                />
-              );
-            })()}
-
-            {router.view.area === 'silabas' && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    {
-                      kind: 'buildWord' as LiteracyGameKind,
-                      title: 'Construir palabras',
-                      sub: 'Escucha y ordena las sílabas paso a paso',
-                      art: 'silabas',
-                      grad: 'from-teal-400 to-emerald-600',
-                    },
-                    {
-                      kind: 'phraseRead' as LiteracyGameKind,
-                      title: 'Leer frases cortas',
-                      sub: 'Escucha, lee o arma frases divertidas',
-                      art: 'cuentos',
-                      grad: 'from-sky-400 to-indigo-600',
-                    },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'silabas',
-                        skillId: 'read_words',
-                        title: item.title,
-                        gameFamily: 'literacy',
-                        primaryMechanic: item.kind,
-                        literacyKind: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-6 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-3 flex h-18 w-18 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey={item.art} size={60} />
-                    </div>
-                    <span className="text-2xl font-black">{item.title}</span>
-                    <span className="mt-1 text-sm font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'numeros' && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {(
-                  [
-                    { kind: 'count' as MathGameKind, title: 'Cuenta y toca', sub: 'Toca cada objeto y cuenta en voz alta', art: 'numeros', grad: 'from-rose-400 to-pink-600' },
-                    { kind: 'findNum' as MathGameKind, title: 'Busca el número', sub: 'Escucha y elige el número correcto', art: 'estrella', grad: 'from-sky-400 to-blue-600' },
-                    { kind: 'bubblesNum' as MathGameKind, title: 'Burbujas mágicas', sub: 'Atrapa la burbuja con el número', art: 'globo', grad: 'from-teal-400 to-emerald-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'numeros',
-                        skillId: 'math_count',
-                        title: item.title,
-                        gameFamily: 'math',
-                        primaryMechanic: item.kind,
-                        mathKind: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-6 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-3 flex h-18 w-18 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey={item.art} size={60} />
-                    </div>
-                    <span className="text-2xl font-black">{item.title}</span>
-                    <span className="mt-1 text-sm font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'sumas' && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    { kind: 'sumVisual' as MathGameKind, title: 'Suma con dibujos', sub: 'Junta los objetos del mundo y descubre el total', grad: 'from-amber-400 to-orange-500' },
-                    { kind: 'sumStars' as MathGameKind, title: 'Estrellas de suma', sub: 'Atrapa la estrella dorada con el resultado', grad: 'from-yellow-400 to-amber-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'sumas',
-                        skillId: 'math_add',
-                        title: item.title,
-                        gameFamily: 'math',
-                        primaryMechanic: item.kind,
-                        mathKind: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-6 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-3 flex h-18 w-18 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="sumas" size={60} />
-                    </div>
-                    <span className="text-2xl font-black">{item.title}</span>
-                    <span className="mt-1 text-sm font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'restas' && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    { kind: 'subVisual' as MathGameKind, title: 'Quita y descubre', sub: 'Toca los objetos para que vuelen y cuenta cuántos quedan', grad: 'from-orange-400 to-rose-500' },
-                    { kind: 'subStars' as MathGameKind, title: 'Estrellas de resta', sub: 'Atrapa la estrella con la respuesta correcta', grad: 'from-rose-400 to-red-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'restas',
-                        skillId: 'math_sub',
-                        title: item.title,
-                        gameFamily: 'math',
-                        primaryMechanic: item.kind,
-                        mathKind: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-6 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-3 flex h-18 w-18 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="restas" size={60} />
-                    </div>
-                    <span className="text-2xl font-black">{item.title}</span>
-                    <span className="mt-1 text-sm font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'abc' && (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {(
-                  [
-                    { kind: 'phonological' as LiteracyGameKind, title: 'Rimas y sonidos', sub: 'Conciencia fonológica: rimas y sonidos iniciales', art: 'gato', grad: 'from-pink-400 to-rose-600' },
-                    { kind: 'abcFind' as LiteracyGameKind, title: 'Busca la letra', sub: '“Selecciona la D de Delfín” con voz natural', art: 'delfin', grad: 'from-blue-400 to-indigo-600' },
-                    { kind: 'abcPicture' as LiteracyGameKind, title: 'Toca el dibujo', sub: '¿Qué dibujo empieza con esta letra?', art: 'abeja', grad: 'from-sky-400 to-cyan-600' },
-                    { kind: 'abcBubbles' as LiteracyGameKind, title: 'Burbujas de letras', sub: 'Atrapa la burbuja de la letra correcta', art: 'estrella', grad: 'from-violet-400 to-purple-600' },
-                    { kind: 'abcCase' as LiteracyGameKind, title: 'Mayúscula y minúscula', sub: 'Empareja A con a, M con m', art: 'abc', grad: 'from-emerald-400 to-teal-600' },
-                    { kind: 'abcExplore' as LiteracyGameKind, title: 'Explorar las 27 letras', sub: 'Toca cualquier letra de la A a la Z (con Ñ)', art: 'cuentos', grad: 'from-amber-400 to-orange-500' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'abc',
-                        skillId: 'read_abc',
-                        title: item.title,
-                        gameFamily: 'literacy',
-                        primaryMechanic: item.kind,
-                        literacyKind: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-5 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-2 flex h-15 w-15 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey={item.art} size={50} />
-                    </div>
-                    <span className="text-xl font-black">{item.title}</span>
-                    <span className="mt-1 text-xs font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'escritura' && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {(
-                  [
-                    { cat: 'trazos' as TraceCategory, title: 'Trazos suaves', sub: 'Líneas, olas y zigzag', grad: 'from-emerald-400 to-teal-600' },
-                    { cat: 'figuras' as TraceCategory, title: 'Figuras', sub: 'Círculo, triángulo y estrella', grad: 'from-cyan-400 to-sky-600' },
-                    { cat: 'vocales' as TraceCategory, title: 'Vocales', sub: 'Mayúsculas y minúsculas', grad: 'from-sky-400 to-indigo-600' },
-                    { cat: 'numeros' as TraceCategory, title: 'Números 0 al 9', sub: 'Traza cada dígito', grad: 'from-amber-400 to-orange-500' },
-                    { cat: 'letras' as TraceCategory, title: 'Abecedario (27)', sub: 'De la A a la Z con Ñ', grad: 'from-fuchsia-400 to-purple-600' },
-                    { cat: 'silabas' as TraceCategory, title: 'Sílabas', sub: 'ma, pa, sa, lu', grad: 'from-rose-400 to-pink-600' },
-                    { cat: 'palabras' as TraceCategory, title: 'Palabras', sub: 'sol, oso, luna', grad: 'from-violet-400 to-indigo-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.cat}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'escritura',
-                        skillId: 'write_trace',
-                        title: `Escritura · ${item.title}`,
-                        gameFamily: 'writing',
-                        primaryMechanic: 'trace',
-                        writingCategory: item.cat,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-4 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="escritura" size={46} />
-                    </div>
-                    <span className="text-lg font-black">{item.title}</span>
-                    <span className="mt-0.5 text-xs font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'memorama' && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {(
-                  [
-                    { variant: 'imagen_imagen', title: 'Imagen ↔ Imagen', sub: 'Tesoros y dibujos', grad: 'from-pink-400 to-rose-600' },
-                    { variant: 'letra_letra', title: 'Letra ↔ Letra', sub: 'Parejas del ABC', grad: 'from-blue-400 to-indigo-600' },
-                    { variant: 'mayus_minus', title: 'A ↔ a', sub: 'Mayúscula y minúscula', grad: 'from-sky-400 to-blue-600' },
-                    { variant: 'letra_dibujo', title: 'Letra ↔ Dibujo', sub: 'Sonido inicial', grad: 'from-violet-400 to-purple-600' },
-                    { variant: 'silaba_silaba', title: 'Sílaba ↔ Sílaba', sub: 'ma, pe, si, lo', grad: 'from-teal-400 to-emerald-600' },
-                    { variant: 'silaba_imagen', title: 'Sílaba ↔ Dibujo', sub: 'Sílaba con palabra', grad: 'from-emerald-400 to-green-600' },
-                    { variant: 'palabra_imagen', title: 'Palabra ↔ Dibujo', sub: 'Lectura directa', grad: 'from-cyan-400 to-teal-600' },
-                    { variant: 'numero_cantidad', title: 'Número ↔ Cantidad', sub: 'Cuenta exacta', grad: 'from-amber-400 to-orange-600' },
-                    { variant: 'suma_resultado', title: 'Suma ↔ Resultado', sub: 'Cálculo mental', grad: 'from-orange-400 to-red-500' },
-                    { variant: 'resta_resultado', title: 'Resta ↔ Resultado', sub: 'Diferencias únicas', grad: 'from-rose-400 to-pink-600' },
-                    { variant: 'sonido_imagen', title: 'Sonido ↔ Dibujo', sub: 'Memoria auditiva', grad: 'from-fuchsia-400 to-purple-600' },
-                    { variant: 'sonido_letra', title: 'Sonido ↔ Letra', sub: 'Escucha la letra', grad: 'from-indigo-400 to-violet-600' },
-                  ] as { variant: MemoryVariant; title: string; sub: string; grad: string }[]
-                ).map((item) => (
-                  <button
-                    key={item.variant}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'memorama',
-                        skillId: 'logic_memory',
-                        title: `Memorama · ${item.title}`,
-                        gameFamily: 'memory',
-                        primaryMechanic: 'memory',
-                        memoryVariant: item.variant,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-4 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-1.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="memorama" size={44} />
-                    </div>
-                    <span className="text-base font-black">{item.title}</span>
-                    <span className="mt-0.5 text-[11px] font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'rompecabezas' && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {(
-                  [
-                    { pieces: 2 as const, diff: 1 as ConcreteDifficulty, title: '2 piezas (2×1)', sub: 'Primer paso', grad: 'from-emerald-400 to-teal-500' },
-                    { pieces: 4 as const, diff: 1 as ConcreteDifficulty, title: '4 piezas (2×2)', sub: 'Muy fácil', grad: 'from-teal-400 to-cyan-600' },
-                    { pieces: 6 as const, diff: 2 as ConcreteDifficulty, title: '6 piezas (3×2)', sub: 'Fácil', grad: 'from-sky-400 to-blue-600' },
-                    { pieces: 9 as const, diff: 3 as ConcreteDifficulty, title: '9 piezas (3×3)', sub: 'Intermedio', grad: 'from-indigo-400 to-violet-600' },
-                    { pieces: 12 as const, diff: 3 as ConcreteDifficulty, title: '12 piezas (4×3)', sub: 'Aventura', grad: 'from-violet-400 to-purple-600' },
-                    { pieces: 16 as const, diff: 4 as ConcreteDifficulty, title: '16 piezas (4×4)', sub: 'Avanzado', grad: 'from-fuchsia-400 to-pink-600' },
-                    { pieces: 25 as const, diff: 5 as ConcreteDifficulty, title: '25 piezas (5×5)', sub: 'Experto', grad: 'from-rose-400 to-orange-500' },
-                    { pieces: 36 as const, diff: 5 as ConcreteDifficulty, title: '36 piezas (6×6)', sub: 'Gran maestro', grad: 'from-amber-400 to-orange-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.pieces}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'rompecabezas',
-                        skillId: 'logic_puzzle',
-                        title: `Rompecabezas · ${item.title}`,
-                        gameFamily: 'puzzle',
-                        primaryMechanic: 'puzzle',
-                        puzzlePiecesOverride: item.pieces,
-                        puzzleDifficultyOverride: item.diff,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-4 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-1.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="rompecabezas" size={44} />
-                    </div>
-                    <span className="text-lg font-black">{item.title}</span>
-                    <span className="mt-0.5 text-xs font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'logica' && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {(
-                  [
-                    { kind: 'compare' as LogicKind, title: 'Más o menos', sub: 'Compara cantidades', grad: 'from-sky-400 to-blue-600' },
-                    { kind: 'pattern' as LogicKind, title: 'Patrones', sub: '¿Qué sigue?', grad: 'from-indigo-400 to-violet-600' },
-                    { kind: 'oddOne' as LogicKind, title: 'El diferente', sub: 'Observación fina', grad: 'from-rose-400 to-pink-600' },
-                    { kind: 'sequence' as LogicKind, title: 'Secuencias', sub: 'De menor a mayor', grad: 'from-emerald-400 to-teal-600' },
-                    { kind: 'classify' as LogicKind, title: 'Clasificar', sub: '¿A qué grupo va?', grad: 'from-amber-400 to-orange-600' },
-                    { kind: 'differences' as LogicKind, title: 'Diferencias', sub: 'Encuentra el detalle', grad: 'from-fuchsia-400 to-purple-600' },
-                    { kind: 'hidden' as LogicKind, title: 'Objeto oculto', sub: 'Ojos de detective', grad: 'from-teal-400 to-cyan-600' },
-                    { kind: 'shadows' as LogicKind, title: 'Sombras', sub: 'Une la silueta', grad: 'from-slate-600 to-indigo-700' },
-                    { kind: 'shapes' as LogicKind, title: 'Figuras', sub: 'Círculo, rombo y más', grad: 'from-orange-400 to-rose-500' },
-                    { kind: 'maze' as LogicKind, title: 'Laberinto', sub: 'Sigue el camino', grad: 'from-lime-500 to-emerald-600' },
-                    { kind: 'soundSeq' as LogicKind, title: 'Secuencia sonora', sub: 'Escucha el orden', grad: 'from-violet-500 to-fuchsia-600' },
-                  ]
-                ).map((item) => (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    onClick={() =>
-                      launchPlayMeta({
-                        area: 'logica',
-                        skillId: 'logic_patterns',
-                        title: `Lógica · ${item.title}`,
-                        gameFamily: 'logic',
-                        primaryMechanic: item.kind,
-                        logicKindOverride: item.kind,
-                      })
-                    }
-                    className={`lea-tile-3d flex flex-col items-center rounded-3xl bg-gradient-to-br ${item.grad} p-4 text-center text-white shadow-lg`}
-                  >
-                    <div className="mb-1.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-white/25">
-                      <EduIllustration artKey="logica" size={44} />
-                    </div>
-                    <span className="text-base font-black">{item.title}</span>
-                    <span className="mt-0.5 text-[11px] font-semibold text-white/90">{item.sub}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {router.view.area === 'cuentos' && (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                {INTERACTIVE_STORIES.map((story) => (
-                  <button
-                    key={story.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveWorldId(story.worldId);
-                      launchPlayMeta(
-                        {
-                          area: 'cuentos',
-                          skillId: 'read_stories',
-                          title: story.title,
-                          gameFamily: 'story',
-                          primaryMechanic: 'story',
-                          storyId: story.id,
-                        },
-                        false,
-                      );
-                    }}
-                    className="lea-tile-3d lea-card flex flex-col items-center p-5 text-center"
-                  >
-                    <div className="mb-2.5 flex h-20 w-20 items-center justify-center rounded-3xl bg-purple-50 p-2">
-                      <EduIllustration artKey={story.coverArt} size={66} />
-                    </div>
-                    <span className="text-lg font-black text-slate-800">{story.title}</span>
-                    <span className="mt-0.5 text-xs font-semibold text-slate-500">{story.subtitle}</span>
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white">
-                      <BookOpen className="h-4 w-4" />
-                      Leer y escuchar
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
-        {/* ==================== ACTIVE GAME PLAY (ZERO-SCROLL FIT) ==================== */}
-        {isPlayingScreen && activePlayMeta && (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="active-gameplay-stage">
-            <ChildTopBar
-              title={activePlayMeta.title}
-              worldId={activeWorldId}
-              onBack={() => handleGoBack()}
-              onHome={() => handleGoHome()}
-              onReplayAudio={() => audioEngine.replayPrompt()}
-              showHintBtn
-              onHint={() => {
-                audioEngine.playSfx('sparkle');
-                setCompanionMood('encourage');
-                setHintSignal((h) => h + 1);
-                if (
-                  activePlayMeta.gameFamily === 'memory' ||
-                  activePlayMeta.gameFamily === 'puzzle' ||
-                  activePlayMeta.gameFamily === 'writing' ||
-                  activePlayMeta.gameFamily === 'logic' ||
-                  activePlayMeta.gameFamily === 'story' ||
-                  activePlayMeta.literacyKind === 'abcExplore'
-                ) {
-                  audioEngine.replayPrompt();
-                }
-              }}
-            />
-
-            <InstructionBanner
-              text={promptText || '¡Listos para jugar!'}
-              companionId={activeProfile.companionId}
-              accessoryId={activeProfile.accessoryId}
-              showCompanion={activeProfile.accessibility.showCompanion}
-              mood={companionMood}
-              onReplay={() => audioEngine.replayPrompt()}
-              round={isMultiRoundGame ? round : undefined}
-              totalRounds={isMultiRoundGame ? totalRoundsForBar : undefined}
-              mechanicBadge={isMultiRoundGame ? activeRoundPlan?.label : undefined}
-            />
-
-            <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {activePlayMeta.gameFamily === 'math' && activePlayMeta.mathKind && (
-                <NumbersAndMathGames
-                  kind={(activeRoundPlan?.mechanic as MathGameKind) ?? activePlayMeta.mathKind}
-                  roundNumber={round}
-                  difficulty={currentDifficulty}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  itemMastery={activeProfile.itemMastery}
-                  levelParams={activePlayMeta.levelParams}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onRoundComplete={handleRoundComplete}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'literacy' && activePlayMeta.literacyKind && (
-                <LiteracyGames
-                  kind={(activeRoundPlan?.mechanic as LiteracyGameKind) ?? activePlayMeta.literacyKind}
-                  monoMode={activePlayMeta.monoMode}
-                  roundNumber={round}
-                  difficulty={currentDifficulty}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  itemMastery={activeProfile.itemMastery}
-                  levelParams={activePlayMeta.levelParams}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onRoundComplete={handleRoundComplete}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
-                <WritingTraceGame
-                  category={activePlayMeta.writingCategory}
-                  roundNumber={round}
-                  difficulty={currentDifficulty}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  itemMastery={activeProfile.itemMastery}
-                  levelParams={activePlayMeta.levelParams}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onRoundComplete={handleRoundComplete}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'memory' && activePlayMeta.memoryVariant && (
-                <MemoryMatchGame
-                  variant={activePlayMeta.memoryVariant}
-                  difficulty={currentDifficulty}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  memoryPairsOverride={activePlayMeta.memoryPairsOverride}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                  onGameComplete={(stars, accuracy, totalItems) =>
-                    finishSession(activePlayMeta, stars, accuracy, totalItems)
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'puzzle' && (
-                <PuzzleGame
-                  difficulty={activePlayMeta.puzzleDifficultyOverride ?? currentDifficulty}
-                  puzzlePiecesOverride={activePlayMeta.puzzlePiecesOverride}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                  onGameComplete={(stars, accuracy, totalItems) =>
-                    finishSession(activePlayMeta, stars, accuracy, totalItems)
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'logic' && (
-                <LogicPatternGame
-                  roundNumber={round}
-                  difficulty={currentDifficulty}
-                  worldId={activeWorldId}
-                  hintSignal={hintSignal}
-                  logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onRoundComplete={handleRoundComplete}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                />
-              )}
-
-              {activePlayMeta.gameFamily === 'story' && activePlayMeta.storyId && (
-                <InteractiveStoryGame
-                  storyId={activePlayMeta.storyId}
-                  onPromptChange={setPromptText}
-                  onCompanionMood={setCompanionMood}
-                  onWorldChange={(wId) => setActiveWorldId(wId)}
-                  onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
-                    handleAttemptLog(
-                      activePlayMeta.area,
-                      activePlayMeta.skillId,
-                      ok,
-                      itemId,
-                      firstTry,
-                      confused,
-                      assisted,
-                    )
-                  }
-                  onStoryComplete={(stars, accuracy, totalQuestions) =>
-                    finishSession(activePlayMeta, stars, accuracy, totalQuestions)
-                  }
-                />
-              )}
-            </main>
-          </div>
-        )}
-
-        {/* ==================== SESSION CELEBRATION (ALWAYS HAS PRIMARY "CONTINUAR") ==================== */}
-        {sessionResult && (
-          <SessionResultCard
-            stars={sessionResult.stars}
+      {/* ==================== ACTIVE GAME PLAY (ZERO-SCROLL FIT) ==================== */}
+      {isPlayingScreen && activePlayMeta && (
+        <div
+          className="mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col overflow-hidden md:max-w-2xl"
+          data-testid="active-gameplay-stage"
+        >
+          <ChildTopBar
+            title={world.name}
             worldId={activeWorldId}
-            companionId={activeProfile.companionId}
-            accessoryId={activeProfile.accessoryId}
-            showCompanion={activeProfile.accessibility.showCompanion}
-            subtitle={sessionResult.subtitle}
-            reducedMotion={activeProfile.accessibility.reducedMotion}
-            nextLevelTitle={sessionResult.continuation.label}
-            onNextLevel={() => {
-              const nextAction = sessionResult.continuation;
-              if (nextAction.level && nextAction.kind === 'next_level') {
-                launchLevel(nextAction.level);
-              } else {
-                launchPlayMeta(buildMetaFromAction(nextAction), true);
-              }
-            }}
-            onPlayAgain={() => launchPlayMeta(sessionResult.lastMeta, true)}
-            onHome={() => {
-              const fromLevel = sessionResult.lastMeta.levelId;
-              const area = sessionResult.area;
-              setSessionResult(null);
-              if (fromLevel) {
-                router.navigate({ kind: 'map', focusArea: area });
-              } else {
-                router.goHome(true);
+            onBack={() => handleGoBack()}
+            onHome={() => handleGoHome()}
+            onReplayAudio={() => audioEngine.replayPrompt()}
+            showHintBtn
+            onHint={() => {
+              audioEngine.playSfx('sparkle');
+              setCompanionMood('encourage');
+              setHintSignal((h) => h + 1);
+              if (
+                activePlayMeta.gameFamily === 'memory' ||
+                activePlayMeta.gameFamily === 'puzzle' ||
+                activePlayMeta.gameFamily === 'writing' ||
+                activePlayMeta.gameFamily === 'logic' ||
+                activePlayMeta.gameFamily === 'story' ||
+                activePlayMeta.literacyKind === 'abcExplore'
+              ) {
+                audioEngine.replayPrompt();
               }
             }}
           />
-        )}
-      </div>
+
+          <InstructionBanner
+            text={promptText || '¡Listos para jugar!'}
+            companionId={activeProfile.companionId}
+            accessoryId={activeProfile.accessoryId}
+            showCompanion={activeProfile.accessibility.showCompanion}
+            mood={companionMood}
+            onReplay={() => audioEngine.replayPrompt()}
+            round={isMultiRoundGame ? round : undefined}
+            totalRounds={isMultiRoundGame ? totalRoundsForBar : undefined}
+            mechanicBadge={isMultiRoundGame ? activeRoundPlan?.label : undefined}
+          />
+
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {activePlayMeta.gameFamily === 'math' && activePlayMeta.mathKind && (
+              <NumbersAndMathGames
+                kind={(activeRoundPlan?.mechanic as MathGameKind) ?? activePlayMeta.mathKind}
+                roundNumber={round}
+                difficulty={currentDifficulty}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                itemMastery={activeProfile.itemMastery}
+                levelParams={activePlayMeta.levelParams}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onRoundComplete={handleRoundComplete}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'literacy' && activePlayMeta.literacyKind && (
+              <LiteracyGames
+                kind={(activeRoundPlan?.mechanic as LiteracyGameKind) ?? activePlayMeta.literacyKind}
+                monoMode={activePlayMeta.monoMode}
+                roundNumber={round}
+                difficulty={currentDifficulty}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                itemMastery={activeProfile.itemMastery}
+                levelParams={activePlayMeta.levelParams}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onRoundComplete={handleRoundComplete}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
+              <WritingTraceGame
+                category={activePlayMeta.writingCategory}
+                roundNumber={round}
+                difficulty={currentDifficulty}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                itemMastery={activeProfile.itemMastery}
+                levelParams={activePlayMeta.levelParams}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onRoundComplete={handleRoundComplete}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'memory' && activePlayMeta.memoryVariant && (
+              <MemoryMatchGame
+                variant={activePlayMeta.memoryVariant}
+                difficulty={currentDifficulty}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                memoryPairsOverride={activePlayMeta.memoryPairsOverride}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+                onGameComplete={(stars, accuracy, totalItems) =>
+                  finishSession(activePlayMeta, stars, accuracy, totalItems)
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'puzzle' && (
+              <PuzzleGame
+                difficulty={activePlayMeta.puzzleDifficultyOverride ?? currentDifficulty}
+                puzzlePiecesOverride={activePlayMeta.puzzlePiecesOverride}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+                onGameComplete={(stars, accuracy, totalItems) =>
+                  finishSession(activePlayMeta, stars, accuracy, totalItems)
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'logic' && (
+              <LogicPatternGame
+                roundNumber={round}
+                difficulty={currentDifficulty}
+                worldId={activeWorldId}
+                hintSignal={hintSignal}
+                logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onRoundComplete={handleRoundComplete}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+              />
+            )}
+
+            {activePlayMeta.gameFamily === 'story' && activePlayMeta.storyId && (
+              <InteractiveStoryGame
+                storyId={activePlayMeta.storyId}
+                onPromptChange={setPromptText}
+                onCompanionMood={setCompanionMood}
+                onWorldChange={(wId) => setActiveWorldId(wId)}
+                onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
+                  handleAttemptLog(
+                    activePlayMeta.area,
+                    activePlayMeta.skillId,
+                    ok,
+                    itemId,
+                    firstTry,
+                    confused,
+                    assisted,
+                  )
+                }
+                onStoryComplete={(stars, accuracy, totalQuestions) =>
+                  finishSession(activePlayMeta, stars, accuracy, totalQuestions)
+                }
+              />
+            )}
+          </main>
+        </div>
+      )}
+
+      {/* ==================== SESSION CELEBRATION ==================== */}
+      {sessionResult && (
+        <SessionResultCard
+          stars={sessionResult.stars}
+          worldId={activeWorldId}
+          unlockedReward={sessionResult.unlockedReward}
+          isNewReward={sessionResult.isNewReward}
+          companionId={activeProfile.companionId}
+          accessoryId={activeProfile.accessoryId}
+          showCompanion={activeProfile.accessibility.showCompanion}
+          subtitle={sessionResult.subtitle}
+          reducedMotion={activeProfile.accessibility.reducedMotion}
+          nextLevelTitle={sessionResult.continuation.label}
+          onNextLevel={() => {
+            const nextAction = sessionResult.continuation;
+            if (nextAction.level && nextAction.kind === 'next_level') {
+              launchLevel(nextAction.level);
+            } else {
+              launchPlayMeta(buildMetaFromAction(nextAction), true);
+            }
+          }}
+          onPlayAgain={() => launchPlayMeta(sessionResult.lastMeta, true)}
+          onHome={() => {
+            setSessionResult(null);
+            router.goHome(true);
+          }}
+        />
+      )}
 
       {/* Exit Confirmation Modal during active game with progress */}
       <ExitConfirmModal

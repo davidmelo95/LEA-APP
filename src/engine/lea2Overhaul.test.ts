@@ -283,3 +283,117 @@ test('LOGIC (11 mechanics), PHRASES (28 + spoken questionPrompt), WRITING (65 gu
     assert.ok(lv.params.storyId && storyIds.has(lv.params.storyId), `Missing story ${lv.params.storyId}`);
   }
 });
+
+test('FANTASÍA CONTEMPORÁNEA WORLDS: all 32 worlds have pastel tokens, 10 distinct objects, and music themes', async () => {
+  const { ALL_WORLD_IDS, WORLDS, pickWorldObjectForRound } = await import('../data/worlds');
+  assert.equal(ALL_WORLD_IDS.length, 32);
+
+  for (const wid of ALL_WORLD_IDS) {
+    const w = WORLDS[wid];
+    assert.ok(w, `Missing world ${wid}`);
+    assert.ok(w.palette.ink.startsWith('#'), `${wid} missing ink`);
+    assert.ok(w.palette.accent.startsWith('#'), `${wid} missing accent`);
+    assert.ok(w.palette.soft.startsWith('#'), `${wid} missing soft`);
+    assert.ok(w.palette.sky.startsWith('#'), `${wid} missing sky`);
+    assert.equal(w.palette.hills.length, 3, `${wid} must define 3 pastel hills`);
+    assert.ok(w.palette.land.startsWith('#'), `${wid} missing land`);
+    assert.ok(w.palette.edge.startsWith('#'), `${wid} missing edge`);
+    assert.ok(w.palette.cloth.startsWith('#'), `${wid} missing cloth`);
+    assert.ok((w.musicTheme ?? '').length > 0, `${wid} missing musicTheme`);
+    assert.equal(w.objects.length, 10, `${wid} must have 10 objects`);
+    assert.equal(new Set(w.objects).size, 10, `${wid} objects must be distinct`);
+    const roundObjects = new Set([1, 2, 3, 4, 5, 6].map((r) => pickWorldObjectForRound(wid, r)));
+    assert.equal(roundObjects.size, 6, `${wid} should vary objects across 6 rounds`);
+  }
+});
+
+test('320 COLLECTIBLES CATALOG: 10 unique rewards per world × 32 worlds with deterministic progression', async () => {
+  const { ALL_WORLD_IDS } = await import('../data/worlds');
+  const { ALL_REWARDS, TOTAL_CATALOG_REWARDS, getWorldRewards, pickNextWorldReward } = await import(
+    '../data/rewardsCatalog'
+  );
+
+  assert.equal(ALL_REWARDS.length, 320);
+  assert.equal(TOTAL_CATALOG_REWARDS, 320);
+  assert.equal(new Set(ALL_REWARDS.map((r) => r.id)).size, 320);
+
+  for (const wid of ALL_WORLD_IDS) {
+    const list = getWorldRewards(wid);
+    assert.equal(list.length, 10, `Expected 10 rewards in ${wid}`);
+    for (const item of list) {
+      assert.ok(item.name.length > 2);
+      assert.ok(['un nuevo', 'una nueva', 'unos nuevos', 'unas nuevas'].includes(item.article));
+    }
+  }
+
+  // Deterministic progression through Hadas rewards without repeating until all 10 unlocked
+  const unlocked: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const pick = pickNextWorldReward('hadas', unlocked);
+    assert.equal(pick.isNew, true);
+    assert.equal(unlocked.includes(pick.reward.id), false);
+    unlocked.push(pick.reward.id);
+  }
+  const eleventh = pickNextWorldReward('hadas', unlocked);
+  assert.equal(eleventh.isNew, false);
+});
+
+test('STAR & REWARD SPANISH NARRATION: natural singular/plural agreement and exact reward phrasing', async () => {
+  const { formatSpanishStarsCount, buildStarRewardAnnouncement } = await import('../audio/audioEngine');
+  const { getWorldRewards } = await import('../data/rewardsCatalog');
+
+  assert.equal(formatSpanishStarsCount(1), 'una estrella');
+  assert.equal(formatSpanishStarsCount(2), 'dos estrellas');
+  assert.equal(formatSpanishStarsCount(3), 'tres estrellas');
+
+  const hadasFlower = getWorldRewards('hadas')[0]; // Flor encantada (una nueva)
+  const ann3 = buildStarRewardAnnouncement(3, hadasFlower, true);
+  assert.equal(ann3.starHeadline, '¡Ganaste tres estrellas!');
+  assert.ok(
+    ann3.fullSpokenText.toLowerCase().includes('ganaste tres estrellas y conseguiste una nueva flor encantada'),
+    `Unexpected announcement: ${ann3.fullSpokenText}`,
+  );
+
+  const ann1 = buildStarRewardAnnouncement(1, hadasFlower, true);
+  assert.equal(ann1.starHeadline, '¡Ganaste una estrella!');
+  assert.ok(ann1.fullSpokenText.toLowerCase().includes('ganaste una estrella'));
+});
+
+test('AMBIENT MUSIC ENGINE: 10 local patterns and automatic voice ducking / mute / hidden gain math', async () => {
+  const { MUSIC_PATTERNS, computeEffectiveMusicGain } = await import('../audio/musicEngine');
+  assert.equal(Object.keys(MUSIC_PATTERNS).length, 10);
+
+  const normal = computeEffectiveMusicGain(0.4, false, false);
+  const ducked = computeEffectiveMusicGain(0.4, true, false);
+  const muted = computeEffectiveMusicGain(0, false, false);
+  const hidden = computeEffectiveMusicGain(0.4, false, true);
+
+  assert.ok(normal > 0);
+  assert.ok(ducked > 0 && ducked < normal * 0.5, 'Ducking must meaningfully lower ambient gain');
+  assert.equal(muted, 0);
+  assert.equal(hidden, 0);
+});
+
+test('PWA ICONS: smiling-book-only SVGs (no lea. text) and all 5 PNG assets present on disk', () => {
+  const pubDir = path.resolve(process.cwd(), 'public');
+  const requiredFiles = [
+    'icon.svg',
+    'icon-maskable.svg',
+    'icon-monochrome.svg',
+    'pwa-192x192.png',
+    'pwa-512x512.png',
+    'pwa-maskable-512x512.png',
+    'pwa-monochrome-512x512.png',
+    'apple-touch-icon.png',
+  ];
+  for (const file of requiredFiles) {
+    const full = path.join(pubDir, file);
+    assert.ok(fs.existsSync(full), `Missing PWA asset: ${file}`);
+    assert.ok(fs.statSync(full).size > 200, `PWA asset appears empty: ${file}`);
+  }
+  for (const svgFile of ['icon.svg', 'icon-maskable.svg', 'icon-monochrome.svg']) {
+    const content = fs.readFileSync(path.join(pubDir, svgFile), 'utf8');
+    assert.equal(/<text/i.test(content), false, `${svgFile} must NOT contain <text> / "lea." wordmark`);
+  }
+});
+

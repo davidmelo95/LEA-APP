@@ -2,12 +2,17 @@
 
 @layer base {
   :root {
-    --lea-font-display: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
-    --lea-font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
-    --lea-radius-card: 24px;
-    --lea-radius-btn: 20px;
-    --lea-shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.16), 0 4px 0 rgba(15, 23, 42, 0.12);
-    --lea-shadow-press: 0 2px 6px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(15, 23, 42, 0.14);
+    --lea-font-display: ui-rounded, 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+    --lea-font-body: ui-rounded, 'Nunito', system-ui, -apple-system, sans-serif;
+    --lea-ink: #463356;
+    --lea-ink-strong: #332740;
+    --lea-ink-muted: #454556;
+    --lea-accent: #75549f;
+    --lea-soft: #e9def5;
+    --lea-land: #9ebd93;
+    --lea-edge: #86a67e;
+    --lea-surface: #fffdf7;
+    --lea-surface-greeting: #fffdf8;
     --lea-safe-top: env(safe-area-inset-top, 0px);
     --lea-safe-bottom: env(safe-area-inset-bottom, 0px);
     --lea-safe-left: env(safe-area-inset-left, 0px);
@@ -26,7 +31,8 @@
     padding: 0;
     min-height: 100dvh;
     font-family: var(--lea-font-display);
-    color: #1e2c4a;
+    color: var(--lea-ink-strong);
+    background-color: var(--lea-soft);
     overflow-x: hidden;
   }
 
@@ -41,8 +47,8 @@
   a:focus-visible,
   input:focus-visible,
   select:focus-visible {
-    outline: 4px solid #f59e0b;
-    outline-offset: 2px;
+    outline: 3px solid #3e6b9f;
+    outline-offset: 3px;
   }
 }
 
@@ -51,178 +57,473 @@
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  padding-top: max(6px, var(--lea-safe-top));
-  padding-bottom: max(6px, var(--lea-safe-bottom));
-  padding-left: max(8px, var(--lea-safe-left));
-  padding-right: max(8px, var(--lea-safe-right));
+  padding-top: max(8px, var(--lea-safe-top));
+  padding-bottom: max(8px, var(--lea-safe-bottom));
+  padding-left: max(10px, var(--lea-safe-left));
+  padding-right: max(10px, var(--lea-safe-right));
 }
 
-/* Tactile 2.5D storybook surfaces */
+/* ==================== FANTASÍA CONTEMPORÁNEA SURFACES ==================== */
+
+/* Clean cream card — discrete warm shadow, zero thick white border or heavy glass */
 .lea-card {
-  background: rgba(255, 255, 255, 0.94);
-  border-radius: var(--lea-radius-card);
-  box-shadow: var(--lea-shadow-soft);
-  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border-radius: 21px;
+  box-shadow: 0 3px 0 rgba(60, 53, 85, 0.11), 0 6px 18px rgba(48, 32, 68, 0.06);
 }
 
-/* Open Living-World Stage: NO giant opaque white card blocking the scenery */
+/* Open stage: completely transparent so the living illustrated world shines */
 .lea-open-stage {
   background: transparent;
 }
 
-/* Legacy class converted to an ultra-light open stage so the living world always shines */
 .lea-glass-stage {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.22) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.42);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+  background: transparent;
 }
 
-/* Sculpted floating cloud banner for spoken instructions */
+/* Greeting speech bubble — explicit dark text over #FFFDF8 (Spec §5 & §21) */
+.lea-greeting-bubble {
+  position: relative;
+  display: inline-block;
+  background: #fffdf8;
+  color: #332740;
+  border-radius: 20px;
+  padding: 12px 18px;
+  box-shadow: 0 3px 12px rgba(48, 32, 68, 0.06);
+}
+
+.lea-greeting-bubble::before {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  left: calc(50% - 7.5px);
+  top: -6px;
+  background: #fffdf8;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.lea-mascot-svg {
+  width: 155px;
+  height: 135px;
+  margin: auto;
+  display: block;
+}
+
+.lea-greeting-title {
+  position: relative;
+  margin: 0 0 4px;
+  font-size: 26px;
+  color: #332740 !important;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+
+.lea-greeting-sub {
+  position: relative;
+  margin: 0;
+  font-size: 13px;
+  color: #454556 !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Compact stars pill in top bar matching approved prototype (.stars) */
+.lea-stars-pill {
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #fffdf7;
+  height: 42px;
+  color: var(--lea-ink);
+  font-size: 15px;
+  font-weight: 750;
+  gap: 5px;
+  padding: 0 11px;
+  box-shadow: 0 2px 0 rgba(60, 53, 85, 0.08);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lea-stars-pill:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* White primary Resume / Continue button (exact LEA_diseno_aprobado.html .resume) */
+.lea-resume-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  background: #ffffff;
+  color: var(--lea-ink);
+  border: 0;
+  border-radius: 21px;
+  box-shadow: 0 3px 0 rgba(60, 53, 85, 0.11), 0 4px 14px rgba(48, 32, 68, 0.05);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+.lea-resume-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.lea-resume-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Square play icon box inside Resume button (.play) */
+.lea-play-box {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  background: var(--lea-accent);
+  color: #ffffff;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+/* Section title chip ("¿Qué quieres aprender?") (.sectiontitle) */
+.lea-section-title {
+  align-self: flex-start;
+  display: inline-block;
+  background: #fffdf7;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 750;
+  color: #332740;
+  box-shadow: 0 2px 8px rgba(48, 32, 68, 0.05);
+}
+
+/* Category submenu row item (.menuitem) */
+.lea-menu-item {
+  background: #fffdf7;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 15px;
+  font-weight: 700;
+  color: var(--lea-ink);
+  border: 0;
+  width: 100%;
+  text-align: left;
+  box-shadow: 0 3px 0 rgba(60, 53, 85, 0.09);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lea-menu-item:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Compact cream chip for HUD titles, question bubbles, section headings & feedback */
+.lea-surface-chip {
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(48, 32, 68, 0.06);
+}
+
+.lea-question-card {
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border-radius: 17px;
+  box-shadow: 0 3px 12px rgba(48, 32, 68, 0.06);
+}
+
+.lea-math-pill {
+  background: #fffdf6;
+  color: var(--lea-ink);
+  border-radius: 21px;
+  box-shadow: 0 3px 0 rgba(81, 67, 96, 0.09);
+}
+
+/* Soft cloud banner alias for backwards-compatible components */
 .lea-cloud-banner {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 252, 255, 0.92) 100%);
-  border-radius: 26px;
-  border: 3px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    0 10px 22px rgba(15, 23, 42, 0.14),
-    0 4px 0 rgba(148, 163, 184, 0.35),
-    inset 0 2px 0 rgba(255, 255, 255, 1);
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border-radius: 20px;
+  box-shadow: 0 3px 12px rgba(48, 32, 68, 0.06);
 }
 
-/* Floating compact podium / soft tray for interactive objects inside the living world */
+/* Soft transparent podium without white walls */
 .lea-podium {
-  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 72%, rgba(255, 255, 255, 0) 100%);
-  border-radius: 32px;
+  background: transparent;
+  border-radius: 24px;
 }
 
-/* Floating answer dock at bottom/side of the world */
+/* Soft dock tray — discrete cream surface only where needed */
 .lea-dock-tray {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.78) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2.5px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  background: rgba(255, 253, 247, 0.88);
+  border-radius: 22px;
+  box-shadow: 0 3px 12px rgba(48, 32, 68, 0.07);
 }
 
-/* Chunky 2.5D video-game button / answer tile */
+/* Prototype Island Mound for countable / interactive objects */
+.lea-island {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px 6px 22px;
+  isolation: isolate;
+}
+
+.lea-island::before {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lea-land);
+  border-bottom: 6px solid var(--lea-edge);
+  z-index: -1;
+}
+
+/* Choice tile matching approved prototype (.choices button) */
+.lea-choice-btn,
 .lea-tile-3d {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  border: 3px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    0 6px 0 rgba(30, 41, 59, 0.2),
-    0 12px 22px rgba(15, 23, 42, 0.16),
-    inset 0 3px 0 rgba(255, 255, 255, 0.95);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border: 0;
+  border-radius: 19px;
+  box-shadow: 0 4px 0 var(--lea-edge);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 160ms ease;
 }
 
+.lea-choice-btn:hover:not(:disabled),
 .lea-tile-3d:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.02);
+  transform: translateY(-1px);
 }
 
+.lea-choice-btn:active:not(:disabled),
 .lea-tile-3d:active:not(:disabled) {
-  transform: translateY(4px) scale(0.96);
-  box-shadow:
-    0 2px 0 rgba(30, 41, 59, 0.2),
-    0 4px 10px rgba(15, 23, 42, 0.14);
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 2px 0 var(--lea-edge);
+}
+
+.lea-choice-good {
+  background: #d9f0cc !important;
+  color: #2f5e37 !important;
+  box-shadow: 0 4px 0 #95c589 !important;
+}
+
+.lea-choice-retry {
+  background: #ffebcb !important;
+  color: #6b4620 !important;
+  box-shadow: 0 4px 0 #dfb87e !important;
+}
+
+/* Tactile icon & category buttons */
+.lea-iconbtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fffdf7;
+  color: var(--lea-ink);
+  border: 0;
+  border-radius: 13px;
+  box-shadow: 0 2px 0 rgba(60, 53, 85, 0.1);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lea-iconbtn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .lea-btn,
 .lea-btn-tactile {
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
-  box-shadow: 0 5px 0 rgba(20, 36, 70, 0.2), 0 8px 18px rgba(20, 36, 70, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease;
+  box-shadow: 0 3px 0 rgba(52, 76, 85, 0.1);
 }
 
 .lea-btn:hover:not(:disabled),
 .lea-btn-tactile:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.018);
+  transform: translateY(-1px);
 }
 
 .lea-btn:active:not(:disabled),
 .lea-btn-tactile:active:not(:disabled) {
-  transform: translateY(3px) scale(0.96);
-  box-shadow: 0 2px 0 rgba(20, 36, 70, 0.2), 0 3px 8px rgba(20, 36, 70, 0.12);
+  transform: scale(0.97);
 }
 
-/* Translucent Iridescent Magical Soap Bubble (§17) */
+/* Pastel category tile matching approved prototype (.tile) */
+.lea-category-tile {
+  border: 0;
+  border-radius: 20px;
+  min-height: 110px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #38384c;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 3px 0 rgba(52, 76, 85, 0.08);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lea-category-tile svg {
+  width: 70px;
+  height: 63px;
+  display: block;
+}
+
+.lea-category-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.lea-category-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (max-width: 350px) {
+  .lea-mascot-svg {
+    width: 124px;
+    height: 108px;
+  }
+  .lea-greeting-bubble {
+    padding: 10px 12px;
+  }
+  .lea-greeting-title {
+    font-size: 23px;
+  }
+  .lea-category-tile {
+    min-height: 96px;
+  }
+  .lea-category-tile svg {
+    width: 60px;
+    height: 54px;
+  }
+}
+
+/* Bottom Navigation Bar matching approved prototype (.nav) */
+.lea-bottom-nav {
+  background: #fffdf7;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(48, 32, 68, 0.08), 0 2px 0 rgba(60, 53, 85, 0.08);
+}
+
+/* Soft Translucent Magical Bubble */
 .lea-bubble-glass {
   position: relative;
   border-radius: 9999px;
   background:
-    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.32) 22%, rgba(186, 230, 253, 0.22) 52%, rgba(244, 114, 182, 0.24) 82%, rgba(167, 139, 250, 0.36) 100%);
-  border: 2.5px solid rgba(255, 255, 255, 0.85);
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 253, 247, 0.72) 48%, rgba(226, 237, 247, 0.66) 82%, rgba(240, 229, 250, 0.78) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    inset 0 8px 16px rgba(255, 255, 255, 0.65),
-    inset 0 -10px 18px rgba(56, 189, 248, 0.32),
-    inset 8px 0 14px rgba(244, 114, 182, 0.25),
-    0 10px 22px rgba(15, 23, 42, 0.18);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+    inset 0 6px 12px rgba(255, 255, 255, 0.72),
+    inset 0 -6px 12px rgba(145, 182, 212, 0.25),
+    0 6px 14px rgba(48, 32, 68, 0.1);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lea-bubble-glass::before {
   content: '';
   position: absolute;
   top: 14%;
-  left: 19%;
-  width: 28%;
-  height: 18%;
+  left: 20%;
+  width: 26%;
+  height: 16%;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   transform: rotate(-28deg);
   pointer-events: none;
 }
 
-.lea-bubble-glass::after {
-  content: '';
-  position: absolute;
-  bottom: 16%;
-  right: 18%;
-  width: 14%;
-  height: 10%;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.55);
-  transform: rotate(-24deg);
-  pointer-events: none;
+/* ==================== LIVING WORLD & MICRO-INTERACTION KEYFRAMES ==================== */
+
+@keyframes lea-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
 }
 
-/* GPU compositor-only animations */
 @keyframes lea-float {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -8px, 0); }
 }
 
-@keyframes lea-float-slow {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(7px, -12px, 0); }
+@keyframes lea-float-actor {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, -18px, 0) rotate(8deg); }
 }
 
-@keyframes lea-bubble-wobble {
-  0%, 100% { transform: scale(1, 1); }
-  33% { transform: scale(1.035, 0.965); }
-  66% { transform: scale(0.97, 1.03); }
+@keyframes lea-float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(10px, -12px, 0); }
+}
+
+@keyframes lea-cloud-drift {
+  0% { transform: translate3d(-45px, 0, 0); }
+  50% { transform: translate3d(55px, -4px, 0); }
+  100% { transform: translate3d(-45px, 0, 0); }
+}
+
+@keyframes lea-vehicle-glide {
+  0% { transform: translate3d(-110px, 0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate3d(490px, -6px, 0); opacity: 0; }
+}
+
+@keyframes lea-dragon-soar {
+  0% { transform: translate3d(-80px, 14px, 0) rotate(-3deg); opacity: 0; }
+  12% { opacity: 0.96; }
+  50% { transform: translate3d(190px, -22px, 0) rotate(4deg); }
+  88% { opacity: 0.96; }
+  100% { transform: translate3d(460px, 8px, 0) rotate(-2deg); opacity: 0; }
+}
+
+/* True continuous snowfall from top (-90px) to bottom (780px) matching prototype */
+@keyframes lea-snowfall {
+  0% { transform: translate3d(-10px, -90px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.9; }
+  86% { opacity: 0.9; }
+  100% { transform: translate3d(26px, 780px, 0) rotate(175deg); opacity: 0; }
+}
+
+@keyframes lea-bubble-rise {
+  0% { transform: translate3d(0, 60px, 0) scale(0.84); opacity: 0; }
+  15% { opacity: 0.86; }
+  85% { opacity: 0.8; }
+  100% { transform: translate3d(14px, -420px, 0) scale(1.1); opacity: 0; }
 }
 
 @keyframes lea-rise {
   0% { transform: translate3d(0, 24px, 0) scale(0.84); opacity: 0; }
-  20% { opacity: 0.82; }
-  80% { opacity: 0.72; }
-  100% { transform: translate3d(14px, -155px, 0) scale(1.12); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.78; }
+  100% { transform: translate3d(14px, -165px, 0) scale(1.1); opacity: 0; }
 }
 
 @keyframes lea-fall-drift {
-  0% { transform: translate3d(-12px, -28px, 0) rotate(0deg); opacity: 0; }
+  0% { transform: translate3d(-12px, -30px, 0) rotate(0deg); opacity: 0; }
   15% { opacity: 0.9; }
-  85% { opacity: 0.8; }
-  100% { transform: translate3d(28px, 165px, 0) rotate(210deg); opacity: 0; }
+  85% { opacity: 0.84; }
+  100% { transform: translate3d(28px, 240px, 0) rotate(200deg); opacity: 0; }
 }
 
 @keyframes lea-swim-across {
-  0% { transform: translate3d(-12vw, 0, 0) scaleX(1); opacity: 0; }
-  10% { opacity: 0.92; }
-  48% { transform: translate3d(56vw, -12px, 0) scaleX(1); opacity: 0.92; }
-  50% { transform: translate3d(58vw, -8px, 0) scaleX(-1); }
-  90% { opacity: 0.92; }
-  100% { transform: translate3d(-12vw, 4px, 0) scaleX(-1); opacity: 0; }
+  0% { transform: translate3d(-30px, 0, 0) scaleX(1); }
+  48% { transform: translate3d(140px, -14px, 0) scaleX(1); }
+  50% { transform: translate3d(140px, -10px, 0) scaleX(-1); }
+  98% { transform: translate3d(-30px, 6px, 0) scaleX(-1); }
+  100% { transform: translate3d(-30px, 0, 0) scaleX(1); }
 }
 
 @keyframes lea-fairy-flutter {
@@ -234,7 +535,7 @@
 
 @keyframes lea-wing-flap {
   0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.42); }
+  50% { transform: scaleX(0.45); }
 }
 
 @keyframes lea-sway {
@@ -243,8 +544,19 @@
 }
 
 @keyframes lea-twinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.84); }
-  50% { opacity: 1; transform: scale(1.22); }
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes lea-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.12); }
+}
+
+@keyframes lea-bubble-wobble {
+  0%, 100% { transform: scale(1, 1); }
+  33% { transform: scale(1.03, 0.97); }
+  66% { transform: scale(0.97, 1.03); }
 }
 
 @keyframes lea-spin-slow {
@@ -253,92 +565,96 @@
 }
 
 @keyframes lea-pop-in {
-  0% { opacity: 0; transform: scale(0.84) translate3d(0, 8px, 0); }
+  0% { opacity: 0; transform: scale(0.88) translate3d(0, 6px, 0); }
   100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
 }
 
 @keyframes lea-snap-pop {
-  0% { transform: scale(0.8); }
-  55% { transform: scale(1.16); }
+  0% { transform: scale(0.84); }
+  55% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
 
 @keyframes lea-fly-away {
   0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  100% { opacity: 0; transform: translate3d(32px, -54px, 0) scale(0.4) rotate(26deg); }
+  100% { opacity: 0; transform: translate3d(32px, -50px, 0) scale(0.42) rotate(24deg); }
 }
 
 @keyframes lea-gentle-shake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  25% { transform: translate3d(-6px, 0, 0); }
-  75% { transform: translate3d(6px, 0, 0); }
+  25% { transform: translate3d(-5px, 0, 0); }
+  75% { transform: translate3d(5px, 0, 0); }
 }
 
 @keyframes lea-celebrate-bounce {
   0%, 100% { transform: scale(1); }
-  35% { transform: scale(1.14) rotate(-3deg); }
-  65% { transform: scale(0.95) rotate(3deg); }
+  35% { transform: scale(1.1) rotate(-3deg); }
+  65% { transform: scale(0.96) rotate(3deg); }
 }
 
 @keyframes lea-confetti-fall {
   0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(0, 105vh, 0) rotate(540deg); opacity: 0.2; }
+  100% { transform: translate3d(0, 105vh, 0) rotate(520deg); opacity: 0.2; }
 }
 
 @keyframes lea-pulse-hint {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
-  50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 181, 77, 0.55); }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(230, 181, 77, 0); }
 }
 
 @keyframes lea-fx-burst {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.55) rotate(0deg);
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.6) rotate(0deg);
   }
-  22% {
+  25% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(calc(var(--fx-dx) * 0.45), calc(var(--fx-dy) * 0.45), 0) scale(1.22) rotate(calc(var(--fx-rot) * 0.4));
+    transform: translate(-50%, -50%) translate3d(calc(var(--fx-dx) * 0.45), calc(var(--fx-dy) * 0.45), 0) scale(1.15) rotate(calc(var(--fx-rot) * 0.4));
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(var(--fx-dx), var(--fx-dy), 0) scale(0.28) rotate(var(--fx-rot));
+    transform: translate(-50%, -50%) translate3d(var(--fx-dx), var(--fx-dy), 0) scale(0.35) rotate(var(--fx-rot));
   }
 }
 
 @keyframes lea-fx-ripple-anim {
-  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.95); }
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
 }
 
 @keyframes lea-fx-label-rise {
-  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
-  25% { opacity: 1; transform: translate(-50%, -120%) scale(1.12); }
-  100% { opacity: 0; transform: translate(-50%, -185%) scale(0.95); }
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.82); }
+  25% { opacity: 1; transform: translate(-50%, -115%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
 }
 
-@keyframes lea-logo-shimmer {
-  0%, 100% { filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.38)); }
-  50% { filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.58)); }
-}
-
-.animate-lea-float { animation: lea-float 3.4s ease-in-out infinite; will-change: transform; }
-.animate-lea-float-slow { animation: lea-float-slow 5.6s ease-in-out infinite; will-change: transform; }
+.animate-lea-bob { animation: lea-bob 3.6s ease-in-out infinite; will-change: transform; }
+.animate-lea-float { animation: lea-float 3.8s ease-in-out infinite; will-change: transform; }
+.animate-lea-actor { animation: lea-float-actor 5.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; will-change: transform; }
+.animate-lea-float-slow { animation: lea-float-slow 5.8s ease-in-out infinite; will-change: transform; }
+.animate-lea-cloud { animation: lea-cloud-drift 22s ease-in-out infinite; will-change: transform; }
+.animate-lea-vehicle { animation: lea-vehicle-glide 14s linear infinite; will-change: transform, opacity; }
+.animate-lea-dragon { animation: lea-dragon-soar 16s ease-in-out infinite; will-change: transform, opacity; }
+.animate-lea-snow,
+.animate-lea-snowfall { animation: lea-snowfall var(--dur, 10s) linear infinite; animation-delay: var(--delay, 0s); transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.animate-lea-bubble-rise { animation: lea-bubble-rise var(--dur, 9s) ease-in-out infinite; animation-delay: var(--delay, 0s); will-change: transform, opacity; }
 .animate-lea-bubble-wobble { animation: lea-bubble-wobble 3.8s ease-in-out infinite; will-change: transform; }
 .animate-lea-rise { animation: lea-rise 6.5s ease-in-out infinite; will-change: transform, opacity; }
-.animate-lea-fall { animation: lea-fall-drift 7.2s linear infinite; will-change: transform, opacity; }
-.animate-lea-swim { animation: lea-swim-across 16s ease-in-out infinite; will-change: transform, opacity; }
-.animate-lea-fairy { animation: lea-fairy-flutter 7.5s ease-in-out infinite; will-change: transform; }
-.animate-lea-wing { animation: lea-wing-flap 0.35s ease-in-out infinite; transform-origin: center; }
-.animate-lea-sway { animation: lea-sway 4.2s ease-in-out infinite; transform-origin: bottom center; }
-.animate-lea-twinkle { animation: lea-twinkle 2.8s ease-in-out infinite; }
-.animate-lea-spin-slow { animation: lea-spin-slow 12s linear infinite; }
-.animate-lea-pop { animation: lea-pop-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.animate-lea-snap { animation: lea-snap-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-lea-fall { animation: lea-fall-drift 7.5s linear infinite; will-change: transform, opacity; }
+.animate-lea-swim { animation: lea-swim-across 13s ease-in-out infinite; transform-box: fill-box; transform-origin: center; will-change: transform; }
+.animate-lea-fairy { animation: lea-fairy-flutter 7.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; will-change: transform; }
+.animate-lea-wing { animation: lea-wing-flap 0.38s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-lea-sway { animation: lea-sway 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.animate-lea-twinkle { animation: lea-twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-lea-blink { animation: lea-blink 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-lea-spin-slow { animation: lea-spin-slow 14s linear infinite; }
+.animate-lea-pop { animation: lea-pop-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-lea-snap { animation: lea-snap-pop 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-lea-fly-away { animation: lea-fly-away 420ms ease-in forwards; }
-.animate-lea-shake { animation: lea-gentle-shake 360ms ease; }
-.animate-lea-celebrate { animation: lea-celebrate-bounce 540ms ease; }
+.animate-lea-shake { animation: lea-gentle-shake 340ms ease; }
+.animate-lea-celebrate,
+.animate-lea-bounce { animation: lea-celebrate-bounce 520ms ease; }
 .animate-lea-hint { animation: lea-pulse-hint 1.35s ease-in-out infinite; }
-.animate-lea-logo { animation: lea-logo-shimmer 3.2s ease-in-out infinite; }
 
 .lea-fx-particle {
   animation-name: lea-fx-burst;
@@ -348,7 +664,7 @@
 }
 
 .lea-fx-ripple > span:first-child {
-  animation: lea-fx-ripple-anim 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: lea-fx-ripple-anim 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .lea-fx-float-label {
@@ -365,10 +681,23 @@
 .lea-flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .lea-flip-back { transform: rotateY(180deg); }
 
+/* Pause background animations cleanly when document is hidden */
+.lea-paused * {
+  animation-play-state: paused !important;
+}
+
 /* Reduced motion compliance (OS preference OR child/parent toggle) */
 @media (prefers-reduced-motion: reduce) {
+  .animate-lea-bob,
   .animate-lea-float,
+  .animate-lea-actor,
   .animate-lea-float-slow,
+  .animate-lea-cloud,
+  .animate-lea-vehicle,
+  .animate-lea-dragon,
+  .animate-lea-snow,
+  .animate-lea-snowfall,
+  .animate-lea-bubble-rise,
   .animate-lea-bubble-wobble,
   .animate-lea-rise,
   .animate-lea-fall,
@@ -377,15 +706,23 @@
   .animate-lea-wing,
   .animate-lea-sway,
   .animate-lea-twinkle,
+  .animate-lea-blink,
   .animate-lea-spin-slow,
-  .animate-lea-hint,
-  .animate-lea-logo {
+  .animate-lea-hint {
     animation: none !important;
   }
 }
 
+.lea-reduced-motion .animate-lea-bob,
 .lea-reduced-motion .animate-lea-float,
+.lea-reduced-motion .animate-lea-actor,
 .lea-reduced-motion .animate-lea-float-slow,
+.lea-reduced-motion .animate-lea-cloud,
+.lea-reduced-motion .animate-lea-vehicle,
+.lea-reduced-motion .animate-lea-dragon,
+.lea-reduced-motion .animate-lea-snow,
+.lea-reduced-motion .animate-lea-snowfall,
+.lea-reduced-motion .animate-lea-bubble-rise,
 .lea-reduced-motion .animate-lea-bubble-wobble,
 .lea-reduced-motion .animate-lea-rise,
 .lea-reduced-motion .animate-lea-fall,
@@ -394,9 +731,9 @@
 .lea-reduced-motion .animate-lea-wing,
 .lea-reduced-motion .animate-lea-sway,
 .lea-reduced-motion .animate-lea-twinkle,
+.lea-reduced-motion .animate-lea-blink,
 .lea-reduced-motion .animate-lea-spin-slow,
 .lea-reduced-motion .animate-lea-hint,
-.lea-reduced-motion .animate-lea-logo,
 .lea-reduced-motion .lea-confetti-piece {
   animation: none !important;
 }

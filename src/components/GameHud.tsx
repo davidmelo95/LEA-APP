@@ -1,11 +1,19 @@
 import React from 'react';
-import { ArrowLeft, Home, Volume2, Lightbulb, RotateCcw, ArrowRight, Star, Sparkles } from 'lucide-react';
+import { Lightbulb, RotateCcw } from 'lucide-react';
+import { ListenSpeakerIcon } from '../art/CategoryIcons';
 import { CompanionArt } from '../art/CompanionArt';
 import { WorldObjectArt } from '../art/WorldObjectArt';
+import { buildStarRewardAnnouncement } from '../audio/audioEngine';
 import { WORLDS } from '../data/worlds';
 import { emitEffectFromEvent } from '../engine/effectsBus';
 import { useViewportFit } from '../hooks/useViewportFit';
-import { CompanionAccessoryId, CompanionId, CompanionMood, WorldId } from '../types/lea';
+import {
+  CompanionAccessoryId,
+  CompanionId,
+  CompanionMood,
+  WorldId,
+  WorldRewardItem,
+} from '../types/lea';
 
 interface TopBarProps {
   title: string;
@@ -21,6 +29,10 @@ interface TopBarProps {
   compact?: boolean;
 }
 
+/**
+ * Exact approved Fantasía contemporánea compact top HUD bar (LEA_diseno_aprobado.html):
+ * Back button (left) · World/activity title chip (center) · Hint & Listen buttons (right).
+ */
 export const ChildTopBar: React.FC<TopBarProps> = ({
   title,
   worldId,
@@ -35,66 +47,30 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
   const world = WORLDS[worldId] ?? WORLDS.hadas;
   const fit = useViewportFit();
   const isTight = compact || fit.isUltraCompactHeight || fit.isCompactHeight;
-  const showSeparateBack = Boolean(onBack);
+  const handleBackClick = onBack ?? onHome;
 
   return (
     <header
-      className={`flex shrink-0 items-center justify-between gap-1.5 sm:gap-2 ${
-        isTight ? 'mb-1' : 'mb-2'
-      }`}
+      className={`flex shrink-0 items-center justify-between gap-2 ${isTight ? 'mb-1.5' : 'mb-2.5'}`}
       data-hud-topbar="true"
     >
-      <div className="flex shrink-0 items-center gap-1.5">
-        {showSeparateBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Regresar"
-            data-testid="hud-back"
-            className="lea-btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 text-slate-800 border-2 border-white"
-          >
-            <ArrowLeft className="h-6 w-6" strokeWidth={2.7} />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onHome}
-          aria-label="Ir al inicio"
-          data-testid={showSeparateBack ? 'hud-home' : 'hud-back'}
-          className="lea-btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 text-sky-700 border-2 border-white"
-        >
-          <Home className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleBackClick}
+        aria-label="Regresar"
+        data-testid="hud-back"
+        className="lea-iconbtn text-2xl font-bold leading-none"
+      >
+        ‹
+      </button>
 
-      <div className="min-w-0 flex-1 text-center px-1">
-        <div
-          className="inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1"
-          style={{
-            background: world.palette.isDarkSky
-              ? 'rgba(15, 23, 42, 0.36)'
-              : 'rgba(255, 255, 255, 0.56)',
-            backdropFilter: 'blur(6px)',
-          }}
+      <div className="min-w-0 flex-1 text-center">
+        <strong
+          className="inline-block max-w-full truncate rounded-xl px-3 py-1.5 text-[15px] font-extrabold leading-tight sm:text-base"
+          style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
         >
-          <h1
-            className={`truncate font-black tracking-tight ${
-              fit.isUltraCompactHeight
-                ? 'text-sm sm:text-base'
-                : fit.isNarrowWidth
-                  ? 'text-base'
-                  : 'text-lg sm:text-xl'
-            }`}
-            style={{
-              color: world.palette.isDarkSky ? '#ffffff' : '#0f172a',
-              textShadow: world.palette.isDarkSky
-                ? '0 2px 6px rgba(0,0,0,0.45)'
-                : '0 1px 0 rgba(255,255,255,0.9)',
-            }}
-          >
-            {title}
-          </h1>
-        </div>
+          {title}
+        </strong>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
@@ -102,14 +78,14 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={(e) => {
-              emitEffectFromEvent(e, 'hint', world.particleType, { color: '#fbbf24' });
+              emitEffectFromEvent(e, 'hint', world.particleType, { color: '#eabb5c' });
               onHint();
             }}
             aria-label="Pedir una pista"
             data-testid="hud-hint"
-            className="lea-btn-tactile flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-amber-950 border-2 border-amber-200"
+            className="lea-iconbtn"
           >
-            <Lightbulb className="h-6 w-6" strokeWidth={2.5} />
+            <Lightbulb className="h-5 w-5" strokeWidth={2.1} />
           </button>
         )}
         {onReplayAudio && (
@@ -119,11 +95,11 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
               emitEffectFromEvent(e, 'tap', world.particleType);
               onReplayAudio();
             }}
-            aria-label="Escuchar la instrucción otra vez"
+            aria-label="Escuchar pregunta"
             data-testid="hud-audio"
-            className="lea-btn-tactile flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-b from-orange-400 to-orange-500 text-white border-2 border-orange-200"
+            className="lea-iconbtn"
           >
-            <Volume2 className="h-6 w-6" strokeWidth={2.5} />
+            <ListenSpeakerIcon size={22} />
           </button>
         )}
         {rightSlot}
@@ -144,110 +120,57 @@ interface PromptBannerProps {
   mechanicBadge?: string;
 }
 
+/**
+ * Exact approved 6-segment progress indicator + clean #FFFDF7 question bubble (LEA_diseno_aprobado.html).
+ */
 export const InstructionBanner: React.FC<PromptBannerProps> = ({
   text,
-  companionId,
-  accessoryId,
-  showCompanion,
-  mood,
   onReplay,
   round,
   totalRounds,
-  mechanicBadge,
 }) => {
   const fit = useViewportFit();
   const ultra = fit.isUltraCompactHeight;
-  const compact = fit.isCompactHeight;
 
   return (
-    <div
-      className={`shrink-0 ${ultra ? 'mb-1' : compact ? 'mb-1.5' : 'mb-2.5'}`}
-      data-hud-instruction="true"
-    >
-      <div
-        className={`lea-cloud-banner flex items-center gap-2 sm:gap-3 ${
-          ultra ? 'px-2.5 py-1' : compact ? 'px-3 py-1.5' : 'px-4 py-2'
+    <div className={`shrink-0 ${ultra ? 'mb-1.5' : 'mb-2.5'}`} data-hud-instruction="true">
+      {typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 0 && (
+        <div
+          className={`flex items-center gap-1.5 ${ultra ? 'mb-1.5' : 'mb-2.5'}`}
+          aria-label={`Actividad ${round} de ${totalRounds}`}
+          data-hud-progress="true"
+        >
+          {Array.from({ length: totalRounds }, (_, i) => {
+            const filled = i < round;
+            return (
+              <i
+                key={i}
+                className="block h-1.5 flex-1 rounded-full transition-colors duration-300"
+                style={{
+                  backgroundColor: filled ? 'var(--lea-accent)' : 'rgba(255, 255, 255, 0.65)',
+                }}
+              />
+            );
+          })}
+          <span
+            className="ml-1 text-xs font-extrabold tabular-nums"
+            style={{ color: 'var(--lea-ink)' }}
+          >
+            {round}/{totalRounds}
+          </span>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={onReplay}
+        aria-label="Escuchar instrucción"
+        className={`lea-question-card w-full border-0 transition-transform active:scale-[0.99] ${
+          ultra ? '!py-2 !text-sm' : ''
         }`}
       >
-        {showCompanion && (
-          <button
-            type="button"
-            onClick={onReplay}
-            aria-label="Tocar al acompañante para escuchar de nuevo"
-            className="shrink-0 rounded-2xl p-0.5 transition-transform active:scale-95"
-          >
-            <CompanionArt
-              id={companionId}
-              accessory={accessoryId}
-              mood={mood}
-              size={ultra ? 36 : compact ? 44 : 52}
-              className={
-                mood === 'happy' || mood === 'celebrate'
-                  ? 'animate-lea-celebrate'
-                  : 'animate-lea-float'
-              }
-            />
-          </button>
-        )}
-
-        <div className="min-w-0 flex-1">
-          <p
-            className={`font-extrabold leading-tight text-slate-800 ${
-              ultra
-                ? 'line-clamp-1 text-xs sm:text-sm'
-                : compact
-                  ? 'line-clamp-2 text-sm sm:text-base'
-                  : 'line-clamp-2 text-base sm:text-lg'
-            }`}
-          >
-            {text}
-          </p>
-
-          {typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 0 && (
-            <div
-              className={`flex items-center gap-1.5 ${ultra ? 'mt-0.5' : 'mt-1'}`}
-              aria-label={`Actividad ${round} de ${totalRounds}`}
-              data-hud-progress="true"
-            >
-              {Array.from({ length: totalRounds }, (_, i) => {
-                const done = i < round - 1;
-                const active = i === round - 1;
-                return (
-                  <span
-                    key={i}
-                    className={`rounded-full transition-all duration-300 ${
-                      ultra ? 'h-2' : 'h-2.5'
-                    } ${
-                      done
-                        ? 'w-2.5 bg-emerald-500 shadow-sm'
-                        : active
-                          ? 'w-6 bg-amber-400 shadow-sm'
-                          : 'w-2.5 bg-slate-200'
-                    }`}
-                  />
-                );
-              })}
-              <span className="ml-1 text-[11px] font-black text-slate-600">
-                {round}/{totalRounds}
-              </span>
-              {mechanicBadge && !ultra && (
-                <span className="ml-1 hidden sm:inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-black text-sky-700">
-                  {mechanicBadge}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={onReplay}
-          aria-label="Repetir instrucción en voz alta"
-          className="lea-btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 border-2 border-amber-200"
-        >
-          <Volume2 className="h-6 w-6" strokeWidth={2.6} />
-        </button>
-      </div>
+        {text}
+      </button>
     </div>
   );
 };
@@ -255,6 +178,8 @@ export const InstructionBanner: React.FC<PromptBannerProps> = ({
 interface ResultProps {
   stars: 1 | 2 | 3;
   worldId: WorldId;
+  unlockedReward?: WorldRewardItem | null;
+  isNewReward?: boolean;
   companionId: CompanionId;
   accessoryId: CompanionAccessoryId;
   showCompanion: boolean;
@@ -266,14 +191,18 @@ interface ResultProps {
   onHome: () => void;
 }
 
-const CONFETTI_COLORS = ['#fb7185', '#fbbf24', '#34d399', '#38bdf8', '#a78bfa', '#f97316'];
+const CONFETTI_COLORS = ['#e7b34d', '#d98ab9', '#88b995', '#87aed6', '#b79bd5', '#f1c76e'];
 
+/**
+ * Approved Fantasía contemporánea Session Celebration Screen:
+ * Big golden stars, grammatically exact Spanish star heading, circular reward showcase,
+ * and clean white primary "Continuar mi aventura →" action.
+ */
 export const SessionResultCard: React.FC<ResultProps> = ({
   stars,
   worldId,
-  companionId,
-  accessoryId,
-  showCompanion,
+  unlockedReward,
+  isNewReward = true,
   subtitle,
   reducedMotion,
   nextLevelTitle,
@@ -282,122 +211,112 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   onHome,
 }) => {
   const world = WORLDS[worldId] ?? WORLDS.hadas;
-  const fit = useViewportFit();
-  const ultra = fit.isUltraCompactHeight;
+  const announcement = buildStarRewardAnnouncement(stars, unlockedReward, isNewReward);
+  const rewardArtKind = unlockedReward?.objectKind ?? world.rewardObject;
+  const rewardTitle = unlockedReward?.name ?? world.rewardName;
 
   return (
     <div
       data-testid="session-result-card"
-      className="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 items-center justify-center py-1"
+      className="relative mx-auto flex min-h-0 w-full max-w-[440px] flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
     >
       {!reducedMotion && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
-          {Array.from({ length: 24 }, (_, i) => (
+          {Array.from({ length: 22 }, (_, i) => (
             <span
               key={i}
               className="lea-confetti-piece absolute rounded-sm"
               style={{
-                left: `${(i * 4.2 + 2) % 98}%`,
+                left: `${(i * 4.5 + 2) % 96}%`,
                 top: '-24px',
                 width: 9 + (i % 3) * 3,
-                height: 11 + (i % 2) * 5,
+                height: 11 + (i % 2) * 4,
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-                animation: `lea-confetti-fall ${2.1 + (i % 5) * 0.35}s linear ${(i % 6) * 0.12}s forwards`,
+                animation: `lea-confetti-fall ${2.2 + (i % 5) * 0.35}s linear ${(i % 6) * 0.12}s forwards`,
               }}
             />
           ))}
         </div>
       )}
 
+      {/* Big golden stars */}
       <div
-        className={`lea-card animate-lea-pop flex w-full text-center ${
-          ultra
-            ? 'flex-row items-center justify-between gap-4 px-5 py-3 text-left'
-            : 'flex-col items-center px-5 py-5 sm:px-7 sm:py-7'
-        }`}
+        className="animate-lea-pop select-none text-[50px] leading-none tracking-[6px]"
+        style={{
+          color: '#e6b54d',
+          textShadow: '0 2px 0 #bc9249',
+        }}
+        aria-label={announcement.starHeadline}
       >
-        <div className={`flex ${ultra ? 'items-center gap-3' : 'flex-col items-center'}`}>
-          {showCompanion && (
-            <CompanionArt
-              id={companionId}
-              accessory={accessoryId}
-              mood="celebrate"
-              size={ultra ? 74 : fit.isCompactHeight ? 88 : 112}
-              className="animate-lea-celebrate shrink-0"
-            />
-          )}
+        {[1, 2, 3].map((idx) => (
+          <span key={idx} style={{ opacity: idx <= stars ? 1 : 0.25 }}>
+            ★
+          </span>
+        ))}
+      </div>
 
-          <div>
-            <div
-              className={`flex items-center gap-2 ${ultra ? 'justify-start' : 'mb-2 justify-center'}`}
-              aria-label={`Ganaste ${stars} estrellas`}
-            >
-              {[1, 2, 3].map((idx) => (
-                <Star
-                  key={idx}
-                  className={`${ultra ? 'h-8 w-8' : 'h-12 w-12 sm:h-14 sm:w-14'} transition-transform ${
-                    idx <= stars
-                      ? 'fill-amber-400 text-amber-500 drop-shadow-md'
-                      : 'fill-slate-200 text-slate-300'
-                  }`}
-                  strokeWidth={2}
-                />
-              ))}
-            </div>
+      {/* Exact Spanish star heading */}
+      <h2
+        className="rounded-2xl px-4 py-3 text-2xl font-extrabold leading-tight sm:text-[27px]"
+        style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
+      >
+        {announcement.starHeadline}
+      </h2>
 
-            <h2 className={`${ultra ? 'text-xl' : 'text-2xl sm:text-3xl'} font-black text-slate-800`}>
-              ¡Lo lograste!
-            </h2>
-            <p className="mt-0.5 text-sm font-bold text-slate-600 sm:text-base">{subtitle}</p>
-          </div>
-        </div>
+      {/* Circular reward showcase */}
+      <div
+        className="animate-lea-pop flex h-[152px] w-[152px] items-center justify-center rounded-full p-5 shadow-xs"
+        style={{ backgroundColor: '#fffdf7' }}
+      >
+        <WorldObjectArt kind={rewardArtKind} size={108} />
+      </div>
 
-        <div className={`flex flex-col items-center ${ultra ? 'gap-2' : 'mt-4 w-full gap-4'}`}>
-          <div
-            className="flex items-center gap-2.5 rounded-2xl px-4 py-2 border-2 border-white shadow-sm"
-            style={{ backgroundColor: world.palette.badgeBg }}
+      {/* Reward name & world subtitle */}
+      <div
+        className="max-w-xs rounded-xl px-4 py-2.5"
+        style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
+      >
+        <p className="text-base font-extrabold leading-snug">
+          {isNewReward ? '¡Nuevo tesoro! ' : ''}
+          {rewardTitle}
+        </p>
+        <p className="mt-0.5 text-xs font-semibold text-[#595665]">{subtitle}</p>
+      </div>
+
+      {/* Primary & secondary actions */}
+      <div className="mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
+        {onNextLevel && (
+          <button
+            type="button"
+            data-testid="result-continue-btn"
+            onClick={onNextLevel}
+            className="lea-resume-btn justify-center text-center"
           >
-            <WorldObjectArt kind={world.rewardObject} size={ultra ? 34 : 44} />
-            <div className="text-left">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
-                Tesoro de {world.shortName}
-              </div>
-              <div className="text-sm font-black text-slate-800 sm:text-base">+1 {world.rewardName}</div>
-            </div>
-          </div>
+            <b className="text-base font-extrabold">
+              {nextLevelTitle ? `${nextLevelTitle} →` : 'Continuar mi aventura →'}
+            </b>
+          </button>
+        )}
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 w-full">
-            {onNextLevel && (
-              <button
-                type="button"
-                data-testid="result-continue-btn"
-                onClick={onNextLevel}
-                className="lea-btn-tactile flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-6 py-2.5 text-base font-black text-white shadow-lg sm:text-lg"
-              >
-                <Sparkles className="h-5 w-5" />
-                <span>{nextLevelTitle ? nextLevelTitle : 'Continuar'}</span>
-                <ArrowRight className="h-5 w-5" />
-              </button>
-            )}
-            <button
-              type="button"
-              data-testid="result-repeat-btn"
-              onClick={onPlayAgain}
-              className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-emerald-500 px-4 py-2 text-sm font-black text-white sm:px-5 sm:text-base"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Repetir
-            </button>
-            <button
-              type="button"
-              data-testid="result-home-btn"
-              onClick={onHome}
-              className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-sky-500 px-4 py-2 text-sm font-black text-white sm:px-5 sm:text-base"
-            >
-              <Home className="h-4 w-4" />
-              Inicio
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            data-testid="result-repeat-btn"
+            onClick={onPlayAgain}
+            className="lea-resume-btn justify-center !py-3 text-center"
+          >
+            <RotateCcw className="h-4 w-4 shrink-0" />
+            <b className="text-sm font-extrabold">Repetir</b>
+          </button>
+
+          <button
+            type="button"
+            data-testid="result-home-btn"
+            onClick={onHome}
+            className="lea-resume-btn justify-center !py-3 text-center"
+          >
+            <b className="text-sm font-extrabold">Inicio</b>
+          </button>
         </div>
       </div>
     </div>
@@ -412,7 +331,7 @@ interface ExitConfirmModalProps {
 }
 
 /**
- * Gentle visual + spoken confirmation modal when attempting to exit an active game with progress (§9).
+ * Gentle visual + spoken confirmation modal when leaving an active game with progress.
  */
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   open,
@@ -424,23 +343,27 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   return (
     <div
       data-testid="exit-confirm-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#332740]/40 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="¿Quieres salir de este juego?"
     >
-      <div className="lea-card animate-lea-pop w-full max-w-sm p-5 text-center flex flex-col items-center gap-3">
-        <CompanionArt id={companionId} mood="curious" size={88} />
-        <h2 className="text-xl font-black text-slate-800">¿Quieres salir del juego?</h2>
-        <p className="text-sm font-bold text-slate-600">
+      <div
+        className="animate-lea-pop flex w-full max-w-sm flex-col items-center gap-3 rounded-3xl p-5 text-center shadow-lg"
+        style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
+      >
+        <CompanionArt id={companionId} mood="curious" size={82} />
+        <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
+        <p className="text-sm font-semibold text-[#595665]">
           Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?
         </p>
-        <div className="flex w-full gap-2.5 mt-1">
+        <div className="mt-1 flex w-full gap-2.5">
           <button
             type="button"
             data-testid="exit-stay-btn"
             onClick={onStay}
-            className="lea-btn-tactile flex-1 min-h-12 rounded-2xl bg-emerald-500 text-white font-black text-base"
+            className="min-h-12 flex-1 rounded-2xl text-base font-extrabold text-white transition-transform active:scale-95"
+            style={{ backgroundColor: 'var(--lea-accent)' }}
           >
             Seguir jugando
           </button>
@@ -448,7 +371,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
             type="button"
             data-testid="exit-confirm-btn"
             onClick={onConfirmExit}
-            className="lea-btn-tactile flex-1 min-h-12 rounded-2xl bg-slate-200 text-slate-800 font-black text-base"
+            className="min-h-12 flex-1 rounded-2xl bg-[#efeaf5] text-base font-extrabold text-[#463356] transition-transform active:scale-95"
           >
             Salir
           </button>

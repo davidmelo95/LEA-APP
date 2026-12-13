@@ -3,6 +3,7 @@ import {
   BOY_WORLDS,
   GIRL_WORLDS,
 } from '../data/worlds';
+import { deriveInitialUnlockedRewards } from '../data/rewardsCatalog';
 import { normalizeVoiceId } from '../audio/voiceCatalog';
 import {
   AreaId,
@@ -105,7 +106,7 @@ export function normalizeProfile(raw: Profile): Profile {
       voiceId: normalizeVoiceId(raw.audio?.voiceId),
       voiceVolume: typeof raw.audio?.voiceVolume === 'number' ? raw.audio.voiceVolume : 1,
       sfxVolume: typeof raw.audio?.sfxVolume === 'number' ? raw.audio.sfxVolume : 0.75,
-      musicVolume: typeof raw.audio?.musicVolume === 'number' ? raw.audio.musicVolume : 0.35,
+      musicVolume: typeof raw.audio?.musicVolume === 'number' ? raw.audio.musicVolume : 0.28,
       speechRate: typeof raw.audio?.speechRate === 'number' ? raw.audio.speechRate : 1.0,
     },
     skills,
@@ -117,6 +118,9 @@ export function normalizeProfile(raw: Profile): Profile {
     completedLevels,
     totalStarsEarned,
     collectibles,
+    unlockedRewardIds: Array.isArray(raw.unlockedRewardIds)
+      ? raw.unlockedRewardIds
+      : deriveInitialUnlockedRewards(collectibles),
     recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
     sessions,
   };
@@ -159,7 +163,7 @@ export function createDefaultProfile(options?: {
       voiceId: 'femenina-natural',
       voiceVolume: 1,
       sfxVolume: 0.75,
-      musicVolume: 0.35,
+      musicVolume: 0.28,
       speechRate: 1.0,
     },
     accessibility: {
@@ -186,6 +190,7 @@ export function createDefaultProfile(options?: {
     completedLevels: [],
     totalStarsEarned: 0,
     collectibles: createEmptyCollectibles(),
+    unlockedRewardIds: [],
     recentAttempts: [],
     sessions: [],
     createdAt: now,

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant } from '../types/lea';
+import { AreaId, ConcreteDifficulty, HomeCategoryId, LogicKind, MemoryVariant } from '../types/lea';
 import { audioEngine } from '../audio/audioEngine';
 
 export type ViewState =
   | { kind: 'onboarding' }
   | { kind: 'home' }
+  | { kind: 'categoryMenu'; category: HomeCategoryId }
   | { kind: 'map'; focusArea?: AreaId }
   | { kind: 'areaMenu'; area: AreaId }
   | { kind: 'monoHub' }
@@ -33,6 +34,8 @@ function encodeViewHash(view: ViewState): string {
       return '#onboarding';
     case 'home':
       return '#home';
+    case 'categoryMenu':
+      return `#category/${view.category}`;
     case 'map':
       return view.focusArea ? `#map/${view.focusArea}` : '#map';
     case 'areaMenu':

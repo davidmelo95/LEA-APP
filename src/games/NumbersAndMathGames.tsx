@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { WorldObjectArt } from '../art/WorldObjectArt';
-import { WORLDS } from '../data/worlds';
+import { pickWorldObjectForRound, WORLDS } from '../data/worlds';
 import { numberClip, numberToSpanish, sumClip } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -123,12 +122,11 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const [gatheredIndices, setGatheredIndices] = useState<number[]>([]);
   const [removedIndices, setRemovedIndices] = useState<number[]>([]);
   const [flyingIdx, setFlyingIdx] = useState<number | null>(null);
-  const [justTappedIdx, setJustTappedIdx] = useState<number | null>(null);
-  const [mergedVisual, setMergedVisual] = useState(false);
   const [answerChosen, setAnswerChosen] = useState<number | null>(null);
   const [wrongChoice, setWrongChoice] = useState<number | null>(null);
+  const [feedbackText, setFeedbackText] = useState('Toca la respuesta correcta.');
 
-  // Scope session history per curriculum slice (NOT per alternating mechanic!) so full-session dedup works across mechanics
+  // Scope session history per curriculum slice so deduplication works across alternating mechanics
   const rangeTag = levelParams?.numberRange ? `${levelParams.numberRange[0]}_${levelParams.numberRange[1]}` : '';
   const dedupScopeKey = `${kind === 'addition' ? 'add' : kind === 'subtraction' ? 'sub' : 'num'}_${difficulty}_${rangeTag}_${levelParams?.mathMax ?? ''}`;
   const prevScopeRef = useRef(dedupScopeKey);
@@ -150,7 +148,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       excludeItemIds: excludeAll,
       levelParams,
     };
-    const objKind: WorldObjectKind = world.objects[(roundNumber - 1) % world.objects.length];
+    const objKind: WorldObjectKind = pickWorldObjectForRound(world.id, roundNumber);
 
     if (kind === 'addition') {
       const prob = generateMathOpRound('add', difficulty, world.objects, Math.random, ctx);
@@ -212,19 +210,18 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     setGatheredIndices([]);
     setRemovedIndices([]);
     setFlyingIdx(null);
-    setJustTappedIdx(null);
-    setMergedVisual(false);
     setAnswerChosen(null);
     setWrongChoice(null);
+    setFeedbackText('Toca la respuesta correcta.');
     onCompanionMood('idle');
 
     if (kind === 'count') {
-      onPromptChange('Toca cada dibujo para contar y elige el total.');
+      onPromptChange('¿Cuántos objetos hay en total?');
       const items = [{ clipFile: 'inst_count.mp3', text: 'Toca cada objeto uno por uno y cuenta conmigo.' }];
       audioEngine.setLastPrompt(items);
       if (roundNumber === 1) void audioEngine.playSequence(items);
     } else if (kind === 'findNumber') {
-      onPromptChange(`Escucha con atención y toca el número ${numberToSpanish(roundData.target)}.`);
+      onPromptChange(`Toca el número ${numberToSpanish(roundData.target)}.`);
       const items =
         roundNumber === 1
           ? [
@@ -235,7 +232,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'bubbles') {
-      onPromptChange(`Revienta la burbuja mágica con el número ${roundData.target}.`);
+      onPromptChange(`Toca la burbuja con el número ${roundData.target}.`);
       const items =
         roundNumber === 1
           ? [
@@ -246,15 +243,15 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'stars') {
-      onPromptChange(`Atrapa la estrella brillante del número ${roundData.target}.`);
+      onPromptChange(`Atrapa la estrella del número ${roundData.target}.`);
       const items = [{ clipFile: numberClip(roundData.target), text: numberToSpanish(roundData.target), contentType: 'number' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (kind === 'addition') {
       onPromptChange(
         isStarMath
-          ? `Atrapa la estrella correcta: ¿cuánto es ${roundData.a} + ${roundData.b}?`
-          : `Junta los grupos: ¿cuánto es ${roundData.a} + ${roundData.b}?`,
+          ? `Atrapa la estrella correcta: ${roundData.a} + ${roundData.b}`
+          : '¿Cuántos hay en total?',
       );
       const clip = sumClip(roundData.a, roundData.b);
       const items = [
@@ -269,8 +266,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     } else if (kind === 'subtraction') {
       onPromptChange(
         isStarMath
-          ? `Atrapa la estrella correcta: ¿cuánto es ${roundData.a} − ${roundData.b}?`
-          : `Toca ${roundData.b} para quitarlos: ¿cuánto queda en ${roundData.a} − ${roundData.b}?`,
+          ? `Atrapa la estrella correcta: ${roundData.a} − ${roundData.b}`
+          : `Toca ${roundData.b} para quitarlos. ¿Cuántos quedan?`,
       );
       const items = [
         {
@@ -291,6 +288,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       setAssisted(true);
       setErrors((prev) => Math.max(prev, 2));
       const hintPhrase = pickMotivationalPhrase('pista', false);
+      setFeedbackText('Mira el número destacado y cuenta despacito.');
       onCompanionMood('encourage');
       void audioEngine.playSequence([{ text: hintPhrase.text }]);
     }
@@ -299,18 +297,13 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   const scaffolding = getErrorScaffolding(errors);
 
-  /**
-   * Queued sequential counting (§3 & §19): tapping objects quickly queues "uno", "dos", "tres"
-   * cleanly without cutting off previous numbers mid-word!
-   */
   const handleCountTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked || countedIndices.includes(idx)) return;
     const next = [...countedIndices, idx];
     setCountedIndices(next);
-    setJustTappedIdx(idx);
-    window.setTimeout(() => setJustTappedIdx(null), 300);
 
     const n = next.length;
+    setFeedbackText(`Contados: ${n}`);
     audioEngine.playSfx('count');
     emitEffectFromEvent(e, 'pop', world.particleType, { label: String(n) });
     void audioEngine.enqueueClip({
@@ -321,22 +314,19 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
     if (n === roundData.target) {
       onCompanionMood('curious');
-      onPromptChange('¡Genial! ¿Cuántos contaste en total?');
+      setFeedbackText(`Contados: ${n} · ¡Toca el número!`);
       const q = [{ clipFile: 'count_q.mp3', text: '¿Cuántos contaste en total? Toca el número correcto.' }];
       audioEngine.setLastPrompt(q);
       void audioEngine.enqueueClip(q[0]);
     }
   };
 
-  /**
-   * Interactive Addition gathering (§19): tapping objects counts them sequentially into one combined basket.
-   */
   const handleGatherTap = (globalIdx: number, e: React.MouseEvent<HTMLButtonElement>) => {
-    if (locked) return;
-    if (gatheredIndices.includes(globalIdx)) return;
+    if (locked || gatheredIndices.includes(globalIdx)) return;
     const next = [...gatheredIndices, globalIdx];
     setGatheredIndices(next);
     const n = next.length;
+    setFeedbackText(`Contados: ${n}`);
     audioEngine.playSfx('count');
     emitEffectFromEvent(e, 'pop', world.particleType, { label: String(n) });
     void audioEngine.enqueueClip({
@@ -345,23 +335,11 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       contentType: 'number',
     });
     if (n === roundData.a + roundData.b) {
-      setMergedVisual(true);
       onCompanionMood('curious');
-      onPromptChange(`¡Los juntaste todos! ¿Cuánto es ${roundData.a} + ${roundData.b}?`);
+      setFeedbackText(`Contados: ${n} · ¡Toca la respuesta!`);
     }
   };
 
-  const handleMergeGroups = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (locked || mergedVisual) return;
-    setMergedVisual(true);
-    audioEngine.playSfx('sparkle');
-    emitEffectFromEvent(e, 'snap', world.particleType, { label: '¡Juntos!' });
-    onCompanionMood('curious');
-  };
-
-  /**
-   * Interactive Subtraction fly-away (§19): tapping objects removes them with fly-away animation & audio.
-   */
   const handleRemoveTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked || removedIndices.includes(idx) || removedIndices.length >= roundData.b) return;
     setFlyingIdx(idx);
@@ -372,9 +350,10 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       setRemovedIndices((prev) => {
         if (prev.includes(idx)) return prev;
         const next = [...prev, idx];
+        setFeedbackText(`Quitados: ${next.length} de ${roundData.b}`);
         if (next.length === roundData.b) {
           onCompanionMood('curious');
-          onPromptChange(`¡Muy bien! Quitaste ${roundData.b}. ¿Cuántos quedaron?`);
+          setFeedbackText(`Quitaste ${roundData.b}. ¿Cuántos quedaron?`);
           void audioEngine.playSequence([
             { text: `¡Muy bien! Quitaste ${numberToSpanish(roundData.b)}. ¿Cuántos quedaron?` },
           ]);
@@ -393,7 +372,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     if (val === roundData.target) {
       setLocked(true);
       setAnswerChosen(val);
-      if (kind === 'addition') setMergedVisual(true);
+      setFeedbackText(`¡Muy bien! Son ${numberToSpanish(val)}.`);
       onCompanionMood('celebrate');
       audioEngine.playSfx(kind === 'bubbles' ? 'bubblePop' : 'reward');
       emitEffectFromEvent(e, 'celebrate', world.particleType, { label: `★ ${val}` });
@@ -413,12 +392,13 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               assisted: wasAssisted,
               responseMs: Date.now() - startTimeRef.current,
             });
-          }, 320);
+          }, 340);
         });
     } else {
       const nextErrors = errors + 1;
       setErrors(nextErrors);
       setWrongChoice(val);
+      setFeedbackText('Intenta contar los objetos otra vez.');
       onCompanionMood('encourage');
       audioEngine.playSfx('wrong');
       emitEffectFromEvent(e, 'encourage', world.particleType);
@@ -430,175 +410,119 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         { clipFile: numberClip(val), text: numberToSpanish(val), contentType: 'number' },
         { clipFile: errPhrase.clipFile, text: errPhrase.text },
       ]);
-      window.setTimeout(() => setWrongChoice(null), 480);
+      window.setTimeout(() => setWrongChoice(null), 550);
     }
   };
 
+  const renderChoicesGrid = (choices: number[]) => (
+    <div
+      className={`grid w-full shrink-0 gap-2.5 ${
+        choices.length === 4 ? 'grid-cols-4' : choices.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+      }`}
+    >
+      {choices.map((n) => {
+        const isGood = answerChosen === n;
+        const isBad = wrongChoice === n;
+        const isHint = scaffolding.showHint && n === roundData.target && !isGood;
+        return (
+          <button
+            key={n}
+            type="button"
+            data-answer-option={n}
+            onClick={(e) => handleAnswer(n, e)}
+            className={`lea-choice-btn ${
+              isGood
+                ? 'lea-choice-good'
+                : isBad
+                  ? 'lea-choice-retry animate-lea-shake'
+                  : isHint
+                    ? 'animate-lea-hint ring-3 ring-[#eabb5c]'
+                    : ''
+            }`}
+          >
+            {n}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   const compact = fit.isUltraCompactHeight || fit.isCompactHeight;
 
-  /* ---- 1. COUNTING DIRECTLY INSIDE THE LIVING WORLD ---- */
+  /* ---- 1. COUNTING ON ORGANIC WORLD ISLAND ---- */
   if (kind === 'count') {
-    const allCounted = countedIndices.length === roundData.target;
-    const objSize = getDynamicObjectSize(fit, roundData.target);
+    const objSize = Math.min(compact ? 48 : 66, Math.round(getDynamicObjectSize(fit, roundData.target)));
 
     return (
       <div
-        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
-          fit.useTwoColumn
-            ? 'flex-row items-center gap-3 px-1'
-            : 'flex-col items-center justify-between gap-2 px-1 pb-1'
-        }`}
+        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="count"
       >
-        {/* Interactive World Objects floating directly on a soft podium in the world */}
-        <div className="lea-podium flex min-h-0 flex-1 w-full flex-col items-center justify-center gap-2.5 p-2 sm:p-4">
-          <div className="flex items-center gap-2 rounded-full bg-white/92 px-3.5 py-1 text-xs font-black text-slate-700 shadow-md border-2 border-white sm:text-sm">
-            <span>Contados:</span>
-            <span
-              className="inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-white font-black"
-              style={{ backgroundColor: world.palette.accent }}
-            >
-              {countedIndices.length}
-            </span>
-          </div>
-
+        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
           <div
-            className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 max-w-2xl"
+            className="lea-island max-w-md flex-wrap justify-center gap-2 px-4"
             aria-label="Objetos interactivos para contar"
           >
             {Array.from({ length: roundData.target }, (_, idx) => {
-              const order = countedIndices.indexOf(idx);
-              const isCounted = order !== -1;
-              const isJust = justTappedIdx === idx;
+              const isCounted = countedIndices.includes(idx);
               return (
                 <button
                   key={idx}
                   type="button"
                   onClick={(e) => handleCountTap(idx, e)}
-                  aria-label={isCounted ? `Objeto contado ${order + 1}` : `Contar objeto ${idx + 1}`}
-                  className={`relative flex min-h-13 min-w-13 items-center justify-center rounded-3xl p-2 transition-all duration-200 ${
-                    isCounted
-                      ? 'scale-108 bg-emerald-100/90 ring-4 ring-emerald-400 shadow-lg'
-                      : 'bg-white/75 border-2 border-white/90 shadow-lg hover:scale-108 active:scale-95'
-                  } ${isJust ? 'animate-lea-snap' : ''}`}
+                  aria-label={isCounted ? `Objeto contado` : `Contar objeto ${idx + 1}`}
+                  className={`lea-obj-btn ${isCounted ? 'lea-obj-hit' : ''}`}
+                  style={{ animationDelay: `${-(idx % 3)}s` }}
                 >
-                  <WorldObjectArt
-                    kind={roundData.objKind}
-                    size={objSize}
-                    className="drop-shadow-[0_6px_8px_rgba(15,23,42,0.18)]"
-                  />
-                  {isCounted && (
-                    <span className="animate-lea-pop absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-sm font-black text-white shadow-md border-2 border-white">
-                      {order + 1}
-                    </span>
-                  )}
+                  <WorldObjectArt kind={roundData.objKind} size={objSize} />
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Floating Sculpted Answer Dock */}
-        <div
-          className={`lea-dock-tray flex shrink-0 flex-col items-center justify-center gap-1.5 rounded-3xl p-2.5 sm:p-3.5 ${
-            fit.useTwoColumn ? 'w-[38%] max-w-[250px]' : 'w-full max-w-xl'
-          }`}
-        >
-          <p className="text-center text-xs font-black uppercase tracking-wide text-slate-700">
-            {allCounted ? '¡Elige el total!' : '¿Cuántos hay?'}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {roundData.choices.map((n) => {
-              const isGood = answerChosen === n;
-              const isBad = wrongChoice === n;
-              const isHint = (scaffolding.showHint || allCounted) && n === roundData.target && !isGood;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  data-answer-option={n}
-                  onClick={(e) => handleAnswer(n, e)}
-                  className={`lea-tile-3d flex min-h-14 min-w-16 items-center justify-center rounded-2xl px-4 text-2xl font-black sm:min-h-18 sm:min-w-20 sm:text-4xl ${
-                    isGood
-                      ? '!bg-emerald-500 !text-white !border-emerald-300'
-                      : isBad
-                        ? 'animate-lea-shake !bg-rose-100 text-rose-800'
-                        : isHint && scaffolding.showHint
-                          ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                          : 'text-slate-800'
-                  }`}
-                >
-                  {n}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {renderChoicesGrid(roundData.choices)}
+
+        <div className="lea-feedback-bar mt-2.5">{feedbackText}</div>
       </div>
     );
   }
 
-  /* ---- 2. FIND NUMBER IN LIVING WORLD ---- */
+  /* ---- 2. FIND NUMBER ---- */
   if (kind === 'findNumber') {
     const showVisualDots = difficulty <= 2 && roundData.target <= 10;
-    const visualObjSize = getDynamicObjectSize(fit, Math.max(roundData.target, 3)) * 0.78;
+    const visualObjSize = Math.min(54, Math.round(getDynamicObjectSize(fit, Math.max(roundData.target, 3)) * 0.78));
     return (
       <div
-        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
-          fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-4 px-2'
-            : 'flex-col items-center justify-center gap-4 px-2'
-        }`}
+        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="findNumber"
       >
-        {showVisualDots && (
-          <div className="lea-dock-tray flex max-w-md flex-wrap items-center justify-center gap-2 rounded-3xl p-3.5 sm:p-5">
-            {Array.from({ length: roundData.target }, (_, idx) => (
-              <WorldObjectArt
-                key={idx}
-                kind={roundData.objKind}
-                size={Math.round(visualObjSize)}
-                className="drop-shadow-md"
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-          {roundData.choices.map((n) => {
-            const isGood = answerChosen === n;
-            const isBad = wrongChoice === n;
-            const isHint = scaffolding.showHint && n === roundData.target;
-            return (
-              <button
-                key={n}
-                type="button"
-                data-answer-option={n}
-                onClick={(e) => handleAnswer(n, e)}
-                className={`lea-tile-3d flex min-h-18 min-w-18 items-center justify-center rounded-3xl px-5 text-4xl font-black sm:min-h-26 sm:min-w-26 sm:text-6xl ${
-                  isGood
-                    ? '!bg-emerald-500 !text-white !border-emerald-300'
-                    : isBad
-                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
-                      : isHint
-                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'text-slate-800'
-                }`}
-              >
-                {n}
-              </button>
-            );
-          })}
+        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+          {showVisualDots ? (
+            <div className="lea-island max-w-md flex-wrap justify-center gap-2 px-5">
+              {Array.from({ length: roundData.target }, (_, idx) => (
+                <span key={idx} className="inline-block animate-lea-bob" style={{ animationDelay: `${-(idx % 3)}s` }}>
+                  <WorldObjectArt kind={roundData.objKind} size={visualObjSize} />
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="lea-math-pill">?</div>
+          )}
         </div>
+
+        {renderChoicesGrid(roundData.choices)}
+
+        <div className="lea-feedback-bar mt-2.5">{feedbackText}</div>
       </div>
     );
   }
 
-  /* ---- 3. IRIDESCENT MAGICAL BUBBLES & ILLUSTRATED 5-POINT STARS ---- */
+  /* ---- 3. BUBBLES & STARS ---- */
   if (kind === 'bubbles' || kind === 'stars') {
     return (
       <div
-        className="lea-open-stage relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+        className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
         data-game-stage={kind}
       >
         <MagicalBubbleStage
@@ -618,168 +542,98 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     );
   }
 
-  /* ---- 4. INTERACTIVE GATHERING ADDITION & FLY-AWAY SUBTRACTION ---- */
+  /* ---- 4. EXACT APPROVED ADDITION & SUBTRACTION STAGE ---- */
   const isSub = kind === 'subtraction';
   const showObjectHelp = !isStarMath && roundData.a <= 10 && roundData.b <= 10;
   const totalShown = isSub ? roundData.a : roundData.a + roundData.b;
-  const miniObjSize = Math.round(getDynamicObjectSize(fit, Math.max(totalShown, 4)) * (compact ? 0.72 : 0.8));
+  const objSize = Math.min(
+    compact ? 44 : 62,
+    Math.max(36, Math.round(getDynamicObjectSize(fit, Math.max(totalShown, 4)) * (compact ? 0.72 : 0.85))),
+  );
 
   return (
     <div
-      className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
-        fit.useTwoColumn && !isStarMath
-          ? 'flex-row items-center justify-between gap-3 px-1'
-          : 'flex-col items-center justify-between gap-2 px-1 pb-1'
-      }`}
+      className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
       data-game-stage={kind}
     >
-      {/* Equation Pill + Manipulatives floating directly in the world */}
-      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-center gap-2.5">
-        <div
-          className={`lea-cloud-banner flex items-center justify-center gap-2 px-4 py-1.5 font-black text-slate-800 ${
-            fit.isUltraCompactHeight ? 'text-2xl' : 'text-3xl sm:text-5xl'
-          }`}
-        >
-          <span className="rounded-2xl bg-sky-100 px-3 py-0.5 text-sky-900">
-            {roundData.a}
-          </span>
-          <span className="text-orange-500">{isSub ? '−' : '+'}</span>
-          <span className="rounded-2xl bg-amber-100 px-3 py-0.5 text-amber-900">
-            {roundData.b}
-          </span>
-          <span className="text-slate-400">=</span>
-          <span
-            className={`rounded-2xl px-3 py-0.5 transition-all ${
-              answerChosen !== null
-                ? 'animate-lea-snap bg-emerald-500 text-white'
-                : 'bg-slate-100 text-slate-500'
-            }`}
-          >
-            {answerChosen !== null ? answerChosen : '?'}
-          </span>
-        </div>
+      {/* Clean Math Equation Pill matching LEA_diseno_aprobado.html */}
+      <div className={`lea-math-pill shrink-0 ${compact ? 'mt-1 !text-3xl' : 'mt-2'}`}>
+        {roundData.a}{' '}
+        <span style={{ color: 'var(--lea-accent)' }}>{isSub ? '−' : '+'}</span>{' '}
+        {roundData.b}{' '}
+        <span style={{ color: 'var(--lea-accent)' }}>=</span>{' '}
+        {answerChosen !== null ? answerChosen : '?'}
+      </div>
 
-        {/* Interactive Gathering Addition */}
+      {/* Center Interactive Islands Stage */}
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center gap-2 py-2">
         {showObjectHelp && !isSub && (
-          <div className="flex flex-col items-center gap-2">
-            {mergedVisual ? (
-              <div className="lea-dock-tray animate-lea-snap flex max-w-lg flex-wrap items-center justify-center gap-1.5 rounded-3xl p-2.5 sm:p-3.5 ring-3 ring-emerald-300">
-                {Array.from({ length: roundData.a + roundData.b }, (_, i) => {
-                  const isGathered = gatheredIndices.includes(i);
-                  return (
-                    <button
-                      key={`m-${i}`}
-                      type="button"
-                      onClick={(e) => handleGatherTap(i, e)}
-                      className={`relative rounded-2xl p-1 transition-all active:scale-90 ${
-                        isGathered ? 'bg-emerald-100 ring-2 ring-emerald-400' : 'bg-white/80'
-                      }`}
-                      aria-label={`Objeto ${i + 1}`}
-                    >
-                      <WorldObjectArt kind={roundData.objKind} size={miniObjSize} />
-                      {isGathered && (
-                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-black text-white">
-                          {gatheredIndices.indexOf(i) + 1}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                <div className="lea-dock-tray flex max-w-[210px] flex-wrap justify-center gap-1.5 rounded-3xl p-2 sm:p-2.5 ring-2 ring-sky-300">
-                  {Array.from({ length: roundData.a }, (_, i) => {
-                    const isGathered = gatheredIndices.includes(i);
-                    return (
-                      <button
-                        key={`a-${i}`}
-                        type="button"
-                        onClick={(e) => handleGatherTap(i, e)}
-                        className={`relative rounded-2xl p-0.5 transition-transform active:scale-90 ${
-                          isGathered ? 'scale-105 bg-emerald-100 ring-2 ring-emerald-400' : ''
-                        }`}
-                        aria-label={`Objeto ${i + 1}`}
-                      >
-                        <WorldObjectArt kind={roundData.objKind} size={miniObjSize} />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleMergeGroups}
-                  className="lea-btn-tactile flex h-12 items-center gap-1 rounded-full bg-gradient-to-b from-amber-300 to-orange-400 px-3.5 text-sm font-black text-amber-950 border-2 border-white"
-                  aria-label="Juntar ambos grupos"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Juntar
-                </button>
-
-                <div className="lea-dock-tray flex max-w-[210px] flex-wrap justify-center gap-1.5 rounded-3xl p-2 sm:p-2.5 ring-2 ring-amber-300">
-                  {Array.from({ length: roundData.b }, (_, i) => {
-                    const globalIdx = roundData.a + i;
-                    const isGathered = gatheredIndices.includes(globalIdx);
-                    return (
-                      <button
-                        key={`b-${i}`}
-                        type="button"
-                        onClick={(e) => handleGatherTap(globalIdx, e)}
-                        className={`relative rounded-2xl p-0.5 transition-transform active:scale-90 ${
-                          isGathered ? 'scale-105 bg-emerald-100 ring-2 ring-emerald-400' : ''
-                        }`}
-                        aria-label={`Objeto ${globalIdx + 1}`}
-                      >
-                        <WorldObjectArt kind={roundData.objKind} size={miniObjSize} />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Interactive Fly-Away Subtraction */}
-        {showObjectHelp && isSub && (
-          <div className="flex flex-col items-center gap-1.5">
-            <span className="rounded-full bg-white/92 px-3.5 py-0.5 text-xs font-black text-orange-800 shadow border-2 border-orange-200">
-              Quitados: {removedIndices.length} / {roundData.b}
-            </span>
-            <div className="lea-dock-tray flex max-w-md flex-wrap justify-center gap-2 rounded-3xl p-2.5 sm:p-3.5 ring-2 ring-orange-200">
-              {Array.from({ length: roundData.a }, (_, idx) => {
-                const removed = removedIndices.includes(idx);
-                const flying = flyingIdx === idx;
+          <>
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: Math.max(1, roundData.a) }}>
+              {Array.from({ length: roundData.a }, (_, i) => {
+                const hit = gatheredIndices.includes(i);
                 return (
                   <button
-                    key={idx}
+                    key={`a-${i}`}
                     type="button"
-                    disabled={removed}
-                    onClick={(e) => handleRemoveTap(idx, e)}
-                    aria-label={removed ? 'Objeto quitado' : `Quitar objeto ${idx + 1}`}
-                    className={`relative flex min-h-12 min-w-12 items-center justify-center rounded-2xl p-1 transition-all ${
-                      flying
-                        ? 'animate-lea-fly-away'
-                        : removed
-                          ? 'scale-75 bg-slate-200/50 opacity-30'
-                          : 'bg-white/90 shadow-md hover:scale-108 active:scale-90'
-                    }`}
+                    onClick={(e) => handleGatherTap(i, e)}
+                    aria-label={`Contar objeto ${i + 1}`}
+                    className={`lea-obj-btn ${hit ? 'lea-obj-hit' : ''}`}
+                    style={{ animationDelay: `${-(i % 3)}s` }}
                   >
-                    <WorldObjectArt kind={roundData.objKind} size={miniObjSize} />
-                    {removed && (
-                      <span className="absolute inset-0 flex items-center justify-center text-2xl font-black text-rose-500">
-                        ×
-                      </span>
-                    )}
+                    <WorldObjectArt kind={roundData.objKind} size={objSize} />
                   </button>
                 );
               })}
             </div>
+
+            <div className="shrink-0 text-3xl font-extrabold" style={{ color: 'var(--lea-ink)' }}>
+              +
+            </div>
+
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: Math.max(1, roundData.b) }}>
+              {Array.from({ length: roundData.b }, (_, i) => {
+                const globalIdx = roundData.a + i;
+                const hit = gatheredIndices.includes(globalIdx);
+                return (
+                  <button
+                    key={`b-${i}`}
+                    type="button"
+                    onClick={(e) => handleGatherTap(globalIdx, e)}
+                    aria-label={`Contar objeto ${globalIdx + 1}`}
+                    className={`lea-obj-btn ${hit ? 'lea-obj-hit' : ''}`}
+                    style={{ animationDelay: `${-((i + 1) % 3)}s` }}
+                  >
+                    <WorldObjectArt kind={roundData.objKind} size={objSize} />
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {showObjectHelp && isSub && (
+          <div className="lea-island max-w-md flex-wrap justify-center gap-1.5 px-4">
+            {Array.from({ length: roundData.a }, (_, idx) => {
+              const removed = removedIndices.includes(idx);
+              const flying = flyingIdx === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={removed}
+                  onClick={(e) => handleRemoveTap(idx, e)}
+                  aria-label={removed ? 'Objeto quitado' : `Quitar objeto ${idx + 1}`}
+                  className={`lea-obj-btn ${flying ? 'animate-lea-fly-away' : removed ? 'scale-75 opacity-25' : ''}`}
+                  style={{ animationDelay: `${-(idx % 3)}s` }}
+                >
+                  <WorldObjectArt kind={roundData.objKind} size={objSize} />
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Star-catching mode for sumStars & subStars */}
         {isStarMath && (
           <MagicalBubbleStage
             variant="star"
@@ -797,39 +651,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Answer Buttons Dock (for visual addition/subtraction) */}
-      {!isStarMath && (
-        <div
-          className={`lea-dock-tray flex shrink-0 flex-wrap items-center justify-center gap-2.5 rounded-3xl p-2.5 sm:p-3.5 ${
-            fit.useTwoColumn ? 'w-[36%] max-w-[240px]' : 'w-full max-w-xl'
-          }`}
-        >
-          {roundData.choices.map((n) => {
-            const isGood = answerChosen === n;
-            const isBad = wrongChoice === n;
-            const isHint = scaffolding.showHint && n === roundData.target;
-            return (
-              <button
-                key={n}
-                type="button"
-                data-answer-option={n}
-                onClick={(e) => handleAnswer(n, e)}
-                className={`lea-tile-3d flex min-h-14 min-w-16 items-center justify-center rounded-2xl px-4 text-2xl font-black sm:min-h-18 sm:min-w-20 sm:text-4xl ${
-                  isGood
-                    ? '!bg-emerald-500 !text-white !border-emerald-300'
-                    : isBad
-                      ? 'animate-lea-shake !bg-rose-100 text-rose-800'
-                      : isHint
-                        ? 'animate-lea-hint !bg-amber-100 text-slate-900 ring-4 ring-amber-400'
-                        : 'text-slate-800'
-                }`}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {!isStarMath && renderChoicesGrid(roundData.choices)}
+
+      {!isStarMath && <div className="lea-feedback-bar mt-2.5">{feedbackText}</div>}
     </div>
   );
 };

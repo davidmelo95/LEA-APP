@@ -977,8 +977,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               )}
             </section>
 
-            {/* Volume & Rate Sliders */}
-            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-3">
+            {/* Volume, Ambient Music & Rate Controls */}
+            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="flex justify-between text-sm font-bold text-slate-700">
                   <span>Volumen de voz</span>
@@ -998,6 +998,46 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   }}
                   className="mt-1 w-full accent-indigo-600"
                 />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-sm font-bold text-slate-700">
+                  <label htmlFor="parent-music-volume">Música ambiental</label>
+                  <button
+                    type="button"
+                    data-testid="toggle-music-mute"
+                    onClick={() => {
+                      const musicVolume = activeProfile.audio.musicVolume > 0.01 ? 0 : 0.28;
+                      const next = { ...activeProfile.audio, musicVolume };
+                      audioEngine.configure(next);
+                      onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
+                    }}
+                    className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700"
+                  >
+                    {activeProfile.audio.musicVolume > 0.01
+                      ? `${Math.round(activeProfile.audio.musicVolume * 100)}%`
+                      : 'Silenciada'}
+                  </button>
+                </div>
+                <input
+                  id="parent-music-volume"
+                  data-testid="music-volume-slider"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={activeProfile.audio.musicVolume}
+                  onChange={(e) => {
+                    const musicVolume = Number(e.target.value);
+                    const next = { ...activeProfile.audio, musicVolume };
+                    audioEngine.configure(next);
+                    onUpdateProfile((p) => ({ ...p, audio: next, updatedAt: Date.now() }));
+                  }}
+                  className="mt-1 w-full accent-indigo-600"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Baja automáticamente cuando habla la voz.
+                </p>
               </div>
 
               <div>

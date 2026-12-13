@@ -1,4 +1,4 @@
-import { AudioSettings, VoiceId } from '../types/lea';
+import { AudioSettings, VoiceId, WorldRewardItem } from '../types/lea';
 import {
   getVoiceCacheName,
   LEGACY_VOICE_CACHE_NAMES,
@@ -6,6 +6,7 @@ import {
   VOICE_PACKS,
 } from './voiceCatalog';
 import { CLIP_BY_EXACT_SPOKEN_TEXT, RECORDED_CLIP_FILES } from './audioCatalog';
+import { musicEngine } from './musicEngine';
 
 const RECORDED_VOICE_IDS: ReadonlySet<VoiceId> = new Set(['femenina-natural', 'masculina']);
 
@@ -117,6 +118,43 @@ export function selectStrictSpanishVoice(
 }
 
 /**
+ * Exact Spanish star phrase ("una estrella", "dos estrellas", "tres estrellas")
+ * and combined reward announcement (Spec §17).
+ */
+export function formatSpanishStarsCount(stars: number): string {
+  const clamped = Math.max(1, Math.min(3, Math.round(stars || 1)));
+  if (clamped === 1) return 'una estrella';
+  if (clamped === 2) return 'dos estrellas';
+  return 'tres estrellas';
+}
+
+export function buildStarRewardAnnouncement(
+  stars: number,
+  reward?: WorldRewardItem | null,
+  isNewReward = true,
+): { starHeadline: string; fullSpokenText: string; items: SpeechItem[] } {
+  const countPhrase = formatSpanishStarsCount(stars);
+  const starHeadline = `¡Ganaste ${countPhrase}!`;
+
+  if (reward && isNewReward) {
+    const lowerName = reward.name.charAt(0).toLowerCase() + reward.name.slice(1);
+    const fullSpokenText = `¡Felicidades! ¡Ganaste ${countPhrase} y conseguiste ${reward.article} ${lowerName}!`;
+    return {
+      starHeadline,
+      fullSpokenText,
+      items: [{ text: fullSpokenText, contentType: 'phrase' }],
+    };
+  }
+
+  const fullSpokenText = `¡Felicidades! ${starHeadline}`;
+  return {
+    starHeadline,
+    fullSpokenText,
+    items: [{ text: fullSpokenText, contentType: 'phrase' }],
+  };
+}
+
+/**
  * Pure FIFO sequential speech queue controller (exported for deterministic unit testing).
  * Supports interrupting priority sequences and non-interrupting sequential enqueued clips
  * (e.g. rapid counting taps: "uno", "dos", "tres") while ALWAYS resolving cancelled promises.
@@ -133,6 +171,8 @@ export class SpeechQueueController {
     registerCancel: (fn: () => void) => void,
   ) => Promise<void>;
 
+  private readonly onSpeakingChange?: (speaking: boolean) => void;
+
   constructor(
     playSingle: (
       item: SpeechItem,
@@ -140,8 +180,10 @@ export class SpeechQueueController {
       rateOverride: number | undefined,
       registerCancel: (fn: () => void) => void,
     ) => Promise<void>,
+    onSpeakingChange?: (speaking: boolean) => void,
   ) {
     this.playSingle = playSingle;
+    this.onSpeakingChange = onSpeakingChange;
   }
 
   public getToken(): number {
@@ -189,6 +231,7 @@ export class SpeechQueueController {
   private async drain(): Promise<void> {
     if (this.processing) return;
     this.processing = true;
+    this.onSpeakingChange?.(true);
     try {
       while (this.queue.length > 0) {
         const next = this.queue.shift()!;
@@ -209,6 +252,7 @@ export class SpeechQueueController {
       }
     } finally {
       this.processing = false;
+      this.onSpeakingChange?.(false);
     }
   }
 }
@@ -234,13 +278,18 @@ class LeaAudioEngine {
   private readonly controller: SpeechQueueController;
 
   constructor() {
-    this.controller = new SpeechQueueController(async (item, token, rateOverride, registerCancel) => {
-      if (token !== this.controller.getToken()) return;
-      const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride, registerCancel);
-      if (!playedRecorded && token === this.controller.getToken()) {
-        await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType, registerCancel);
-      }
-    });
+    this.controller = new SpeechQueueController(
+      async (item, token, rateOverride, registerCancel) => {
+        if (token !== this.controller.getToken()) return;
+        const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride, registerCancel);
+        if (!playedRecorded && token === this.controller.getToken()) {
+          await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType, registerCancel);
+        }
+      },
+      (speaking) => {
+        musicEngine.setDucked(speaking);
+      },
+    );
   }
 
   public configure(next: AudioSettings) {
@@ -248,6 +297,7 @@ class LeaAudioEngine {
       ...next,
       voiceId: normalizeVoiceId(next.voiceId),
     };
+    musicEngine.setVolume(this.settings.musicVolume);
     if (!this.legacyCachesCleaned) {
       this.legacyCachesCleaned = true;
       void this.cleanupLegacyAudioCaches();
@@ -289,6 +339,7 @@ class LeaAudioEngine {
 
   public stopAll() {
     this.controller.stopAll();
+    musicEngine.setDucked(false);
     if (this.activeAudio) {
       try {
         this.activeAudio.pause();
