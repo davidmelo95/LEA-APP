@@ -26,7 +26,9 @@ export const worldMarkup=(kind:Parameters<typeof WorldObjectArt>[0]['kind'])=>re
 export const terrainMarkup=(world:typeof WORLD_LIST[number])=>ACTORS[world.id]?renderToStaticMarkup(React.createElement('svg',{viewBox:'0 0 390 690',width:195,height:345},React.createElement(RevisedWorldTerrain,{world}))):renderToStaticMarkup(React.createElement('div',{style:{position:'relative',width:195,height:345,overflow:'hidden'}},React.createElement(WorldScenes32,{world,reducedMotion:true})));
 const hasShape=(markup:string)=>/<(?:path|circle|ellipse|rect|polygon|polyline|line|text|image)\b/.test(markup);
 export function auditIllustrations(){
- const educational=[...educationalKeys].map(key=>{const markup=eduMarkup(key);return {key,word:ILLUSTRATION_CATALOG[key]?.word,registered:!!ILLUSTRATION_CATALOG[key]?.available,drawn:hasShape(markup)&&!markup.includes('data-missing-illustration')&&markup.includes('data-art-valid="true"')};});
+ const groups=new Map<string,string[]>();
+ const educational=[...educationalKeys].map(key=>{const markup=eduMarkup(key);const shape=markup.slice(markup.indexOf('>')+1);const group=groups.get(shape)??[];group.push(key);groups.set(shape,group);return {key,word:ILLUSTRATION_CATALOG[key]?.word,registered:!!ILLUSTRATION_CATALOG[key]?.available,drawn:hasShape(markup)&&!markup.includes('data-missing-illustration')&&markup.includes('data-art-valid="true"')};});
+ const identicalArtGroups=[...groups.values()].filter(keys=>keys.length>1);
  const worlds=WORLD_LIST.map(world=>{
   const actors=ACTORS[world.id]??[];
   const rewards=getWorldRewards(world.id);
@@ -34,5 +36,5 @@ export function auditIllustrations(){
   const missingArt=all.filter(k=>!hasWorldObjectArt(k)||!hasShape(worldMarkup(k))||worldMarkup(k).includes('data-missing-world-art'));
   return {id:world.id,name:world.name,activities:world.objects,actors:actors.map(([kind,x,y,size,motion])=>({kind,x,y,size,motion})),rewards:rewards.map(r=>({id:r.id,kind:r.objectKind,name:r.name})),missingArt,actorsMissingFromActivities:[...new Set(actors.map(a=>a[0]).filter(k=>!world.objects.includes(k)))],rewardOnly:rewards.filter(r=>!world.objects.includes(r.objectKind)).map(r=>r.objectKind),terrainDrawn:hasShape(terrainMarkup(world))};
  });
- return {vocabularyCount:vocabulary.length,decodableCount:DECODABLE_WORDS.length,educational,worlds};
+ return {vocabularyCount:vocabulary.length,decodableCount:DECODABLE_WORDS.length,educational,worlds,identicalArtGroups};
 }
