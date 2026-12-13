@@ -296,6 +296,7 @@ export function selectAdaptiveItem<T>(
     excludeIds?: string[];
     now?: number;
     rng?: () => number;
+    preferredIds?: string[];
   },
 ): AdaptiveSelectionResult<T> {
   const now = options?.now ?? Date.now();
@@ -303,7 +304,13 @@ export function selectAdaptiveItem<T>(
   const exclude = new Set(options?.excludeIds ?? []);
 
   const pool = candidates.filter((c) => !exclude.has(getItemId(c)));
-  const activePool = pool.length > 0 ? pool : candidates;
+  const available = pool.length > 0 ? pool : candidates;
+  const preferred=new Set(options?.preferredIds??[]);
+  const focus=available.filter(c=>preferred.has(getItemId(c))&&(itemMasteryMap?.[getItemId(c)]?.recentMastery??0)<70);
+  // Cool down recently mastered items across sessions, but never exclude a weak or due item.
+  const recent=new Set(Object.values(itemMasteryMap??{}).filter(e=>e.recentMastery>=85&&e.firstTryCorrect>=2&&e.nextReviewAt>now&&Object.keys(e.confusions??{}).length===0).sort((a,b)=>b.lastPracticedAt-a.lastPracticedAt).slice(0,8).map(e=>e.itemId));
+  const fresh=available.filter(c=>!recent.has(getItemId(c)));
+  const activePool=focus.length?focus:fresh.length?fresh:available;
 
   if (!itemMasteryMap || Object.keys(itemMasteryMap).length === 0) {
     const idx = Math.floor(rng() * activePool.length);
