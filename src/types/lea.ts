@@ -362,6 +362,7 @@ export type WorldObjectKind =
   | 'autoCarrera'
   | 'banderaMeta'
   | 'copaCampeon'
+  | 'sirenaPelirroja'
   | 'balonCampeon'
   | 'astronautaAmigo'
   | 'roverLunar'
