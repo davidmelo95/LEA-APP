@@ -67,3 +67,7 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo Q
 - 32 mundos integrados en sistema de motivos compartidos, 15 SVG temáticos nuevos, gema de ámbar explícita, posiciones corregidas, rompecabezas con motivos en entorno apropiado y 320 tesoros conservados.
 - Auditoría real de 617 vocablos y 628 claves educativas; exportación de 17 hojas de contacto y reporte gráfico. Validación exacta del último SHA e inspección física pendientes.
+
+
+## 13 de diciembre de 2026: Anexo R
+- Restauración exacta del arte previo a Q, 29 redibujos orgánicos de tarjetas, palabras visibles, audio discreto, preguntas silábicas naturales, navegación Atrás y manifiesto PWA negro. Conserva currículo y progreso. Revisión física y aprobación estética pendientes; nube en pausa.
