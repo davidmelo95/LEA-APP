@@ -287,7 +287,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     const points = checkpoints[cursor.stroke];
     if (!points || cursor.point >= points.length) return;
     const before = cursor.point;
-    cursor.point = advanceTraceCheckpoint(points, cursor.point, {x:nx*100,y:ny*100}, difficulty <= 2 ? 10 : 8);
+    cursor.point = advanceTraceCheckpoint(points, cursor.point, {x:nx*100,y:ny*100}, difficulty <= 2 ? 16 : 14);
     if(cursor.point !== before && Date.now() - lastSparkleAtRef.current > 180) {
       lastSparkleAtRef.current = Date.now();
       emitEffect({ x: clientX, y: clientY, style: 'trail', worldParticle: world.particleType, color: inkColor });
@@ -352,12 +352,19 @@ export const WritingTraceGame: React.FC<Props> = ({
     const strokePoints = checkpoints[cursor.stroke];
     const endpoint = strokePoints?.[strokePoints.length-1];
     const {nx,ny} = getPointerPos(e);
-    if (endpoint && cursor.point >= strokePoints.length && Math.hypot(nx*100-endpoint.x,ny*100-endpoint.y) <= 7) {
+    if (endpoint && cursor.point >= strokePoints.length && Math.hypot(nx*100-endpoint.x,ny*100-endpoint.y) <= 14) {
       cursor.stroke++; cursor.point = 0;
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
       else redrawCanvas();
       failedGesturesRef.current=0;
-    }else if(gestureStartRef.current===cursor.stroke+':'+cursor.point){
+    }else {
+      // Revert only the rejected gesture, retaining completed strokes and earlier ink.
+      drawnSegmentsRef.current.pop();
+      const [stroke,point]=gestureStartRef.current.split(':').map(Number);
+      traceCursorRef.current={stroke,point};
+      const hit=checkpoints.slice(0,stroke).reduce((n,s)=>n+s.length,0)+point;
+      setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100)));
+      redrawCanvas();
       const misses=++failedGesturesRef.current;
       if(visualHint(learningAids,misses)){setAssisted(true);setGuideGlow(true);window.setTimeout(()=>setGuideGlow(false),2600);}
       if(extraAudio(learningAids,misses)){setAssisted(true);void audioEngine.playSequence([{text:'Observa el inicio del trazo y sigue el modelo despacio.'}]);}
@@ -423,7 +430,7 @@ export const WritingTraceGame: React.FC<Props> = ({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={() => { isDrawingRef.current = false; }}
+            onPointerCancel={() => { if(!isDrawingRef.current)return; isDrawingRef.current=false; drawnSegmentsRef.current.pop(); const [stroke,point]=gestureStartRef.current.split(':').map(Number); traceCursorRef.current={stroke,point}; const hit=checkpoints.slice(0,stroke).reduce((n,s)=>n+s.length,0)+point; setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100))); redrawCanvas(); }}
             className="h-full w-full touch-none rounded-3xl border-4 border-white bg-[#fffdf7] shadow-[0_14px_30px_rgba(15,23,42,0.18)]"
             aria-label={`Área de dibujo para trazar ${trace.label}`}
           />
