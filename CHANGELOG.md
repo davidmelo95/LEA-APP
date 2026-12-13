@@ -82,3 +82,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ## 13 de diciembre de 2026: Anexo T
 - Primera ronda de cierre: historial real sin reinsertar entradas al regresar, tema Android negro, sirena y zapatilla, cinco dibujos, diagnóstico de arte idéntico, recuperación de fallo de audio, progresión de aritmética libre y objetivos de lectura.
 - Nube excluida de publicación. CI, auditoría visual/auditiva integral y prueba física pendientes.
+
+
+## 13 de diciembre de 2026: Anexo U
+- Fase 2 de cierre: avance por evidencia de objetivos de 90 niveles centrales, conteo inicial gradual, alcance de ABC, lectura independiente separada de escucha, escritura de cifras separada de reconocimiento y corrección de resta concreta.
+- Pruebas de alcance de objetivos y estructura 165 niveles. CI fase 2 pendiente; fase 1 validada. Sin nube ni fusión.
