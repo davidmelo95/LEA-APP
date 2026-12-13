@@ -4,6 +4,8 @@ import { REVISED_MOTIFS } from '../data/worldMotifs';
 import { RevisedWorldTerrain } from '../art/RevisedWorldScenes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Volume2 } from 'lucide-react';
+import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
+import { motifLabel } from '../data/worldMotifs';
 import { EduIllustration } from '../art/EduIllustration';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { getWorldBackdrop } from '../art/worldBackdrops';
@@ -318,16 +320,12 @@ export const MemoryGame: React.FC<MemoryProps> = ({
                   }`}
                 >
                   {card.kind === 'object' && card.objectKind && (
-                    <WorldObjectArt kind={card.objectKind} size={iconSize} />
+                    <><WorldObjectArt kind={card.objectKind} size={Math.max(20,iconSize-8)} /><span className="max-w-full break-words text-[10px] leading-tight font-bold">{motifLabel(card.objectKind)}</span></>
                   )}
                   {card.kind === 'letterArt' && card.artKey && (
                     <>
-                      <EduIllustration artKey={card.artKey} size={iconSize} />
-                      {card.label && !dense && (
-                        <span className="max-w-full truncate text-[11px] font-extrabold leading-none text-slate-700 sm:text-xs">
-                          {card.label}
-                        </span>
-                      )}
+                      <EduIllustration artKey={card.artKey} size={Math.max(20,iconSize-8)} />
+                      <span className="max-w-full break-words text-[10px] font-bold leading-tight">{card.label || ILLUSTRATION_CATALOG[card.artKey]?.word || card.spokenText}</span>
                     </>
                   )}
                   {card.kind === 'count' && typeof card.count === 'number' && (
@@ -335,7 +333,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
                   )}
                   {card.kind === 'audio' && (
                     <div className="flex flex-col items-center justify-center gap-0.5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-amber-950 shadow sm:h-11 sm:w-11">
+                      <span className="lea-audio-pill">
                         <Volume2 className="h-5 w-5" />
                       </span>
                       {!dense && (
