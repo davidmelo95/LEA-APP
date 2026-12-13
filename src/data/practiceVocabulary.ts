@@ -3737,6 +3737,719 @@ export const PRACTICE_WORDS:PracticeWord[]=[
       "la"
     ],
     "artKey": "válvula"
+  },
+  {
+    "id": "abanico",
+    "word": "abanico",
+    "syllables": [
+      "a",
+      "ba",
+      "ni",
+      "co"
+    ],
+    "artKey": "abanico"
+  },
+  {
+    "id": "abeto",
+    "word": "abeto",
+    "syllables": [
+      "a",
+      "be",
+      "to"
+    ],
+    "artKey": "abeto"
+  },
+  {
+    "id": "abono",
+    "word": "abono",
+    "syllables": [
+      "a",
+      "bo",
+      "no"
+    ],
+    "artKey": "abono"
+  },
+  {
+    "id": "adobe",
+    "word": "adobe",
+    "syllables": [
+      "a",
+      "do",
+      "be"
+    ],
+    "artKey": "adobe"
+  },
+  {
+    "id": "adobo",
+    "word": "adobo",
+    "syllables": [
+      "a",
+      "do",
+      "bo"
+    ],
+    "artKey": "adobo"
+  },
+  {
+    "id": "agave",
+    "word": "agave",
+    "syllables": [
+      "a",
+      "ga",
+      "ve"
+    ],
+    "artKey": "agave"
+  },
+  {
+    "id": "ajo",
+    "word": "ajo",
+    "syllables": [
+      "a",
+      "jo"
+    ],
+    "artKey": "ajo"
+  },
+  {
+    "id": "amapola",
+    "word": "amapola",
+    "syllables": [
+      "a",
+      "ma",
+      "po",
+      "la"
+    ],
+    "artKey": "amapola"
+  },
+  {
+    "id": "amasa",
+    "word": "amasa",
+    "syllables": [
+      "a",
+      "ma",
+      "sa"
+    ],
+    "artKey": "amasa"
+  },
+  {
+    "id": "amiga",
+    "word": "amiga",
+    "syllables": [
+      "a",
+      "mi",
+      "ga"
+    ],
+    "artKey": "amiga"
+  },
+  {
+    "id": "anona",
+    "word": "anona",
+    "syllables": [
+      "a",
+      "no",
+      "na"
+    ],
+    "artKey": "anona"
+  },
+  {
+    "id": "apaga",
+    "word": "apaga",
+    "syllables": [
+      "a",
+      "pa",
+      "ga"
+    ],
+    "artKey": "apaga"
+  },
+  {
+    "id": "apila",
+    "word": "apila",
+    "syllables": [
+      "a",
+      "pi",
+      "la"
+    ],
+    "artKey": "apila"
+  },
+  {
+    "id": "arado",
+    "word": "arado",
+    "syllables": [
+      "a",
+      "ra",
+      "do"
+    ],
+    "artKey": "arado"
+  },
+  {
+    "id": "aseo",
+    "word": "aseo",
+    "syllables": [
+      "a",
+      "se",
+      "o"
+    ],
+    "artKey": "aseo"
+  },
+  {
+    "id": "atado",
+    "word": "atado",
+    "syllables": [
+      "a",
+      "ta",
+      "do"
+    ],
+    "artKey": "atado"
+  },
+  {
+    "id": "ave",
+    "word": "ave",
+    "syllables": [
+      "a",
+      "ve"
+    ],
+    "artKey": "ave"
+  },
+  {
+    "id": "babucha",
+    "word": "babucha",
+    "syllables": [
+      "ba",
+      "bu",
+      "cha"
+    ],
+    "artKey": "babucha"
+  },
+  {
+    "id": "bebedero",
+    "word": "bebedero",
+    "syllables": [
+      "be",
+      "be",
+      "de",
+      "ro"
+    ],
+    "artKey": "bebedero"
+  },
+  {
+    "id": "botana",
+    "word": "botana",
+    "syllables": [
+      "bo",
+      "ta",
+      "na"
+    ],
+    "artKey": "botana"
+  },
+  {
+    "id": "botica",
+    "word": "botica",
+    "syllables": [
+      "bo",
+      "ti",
+      "ca"
+    ],
+    "artKey": "botica"
+  },
+  {
+    "id": "botijo",
+    "word": "botijo",
+    "syllables": [
+      "bo",
+      "ti",
+      "jo"
+    ],
+    "artKey": "botijo"
+  },
+  {
+    "id": "cacatua",
+    "word": "cacatúa",
+    "syllables": [
+      "ca",
+      "ca",
+      "tú",
+      "a"
+    ],
+    "artKey": "cacatua"
+  },
+  {
+    "id": "cafetera",
+    "word": "cafetera",
+    "syllables": [
+      "ca",
+      "fe",
+      "te",
+      "ra"
+    ],
+    "artKey": "cafetera"
+  },
+  {
+    "id": "camote",
+    "word": "camote",
+    "syllables": [
+      "ca",
+      "mo",
+      "te"
+    ],
+    "artKey": "camote"
+  },
+  {
+    "id": "canape",
+    "word": "canapé",
+    "syllables": [
+      "ca",
+      "na",
+      "pé"
+    ],
+    "artKey": "canape"
+  },
+  {
+    "id": "capibara",
+    "word": "capibara",
+    "syllables": [
+      "ca",
+      "pi",
+      "ba",
+      "ra"
+    ],
+    "artKey": "capibara"
+  },
+  {
+    "id": "caramelo",
+    "word": "caramelo",
+    "syllables": [
+      "ca",
+      "ra",
+      "me",
+      "lo"
+    ],
+    "artKey": "caramelo"
+  },
+  {
+    "id": "caravana",
+    "word": "caravana",
+    "syllables": [
+      "ca",
+      "ra",
+      "va",
+      "na"
+    ],
+    "artKey": "caravana"
+  },
+  {
+    "id": "codigo",
+    "word": "código",
+    "syllables": [
+      "có",
+      "di",
+      "go"
+    ],
+    "artKey": "codigo"
+  },
+  {
+    "id": "comida",
+    "word": "comida",
+    "syllables": [
+      "co",
+      "mi",
+      "da"
+    ],
+    "artKey": "comida"
+  },
+  {
+    "id": "copete",
+    "word": "copete",
+    "syllables": [
+      "co",
+      "pe",
+      "te"
+    ],
+    "artKey": "copete"
+  },
+  {
+    "id": "cose",
+    "word": "cose",
+    "syllables": [
+      "co",
+      "se"
+    ],
+    "artKey": "cose"
+  },
+  {
+    "id": "cucaracha",
+    "word": "cucaracha",
+    "syllables": [
+      "cu",
+      "ca",
+      "ra",
+      "cha"
+    ],
+    "artKey": "cucaracha"
+  },
+  {
+    "id": "decora",
+    "word": "decora",
+    "syllables": [
+      "de",
+      "co",
+      "ra"
+    ],
+    "artKey": "decora"
+  },
+  {
+    "id": "dibuja",
+    "word": "dibuja",
+    "syllables": [
+      "di",
+      "bu",
+      "ja"
+    ],
+    "artKey": "dibuja"
+  },
+  {
+    "id": "eco",
+    "word": "eco",
+    "syllables": [
+      "e",
+      "co"
+    ],
+    "artKey": "eco"
+  },
+  {
+    "id": "equipo",
+    "word": "equipo",
+    "syllables": [
+      "e",
+      "qui",
+      "po"
+    ],
+    "artKey": "equipo"
+  },
+  {
+    "id": "envio",
+    "word": "envío",
+    "syllables": [
+      "en",
+      "ví",
+      "o"
+    ],
+    "artKey": "envio"
+  },
+  {
+    "id": "espiga",
+    "word": "espiga",
+    "syllables": [
+      "es",
+      "pi",
+      "ga"
+    ],
+    "artKey": "espiga"
+  },
+  {
+    "id": "esqui",
+    "word": "esquí",
+    "syllables": [
+      "es",
+      "quí"
+    ],
+    "artKey": "esqui"
+  },
+  {
+    "id": "lava",
+    "word": "lava",
+    "syllables": [
+      "la",
+      "va"
+    ],
+    "artKey": "lava"
+  },
+  {
+    "id": "seca",
+    "word": "seca",
+    "syllables": [
+      "se",
+      "ca"
+    ],
+    "artKey": "seca"
+  },
+  {
+    "id": "mide",
+    "word": "mide",
+    "syllables": [
+      "mi",
+      "de"
+    ],
+    "artKey": "mide"
+  },
+  {
+    "id": "cava",
+    "word": "cava",
+    "syllables": [
+      "ca",
+      "va"
+    ],
+    "artKey": "cava"
+  },
+  {
+    "id": "pela",
+    "word": "pela",
+    "syllables": [
+      "pe",
+      "la"
+    ],
+    "artKey": "pela"
+  },
+  {
+    "id": "pide",
+    "word": "pide",
+    "syllables": [
+      "pi",
+      "de"
+    ],
+    "artKey": "pide"
+  },
+  {
+    "id": "saca",
+    "word": "saca",
+    "syllables": [
+      "sa",
+      "ca"
+    ],
+    "artKey": "saca"
+  },
+  {
+    "id": "suda",
+    "word": "suda",
+    "syllables": [
+      "su",
+      "da"
+    ],
+    "artKey": "suda"
+  },
+  {
+    "id": "tira",
+    "word": "tira",
+    "syllables": [
+      "ti",
+      "ra"
+    ],
+    "artKey": "tira"
+  },
+  {
+    "id": "toca",
+    "word": "toca",
+    "syllables": [
+      "to",
+      "ca"
+    ],
+    "artKey": "toca"
+  },
+  {
+    "id": "baja",
+    "word": "baja",
+    "syllables": [
+      "ba",
+      "ja"
+    ],
+    "artKey": "baja"
+  },
+  {
+    "id": "muda",
+    "word": "muda",
+    "syllables": [
+      "mu",
+      "da"
+    ],
+    "artKey": "muda"
+  },
+  {
+    "id": "meta",
+    "word": "meta",
+    "syllables": [
+      "me",
+      "ta"
+    ],
+    "artKey": "meta"
+  },
+  {
+    "id": "lavadora",
+    "word": "lavadora",
+    "syllables": [
+      "la",
+      "va",
+      "do",
+      "ra"
+    ],
+    "artKey": "lavadora"
+  },
+  {
+    "id": "medica",
+    "word": "médica",
+    "syllables": [
+      "mé",
+      "di",
+      "ca"
+    ],
+    "artKey": "medica"
+  },
+  {
+    "id": "mimosa",
+    "word": "mimosa",
+    "syllables": [
+      "mi",
+      "mo",
+      "sa"
+    ],
+    "artKey": "mimosa"
+  },
+  {
+    "id": "morado",
+    "word": "morado",
+    "syllables": [
+      "mo",
+      "ra",
+      "do"
+    ],
+    "artKey": "morado"
+  },
+  {
+    "id": "papalote",
+    "word": "papalote",
+    "syllables": [
+      "pa",
+      "pa",
+      "lo",
+      "te"
+    ],
+    "artKey": "papalote"
+  },
+  {
+    "id": "pepita",
+    "word": "pepita",
+    "syllables": [
+      "pe",
+      "pi",
+      "ta"
+    ],
+    "artKey": "pepita"
+  },
+  {
+    "id": "pijama",
+    "word": "pijama",
+    "syllables": [
+      "pi",
+      "ja",
+      "ma"
+    ],
+    "artKey": "pijama"
+  },
+  {
+    "id": "pirata",
+    "word": "pirata",
+    "syllables": [
+      "pi",
+      "ra",
+      "ta"
+    ],
+    "artKey": "pirata"
+  },
+  {
+    "id": "remada",
+    "word": "remada",
+    "syllables": [
+      "re",
+      "ma",
+      "da"
+    ],
+    "artKey": "remada"
+  },
+  {
+    "id": "remolino",
+    "word": "remolino",
+    "syllables": [
+      "re",
+      "mo",
+      "li",
+      "no"
+    ],
+    "artKey": "remolino"
+  },
+  {
+    "id": "reposa",
+    "word": "reposa",
+    "syllables": [
+      "re",
+      "po",
+      "sa"
+    ],
+    "artKey": "reposa"
+  },
+  {
+    "id": "rótulo",
+    "word": "rótulo",
+    "syllables": [
+      "ró",
+      "tu",
+      "lo"
+    ],
+    "artKey": "rótulo"
+  },
+  {
+    "id": "seta",
+    "word": "seta",
+    "syllables": [
+      "se",
+      "ta"
+    ],
+    "artKey": "seta"
+  },
+  {
+    "id": "sonaja",
+    "word": "sonaja",
+    "syllables": [
+      "so",
+      "na",
+      "ja"
+    ],
+    "artKey": "sonaja"
+  },
+  {
+    "id": "tabique",
+    "word": "tabique",
+    "syllables": [
+      "ta",
+      "bi",
+      "que"
+    ],
+    "artKey": "tabique"
+  },
+  {
+    "id": "tetera",
+    "word": "tetera",
+    "syllables": [
+      "te",
+      "te",
+      "ra"
+    ],
+    "artKey": "tetera"
+  },
+  {
+    "id": "totopo",
+    "word": "totopo",
+    "syllables": [
+      "to",
+      "to",
+      "po"
+    ],
+    "artKey": "totopo"
+  },
+  {
+    "id": "túnica",
+    "word": "túnica",
+    "syllables": [
+      "tú",
+      "ni",
+      "ca"
+    ],
+    "artKey": "túnica"
   }
 ];
 export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
