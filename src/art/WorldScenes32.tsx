@@ -1,3 +1,5 @@
+import { RevisedWorldScene } from './RevisedWorldScenes';
+import { REVISED_MOTIFS } from '../data/worldMotifs';
 import React from 'react';
 import { WorldId, WorldTheme } from '../types/lea';
 import { WorldTerrain, WorldEnvironmentDetails, usesCustomTerrain } from './WorldEnvironmentDetails';
@@ -969,6 +971,7 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
  * and expands harmoniously on wider viewports so landmarks stay well-framed on all 12 resolutions.
  */
 export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reducedMotion = false }) => {
+  if(REVISED_MOTIFS[world.id])return <RevisedWorldScene world={world} reducedMotion={reducedMotion}/>;
   const { sky, hills } = world.palette;
   const dedicatedScene = world.id === 'hielo' || world.id === 'baile';
   const customTerrain=usesCustomTerrain(world);

@@ -72,13 +72,13 @@ try{
   await home();
   assert.equal(await page.locator('[data-companion-costume] svg').count(),1);
   await click('Elegir mundos');await page.locator('[data-world-preference="nino"]').click();
-  const boys=worldIds.slice(worldIds.indexOf('heroes'));
+  const boys=worldIds.slice(worldIds.indexOf('heroes')).filter(w=>w!=='criaturas');
   assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
   await click('Cerrar');
   await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
   assert.ok(boys.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')),'preferencia no persistió');
   await click('Elegir mundos');await page.locator('[data-world-preference="nina"]').click();
-  const girls=worldIds.slice(0,worldIds.indexOf('heroes'));
+  const girls=[...worldIds.slice(0,worldIds.indexOf('heroes')),'criaturas'];
   assert.ok(girls.includes(await page.locator('[data-scene-world]').getAttribute('data-scene-world')));
   await click('Cerrar');await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
   await page.getByTestId('active-gameplay-stage').waitFor();
