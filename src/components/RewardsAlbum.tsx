@@ -108,7 +108,7 @@ export const RewardsAlbum: React.FC<Props> = ({
               color: sectionTab === 'amigos' ? '#ffffff' : 'var(--lea-ink)',
             }}
           >
-            Amigos y Accesorios
+            Luna y accesorios
           </button>
         </div>
       </div>

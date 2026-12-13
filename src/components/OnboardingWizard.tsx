@@ -79,7 +79,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const toggleFavorite = (id: WorldId) => {
     audioEngine.playSfx('pop');
     setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id].slice(-6),
+      prev.includes(id) ? (worldGroup==='personalizado'&&prev.length===1?prev:prev.filter((w) => w !== id)) : [...prev, id],
     );
   };
 
@@ -138,21 +138,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     onComplete(nextProfile);
   };
 
-  const worldCandidates =
-    worldGroup === 'nina'
-      ? GIRL_WORLDS.slice(0, 8)
-      : worldGroup === 'nino'
-        ? BOY_WORLDS.slice(0, 8)
-        : [
-            'hadas',
-            'sirenas',
-            'hielo',
-            'bosque',
-            'heroes',
-            'dinosaurios',
-            'espacio',
-            'plataformas',
-          ] as WorldId[];
+  const worldCandidates=worldGroup==='nina'?GIRL_WORLDS:worldGroup==='nino'?BOY_WORLDS:ALL_WORLD_IDS;
 
   return (
     <div
@@ -296,7 +282,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 { id: 'nina' as const, label: 'Fantasía y Hadas (14)' },
                 { id: 'nino' as const, label: 'Aventura y Héroes (18)' },
                 { id: 'todas' as const, label: 'Todos los mundos (32)' },
-                { id: 'personalizado' as const, label: 'Solo mis favoritos' },
+                { id: 'personalizado' as const, label: 'Elegir mis mundos' },
               ].map((g) => (
                 <button
                   key={g.id}
@@ -317,7 +303,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm font-bold text-slate-600">
-              Toca los mundos que más le gusten para darles prioridad (los mundos cambian solos en cada juego):
+              Toca los mundos que te gusten. En modo personalizado, solo se usarán los que selecciones.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

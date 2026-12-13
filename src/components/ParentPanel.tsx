@@ -1,3 +1,4 @@
+import { WorldPreferences } from './WorldPreferences';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -1082,93 +1083,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Los escenarios cambian automáticamente al pasar a una nueva actividad sin alterar el progreso ni la dificultad. Nunca cambian a mitad de un ejercicio.
               </p>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                    Grupo de ambientaciones
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(
-                      [
-                        { id: 'nina', label: `Niña (${WORLD_LIST.filter((w) => w.group === 'nina').length} mundos)` },
-                        { id: 'nino', label: `Niño (${WORLD_LIST.filter((w) => w.group === 'nino').length} mundos)` },
-                        { id: 'todas', label: `Todos (${WORLD_LIST.length} mundos)` },
-                        { id: 'personalizado', label: 'Personalizado' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          onUpdateProfile((p) => ({
-                            ...p,
-                            worldRotation: { ...p.worldRotation, preference: opt.id },
-                            updatedAt: Date.now(),
-                          }))
-                        }
-                        className={`rounded-xl px-3 py-2.5 text-xs font-bold ${
-                          activeProfile.worldRotation.preference === opt.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
-                  <label className="flex cursor-pointer items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-800">
-                      Cambiar mundo automáticamente entre actividades
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={activeProfile.worldRotation.autoRotate}
-                      onChange={(e) =>
-                        onUpdateProfile((p) => ({
-                          ...p,
-                          worldRotation: {
-                            ...p.worldRotation,
-                            autoRotate: e.target.checked,
-                            fixedWorldId: e.target.checked ? null : p.worldRotation.fixedWorldId ?? 'sirenas',
-                          },
-                          updatedAt: Date.now(),
-                        }))
-                      }
-                      className="h-5 w-5 accent-indigo-600"
-                    />
-                  </label>
-
-                  {!activeProfile.worldRotation.autoRotate && (
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-600">
-                        Mundo fijo seleccionado
-                      </label>
-                      <select
-                        value={activeProfile.worldRotation.fixedWorldId ?? 'sirenas'}
-                        onChange={(e) =>
-                          onUpdateProfile((p) => ({
-                            ...p,
-                            worldRotation: {
-                              ...p.worldRotation,
-                              fixedWorldId: e.target.value as WorldId,
-                            },
-                            updatedAt: Date.now(),
-                          }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold"
-                      >
-                        {WORLD_LIST.map((w) => (
-                          <option key={w.id} value={w.id}>{w.name}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-              </div>
-
+              <WorldPreferences settings={activeProfile.worldRotation} onChange={worldRotation=>onUpdateProfile(p=>({...p,worldRotation,updatedAt:Date.now()}))}/>
+              <p className="mt-4 text-sm font-bold">Opciones avanzadas: favoritos y exclusiones</p>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {WORLD_LIST.map((w) => {
                   const isFav = activeProfile.worldRotation.favorites.includes(w.id);
