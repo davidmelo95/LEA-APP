@@ -1,3 +1,4 @@
+import { SYLLABLE_FAMILIES } from './curriculum';
 import { AreaId, ConcreteDifficulty, LevelStatus, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface AdventureArea {
@@ -529,6 +530,26 @@ export function getLevelStatus(
  * prioritizes practiced/needs_review stages, priority areas from onboarding, weak recent mastery,
  * and balanced progression across core areas.
  */
+/** Find an unmet reading prerequisite without revoking any earned levels. */
+export function getReadingPrerequisite(level: AdventureLevel, profile: Profile): AdventureLevel | undefined {
+  if (profile.parentUnlockAllLevels || level.area!=='silabas') return undefined;
+  const families=level.params.allowedFamilies ?? [];
+  const missing=families.filter(f=>{
+    const entries=SYLLABLE_FAMILIES[f]??[];
+    return !entries.length || !entries.every(s=>{
+      const e=profile.itemMastery?.[s.syllable];
+      return e?.category==='syllable' && e.firstTryCorrect>=2 && e.recentMastery>=70;
+    });
+  });
+  if(!missing.length) return undefined;
+  const levels=getLevelsForArea('mono');
+  const done=new Set(profile.completedLevels??[]);
+  const matching=levels.filter(l=>l.params.allowedFamilies?.some(f=>missing.includes(f)));
+  const target=matching.find(l=>!done.has(l.id))??matching[0];
+  if(!target)return undefined;
+  return levels.find(l=>!done.has(l.id)&&l.stageNumber<=target.stageNumber&&isLevelUnlocked(l,profile.completedLevels??[],profile))??target;
+}
+
 export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
   const done = new Set(profile.completedLevels ?? []);
   const practiced = new Set(profile.practicedLevels ?? []);
@@ -543,6 +564,14 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
     return needsReview ?? ADVENTURE_LEVELS[0];
   }
 
+  // Resume the last explicitly chosen curriculum area before balancing unrelated areas.
+  const last=profile.sessions?.[profile.sessions.length-1];
+  if(last){
+    const current=last.levelId?getLevelById(last.levelId):undefined;
+    const same=(current&&!done.has(current.id)&&isLevelUnlocked(current,profile.completedLevels??[],profile)?current:undefined)
+      ?? unlockedPending.find(l=>l.area===last.area);
+    if(same)return getReadingPrerequisite(same,profile)??same;
+  }
   const scored = unlockedPending.map((lv) => {
     const sk = profile.skills[lv.skillId];
     const completedInArea = (profile.completedLevels ?? []).filter((id) =>
@@ -560,5 +589,6 @@ export function getNextRecommendedLevel(profile: Profile): AdventureLevel {
   });
 
   scored.sort((a, b) => b.score - a.score);
-  return scored[0].lv;
+  const selected=scored[0].lv;
+  return getReadingPrerequisite(selected,profile)??selected;
 }
