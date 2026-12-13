@@ -48,3 +48,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - +220 contextos ilustrados, +163 SVG, +106 palabras decodificables; 256 decodificables/370 vocablos contextuales únicos/311 oraciones.
 - Práctica silábica contextual con rotación y persistencia de ejemplos, segmentación exacta, dominio por familia; fonología oral ampliada y rangos numéricos consistentes.
 - Pruebas y reporte de cobertura por tema incorporados; pendiente comprobar CI del head final, completar 244 palabras y auditoría de las otras áreas, revisión física, mundos y nube.
+
+
+## 13 de diciembre de 2026: Anexo N
+- Variedad generativa en memoria y lógica, 100 sílabas y palabras cortas trazables, 4 composiciones de rompecabezas por mundo y 8 cuentos nuevos con 16 preguntas.
+- Pruebas nuevas y reporte cognitivo; verificar CI exacta, revisión física y pendientes de vocabulario, mundos y nube.
