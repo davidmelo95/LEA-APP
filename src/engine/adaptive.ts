@@ -86,7 +86,7 @@ export function createInitialItemMastery(
 export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'escritura') return 'writing';
   if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_') || itemId.startsWith('sylcount_')) return 'phoneme';
-  if (itemId.startsWith('phrase_')) return 'phrase';
+  if (itemId.startsWith('phrase_')||itemId.startsWith('listen_phrase_')||itemId.startsWith('order_phrase_')) return 'phrase';
   if (itemId.startsWith('fam_')) return 'syllableFamily';
   if (itemId.startsWith('add_')) return 'mathAdd';
   if (itemId.startsWith('sub_')) return 'mathSub';
