@@ -419,7 +419,7 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
-    const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
+    const optArtSize = fit.isUltraCompactHeight ? 34 : compact ? 48 : 64;
 
     return (
       <div
@@ -437,9 +437,9 @@ export const LiteracyGames: React.FC<Props> = ({
             void audioEngine.playSequence([{ text: entry.promptWord,contentType:'word' }]);
           }}
           aria-label={`Escuchar ${entry.promptWord}`}
-          className="lea-tile-3d flex shrink-0 flex-col items-center gap-1.5 rounded-3xl px-6 py-3"
+          className="lea-tile-3d flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-2"
         >
-          <EduIllustration artKey={entry.promptArt} size={fit.artSize} />
+          <EduIllustration artKey={entry.promptArt} size={Math.min(fit.artSize,fit.isUltraCompactHeight?56:96)} />
           <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
             <span className="lea-picture-label">{entry.promptWord}</span>
           </div>
@@ -463,8 +463,8 @@ export const LiteracyGames: React.FC<Props> = ({
                 }
                 className={`lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-3xl ${
                   fit.isUltraCompactHeight
-                    ? 'min-h-22 min-w-24 px-3 py-2'
-                    : 'min-h-28 min-w-28 px-4 py-3 sm:min-h-34 sm:min-w-34 sm:px-5'
+                    ? 'min-h-18 min-w-20 px-2 py-1'
+                    : 'min-h-23 min-w-24 px-3 py-2 sm:min-h-28 sm:min-w-28 sm:px-4'
                 } ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
