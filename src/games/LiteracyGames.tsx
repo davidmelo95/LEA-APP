@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
+import { SentenceComposer, creativeSentencePool } from '../components/SentenceComposer';
 import { EduIllustration } from '../art/EduIllustration';
 import {
   ALPHABET,
@@ -10,6 +11,7 @@ import {
   SyllableEntry,
   WordEntry,
   WORDS,
+  DECODABLE_PHRASES,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -200,7 +202,7 @@ export const LiteracyGames: React.FC<Props> = ({
       roundData = { type: 'phonological', entry };
     } else if (kind === 'phraseRead') {
       const data = generatePhraseRound(difficulty, Math.random, ctx);
-      recordSessionSignature(sessionHistoryRef.current, data.entry.id);
+      if(!levelParams?.phraseCompose)recordSessionSignature(sessionHistoryRef.current, data.entry.id);
       // Cycle cleanly across all 3 pedagogical phrase modes (§21)
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
       const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : modes[(roundNumber - 1) % modes.length];
@@ -292,9 +294,9 @@ export const LiteracyGames: React.FC<Props> = ({
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phraseRead') {
       // ALWAYS speak the exact specific comprehension question (§21)
-      const spokenItems = buildPhraseSpokenSequence(roundData.entry, roundData.mode);
+      const spokenItems = levelParams?.phraseCompose?[{text:'Crea tu propia oración. Elige quién, qué hace y con qué objeto.',contentType:'instruction' as const}]:buildPhraseSpokenSequence(roundData.entry, roundData.mode);
       onPromptChange(
-        roundData.mode === 'read_with_me'
+        levelParams?.phraseCompose?'Crea tu propia oración':roundData.mode === 'read_with_me'
           ? `Ordena la frase: "${roundData.entry.phrase}"`
           : roundData.entry.questionPrompt,
       );
@@ -493,6 +495,16 @@ export const LiteracyGames: React.FC<Props> = ({
 
   /* ---- 0B. LECTURA DE FRASES CORTAS (3 MODOS REALES + PREGUNTA ESPECÍFICA HABLADA §21) ---- */
   if (roundData.type === 'phraseRead') {
+    if(levelParams?.phraseCompose){
+      const entries=creativeSentencePool(DECODABLE_PHRASES.filter(p=>levelParams.allowedPhraseIds?.includes(p.id)));
+      const unused=entries.filter(p=>!sessionHistoryRef.current.usedKeys.has(p.id));
+      return <SentenceComposer key={cacheKey} entries={unused.length?unused:entries} onComplete={entry=>{
+        recordSessionSignature(sessionHistoryRef.current,entry.id);
+        onCompanionMood('celebrate');
+        // Creative choices are rewarded, not misrepresented as a scored reading assessment.
+        onRoundComplete({itemId:entry.id,firstTry:false,assisted:true,responseMs:Date.now()-startTimeRef.current});
+      }}/>;
+    }
     const { entry, options, mode, shuffledWords } = roundData;
     const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
 
