@@ -129,3 +129,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Validar los 34 redibujos con CI y nuevas capturas a tamaño de tarjeta. Revisar especialmente guitarra, manos y animales.
 - [ ] Segunda pasada: claridad de acciones (apaga, aplica, amasa, pide, tira), términos abstractos, figuras de personas, objetos especializados y coherencia de estilos restantes. Revisar motivos de actividades y recompensas y distintas resoluciones. Evitar alterar escenarios ya aprobados.
 - [ ] Fases 4 y 5: escucha de locuciones, navegación/Android físico y rendimiento. Nube fuera del alcance.
+
+
+### Anexo V. Segunda pasada
+- [x] Corregir fallo de expresión regular de test e inspeccionar hoja de 34 redibujos; CI 49181063950 exitosa en 8f489eca.
+- [x] Redibujar 16 acciones prioritarias y ampliar alcance de claves de auditoría (código guardado).
+- [ ] Verificar CI exacta y hoja de las 16 acciones; comprobar nuevas claves, motivos de actividades y recompensas. Ajustar sólo deficiencias relevantes para publicación.
+- [ ] Auditoría de voz y prueba Android física; conservar progreso local. No fusionar sin autorización.
