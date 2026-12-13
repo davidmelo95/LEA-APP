@@ -93,3 +93,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - Objetivo de contar sílabas de tomate vuelve a ser alcanzable; CI 49179486762 exitosa en c32bb40e.
 - Tableros completados habilitan continuación, sin confundir exploración de memoria con lectura/cálculo. Cuentos sin preguntas no se aprueban por defecto. Separación de registros, prerrequisitos de frases y pruebas de actividades auxiliares.
 - Validación de la revisión posterior pendiente; no fusionado.
+
+
+## 13 de diciembre de 2026: Anexo V
+- Fase 2 supera CI 49179817738; inicio de fase 3 con inspección de hojas de contacto y 32 portadas.
+- 34 ilustraciones educativas redibujadas, incluida raíz de jengibre, sirena completa, animales, objetos cotidianos e iconos de cuentos/rompecabezas. IDs preservados; CI y revisión visual posterior pendientes.
