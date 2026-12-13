@@ -31,6 +31,9 @@ jobs:
       - name: Exportar cobertura pedagógica por tema
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npx tsx scripts/export-practice-coverage.ts
+      - name: Exportar auditoría gráfica y hojas de contacto
+        if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
+        run: npx tsx scripts/export-visual-audit.ts
       - name: Exportar locuciones pendientes de Muse
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npx tsx scripts/export-muse-pending.ts
