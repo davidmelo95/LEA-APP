@@ -137,6 +137,7 @@ export function useLeaRouter({
   }, []);
 
   const pendingInternalBack=useRef(false);
+  const restoringProtectedEntry=useRef(false);
   const goBack = useCallback(
     (force = false) => {
       if(!force&&dismissRef.current?.())return;
@@ -170,7 +171,7 @@ export function useLeaRouter({
       }
       audioEngine.stopAll();
       stackRef.current = [target];
-      syncHistoryGuard(target, 'push');
+      syncHistoryGuard(target, 'replace');
       viewRef.current = target;
       setView(target);
     },
@@ -181,13 +182,15 @@ export function useLeaRouter({
     if (typeof window === 'undefined') return;
     const onPopState = () => {
       const current = viewRef.current;
+      if(restoringProtectedEntry.current){restoringProtectedEntry.current=false;return;}
       const internal=pendingInternalBack.current;pendingInternalBack.current=false;
       if(!internal&&dismissRef.current?.()){syncHistoryGuard(current,'replace');return;}
       if (current.kind === 'home' || current.kind === 'onboarding') return;
       const target = computeBackTarget(current);
       if (!internal && current.kind === 'play' && shouldConfirmRef.current()) {
-        // Re-arm only when confirmation is necessary; ordinary Back never pushes history.
-        syncHistoryGuard(current, 'push');
+        // Restore the existing entry instead of pushing after browser Back (Chromium skips those entries).
+        restoringProtectedEntry.current=true;
+        window.history.forward();
         onConfirmRef.current(target);
         return;
       }
