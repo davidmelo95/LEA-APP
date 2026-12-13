@@ -681,7 +681,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
           </div>
         )}
-        {tab==='aprendizaje'&&<div className="space-y-5">
+        {tab==='aprendizaje'&&(<div className="space-y-5">
             {/* Difficulty, Session Mode & Unlock Controls */}
             <section className="rounded-3xl bg-white p-5 shadow-sm">
               <h2 className="mb-3 text-lg font-bold text-slate-900">
@@ -1190,7 +1190,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
           </div>
         )}
-        {tab==='respaldo'&&<div className="space-y-5">
+        {tab==='respaldo'&&(<div className="space-y-5">
             <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2">
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-slate-900">Instalar LEA</h2>

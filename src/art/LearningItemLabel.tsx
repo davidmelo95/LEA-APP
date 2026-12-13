@@ -10,7 +10,7 @@ const worldKeys=new Set<string>(WORLD_LIST.flatMap(w=>w.objects));
 function splitKey(raw:string){return raw.replace(/([a-záéíóúñ])([A-Z])/g,'$1 $2').replace(/_/g,' ').trim()}
 export function describeLearningItem(id:string):{label:string;world?:WorldObjectKind;art?:string}{
  const world=id.match(/(?:^|:)img_w_([A-Za-z0-9_]+)/)?.[1]??id.match(/^world:(.+)$/)?.[1];
- if(world){const label=MOTIF_LABELS[world as WorldObjectKind]??special[world]??splitKey(world);return {label,world:worldKeys.has(world)?world as WorldObjectKind:undefined}}
+ if(world){const label=MOTIF_LABELS[world as WorldObjectKind]??special[world]??splitKey(world);return {label,world:worldKeys.has(world)||Object.hasOwn(special,world)||Object.hasOwn(MOTIF_LABELS,world)?world as WorldObjectKind:undefined}}
  const art=id.match(/^img_a_(.+)$/)?.[1]??id;
  const meta=getIllustrationMeta(art);if(meta)return {label:meta.word,art};
  const num=id.match(/^(?:num|count|bubble_num)_(\d+)$/);if(num)return {label:num[1]};
