@@ -75,3 +75,8 @@ Ver resultados de la revisión exacta en https://github.com/davidmelo95/LEA-APP/
 ## Grabaciones pendientes
 
 Los prompts de letra inicial en el catálogo usan nombres nuevos terminados en _letra.mp3 para no reproducir la instrucción antigua de sonido inicial. Consultar src/audio/audioCatalog.ts y src/audio/recordedFiles.ts; grabar las cuatro instrucciones en cada paquete Muse y actualizar el índice de archivos tras incorporarlas. No sobrescribir los 1260 originales. Las locuciones dinámicas sin equivalente exacto todavía requieren síntesis española. Generar un inventario con buildFullAudioCatalog/getAudioCoverageSummary; su cobertura mide presencia de archivos, no calidad auditiva.
+
+
+## Evidencia posterior a la fusión de PR #4 (13 de diciembre de 2026)
+
+La versión funcional `main 01945553f33cda8e4acd11303ba572433bba5db2` superó [GitHub Actions 49148432961](https://github.com/davidmelo95/LEA-APP/actions/runs/49148432961). Se comprobaron los estados exitosos de TypeScript, pruebas, compilación, exportación de locuciones pendientes, Chromium y capturas/reporte. El head `de421eae9903dca4eeb828ec4932bc238567a05c` también superó [49147688854](https://github.com/davidmelo95/LEA-APP/actions/runs/49147688854). No se inspeccionaron todas las capturas ni se verificó el total exacto de pruebas en este relevo. Anexo I y [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md) recogen el estado de producto vigente; [LEA_PENDIENTES.md](LEA_PENDIENTES.md) separa validación física, locuciones y mantenimiento. La evidencia anterior se mantiene como historia, no como certificado del HEAD futuro. Pendiente Android real y aprobación visual/auditiva.
