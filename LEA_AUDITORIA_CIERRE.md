@@ -152,3 +152,7 @@ Auditar rama lea-cierre-publicacion contra dfa4c07d. PR #8 CI 49174291517 fue ex
 
 ## Anexo U
 Hallazgos: aprobaciones por resultado global sin evidencia del objetivo en áreas distintas de mono, registros numéricos de escritura y reconocimiento compartidos, mezcla de comprensión escuchada y leída, ABC con fallback fuera de ámbito, resta concreta puntuable sin quitar. Implementación y regresiones documentadas en desarrollo. Verificar CI exacta, sesiones reales, retrocompatibilidad y ayudas; estructura 165 no equivale a auditoría semántica integral de los 165. No borrar progreso ni activar nube. Pendiente evidencia de revisión visual, audible y física.
+
+
+### Anexo U. Hallazgos adicionales
+La regresión detectó un objetivo bloqueado por tier fonológico; corregido y validado en c32bb40e, CI 49179486762. También se detectaron calificación de exploración de memorama como aciertos autónomos para desbloqueo, valor 70% sin preguntas en cuentos y colisión de IDs numéricos de memorama. Se separa finalización del tablero, se elimina valor artificial, se distinguen registros y se añaden pruebas. Falta validar revisión posterior, inspección física y revisión del conjunto gráfico/audio.
