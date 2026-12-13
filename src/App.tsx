@@ -41,7 +41,7 @@ import {
   AdventureLevel,
   ALL_AREAS,
   didMasterLevel,
-  getNextRecommendedLevel,
+  getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
 import { pickNextWorldReward } from './data/rewardsCatalog';
@@ -106,6 +106,7 @@ interface ActivePlayMeta {
   logicKindOverride?: LogicKind;
   storyId?: string;
   levelId?: string;
+  returnToLevelId?: string;
   levelParams?: LevelParams;
   levelDifficultyOverride?: ConcreteDifficulty;
 }
@@ -318,10 +319,8 @@ export function App() {
   const lastSession=activeProfile.sessions?.[activeProfile.sessions.length-1];
   const lastMonoMode=lastSession?.area==='mono'&&!lastSession.levelId?lastSession.monoMode:undefined;
   const resumeMono=lastMonoMode && (lastMonoMode.type==='family'&&Boolean(SYLLABLE_FAMILIES[lastMonoMode.value??'']) || lastMonoMode.type==='single'&&Object.values(SYLLABLE_FAMILIES).some(f=>f.some(s=>s.syllable===lastMonoMode.value)));
-  const recommendedLevel = useMemo(
-    () => getNextRecommendedLevel(activeProfile),
-    [activeProfile],
-  );
+  const recommendedPlan=useMemo(()=>getGuidedRecommendation(activeProfile),[activeProfile]);
+  const recommendedLevel=recommendedPlan.level;
 
   // Attempt audio automatically, then retry after a genuine user gesture (Android autoplay policy).
   useEffect(() => {
@@ -504,8 +503,8 @@ export function App() {
   );
 
   const launchLevel = useCallback(
-    (level: AdventureLevel) => {
-      const meta = buildPlayMetaFromLevel(level);
+    (level: AdventureLevel, returnToLevelId?: string) => {
+      const meta = {...buildPlayMetaFromLevel(level),returnToLevelId};
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
         if (story && activeProfile.worldRotation.autoRotate && getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId)) {
@@ -522,7 +521,7 @@ export function App() {
   const launchAdaptiveReview = useCallback(() => {
     const reviewItems = getAdaptiveReviewItems(activeProfile);
     if (reviewItems.length === 0) {
-      launchLevel(recommendedLevel);
+      launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
       return;
     }
     const top = reviewItems[0];
@@ -582,7 +581,7 @@ export function App() {
         mathKind: 'findNum',
       });
     }
-  }, [activeProfile, launchLevel, launchPlayMeta, recommendedLevel]);
+  }, [activeProfile, launchLevel, launchPlayMeta, recommendedLevel, recommendedPlan.returnToLevelId]);
 
   const openArea = useCallback(
     (areaId: AreaId) => {
@@ -697,6 +696,7 @@ export function App() {
             area: meta.area,
             gameType: meta.primaryMechanic,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
+            returnToLevelId:meta.returnToLevelId,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -753,6 +753,7 @@ export function App() {
           area: meta.area,
           mechanic: meta.primaryMechanic,
           levelId: meta.levelId,
+          returnToLevelId:meta.returnToLevelId,
           difficulty: effDiff,
         },
         updatedProfileSnapshot,
@@ -1420,7 +1421,7 @@ export function App() {
                   if(resumeMono&&lastMonoMode){
                     const kind:LiteracyGameKind=lastSession?.gameType==='monoComplete'?'monoComplete':lastSession?.gameType==='monoBubbles'?'monoBubbles':'monoListen';
                     launchPlayMeta({area:'mono',skillId:'read_syllables',title:'Seguir con '+lastMonoMode.value,gameFamily:'literacy',primaryMechanic:kind,literacyKind:kind,monoMode:lastMonoMode});
-                  }else launchLevel(recommendedLevel);
+                  }else launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
                 }}
                 className="lea-resume-btn mt-2"
               >
@@ -1430,7 +1431,7 @@ export function App() {
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
                   <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
-                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
+                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
                   </small>
                 </span>
                 <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
@@ -2255,7 +2256,7 @@ export function App() {
           onNextLevel={() => {
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
-              launchLevel(nextAction.level);
+              launchLevel(nextAction.level,nextAction.returnToLevelId);
             } else {
               const next = buildMetaFromAction(nextAction);
               const previous = sessionResult.lastMeta;
