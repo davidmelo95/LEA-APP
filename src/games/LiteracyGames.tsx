@@ -9,6 +9,7 @@ import {
   SYLLABLE_FAMILIES,
   SyllableEntry,
   WordEntry,
+  WORDS,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -171,7 +172,14 @@ export const LiteracyGames: React.FC<Props> = ({
     };
 
     if (kind === 'monoListen' || kind === 'monoBubbles' || kind === 'monoComplete') {
-      const { target, options } = generateAdaptiveSyllableRound(difficulty, monoMode, Math.random, ctx);
+      const { target: original, options } = generateAdaptiveSyllableRound(difficulty, monoMode, Math.random, ctx);
+      let target=original;
+      if(kind==='monoComplete'){
+        const scope=levelParams?.allowedFamilies ?? (monoMode.type==='family'?[monoMode.value ?? original.family]:undefined);
+        const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u'}[c]??c));
+        const candidates=WORDS.filter(w=>w.tier<=difficulty && (!scope || w.requiredFamilies.every(f=>scope.includes(f))) && w.syllables.some(s=>normalize(s)===normalize(original.syllable)) && normalize(w.word).includes(normalize(original.syllable)));
+        if(candidates.length){const choice=candidates[Math.floor(Math.random()*candidates.length)];target={...original,word:choice.word.toLowerCase(),artKey:choice.artKey};}
+      }
       recordSessionSignature(sessionHistoryRef.current, target.syllable);
       roundData = {
         type: kind,
@@ -195,12 +203,7 @@ export const LiteracyGames: React.FC<Props> = ({
       recordSessionSignature(sessionHistoryRef.current, data.entry.id);
       // Cycle cleanly across all 3 pedagogical phrase modes (§21)
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
-      const mode: PhraseMode =
-        difficulty <= 1
-          ? roundNumber % 2 === 1
-            ? 'listen_comprehend'
-            : 'read_comprehend'
-          : modes[(roundNumber - 1) % modes.length];
+      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : modes[(roundNumber - 1) % modes.length];
       roundData = {
         type: 'phraseRead',
         mode,
@@ -791,7 +794,10 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 3. MONO COMPLETE WORD ---- */
   if (roundData.type === 'monoComplete') {
     const { target, choices } = roundData;
-    const remainder = target.word.slice(target.syllable.length).toUpperCase();
+    const normalize=(v:string)=>v.toLowerCase().replace(/[áéíóú]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u'}[c]??c));
+    const position=Math.max(0,normalize(target.word).indexOf(normalize(target.syllable)));
+    const prefix=target.word.slice(0,position).toUpperCase();
+    const remainder = target.word.slice(position+target.syllable.length).toUpperCase();
     return (
       <div
         className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden ${
@@ -815,6 +821,7 @@ export const LiteracyGames: React.FC<Props> = ({
           </button>
 
           <div className="lea-cloud-banner flex items-center gap-2 px-4 py-2">
+            {prefix&&<span className="text-2xl font-black">{prefix}</span>}
             <span className="flex h-13 min-w-16 items-center justify-center rounded-2xl border-4 border-dashed border-purple-400 bg-purple-50 px-3 text-2xl font-black text-purple-600 sm:h-15 sm:text-3xl">
               {goodKey ? goodKey.toUpperCase() : '?'}
             </span>
