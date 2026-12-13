@@ -177,3 +177,7 @@ Implementación incremental en rama lea-ajustes-prueba-android, no fusionada. Co
 
 ## Anexo T
 Primera ronda de cambios de cierre, no fusionada. Pruebas nuevas de navegación consecutiva, fallo de cola de audio, aritmética libre inicial y objetivos de sesión. Revisión estática de cinco dibujos y dos escenarios; informe de formas idénticas añadido. Sin pruebas ejecutadas localmente, sin aprobación de todo el banco gráfico/audio y sin verificación física Android. El tema de sistema negro puede afectar la barra superior. No declarar lista la publicación.
+
+
+## Anexo U
+Fase 1 de PR #9 validada por CI 49178035038 del SHA c794ea64. La implementación de fase 2 añade controles y tests de objetivos para 90 niveles centrales y estructura 165; no afirmar que los tests nuevos han pasado hasta confirmar CI exacta. Auditoría de escritura, cuentos y juegos auxiliares no concluida; los umbrales son heurísticas de LEA, requieren prueba con usuarios y no certifican eficacia pedagógica.
