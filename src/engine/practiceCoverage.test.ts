@@ -13,15 +13,15 @@ import type { ItemMastery } from '../types/lea';
 test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningún dibujo faltante',()=>{
   const counts=getSyllableCoverage();
   assert.equal(Object.keys(counts).length,100);
-  assert.equal(PRACTICE_WORDS.length,220);
-  assert.equal(Object.keys(PRACTICE_ILLUSTRATIONS).length,163);
-  assert.equal(PRACTICE_DECODABLE_WORDS.length,106);
-  assert.equal(WORDS.length,256);
+  assert.ok(PRACTICE_WORDS.length>=389);
+  assert.ok(Object.keys(PRACTICE_ILLUSTRATIONS).length>=332);
+  assert.ok(PRACTICE_DECODABLE_WORDS.length>=273);
+  assert.ok(WORDS.length>=423);
   assert.equal(new Set(WORDS.map(w=>w.id)).size,WORDS.length);
   for(const s of ['ma','me','mi','mo','mu'])assert.ok(counts[s]>=7,s);
   for(const family of ['M','P','S','L','T','N','D'])for(const {syllable} of SYLLABLE_FAMILIES[family])assert.ok(counts[syllable]>=3,syllable);
   for(const [s,n] of Object.entries(counts)){
-    if(s!=='vu')assert.ok(n>=1,s);
+    assert.ok(n>=1,s);
     for(const w of getSyllableExamples(s)){
       assert.equal(normalizeSyllable(w.syllables[w.position]),s);
       assert.ok(RENDERED_ILLUSTRATION_KEYS.has(w.artKey),w.id);
@@ -32,6 +32,9 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   assert.ok(!getSyllableExamples('te').some(e=>e.word==='taza'));
   assert.ok(!getSyllableExamples('bre').some(e=>e.word==='brisa'));
   assert.ok(!getSyllableExamples('ñu').some(e=>e.word==='ñandú'));
+  assert.ok(getSyllableExamples('vu').some(e=>e.word==='válvula'&&e.position===1));
+  for(const w of PRACTICE_WORDS.slice(220))assert.equal(w.syllables.join(''),w.word,w.id);
+  for(const w of PRACTICE_DECODABLE_WORDS.slice(106))assert.ok(w.syllables.map(normalizeSyllable).every(s=>Object.hasOwn(counts,s)||/^[aeiou]$/.test(s)),w.id);
 });
 test('Se repasa el mismo monosílabo con otras palabras, evitando ejemplos ya mostrados si hay alternativas',()=>{
   const target=SYLLABLE_FAMILIES.M[0], choices=SYLLABLE_FAMILIES.M.slice(0,3);
@@ -44,7 +47,9 @@ test('Se repasa el mismo monosílabo con otras palabras, evitando ejemplos ya mo
   assert.equal(image.style,'imageChoice');
   assert.equal(new Set(image.imageOptions?.map(x=>x.example.artKey)).size,3);
   for(const option of image.imageOptions??[])assert.equal(normalizeSyllable(option.example.syllables[0]),option.syllable.syllable);
-  assert.equal(makeSyllablePractice(SYLLABLE_FAMILIES.V[4],SYLLABLE_FAMILIES.V,'complete').style,'listen');
+  const rare=makeSyllablePractice(SYLLABLE_FAMILIES.V[4],SYLLABLE_FAMILIES.V,'complete');
+  assert.equal(rare.style,'wordSound');
+  assert.equal(rare.example?.word,'válvula');
 });
 test('Solo se muestran por escrito otras sílabas dominadas; un hueco nuevo no filtra vocabulario futuro',()=>{
   const target=SYLLABLE_FAMILIES.M[0], choices=SYLLABLE_FAMILIES.M.slice(0,3);
