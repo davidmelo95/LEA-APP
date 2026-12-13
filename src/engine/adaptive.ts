@@ -83,8 +83,18 @@ export function createInitialItemMastery(
   };
 }
 
+/** Avoid crediting a different learning activity with an identically named item. */
+export function masteryEvidenceId(area:AreaId,itemId:string):string {
+  if(area==='escritura'&&itemId.startsWith('num_'))return 'trace_'+itemId;
+  if(area==='memorama'&&/^(num_|sub_|add_)/.test(itemId))return 'memory_'+itemId;
+  if(area==='cuentos'&&/^(phrase_|listen_phrase_|order_phrase_)/.test(itemId))return 'story_'+itemId;
+  return itemId;
+}
+
 export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'escritura') return 'writing';
+  if (area === 'memorama') return 'memory';
+  if (area === 'cuentos') return 'story';
   if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_') || itemId.startsWith('sylcount_')) return 'phoneme';
   if (itemId.startsWith('phrase_')||itemId.startsWith('listen_phrase_')||itemId.startsWith('order_phrase_')) return 'phrase';
   if (itemId.startsWith('fam_')) return 'syllableFamily';
@@ -100,9 +110,7 @@ export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'numeros') return 'number';
   if (area === 'sumas') return 'mathAdd';
   if (area === 'restas') return 'mathSub';
-  if (area === 'memorama') return 'memory';
   if (area === 'rompecabezas') return 'puzzle';
-  if (area === 'cuentos') return 'story';
   return 'logic';
 }
 
