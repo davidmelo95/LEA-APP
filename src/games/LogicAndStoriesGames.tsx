@@ -7,7 +7,7 @@ import { INTERACTIVE_STORIES, InteractiveStory } from '../data/stories';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
-import { generateLogicRound, LogicRound } from '../engine/exerciseGenerator';
+import { generateLogicRound, LogicRound, shuffle } from '../engine/exerciseGenerator';
 import { getDynamicObjectSize, useViewportFit } from '../hooks/useViewportFit';
 import { CompanionMood, ConcreteDifficulty, LogicKind, WorldId } from '../types/lea';
 import { RoundOutcome } from './NumbersAndMathGames';
@@ -717,6 +717,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
   const [questionErrorsOnPage, setQuestionErrorsOnPage] = useState(0);
   const storyStatsRef = useRef({ questionsTotal: 0, firstTryCorrect: 0, totalWrong: 0 });
+  const questionOrderRef=useRef(new Map<string,NonNullable<InteractiveStory['pages'][number]['question']>['options']>());
   const highlightTimersRef = useRef<number[]>([]);
 
   const clearWordTimers = () => {
@@ -799,6 +800,9 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   }
 
   const page = selectedStory.pages[pageIdx];
+  const questionKey=selectedStory.id+'_'+page.id;
+  if(page.question&&!questionOrderRef.current.has(questionKey))questionOrderRef.current.set(questionKey,shuffle(page.question.options));
+  const questionOptions=questionOrderRef.current.get(questionKey)??[];
   const isLast = pageIdx === selectedStory.pages.length - 1;
   const worldParticle = WORLDS[selectedStory.worldId].particleType;
 
@@ -926,7 +930,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
               <span>{page.question.prompt}</span>
             </button>
             <div className="flex flex-wrap justify-center gap-2">
-              {page.question.options.map((opt) => {
+              {questionOptions.map((opt) => {
                 const isBad = wrongOptionId === opt.id;
                 return (
                   <button
