@@ -42,3 +42,9 @@ Registro acumulativo por bloque y PR. No confundir fechas de registro con fechas
 
 ## Cómo registrar cambios
 Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pruebas y pendientes. No inventar fechas ni marcar propuestas como aprobadas.
+
+
+## 13 de diciembre de 2026 — variedad por objetivo (Anexo M)
+- +220 contextos ilustrados, +163 SVG, +106 palabras decodificables; 256 decodificables/370 vocablos contextuales únicos/311 oraciones.
+- Práctica silábica contextual con rotación y persistencia de ejemplos, segmentación exacta, dominio por familia; fonología oral ampliada y rangos numéricos consistentes.
+- Pruebas y reporte de cobertura por tema incorporados; pendiente comprobar CI del head final, completar 244 palabras y auditoría de las otras áreas, revisión física, mundos y nube.
