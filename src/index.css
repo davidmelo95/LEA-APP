@@ -774,3 +774,24 @@
 .lea-math-pill{padding:3px 12px;font-size:30px}
 .lea-feedback-bar{padding:3px 8px;font-size:12px}
 }
+
+/* World preview is temporary and independent of persisted profile preferences. */
+.lea-preview-trigger{width:36px;height:42px;flex-shrink:0}
+.lea-preview-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(43,35,60,.35);padding: max(12px,var(--lea-safe-top)) 12px max(12px,var(--lea-safe-bottom))}
+.lea-preview-panel{width:min(100%,460px);max-height:100%;display:flex;flex-direction:column;gap:12px;overflow:hidden;background:#fffdf7;color:#332740;border-radius:22px;padding:16px;box-shadow:0 12px 40px #29204430}
+.lea-preview-panel header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.lea-preview-panel h2{font-size:20px;font-weight:800;margin:0}
+.lea-preview-panel p{font-size:13px;line-height:1.5;margin:0}
+.lea-preview-auto{border:1px solid #d9d4e2;border-radius:12px;padding:12px;color:#42334e;background:#f0edf5;font-size:14px;font-weight:700}
+.lea-preview-list{display:grid;gap:7px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.lea-preview-list button{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;background:#fff;border:1px solid #e4dfe8;border-radius:12px;text-align:left;font-size:14px}
+.lea-preview-list button>span:first-child{width:30px;height:30px;border:2px solid;border-radius:9px;flex:none}
+.lea-preview-list button>strong{flex:1;min-width:0}
+.lea-preview-list button[aria-pressed="true"]{border:2px solid var(--lea-accent);background:#f6f1fb}
+[data-testid="home-screen"] .lea-preview-trigger{width:34px}
+[data-testid="home-screen"] header{flex-wrap:wrap}
+@media(max-width:350px){[data-testid="home-screen"] header{gap:4px}[data-testid="home-screen"] header>div:last-child{gap:4px}.lea-stars-pill{padding-inline:7px}}
+.lea-menu-item>svg:first-child{max-width:68px;max-height:68px}
+.lea-count-field{min-height:0;width:100%;flex:1;display:flex;align-items:center;justify-content:center;container-type:size}
+.lea-count-field .lea-island{max-width:100%;min-width:0}
+.lea-count-field .lea-obj-btn>svg,.lea-count-field .lea-count-object>svg{display:block;max-width:100%}
