@@ -83,7 +83,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   elote: { id: 'elote', word: 'elote', meaning: 'Elote amarillo con hojas verdes', category: 'comida', available: true },
   ensalada: { id: 'ensalada', word: 'ensalada', meaning: 'Tazón con lechuga y tomate', category: 'comida', available: true },
   helado: { id: 'helado', word: 'helado', meaning: 'Cono de helado de colores', category: 'comida', available: true },
-  jengibre: { id: 'jengibre', word: 'jengibre', meaning: 'Galleta sonriente de jengibre', category: 'comida', available: true },
+  jengibre: { id: 'jengibre', word: 'jengibre', meaning: 'Raíz de jengibre con una rodaja de pulpa amarilla', category: 'comida', available: true },
   jugo: { id: 'jugo', word: 'jugo', meaning: 'Vaso de jugo de naranja con popote', category: 'comida', available: true },
   lima: { id: 'lima', word: 'lima', meaning: 'Lima verde cítrica en rodaja', category: 'comida', available: true },
   limon: { id: 'limon', word: 'limón', meaning: 'Limón amarillo ovalado con hoja', category: 'comida', available: true },
@@ -131,7 +131,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   papa: { id: 'papa', word: 'papá', meaning: 'Papá cariñoso sonriendo', category: 'persona', available: true },
   pelo: { id: 'pelo', word: 'pelo', meaning: 'Cabellera ondulada con peine', category: 'persona', available: true },
   saludo: { id: 'saludo', word: 'saludo', meaning: 'Mano saludando con ondas de movimiento', category: 'persona', available: true },
-  sirena: { id: 'sirena', word: 'sirena', meaning: 'Sirena con cola turquesa', category: 'fantasia', available: true },
+  sirena: { id: 'sirena', word: 'sirena', meaning: 'Sirena pelirroja con cola verde y top de conchas morado', category: 'fantasia', available: true },
 
   // Places
   casa: { id: 'casa', word: 'casa', meaning: 'Casa con techo rojo y puerta', category: 'lugar', available: true },
@@ -147,7 +147,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   vuelo: { id: 'vuelo', word: 'vuelo', meaning: 'Avión pequeño volando entre nubes', category: 'transporte', available: true },
 
   // Everyday Objects & Concepts
-  almohada: { id: 'almohada', word: 'almohada', meaning: 'Almohada suave con estrellas', category: 'objeto', available: true },
+  almohada: { id: 'almohada', word: 'almohada', meaning: 'Almohada azul suave con costuras', category: 'objeto', available: true },
   bota: { id: 'bota', word: 'bota', meaning: 'Bota alta amarilla de lluvia', category: 'objeto', available: true },
   brillo: { id: 'brillo', word: 'brillo', meaning: 'Destellos luminosos dorados y celestes', category: 'objeto', available: true },
   brocha: { id: 'brocha', word: 'brocha', meaning: 'Brocha de pintura con color azul', category: 'objeto', available: true },
