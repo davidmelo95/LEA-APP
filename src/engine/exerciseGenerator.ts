@@ -167,16 +167,17 @@ export function generateMathOpRound(
     5: 20,
   };
   const maxTotal = ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
+  const minTotal = Math.min(maxTotal,Math.max(2,ctx?.levelParams?.mathMin??2));
 
   const pairs: [number, number][] = [];
   if (op === 'add') {
     for (let x = 1; x < maxTotal; x++) {
       for (let y = 1; y <= maxTotal - x; y++) {
-        pairs.push([x, y]);
+        if(x+y>=minTotal)pairs.push([x, y]);
       }
     }
   } else {
-    for (let x = 2; x <= maxTotal; x++) {
+    for (let x = minTotal; x <= maxTotal; x++) {
       for (let y = 1; y < x; y++) {
         pairs.push([x, y]);
       }
@@ -188,7 +189,7 @@ export function generateMathOpRound(
     const allRecorded: [number, number][] = [
       [1, 1], [1, 2], [2, 2], [2, 3], [1, 4], [3, 3], [4, 3], [3, 4], [2, 5], [5, 3], [4, 5], [5, 5],
     ];
-    const filtered = allRecorded.filter(([x, y]) => x + y <= maxTotal);
+    const filtered = allRecorded.filter(([x, y]) => x + y <= maxTotal&&x+y>=minTotal);
     if (filtered.some(([x,y])=>!ctx?.excludeItemIds?.includes(`${op}_${x}_${y}`))) pool = filtered;
   }
 
@@ -203,7 +204,7 @@ export function generateMathOpRound(
   const answer = op === 'add' ? a + b : a - b;
   const optionCount = difficulty <= 2 ? 3 : 4;
   const distractorPool: number[] = [];
-  for (let n = Math.max(1, answer - 4); n <= Math.max(maxTotal, answer + 4); n++) {
+  for (let n = Math.max(0, answer - 4); n <= Math.min(100,Math.max(maxTotal, answer + 4)); n++) {
     if (n !== answer) distractorPool.push(n);
   }
   const distractors = sampleUnique(distractorPool, optionCount - 1, undefined, rng);
