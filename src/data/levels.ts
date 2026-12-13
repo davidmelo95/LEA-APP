@@ -297,7 +297,7 @@ export function buildAdventureLevels(): AdventureLevel[] {
 
     abc: [
       { title: 'Rimas divertidas', description: 'Conciencia fonológica', objective: 'Identificar palabras que riman solo escuchando y mirando dibujos.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'rhyme', targetItemIds: ['rhyme_gato', 'rhyme_luna', 'rhyme_mano', 'rhyme_sopa'] } },
-      { title: 'Letra inicial', description: '¿Con qué letra empieza?', objective: 'Identificar dibujos cuyos nombres empiezan con la misma letra.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'initialSound', targetItemIds: ['phoneme_m', 'phoneme_s', 'phoneme_p', 'phoneme_l'] } },
+      { title: 'Letra inicial', description: '¿Con qué letra empieza?', objective: 'Identificar dibujos cuyos nombres empiezan con el mismo sonido.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'initialSound', targetItemIds: ['phoneme_m', 'phoneme_s', 'phoneme_p', 'phoneme_l'] } },
       { title: 'Vocales A E I O U', description: 'Encuentra vocales', objective: 'Reconocer las 5 vocales por su sonido e imagen.', difficulty: 1, mechanic: 'abcPicture', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
       { title: 'Vocales mayúscula y minúscula', description: 'A↔a · E↔e', objective: 'Emparejar cada vocal mayúscula con su minúscula.', difficulty: 1, mechanic: 'abcCase', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
       { title: 'Contar sílabas con aplausos', description: 'Segmentación oral', objective: 'Contar oralmente cuántas sílabas tiene una palabra.', difficulty: 2, mechanic: 'phonological', params: { phonologicalKind: 'syllableCount', targetItemIds: ['sylcount_sol', 'sylcount_mesa', 'sylcount_tomate'] } },
@@ -504,10 +504,11 @@ export function getLevelStatus(
   const unlocked = isLevelUnlocked(level, profile.completedLevels ?? [], profile);
 
   if (!unlocked) return 'locked';
+  const evidence=(id:string)=>level.area==='escritura'&&id.startsWith('num_')?(profile.itemMastery?.['trace_'+id]??(profile.itemMastery?.[id]?.area==='escritura'?profile.itemMastery[id]:undefined)):profile.itemMastery?.[id];
 
   if (completedSet.has(level.id)) {
     const needsReview = level.params.targetItemIds.some((id) => {
-      const rec = profile.itemMastery?.[id];
+      const rec = evidence(id);
       if (!rec || rec.attempts === 0) return false;
       const hasConfusions = Object.keys(rec.confusions ?? {}).length > 0;
       const weakRecent = rec.attempts >= 2 && rec.recentMastery < 65;
@@ -521,7 +522,7 @@ export function getLevelStatus(
     return 'practiced';
   }
 
-  const hasAnyAttempt = level.params.targetItemIds.some((id) => (profile.itemMastery?.[id]?.attempts ?? 0) > 0);
+  const hasAnyAttempt = level.params.targetItemIds.some((id) => (evidence(id)?.attempts ?? 0) > 0);
   if (hasAnyAttempt) {
     return 'in_progress';
   }
