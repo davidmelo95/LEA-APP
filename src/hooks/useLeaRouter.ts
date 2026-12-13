@@ -149,11 +149,8 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
-      if (stackRef.current.length > 1) {
-        stackRef.current = stackRef.current.slice(0, -1);
-      } else {
-        stackRef.current = [target];
-      }
+      const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
+      stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
       syncHistoryGuard(target, 'push');
       viewRef.current = target;
       setView(target);
@@ -172,7 +169,7 @@ export function useLeaRouter({
       }
       audioEngine.stopAll();
       stackRef.current = [target];
-      syncHistoryGuard(target, 'replace');
+      syncHistoryGuard(target, 'push');
       viewRef.current = target;
       setView(target);
     },
@@ -197,11 +194,8 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
-      if (stackRef.current.length > 1) {
-        stackRef.current = stackRef.current.slice(0, -1);
-      } else {
-        stackRef.current = [target];
-      }
+      const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
+      stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
       syncHistoryGuard(target,'push');
       viewRef.current = target;
       setView(target);
