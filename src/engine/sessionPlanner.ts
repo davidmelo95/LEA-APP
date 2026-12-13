@@ -71,6 +71,7 @@ export function planSessionRoundMechanics(
     fixedMechanicMode?: boolean;
     difficulty?: ConcreteDifficulty;
     hasAllowedFamilies?: boolean;
+    numericMax?: number;
   },
 ): SessionRoundPlan[] {
   const fixed = Boolean(options?.fixedMechanicMode);
@@ -152,6 +153,7 @@ export function planSessionRoundMechanics(
     });
   }
 
+  if(area==='numeros'&&(options?.numericMax??0)>10){cycle=cycle.filter(m=>m!=='count');if(!cycle.length)cycle=['findNum','bubblesNum','stars'];}
   return Array.from({ length: totalRounds }, (_, i) => {
     const mech = cycle[i % cycle.length];
     return {
