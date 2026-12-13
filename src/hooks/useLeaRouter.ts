@@ -62,7 +62,7 @@ export interface LeaRouterOptions {
 
 /**
  * History-API-backed router for LEA 2.0 so Android physical/gesture Back button and browser Back
- * NEVER abruptly exit the app, always stop stale audio cleanly, and protect active game sessions.
+ * returns through real screen history, stops stale audio, and protects active game sessions where the host permits.
  */
 export function useLeaRouter({
   initialView,
@@ -148,6 +148,7 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
+      if(pendingInternalBack.current)return;
       if(stackRef.current.length>1 && typeof window!=='undefined' && window.history.state?.leaView){pendingInternalBack.current=true;window.history.back();return;}
       const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
       stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
@@ -193,7 +194,7 @@ export function useLeaRouter({
       audioEngine.stopAll();
       const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
       stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
-      syncHistoryGuard(target,'push');
+      syncHistoryGuard(target,'replace');
       viewRef.current = target;
       setView(target);
     };
