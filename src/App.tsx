@@ -13,6 +13,7 @@ import {
   PlayTriangleIcon,
   StarGlyphIcon,
 } from './art/CategoryIcons';
+import { getGuidedSentences } from './data/curriculum';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
@@ -659,7 +660,7 @@ export function App() {
 
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
-          meta.levelId && mastered && contentEvidenceReady && !prevCompleted.includes(meta.levelId)
+          meta.levelId && mastered && (meta.area !== 'mono' || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
             ? [...prevCompleted, meta.levelId]
             : prevCompleted;
 
@@ -1560,6 +1561,7 @@ export function App() {
               </button>
             }
           />
+          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); return <section className="lea-card mb-3 flex flex-col gap-2 p-3"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button></section> })()}
           <MonoSelectorHub
             onStart={(sel: MonoLaunchSelection) => {
               launchPlayMeta({
@@ -2259,7 +2261,7 @@ export function App() {
                   mathKind: previous.gameFamily === 'math' ? nextAction.mechanic as MathGameKind : previous.mathKind,
                   literacyKind: previous.gameFamily === 'literacy' ? nextAction.mechanic as LiteracyGameKind : previous.literacyKind,
                   logicKindOverride: previous.gameFamily === 'logic' ? nextAction.mechanic as LogicKind : previous.logicKindOverride,
-                  levelDifficultyOverride: nextAction.difficultyOverride ?? previous.levelDifficultyOverride,
+                  levelDifficultyOverride: previous.levelDifficultyOverride,
                 }, true);
               } else {
                 launchPlayMeta(next, true);
