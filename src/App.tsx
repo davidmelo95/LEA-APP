@@ -1,3 +1,4 @@
+import { finishRewardProgress, normalizeRewardProgress, equipWearable, WARDROBE, FURNITURE, isEarned, nextWearable } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Map as MapIcon } from 'lucide-react';
@@ -721,6 +722,7 @@ export function App() {
           unlockedAccessories,
           updatedAt: now,
         };
+        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId);
         updatedProfileSnapshot = nextProfile;
         return nextProfile;
       });
@@ -1388,6 +1390,7 @@ export function App() {
                     mood={companionMood}
                     accessory={activeProfile.accessoryId}
                     outfitId={activeProfile.outfitId}
+                    wardrobe={activeProfile.rewardProgress?.wardrobe}
                     reducedMotion={activeProfile.accessibility.reducedMotion}
                     onTap={speakHomeGreeting}
                   />
@@ -1518,6 +1521,7 @@ export function App() {
               updateActiveProfile((p) => ({ ...p, accessoryId: id, unlockedAccessories:[...new Set([...(p.unlockedAccessories??[]),id])], updatedAt: Date.now() }))
             }
             activeWorldId={activeWorldId}
+            onRewardProgress={(action)=>updateActiveProfile(p=>({...p,rewardProgress:action(p),updatedAt:Date.now()}))}
             onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,updatedAt:Date.now()}:p)}
             onPreviewWorld={(wId: WorldId) => setActiveWorldId(wId)}
           />
@@ -2220,6 +2224,8 @@ export function App() {
       {sessionResult && (
         <SessionResultCard
           outfitId={activeProfile.outfitId}
+          rewardProfile={activeProfile}
+          onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}

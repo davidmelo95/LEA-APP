@@ -1,3 +1,5 @@
+import { WardrobeLayer } from './WardrobeArt';
+import type { WardrobeSelection } from '../types/lea';
 import { getPet } from '../data/pets';
 import React, { useState } from 'react';
 import { WORLDS } from '../data/worlds';
@@ -10,6 +12,7 @@ interface Props {
   mood?: CompanionMood;
   accessory?: CompanionAccessoryId;
   outfitId?: 'auto'|WorldId;
+  wardrobe?: WardrobeSelection;
   decorative?: boolean;
   reducedMotion?: boolean;
   onTap?: () => void;
@@ -87,6 +90,7 @@ export const ThematicCompanion: React.FC<Props> = ({
   mood = 'idle',
   accessory = 'none',
   outfitId = 'auto',
+  wardrobe,
   decorative = false,
   reducedMotion = false,
   onTap,
@@ -99,6 +103,7 @@ export const ThematicCompanion: React.FC<Props> = ({
   const costume = getWorldCostume(costumeWorld.id);
   const cloth = costumeWorld.palette.cloth;
   const Wrapper=decorative?'div':'button';
+  const oldAccessory=wardrobe?'none':accessory;
   const isHappy = tickled || mood === 'happy' || mood === 'celebrate';
 
   const handleClick = () => {
@@ -130,7 +135,7 @@ export const ThematicCompanion: React.FC<Props> = ({
         <ellipse cx="90" cy="137" rx="50" ry="8" fill="#4f6766" opacity="0.14" />
 
         {/* BACK COSTUME LAYERS (wings, cape) */}
-        {(costume === 'fairy' || accessory === 'alas') && (
+        {(!wardrobe?.back && (costume === 'fairy' || oldAccessory === 'alas')) && (
           <g>
             <path
               d="M73 114Q11 70 35 43Q65 27 87 87Q109 27 145 43Q165 69 109 114Z"
@@ -147,7 +152,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {(costume === 'hero' || accessory === 'capa') && (
+        {(!wardrobe?.back && (costume === 'hero' || oldAccessory === 'capa')) && (
           <path
             d="M62 106 L34 132 Q90 124 146 132 L118 106 Z"
             fill="#df8888"
@@ -157,8 +162,10 @@ export const ThematicCompanion: React.FC<Props> = ({
           />
         )}
 
+        <WardrobeLayer selection={wardrobe} layer="back"/>
         {/* Torso / tunic tinted to active world cloth */}
         <ellipse cx="90" cy="116" rx="31" ry="23" fill={cloth} />
+        <WardrobeLayer selection={wardrobe} layer="clothes"/>
 
         {/* Shared rounded storybook face, species-specific silhouettes. Luna keeps original geometry. */}
         {pet.species==='rabbit'&&<g>
@@ -205,7 +212,7 @@ export const ThematicCompanion: React.FC<Props> = ({
         <ellipse cx="116" cy="88" rx="7" ry="4" fill="#e8a9a4" opacity={isHappy ? 0.95 : 0.85} />
 
         {/* FRONT WORLD-THEMATIC GEAR */}
-        {costume === 'winter' && (
+        {!wardrobe?.neck && costume === 'winter' && (
           <g>
             <path
               d="M65 110Q90 122 115 110M104 116L113 136"
@@ -229,14 +236,14 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'fairy' && (
+        {!wardrobe?.head && costume === 'fairy' && (
           <path
             d="M119 52L121 42 130 37 131 47 139 52 130 57 126 65 123 57Z"
             fill="#edcf85"
           />
         )}
 
-        {costume === 'forest' && (
+        {!wardrobe?.head && costume === 'forest' && (
           <g transform="translate(120 50)">
             <ellipse cx="-6" cy="2" rx="7" ry="4" transform="rotate(-24 -6 2)" fill="#85b98e" />
             <ellipse cx="6" cy="2" rx="7" ry="4" transform="rotate(24 6 2)" fill="#85b98e" />
@@ -245,7 +252,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'royal' && (
+        {!wardrobe?.head && costume === 'royal' && (
           <g transform="translate(90 48)">
             <path
               d="M-16 4 L-12 -10 L0 -2 L12 -10 L16 4 Z"
@@ -280,7 +287,7 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'explorer' && (
+        {!wardrobe?.neck && costume === 'explorer' && (
           <g>
             <path
               d="M66 109 Q90 121 114 109"
@@ -293,14 +300,14 @@ export const ThematicCompanion: React.FC<Props> = ({
           </g>
         )}
 
-        {costume === 'builder' && (
+        {!wardrobe?.head && costume === 'builder' && (
           <g transform="translate(90 49)">
             <path d="M-20 4 C-20 -12 20 -12 20 4 Z" fill="#f1c766" stroke="#cca041" strokeWidth="1.5" />
             <rect x="-24" y="2" width="48" height="5" rx="2.5" fill="#e3b450" />
           </g>
         )}
 
-        {costume === 'rainbow' && (
+        {!wardrobe?.head && costume === 'rainbow' && (
           <g transform="translate(122 52)">
             <path d="M-12 6 A12 12 0 0 1 12 6" fill="none" stroke="#e9a4ad" strokeWidth="3.5" strokeLinecap="round" />
             <path d="M-8 6 A8 8 0 0 1 8 6" fill="none" stroke="#f3cf88" strokeWidth="3.5" strokeLinecap="round" />
@@ -309,44 +316,45 @@ export const ThematicCompanion: React.FC<Props> = ({
         )}
 
         {/* EQUIPPED PLAYER ACCESSORY (preserves unlockable Tesoros accessories) */}
-        {accessory === 'lentes' && (
+        {oldAccessory === 'lentes' && (
           <g stroke="#524c55" strokeWidth="2.2" fill="rgba(205,234,251,0.38)">
             <rect x="64" y="70" width="22" height="14" rx="5" />
             <rect x="94" y="70" width="22" height="14" rx="5" />
             <line x1="86" y1="77" x2="94" y2="77" />
           </g>
         )}
-        {accessory === 'corona' && costume !== 'royal' && (
+        {oldAccessory === 'corona' && costume !== 'royal' && (
           <g transform="translate(90 48)">
             <path d="M-15 4 L-11 -9 L0 -2 L11 -9 L15 4 Z" fill="#f1ca6f" stroke="#cfa145" strokeWidth="1.5" />
           </g>
         )}
-        {accessory === 'flor' && costume !== 'forest' && (
+        {oldAccessory === 'flor' && costume !== 'forest' && (
           <g transform="translate(122 54)">
             <circle cx="0" cy="0" r="6" fill="#e8a0bc" />
             <circle cx="0" cy="0" r="2.8" fill="#f7d687" />
           </g>
         )}
-        {accessory === 'sombrero' && (
+        {oldAccessory === 'sombrero' && (
           <g transform="translate(90 48)">
             <ellipse cx="0" cy="4" rx="22" ry="5" fill="#9c82c7" />
             <path d="M-12 3 L0 -22 L12 3 Z" fill="#8267b0" />
             <circle cx="0" cy="-8" r="2.5" fill="#f5d57c" />
           </g>
         )}
-        {(accessory === 'medalla' || accessory === 'estrella') && (
+        {(oldAccessory === 'medalla' || oldAccessory === 'estrella') && (
           <g transform="translate(90 120)">
             <circle r="7" fill="#f1ca6f" stroke="#cfa145" strokeWidth="1.5" />
           </g>
         )}
-        {accessory === 'mochila' && <g><rect x="115" y="106" width="23" height="29" rx="8" fill="#a3b99a" stroke="#72937b" strokeWidth="1.5"/><rect x="119" y="120" width="15" height="10" rx="3" fill="#d9e3b6"/><path d="M115 110Q105 118 109 135" stroke="#72937b" strokeWidth="4" fill="none"/></g>}
-        {accessory === 'casco' && costume !== 'space' && <g><path d="M44 83A46 46 0 0 1 136 83V95" stroke="#9ec2e4" strokeWidth="5" fill="none"/><path d="M52 103Q90 122 128 103" stroke="#c4dbea" strokeWidth="6" fill="none"/></g>}
-        {accessory === 'varita' && (
+        {oldAccessory === 'mochila' && <g><rect x="115" y="106" width="23" height="29" rx="8" fill="#a3b99a" stroke="#72937b" strokeWidth="1.5"/><rect x="119" y="120" width="15" height="10" rx="3" fill="#d9e3b6"/><path d="M115 110Q105 118 109 135" stroke="#72937b" strokeWidth="4" fill="none"/></g>}
+        {oldAccessory === 'casco' && costume !== 'space' && <g><path d="M44 83A46 46 0 0 1 136 83V95" stroke="#9ec2e4" strokeWidth="5" fill="none"/><path d="M52 103Q90 122 128 103" stroke="#c4dbea" strokeWidth="6" fill="none"/></g>}
+        {oldAccessory === 'varita' && (
           <g transform="translate(136 96) rotate(22)">
             <line x1="0" y1="22" x2="0" y2="0" stroke="#d594b7" strokeWidth="3.5" strokeLinecap="round" />
             <path d="M0 -10 L3 -3 L10 -2 L4 3 L6 10 L0 6 L-6 10 L-4 3 L-10 -2 L-3 -3 Z" fill="#f5d57c" />
           </g>
         )}
+        <WardrobeLayer selection={wardrobe} layer="front"/>
       </svg>
     </Wrapper>
   );
