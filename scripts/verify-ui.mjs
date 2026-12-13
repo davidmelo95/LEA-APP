@@ -176,6 +176,32 @@ try{
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
   await page.screenshot({path:'ui-audit/mundo-'+world+'.png'});
  });
+ await check('Composición creativa y retos matemáticos: acceso con evidencia previa',async()=>{
+  await home();
+  // Synthetic fixture only in the isolated browser of this CI run.
+  await page.evaluate(()=>{
+   const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));
+   const p=db.profiles.find(p=>p.id===db.activeProfileId);
+   const now=Date.now()+10000;
+   p.itemMastery={...p.itemMastery};
+   for(const family of 'mpsltnd')for(const vowel of 'aeiou'){
+    const id=family+vowel;
+    p.itemMastery[id]={itemId:id,category:'syllable',area:'mono',skillId:'read_syllables',attempts:3,correct:3,firstTryCorrect:3,assistedCorrect:0,recentAutonomous:[true,true,true],historicalMastery:100,recentMastery:100,mastery:100,confusions:{},lastPracticedAt:now,nextReviewAt:now+60000};
+   }
+   p.completedLevels=[...new Set([...(p.completedLevels??[]),...Array.from({length:15},(_,i)=>'sumas_lv_'+(i+1)),...Array.from({length:15},(_,i)=>'numeros_lv_'+(i+1))])];
+   p.advancedMathSuccesses={sumas_30:2,sumas_50:2};p.updatedAt=now;db.updatedAt=now;
+   localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
+  });
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await click(/Crear mi propia oración/);
+  const composer=page.locator('[data-game-stage="sentenceCompose"]');await composer.waitFor();
+  for(let i=0;i<3;i++)await composer.locator('button.lea-tile-3d').first().click();
+  assert.ok(await composer.getByRole('button',{name:'Escuchar y terminar mi oración'}).isEnabled());
+  await page.screenshot({path:'ui-audit/crea-oracion.png'});
+  await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);
+  await click(/Hasta 100/);await page.getByTestId('magical-star-stage').waitFor();
+  await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
+ });
 }finally{
  await browser.close();
  await writeFile('ui-audit/reporte.json',JSON.stringify(report,null,2));
