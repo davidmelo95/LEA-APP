@@ -410,14 +410,14 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'La sirena y la perla', description: 'Lectura y conteo', objective: 'Comprender un cuento que integra conteo en el mar.', difficulty: 2, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
       { title: 'El mono y el mapa', description: 'Decisiones y comprensión', objective: 'Elegir el camino del mono y recordar el inicio de la historia.', difficulty: 2, mechanic: 'story', params: { storyId: 'mono_mapa', targetItemIds: ['q_mono_mapa_1'] } },
       { title: 'El pingüino de cristal', description: 'Palacio de Hielo', objective: 'Escuchar la historia helada y responder preguntas.', difficulty: 2, mechanic: 'story', params: { storyId: 'pinguino_cristal', targetItemIds: ['q_pinguino_1'] } },
-      { title: 'La mariposa y el faro', description: 'Cuento nivel 3', objective: 'Leer palabras con R, F y C y responder comprensión.', difficulty: 3, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
-      { title: 'El cohete de las estrellas', description: 'Aventura espacial', objective: 'Leer y comprender un viaje espacial interactivo.', difficulty: 3, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
+      { title: 'La mariposa y el faro', description: 'Cuento nivel 3', objective: 'Escuchar la narración, acompañar las palabras escritas y responder preguntas de comprensión.', difficulty: 3, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'El cohete de las estrellas', description: 'Aventura espacial', objective: 'Escuchar y comprender un viaje espacial interactivo.', difficulty: 3, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
       { title: 'Cuento y frase: Sapo', description: 'Comprensión lectora', objective: 'Leer frases cortas sobre el sapo y la luna.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sapo_salta', 'phrase_sopa_mesa'] } },
       { title: 'Cuento y frase: Mono', description: 'Comprensión lectora', objective: 'Leer frases del mono y el pato.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
-      { title: 'Relectura: Dinosaurio', description: 'Fluidez lectora', objective: 'Releer tocando cada palabra con autonomía.', difficulty: 3, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
+      { title: 'Relectura: Dinosaurio', description: 'Fluidez lectora', objective: 'Releer acompañando el texto y comprender la historia.', difficulty: 3, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
       { title: 'Relectura: Sirena', description: 'Fluidez lectora', objective: 'Practicar comprensión y conteo en el océano.', difficulty: 3, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
       { title: 'Frases de aventura', description: 'Oraciones largas', objective: 'Comprender oraciones con gato, sirena y mariposa.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
-      { title: 'Relectura: Mariposa y faro', description: 'Lectura autónoma', objective: 'Leer las oraciones del faro con seguridad.', difficulty: 4, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'Relectura: Mariposa y faro', description: 'Lectura autónoma', objective: 'Releer las oraciones del faro con apoyo de la narración.', difficulty: 4, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
       { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento espacial completo.', difficulty: 5, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
     ],
   };
@@ -463,6 +463,9 @@ export function getLevelById(levelId: string): AdventureLevel | undefined {
  * marks the stage as "practiced" (celebrated warmly!) without unlocking harder prerequisites prematurely.
  */
 export const LEVEL_MASTERY_THRESHOLD = 70;
+
+/** Hidden-card discovery and spatial construction are practice, not literacy tests. */
+export function isCompletionBasedArea(area:AreaId):boolean {return area==='memorama'||area==='rompecabezas';}
 
 export function didMasterLevel(autonomousAccuracy: number): boolean {
   return autonomousAccuracy >= LEVEL_MASTERY_THRESHOLD;
@@ -537,7 +540,7 @@ export function getLevelStatus(
  */
 /** Find an unmet reading prerequisite without revoking any earned levels. */
 export function getReadingPrerequisite(level: AdventureLevel, profile: Profile): AdventureLevel | undefined {
-  if (profile.parentUnlockAllLevels || level.area!=='silabas') return undefined;
+  if (profile.parentUnlockAllLevels || (level.area!=='silabas'&&!(level.area==='cuentos'&&level.mechanic==='phraseRead'))) return undefined;
   const families=level.params.allowedFamilies ?? [];
   const missing=families.filter(f=>{
     const entries=SYLLABLE_FAMILIES[f]??[];
@@ -575,7 +578,7 @@ function getNextLearningTarget(profile: Profile): AdventureLevel {
   const last=profile.sessions?.[profile.sessions.length-1];
   if(last){
     const goal=last.returnToLevelId?getLevelById(last.returnToLevelId):undefined;
-    if(goal?.area==='silabas'&&!done.has(goal.id)&&isLevelUnlocked(goal,profile.completedLevels??[],profile))return goal;
+    if(goal&&(goal.area==='silabas'||goal.mechanic==='phraseRead')&&!done.has(goal.id)&&isLevelUnlocked(goal,profile.completedLevels??[],profile))return goal;
     const current=last.levelId?getLevelById(last.levelId):undefined;
     const same=(current&&!done.has(current.id)&&isLevelUnlocked(current,profile.completedLevels??[],profile)?current:undefined)
       ?? unlockedPending.find(l=>l.area===last.area);
