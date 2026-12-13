@@ -1,4 +1,4 @@
-import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked, getReadingPrerequisite } from '../data/levels';
+import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked, getReadingPrerequisite, isCompletionBasedArea } from '../data/levels';
 import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface SessionRoundPlan {
@@ -192,11 +192,11 @@ export function getPostSessionContinuation(
   profile: Profile,
   outcome: { autonomousAccuracy: number; stars: 1 | 2 | 3 },
 ): PostSessionAction {
-  const mastered = outcome.autonomousAccuracy >= 70;
+  const mastered = outcome.autonomousAccuracy >= 70 || (isCompletionBasedArea(context.area)&&Boolean(context.levelId&&profile.completedLevels?.includes(context.levelId)));
 
   // Return to the original reading objective as soon as the necessary syllables are ready.
   const returnGoal=context.returnToLevelId?getLevelById(context.returnToLevelId):undefined;
-  if(returnGoal?.area==='silabas'&&isLevelUnlocked(returnGoal,profile.completedLevels??[],profile)){
+  if(returnGoal&&(returnGoal.area==='silabas'||returnGoal.mechanic==='phraseRead')&&isLevelUnlocked(returnGoal,profile.completedLevels??[],profile)){
     const prerequisite=getReadingPrerequisite(returnGoal,profile);
     const level=prerequisite??returnGoal;
     return {kind:'next_level',label:prerequisite?'Antes de avanzar: '+level.title:'Ahora: '+level.title,
