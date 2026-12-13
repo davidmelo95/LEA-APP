@@ -896,6 +896,7 @@ export function App() {
         resolveEffectiveDifficulty(activeProfile, activePlayMeta.area, activePlayMeta.skillId)
       : 1;
 
+  const numericParams=activePlayMeta?.area==='numeros'&&!activePlayMeta.levelParams?.numberRange?{...activePlayMeta.levelParams,targetItemIds:activePlayMeta.levelParams?.targetItemIds??[],numberRange:[1,activePlayMeta.primaryMechanic==='count'?(currentDifficulty<=1?5:currentDifficulty<=2?8:10):([5,10,20,50,100][currentDifficulty-1])] as [number,number]}:activePlayMeta?.levelParams;
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
@@ -909,8 +910,9 @@ export function App() {
       fixedMechanicMode: isFixed,
       difficulty: currentDifficulty,
       hasAllowedFamilies: Boolean(activePlayMeta.levelParams?.allowedFamilies?.length),
+      numericMax:numericParams?.numberRange?.[1],
     });
-  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar]);
+  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1]]);
 
   const activeRoundPlan = roundPlans[Math.max(0, Math.min(round - 1, roundPlans.length - 1))];
 
@@ -2076,7 +2078,7 @@ export function App() {
                 worldId={activeWorldId}
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
-                levelParams={activePlayMeta.levelParams}
+                levelParams={numericParams}
                 onPromptChange={setPromptText}
                 onCompanionMood={setCompanionMood}
                 onRoundComplete={handleRoundComplete}
