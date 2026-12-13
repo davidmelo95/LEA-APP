@@ -240,7 +240,7 @@ try{
   report.illustrationBounds=[];
   try{
    const files=(await readdir('ui-audit')).filter(f=>/^(vocabulario|motivos)-\d+\.html$/.test(f)).sort();
-   assert.equal(files.length,16);
+   assert.equal(files.length,17);
    for(const file of files){
     await sheet.setContent(await readFile('ui-audit/'+file,'utf8'));
     const boxes=await sheet.locator('.tile svg').evaluateAll(nodes=>nodes.map(svg=>{const b=svg.getBBox();return {key:svg.getAttribute('data-art-key')||svg.getAttribute('data-world-art'),x:b.x,y:b.y,width:b.width,height:b.height};}));
