@@ -1,4 +1,5 @@
 import React from 'react';
+import { EXPANSION_ILLUSTRATIONS, VocabularyExpansionArt } from './VocabularyExpansionArt';
 import { hasValidatedIllustration } from './illustrationCatalog';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
  * with ZERO silent fallback stars.
  */
 export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
+  ...Object.keys(EXPANSION_ILLUSTRATIONS),
   'numeros', 'sumas', 'restas', 'mono_sil', 'silabas', 'abc', 'escritura', 'memorama', 'rompecabezas', 'logica', 'cuentos',
   'abeja', 'ballena', 'buho', 'delfin', 'dino', 'elefante', 'foca', 'gato', 'gusano', 'iguana', 'jirafa', 'koala', 'leon',
   'lobo', 'mariposa', 'mono', 'mula', 'nandu', 'oso', 'paloma', 'pato', 'perro', 'pollo', 'puma', 'rana', 'raton', 'sapo',
@@ -38,6 +40,7 @@ export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
  */
 export const EduIllustration: React.FC<Props> = ({ artKey, size = 56, className = '' }) => {
   const render = () => {
+    if (Object.hasOwn(EXPANSION_ILLUSTRATIONS,artKey)) return <VocabularyExpansionArt artKey={artKey}/>;
     switch (artKey) {
       // Main Hub Area Icons
       case 'numeros':
