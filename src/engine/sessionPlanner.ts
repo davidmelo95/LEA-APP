@@ -16,6 +16,7 @@ export interface PostSessionAction {
   mechanic: string;
   levelId?: string;
   level?: AdventureLevel;
+  returnToLevelId?: string;
   difficultyOverride?: ConcreteDifficulty;
   memoryVariant?: MemoryVariant;
   logicKind?: LogicKind;
@@ -184,12 +185,23 @@ export function getPostSessionContinuation(
     area: AreaId;
     mechanic: string;
     levelId?: string;
+    returnToLevelId?: string;
     difficulty: ConcreteDifficulty;
   },
   profile: Profile,
   outcome: { autonomousAccuracy: number; stars: 1 | 2 | 3 },
 ): PostSessionAction {
   const mastered = outcome.autonomousAccuracy >= 70;
+
+  // Return to the original reading objective as soon as the necessary syllables are ready.
+  const returnGoal=context.returnToLevelId?getLevelById(context.returnToLevelId):undefined;
+  if(returnGoal?.area==='silabas'&&isLevelUnlocked(returnGoal,profile.completedLevels??[],profile)){
+    const prerequisite=getReadingPrerequisite(returnGoal,profile);
+    const level=prerequisite??returnGoal;
+    return {kind:'next_level',label:prerequisite?'Antes de avanzar: '+level.title:'Ahora: '+level.title,
+      spokenHint:prerequisite?'Reforcemos las sílabas para formar palabras.':'Ya puedes practicar estas palabras y oraciones.',
+      area:level.area,mechanic:level.mechanic,levelId:level.id,level,returnToLevelId:prerequisite?returnGoal.id:undefined};
+  }
 
   // 1. Launched from a specific Adventure Map level
   if (context.levelId) {
@@ -198,7 +210,9 @@ export function getPostSessionContinuation(
       const areaLevels = getLevelsForArea(current.area);
       const nextInArea = areaLevels.find((lv) => lv.stageNumber === current.stageNumber + 1);
 
-      if (mastered && nextInArea && isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) && (profile.completedLevels ?? []).includes(current.id) && !getReadingPrerequisite(nextInArea,profile)) {
+      if (mastered && nextInArea && isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) && (profile.completedLevels ?? []).includes(current.id)) {
+        const prerequisite=getReadingPrerequisite(nextInArea,profile);
+        if(prerequisite)return {kind:'next_level',label:'Antes de avanzar: '+prerequisite.title,spokenHint:'Practiquemos las sílabas necesarias para las siguientes palabras.',area:prerequisite.area,mechanic:prerequisite.mechanic,levelId:prerequisite.id,level:prerequisite,returnToLevelId:nextInArea.id};
         return {
           kind: 'next_level',
           label: `Siguiente: ${nextInArea.title}`,
@@ -210,7 +224,7 @@ export function getPostSessionContinuation(
         };
       }
 
-      if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile) || getReadingPrerequisite(nextInArea,profile)) {
+      if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile)) {
         // Gentle reinforcement with alternate mechanic or same level with visual help
         const alts = NEXT_MECHANIC_BY_AREA[current.area] ?? [current.mechanic];
         const altMechanic = ['mono','numeros','sumas','restas'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
