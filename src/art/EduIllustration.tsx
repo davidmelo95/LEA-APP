@@ -1,4 +1,5 @@
 import React from 'react';
+import { PRACTICE_ILLUSTRATIONS, PracticeVocabularyArt } from './PracticeVocabularyArt';
 import { EXPANSION_ILLUSTRATIONS, VocabularyExpansionArt } from './VocabularyExpansionArt';
 import { hasValidatedIllustration } from './illustrationCatalog';
 
@@ -15,6 +16,7 @@ interface Props {
  */
 export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
   ...Object.keys(EXPANSION_ILLUSTRATIONS),
+  ...Object.keys(PRACTICE_ILLUSTRATIONS),
   'numeros', 'sumas', 'restas', 'mono_sil', 'silabas', 'abc', 'escritura', 'memorama', 'rompecabezas', 'logica', 'cuentos',
   'abeja', 'ballena', 'buho', 'delfin', 'dino', 'elefante', 'foca', 'gato', 'gusano', 'iguana', 'jirafa', 'koala', 'leon',
   'lobo', 'mariposa', 'mono', 'mula', 'nandu', 'oso', 'paloma', 'pato', 'perro', 'pollo', 'puma', 'rana', 'raton', 'sapo',
@@ -40,6 +42,7 @@ export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
  */
 export const EduIllustration: React.FC<Props> = ({ artKey, size = 56, className = '' }) => {
   const render = () => {
+    if (Object.hasOwn(PRACTICE_ILLUSTRATIONS,artKey)) return <PracticeVocabularyArt artKey={artKey}/>;
     if (Object.hasOwn(EXPANSION_ILLUSTRATIONS,artKey)) return <VocabularyExpansionArt artKey={artKey}/>;
     switch (artKey) {
       // Main Hub Area Icons
