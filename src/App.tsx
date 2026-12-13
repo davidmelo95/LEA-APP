@@ -270,6 +270,8 @@ export function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
+  const [previewWorldId, setPreviewWorldId] = useState<WorldId | null>(null);
+  const [showWorldPreview, setShowWorldPreview] = useState(false);
 
   // Active gameplay & session runtime state
   const [activePlayMeta, setActivePlayMeta] = useState<ActivePlayMeta | null>(null);
@@ -360,17 +362,15 @@ export function App() {
 
   // Keep gentle local ambient music aligned to current screen & world (constant across rounds 1..6!)
   useEffect(() => {
+    musicEngine.setVolume(router.view.kind === 'parent' ? 0 : activeProfile.audio.musicVolume);
     if (sessionResult) {
       musicEngine.setTheme('result');
     } else if (router.view.kind === 'play') {
       musicEngine.setTheme(WORLDS[activeWorldId]?.musicTheme ?? 'fairy');
-    } else if (router.view.kind === 'parent') {
-      musicEngine.setVolume(0);
-    } else {
-      musicEngine.setVolume(activeProfile.audio.musicVolume);
-      musicEngine.setTheme('home');
+    } else if (router.view.kind !== 'parent') {
+      musicEngine.setTheme(previewWorldId ? WORLDS[activeWorldId]?.musicTheme ?? 'fairy' : 'home');
     }
-  }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult]);
+  }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult, previewWorldId]);
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
     const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
@@ -441,7 +441,9 @@ export function App() {
       audioEngine.stopAll();
       const query = getQueryOverride();
       // Keep world fixed during the entire session (rounds 1..6); only rotate when starting a new session
-      if (shouldRotate && !query.worldId) {
+      if (previewWorldId) {
+        setActiveWorldId(previewWorldId);
+      } else if (shouldRotate && !query.worldId) {
         rotateWorld();
       }
       setSessionResult(null);
@@ -469,7 +471,7 @@ export function App() {
         sessionKey: sessionKeyRef.current,
       });
     },
-    [rotateWorld, router],
+    [rotateWorld, router, previewWorldId],
   );
 
   const launchLevel = useCallback(
@@ -965,17 +967,18 @@ export function App() {
     audioEngine.playSfx('sparkle');
     audioEngine.playSequence([
       {
-        text: `¡Hola, ${activeProfile.name}! Hoy nos espera una nueva aventura en ${world.name}.`,
+        text: `¡Hola, ${activeProfile.name.replace(/^Leah$/i, 'Lea')}! Hoy nos espera una nueva aventura en ${world.name}.`,
       },
     ]);
   };
 
   // Shared bottom nav bar (Inicio, Aventura, Tesoros, Padres) matching LEA_diseno_aprobado.html
   const renderBottomNav = (activeTab: 'home' | 'map' | 'rewards' | 'settings') => (
-    <nav className="lea-bottom-nav mt-4" aria-label="Navegación principal">
+    <nav className="lea-bottom-nav" aria-label="Navegación principal">
       <button
         type="button"
         data-active={activeTab === 'home' ? 'true' : 'false'}
+        aria-current={activeTab === 'home' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           handleGoHome(true);
@@ -988,6 +991,7 @@ export function App() {
         type="button"
         data-testid="open-adventure-map"
         data-active={activeTab === 'map' ? 'true' : 'false'}
+        aria-current={activeTab === 'map' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           audioEngine.playSequence([{ text: 'Mi aventura. Elige tu siguiente nivel.' }]);
@@ -1001,6 +1005,7 @@ export function App() {
         type="button"
         data-testid="open-rewards-album"
         data-active={activeTab === 'rewards' ? 'true' : 'false'}
+        aria-current={activeTab === 'rewards' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           audioEngine.playSequence([{ text: 'Tus tesoros, estrellas y amigos.' }]);
@@ -1014,6 +1019,7 @@ export function App() {
         type="button"
         data-testid="open-parent-gate"
         data-active={activeTab === 'settings' ? 'true' : 'false'}
+        aria-current={activeTab === 'settings' ? 'page' : undefined}
         onClick={() => {
           audioEngine.playSfx('pop');
           setShowAdultGate(true);
@@ -1043,7 +1049,7 @@ export function App() {
             id: 'vocales',
             title: 'Vocales y sonidos',
             sub: 'Rimas y conciencia fonológica paso a paso',
-            art: 'book',
+            art: 'sounds',
             onClick: () =>
               launchPlayMeta({
                 area: 'abc',
@@ -1058,21 +1064,21 @@ export function App() {
             id: 'abc',
             title: 'Abecedario',
             sub: '27 letras con Ñ, dibujos, burbujas y mayúsculas',
-            art: 'book',
+            art: 'alphabet',
             onClick: () => openArea('abc'),
           },
           {
             id: 'mono',
             title: 'Monosílabos',
             sub: 'Familias silábicas: ma, pa, sa, la y más',
-            art: 'book',
+            art: 'syllables',
             onClick: () => openArea('mono'),
           },
           {
             id: 'silabas',
             title: 'Sílabas y palabras',
             sub: 'Construye palabras ordenando sílabas',
-            art: 'book',
+            art: 'words',
             onClick: () =>
               launchPlayMeta({
                 area: 'silabas',
@@ -1087,7 +1093,7 @@ export function App() {
             id: 'frases',
             title: 'Frases cortas',
             sub: 'Escucha, lee y arma frases divertidas',
-            art: 'book',
+            art: 'phrase',
             onClick: () =>
               launchPlayMeta({
                 area: 'silabas',
@@ -1102,7 +1108,7 @@ export function App() {
             id: 'cuentos',
             title: 'Cuentos interactivos',
             sub: 'Escucha historias y responde preguntas',
-            art: 'book',
+            art: 'story',
             onClick: () => openArea('cuentos'),
           },
         ],
@@ -1258,7 +1264,7 @@ export function App() {
     const current = meta[category];
 
     return (
-      <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
+      <div className="lea-nav-content mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
         <div className="mb-3 flex items-center gap-3">
           <button
             type="button"
@@ -1313,7 +1319,7 @@ export function App() {
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
         <div
-          className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
+          className="lea-nav-content mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
           data-testid="home-screen"
         >
           {/* 1. Compact Top Bar: Brand left, Stars + Audio button right */}
@@ -1321,6 +1327,9 @@ export function App() {
             <LeaLogo variant="main" animated={!activeProfile.accessibility.reducedMotion} />
 
             <div className="flex items-center gap-2">
+              <button type="button" className="lea-iconbtn lea-preview-trigger" aria-label="Revisar mundos visuales" title="Revisar mundos visuales" onClick={() => setShowWorldPreview(true)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" strokeLinejoin="round"/></svg>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1418,12 +1427,31 @@ export function App() {
         </div>
       )}
 
+      {showWorldPreview && router.view.kind === 'home' && (
+        <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
+          <section className="lea-preview-panel">
+            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
+            <p>Vista previa temporal. El mundo elegido se conserva durante la siguiente sesión.</p>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(getQueryOverride().worldId ?? selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <div className="lea-preview-list">
+              {Object.values(WORLDS).map((item) => (
+                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
+                  <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
+                  <strong>{item.name}</strong>
+                  {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* ==================== 4 CATEGORY SUBMENUS ==================== */}
       {router.view.kind === 'categoryMenu' && renderCategorySubmenu(router.view.category)}
 
       {/* ==================== ADVENTURE MAP ==================== */}
       {router.view.kind === 'map' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Mi aventura"
             worldId={activeWorldId}
@@ -1448,7 +1476,7 @@ export function App() {
 
       {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
       {router.view.kind === 'album' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Mis tesoros"
             worldId={activeWorldId}

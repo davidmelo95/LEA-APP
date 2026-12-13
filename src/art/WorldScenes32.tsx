@@ -233,37 +233,47 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
     case 'hielo':
       return (
         <g data-landmark="hielo-crystal-castle">
-          {/* Snowy mountains */}
-          <path d="M0 300L82 115 174 300 268 96 390 304Z" fill="#b8cbe7" />
-          <path d="M82 115L48 192 82 176 113 193Z M268 96L225 168 268 151 305 169Z" fill="#ffffff" />
-          {/* Exact prominent crystal castle */}
-          <g transform="translate(200 245)" stroke="#8eb8df" strokeWidth="1.5" strokeLinejoin="round">
-            <path d="M-105 92V-5H-62V-35H-25V-72H25V-35H62V-5H105V92Z" fill="#b6dbf2" />
-            <path d="M-110-5L-84-65-57-5Z M-67-35L-44-91-20-35Z M-31-72L0-149 31-72Z M20-35L44-91 67-35Z M57-5L84-65 110-5Z" fill="#c4c8ef" />
-            <path d="M0-149L0-72H31Z M-84-65V-5H-57Z M84-65V-5H110Z" fill="#a5c5e9" />
-            <path d="M-25 92V45Q0 10 25 45V92Z" fill="#e8f7ff" />
-            <path d="M0 31V92" fill="none" />
-            <g fill="#f5fcff" stroke="none">
-              <rect x="-92" y="12" width="15" height="27" rx="7" />
-              <rect x="-52" y="-15" width="15" height="27" rx="7" />
-              <rect x="-9" y="-54" width="18" height="32" rx="9" />
-              <rect x="37" y="-15" width="15" height="27" rx="7" />
-              <rect x="77" y="12" width="15" height="27" rx="7" />
-            </g>
-            <path d="M-105 92H105L116 104H-116Z" fill="#d5edf8" />
+          {/* The palace rests on a snowy ridge connected to the foreground by a path. */}
+          <rect width="390" height="690" fill="#dcebf7" />
+          <circle cx="312" cy="112" r="37" fill="#fffaf2" opacity=".8" />
+          <path d="M0 310L62 126 113 232 161 100 230 255 292 89 390 303V432H0Z" fill="#b8cce3" />
+          <path d="M35 204L62 126 88 181 73 175 61 188 49 178Z M124 193L161 100 197 178 171 161 157 179 146 163Z M255 179L292 89 338 193 304 163 290 174 277 158Z" fill="#f5faff" />
+          <path d="M0 333Q71 262 141 294Q196 309 253 283T390 318V690H0Z" fill="#c4deef" />
+          <path d="M0 420Q102 335 195 352Q294 319 390 388V690H0Z" fill="#e9f5fc" />
+          {/* Castle base and long icy approach share the same ground plane. */}
+          <path d="M66 353L112 311 273 311 326 351 284 380 109 381Z" fill="#b6d4e9" />
+          <path d="M178 353H213L250 445 218 511 294 690H76L163 510 145 450Z" fill="#c0dce9" />
+          <path d="M186 366L173 450 191 510 118 690M204 366L225 446 207 510 263 690" fill="none" stroke="#f4fbff" strokeWidth="3" opacity=".8" />
+          <g transform="translate(195 339)" stroke="#91b7d2" strokeWidth="1.2" strokeLinejoin="round">
+            {/* Rear towers, buttresses, faceted roofs and front palace wings. */}
+            <path d="M-89 0V-120L-63-181 -37-120V0M37 0V-120L63-181 89-120V0" fill="#c5dcef" />
+            <path d="M-63-181L-63-120H-37Z M63-181V-120H89Z" fill="#9fbddf" />
+            <path d="M-32 0V-166L0-237 32-166V0Z" fill="#d0e8f7" />
+            <path d="M0-237V-166H32Z" fill="#a5c5e7" />
+            <path d="M-102 0V-88H-57V-105H57V-88H102V0Z" fill="#d2e9f6" />
+            <path d="M-110-88L-80-151 -50-88Z M50-88L80-151 110-88Z" fill="#b1cfe9" />
+            <path d="M-80-151V-88H-50Z M80-151V-88H110Z" fill="#96b8dc" />
+            <path d="M-57-105L0-139 57-105Z" fill="#eef8ff" />
+            {[-81,-61,-20,20,61,81].map((x,i)=><path key={x} d={`M${x-6} ${-70+(i%2)*8}v27h12v-27q-6-12-12 0Z`} fill="#f8fdff" />)}
+            <path d="M-7-154v31H7v-31Q0-170-7-154Z" fill="#fffdf4" />
+            <path d="M-18 0V-32Q0-60 18-32V0Z" fill="#8db9db" />
+            <path d="M0-47V0M-18-12H18" fill="none" stroke="#e8f7ff" strokeWidth="2" />
+            <path d="M-107 0H107L116 9H-116Z" fill="#eaf6ff" />
           </g>
-          {/* Snow hills foreground */}
-          <path d="M0 395Q110 320 195 392T390 366V690H0Z" fill="#e9f5fc" />
-          <path d="M0 550Q120 455 220 530T390 510V690H0Z" fill="#f5fbff" />
-          {/* Friendly snowman */}
-          <g transform="translate(27 487)">
-            <circle r="22" fill="#ffffff" />
-            <circle cy="-28" r="16" fill="#ffffff" />
-            <circle cx="-5" cy="-30" r="2" fill="#647c98" />
-            <circle cx="5" cy="-30" r="2" fill="#647c98" />
-            <path d="M0-24L12-21 0-18Z" fill="#e4a06d" />
+          {/* Snowbanks overlap the ridge edges, grounding the building. */}
+          <path d="M0 400Q54 350 113 359Q90 384 75 421Q34 465 0 450Z M390 389Q342 345 280 359Q322 395 322 432L390 449Z" fill="#f5fbff" />
+          <g fill="#acd6ea" stroke="#92bed7" strokeWidth="1.1">
+            <path d="M28 504L12 467 24 438 42 463 48 503Z M48 503L45 463 62 445 72 479 65 505Z" />
+            <path d="M339 481L330 438 345 414 362 445 360 484Z M361 484L367 452 379 441 386 483Z" />
           </g>
-          <ContinuousSnowfall count={18} />
+          <g transform="translate(42 558)">
+            <ellipse cy="24" rx="30" ry="7" fill="#b9d8e8" opacity=".6"/>
+            <circle r="24" fill="#fff"/><circle cy="-32" r="17" fill="#fff"/>
+            <path d="M-17-16Q0-9 17-16M9-12L17 3" stroke="#9a90bd" strokeWidth="7" fill="none" strokeLinecap="round"/>
+            <circle cx="-5" cy="-34" r="2" fill="#4c657d"/><circle cx="5" cy="-34" r="2" fill="#4c657d"/>
+            <path d="M0-29L12-26 0-23Z" fill="#db9864"/>
+          </g>
+          <ContinuousSnowfall count={24} />
         </g>
       );
 
@@ -352,21 +362,25 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
     /* 7. SALÓN DE BAILE REAL */
     case 'baile':
       return (
-        <g data-landmark="baile-royal-gazebo">
-          <CloudActor x={90} y={88} scale={0.72} />
-          {/* Marble royal dome pavilion */}
-          <g transform="translate(196 270)">
-            <path d="M-76 68 H76 V78 H-76 Z" fill="#e6d9e9" />
-            <rect x="-60" y="-8" width="12" height="76" rx="4" fill="#fffdf8" />
-            <rect x="-24" y="-8" width="12" height="76" rx="4" fill="#fffdf8" />
-            <rect x="12" y="-8" width="12" height="76" rx="4" fill="#fffdf8" />
-            <rect x="48" y="-8" width="12" height="76" rx="4" fill="#fffdf8" />
-            <path d="M-74 -8 Q0 -76 74 -8 Z" fill="#dca4bd" stroke="#b9819c" strokeWidth="1.8" />
-            <circle cx="0" cy="-76" r="6" fill="#f3d280" />
-          </g>
-          <ButterflyActor x={58} y={176} scale={0.8} color="#e7a0ba" />
-          <ButterflyActor x={328} y={192} scale={0.7} color="#c5a4de" delay="-2.2s" />
-          <FallingPetals color1="#f2b8cb" color2="#f7dc8d" />
+        <g data-landmark="baile-royal-ballroom">
+          <rect width="390" height="690" fill="#f4e6ee"/>
+          <path d="M0 0H390V78Q195 44 0 78Z" fill="#d9c4e1"/>
+          <rect y="410" width="390" height="280" fill="#ead9ce"/>
+          <path d="M0 410H390M195 410L40 690M195 410L350 690M195 410V690M0 510H390M0 595H390" stroke="#cbb3bf" strokeWidth="1.5" fill="none"/>
+          {[24,142,260].map((x)=><g key={x}>
+            <path d={`M${x} 374V162Q${x+42} 71 ${x+84} 162V374Z`} fill="#c9deed" stroke="#c4a7ca" strokeWidth="6"/>
+            <path d={`M${x+42} 123V374M${x} 230H${x+84}`} stroke="#f8f3f9" strokeWidth="3"/>
+            <path d={`M${x+4} 277Q${x+43} 243 ${x+80} 277V371H${x+4}Z`} fill="#b7cbbb"/>
+            <path d={`M${x-6} 116Q${x+29} 148 ${x+5} 280L${x-12} 303V116Z M${x+90} 116Q${x+55} 148 ${x+79} 280L${x+96} 303V116Z`} fill="#d5a8be"/>
+          </g>)}
+          {[12,130,248,378].map(x=><g key={x}><rect x={x-9} y="88" width="18" height="330" rx="4" fill="#fff8f1"/><path d={`M${x-13} 90H${x+13}M${x-14} 411H${x+14}`} stroke="#d2b6c6" strokeWidth="6" strokeLinecap="round"/></g>)}
+          <g transform="translate(195 70)"><g className="animate-lea-sway">
+            <path d="M0-70V29M-37 25Q-34 70 0 63Q34 70 37 25M-50 18Q-48 62 0 63Q48 62 50 18" fill="none" stroke="#c5a16b" strokeWidth="3" strokeLinecap="round"/>
+            {[-50,-37,0,37,50].map((x,i)=><g key={x} transform={`translate(${x} ${i===2?45:12})`}><rect x="-4" y="-8" width="8" height="15" rx="2" fill="#fffaf0"/><path d="M0-20Q-7-10 0-8Q7-10 0-20Z" fill="#ecc56c" className="animate-lea-twinkle"/></g>)}
+            <path d="M0 63L-6 76 0 87 6 76Z" fill="#b6d7e8"/>
+          </g></g>
+          <ellipse cx="195" cy="560" rx="137" ry="50" fill="#d8b9d3" opacity=".65"/>
+          <ellipse cx="195" cy="560" rx="121" ry="39" fill="none" stroke="#f9edf5" strokeWidth="3"/>
         </g>
       );
 
@@ -955,6 +969,7 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
  */
 export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reducedMotion = false }) => {
   const { sky, hills } = world.palette;
+  const dedicatedScene = world.id === 'hielo' || world.id === 'baile';
 
   return (
     <div
@@ -967,6 +982,9 @@ export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reduc
         preserveAspectRatio="xMidYMid slice"
         className="block h-full w-full"
       >
+        {/* Dedicated compositions own their ground plane; no generic hills behind interiors. */}
+        {dedicatedScene && <rect width={isPortrait ? 390 : 780} height="690" fill={world.id === 'hielo' ? '#dcebf7' : '#f4e6ee'} />}
+        {!dedicatedScene && <>
         {/* Layer 1: Soft pastel sky + gentle sun/moon glow */}
         <rect width={isPortrait ? 390 : 780} height="690" fill={sky} />
         <circle
@@ -992,15 +1010,16 @@ export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reduc
           </>
         )}
 
-        {/* Layer 3: Unique world landmark + 6+ animated living actors */}
-        <g transform={isPortrait ? undefined : 'translate(195 0)'}>
+        </>}
+        {/* Layer 3: world-specific landmark and animated actors */}
+        <g transform={isPortrait ? undefined : dedicatedScene ? 'scale(2 1)' : 'translate(195 0)'}>
           {renderWorldLandmarkAndActors(world.id)}
           {/* Subtle ambient sparkles on every world */}
-          <SparkleGroup />
+          {!dedicatedScene && <SparkleGroup />}
         </g>
 
         {/* Landscape side balance: extra gentle clouds & actors on wide screens */}
-        {!isPortrait && (
+        {!isPortrait && !dedicatedScene && (
           <g>
             <CloudActor x={98} y={118} scale={0.86} opacity={0.62} />
             <CloudActor x={684} y={144} scale={0.8} opacity={0.58} delay="-4.5s" />

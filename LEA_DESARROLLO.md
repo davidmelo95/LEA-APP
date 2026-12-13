@@ -1,5 +1,7 @@
 # LEA 2.0 — Registro de Desarrollo y Continuidad Técnica (Entrega Definitiva)
 
+> **Aviso de vigencia:** las pruebas históricas de este documento no validan el rediseño del commit 86b7d69 ni la rama lea-refinamiento. Consultar la sección final de estado vigente.
+
 Este documento registra con precisión y honestidad el estado final de **LEA 2.0** (*Aprender a leer, escribir y contar jugando*) tras la revisión integral, rediseño 2.5D de escenario abierto, cierre de brechas pedagógicas y conservación total de los paquetes de voz oficiales. Para la auditoría requisito por requisito frente a `LEA_ESPECIFICACION.md`, consultar **`LEA_CUMPLIMIENTO.md`**.
 
 ---
@@ -60,3 +62,37 @@ Con total honestidad, las pruebas automatizadas no sustituyen las siguientes com
 1. **Instalación PWA y gesto «Atrás» nativo en Android físico** (celular y tablet Android de 11").
 2. **Modo avión real tras descarga offline**: pulsar «Descargar sin internet» en el Panel de Padres sobre Wi-Fi, activar modo avión en el dispositivo y confirmar reproducción local de los 630 MP3.
 3. **Auditoría auditiva humana**: revisión al oído de la pronunciación natural de los 1,260 MP3 en uso real con una niña de 6 años, así como la ergonomía táctil del trazo con dedo en pantalla real.
+
+---
+
+## 5. Registro incremental: refinamiento visual (13 de diciembre de 2026)
+
+Base publicada: `86b7d699c478e2cf0911c302cf7de1d53b805c9b` (27 archivos modificados/añadidos; +6190/-3120). La ejecución de Carbon se interrumpió antes de las pruebas, según el propietario. Las evidencias de las secciones anteriores son históricas y NO validan esta base ni la rama actual.
+
+Rama de trabajo: `lea-refinamiento`. main no se modifica ni se fusiona sin revisión.
+
+### Auditoría estática de la base
+- WorldScenes32.tsx contiene 32 casos con hitos diferentes, pero reutiliza cielo, sol y colinas para casi todos, incluso interiores y mundos acuáticos. No equivale a 32 composiciones finales aprobadas.
+- worlds.ts declara 10 objetos por cada mundo (320 asignaciones, 76 claves distintas compartidas); WorldObjectArt.tsx tiene 76 etiquetas de caso. Reconocibilidad, encuadre y correspondencia visual no comprobados en navegador.
+- rewardsCatalog.ts construye 320 registros: 10 por mundo, personalizados explícitamente para hadas/sirenas/hielo y plantillas genéricas para otros 29. El desbloqueo es secuencial por sesión, no comprueba todas las condiciones específicas anunciadas en unlockHint. Revisar nombre/imagen y condición efectiva antes de darlo por finalizado.
+- ThematicCompanion usa diez familias de vestuario, un personaje base; no recibe companionId. La identidad del acompañante elegido y las 32 variantes necesitan revisión.
+- musicEngine implementa diez patrones (incluye home/result), Web Audio local y ducking; audioEngine integra narración y App la invoca. La calidad de melodía y pronunciación requiere audición.
+- La navegación y SVG de categorías carecían de dimensiones explícitas; preguntas, operación y respuestas sin padding/altura/tamaño suficientes. Math limitaba objetos a 44–66 px. Salón de baile representado por templete exterior.
+
+### Cambios publicados en la rama (revisión estática, sin compilación ejecutada)
+- 19b154d: reglas de navegación flotante, cuatro columnas, iconos, tamaño y tipografía, compactación de inicio, pregunta y operación, respuesta y feedback.
+- 4b353b2 y bc6ee35: selector temporal de mundo en inicio, rotación automática sin persistir el cambio de revisión, reserva de navegación en inicio/submenús/mapa/álbum, restauración de volumen tras panel de padres y locución del saludo «Lea».
+- af03619: estilos de selector y contenedor de conteo.
+- 7ab1f91: tamaño de objetos matemáticos dependiente de cantidad, ancho y altura; eliminar topes artificiales y ampliar agrupaciones.
+- ac52dd0: composición propia de palacio de hielo con terreno, camino y 24 copos; salón de baile interior. Pendiente evaluar orientación horizontal (composición extendida) y aprobación artística.
+- b68fb4c: nueva silueta de zapatilla de cristal.
+- 9d472a6 y ac5661e: seis iconos específicos para submenú Lectura y conexión en App.
+
+### Próximos pasos
+1. Compilar y abrir rama en navegador: npm ci (si existe lockfile) / npm install, npm run lint, npm test, npm run build, npm run dev. Verificar inicio, selector, lectura y conteo/sumas/restas en resoluciones objetivo; ajustar cualquier recorte.
+2. Completar revisión de selector (miniaturas, filtro, acceso desde padres, teclado, gesto Atrás y cambios de perfil). No afirmar que existe galería completa.
+3. Revisar las otras 30 composiciones, actores y proporciones, preservar mundo durante cuentos; corregir avatares y vincular acompañante elegido.
+4. Corregir catálogo de premios y reglas de desbloqueo, validar sonido y voz, variar música.
+5. Ejecutar pruebas completas, incluida PWA/offline y conservación de MP3 por SHA. Actualizar cumplimiento con evidencia de esta revisión.
+
+Limitación: cambios realizados vía conector GitHub, sin checkout ni entorno de dependencias ejecutable disponible en esta sesión. No se han ejecutado pruebas, compilación, revisión gráfica ni audición independiente.

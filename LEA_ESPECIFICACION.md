@@ -1,7 +1,7 @@
 # LEA 2.0 · Especificación maestra del proyecto
 
 **Aprender a leer, escribir y contar jugando**  
-**Repositorio:** https://github.com/davidmelo95/lea_app  
+**Repositorio:** https://github.com/davidmelo95/LEA-APP  
 **Versión del documento:** 2.0  
 **Ubicación recomendada:** raíz del repositorio (`LEA_ESPECIFICACION.md`)
 
@@ -624,3 +624,20 @@ Tras la integración de los paquetes de audio naturales generados e incorporados
 2. **Retiro definitivo de las voces infantiles simuladas**: se eliminan `infantil-femenina` e `infantil-masculina` de la interfaz, del onboarding y del Panel de Padres. Cualquier perfil o respaldo anterior que tuviera guardada una voz infantil se migra automáticamente y sin pérdida de datos (`infantil-femenina` → `femenina-natural`, `infantil-masculina` → `masculina`).
 3. **Conservación estricta**: los 1,260 archivos MP3 oficiales deben preservarse intactos y nunca regenerarse ni sustituirse por voces robóticas.
 
+---
+
+## Anexo D. Decisiones visuales aprobadas y refinamiento (13 de diciembre de 2026)
+
+Este anexo prevalece ante cualquier criterio anterior incompatible. La referencia visual obligatoria es `LEA_diseno_aprobado.html` (inicio y actividades), no la lógica de demostración. Repositorio vigente: `davidmelo95/LEA-APP`.
+
+- Fantasía contemporánea: interfaz limpia, superficies claras y contrastadas, ilustración vectorial pastel, profundidad por capas, animaciones reconocibles; no minimalismo extremo ni apariencia publicitaria. Mantener el saludo legible y el botón Continuar jugando blanco.
+- Logotipo pequeño: libro abierto sonriente, coral y crema, separador verde, texto lea. en minúsculas verde/lavanda. Icono PWA: libro sin letras, versiones normal, maskable y monocromática; Material You sujeto al navegador y launcher.
+- Inicio: logo, estrellas, audio, acompañante, saludo, continuación, Lectura/Escritura/Matemáticas/Juegos. Ajustar alturas y márgenes para caber en teléfono estándar; permitir scroll natural cuando haga falta. Barra Inicio/Aventura/Tesoros/Padres fija, flotante, cuatro columnas, área segura y espacio reservado, sin ocultar contenido. Ocultarla en juego.
+- Submenús: iconos reconocibles de 56–76 px como referencia, texto sin recortes, tarjetas equilibradas y sin SVG gigantes. Actividades: pregunta clara de 18–21 px, operación de 40–52 px y respuestas grandes (64–80 px orientativos en móvil estándar); controles principales de 48 px o más. Escalar objetos según cantidad y espacio real; no reducirlos indiscriminadamente ni recortar por overflow.
+- Los 32 mundos deben tener composiciones propias, no sólo un monumento sobre colinas recoloreadas. Castillo de hielo integrado en terreno, montañas, camino y nieve descendente; salón de baile interior con columnas, lámparas y suelo. Escenarios adaptables a vertical y horizontal, elementos ambientales reconocibles con movimientos propios. Selector discreto de revisión de los 32 mundos, temporal, sin cambiar preferencias persistentes, accesible desde inicio y con retorno a rotación automática.
+- **El mundo permanece fijo durante toda la sesión (rondas 1–6), incluso al alternar mecánicas.** La rotación se realiza al iniciar otra sesión, excepto mundo fijo o historia con continuidad. No cambiar fondo, avatar ni música a mitad de sesión.
+- Conservar avatar permanente elegido y acompañante; aplicar vestuario/accesorios temporales temáticos sin reemplazar identidad. Objetivo 10–15 objetos por mundo, reconocibles y pedagógicamente correctos; 8–12 recompensas por mundo con ilustración y condiciones reales, sin azar compulsivo ni compras.
+- Voz: mantener nombre visible Leah; enviar «Lea» a locución española (Le-a), verificar al oído; narrar número real de estrellas y premio obtenido. Preservar 1,260 MP3 de Muse, dos voces oficiales. Música instrumental local, variada, de volumen independiente, atenuada al hablar, constante durante sesión, sin servicios de pago.
+- Pruebas: comprobar compilación, tipado, unidad, navegación, progreso, offline, 12 resoluciones y galería de 32 mundos; revisar capturas y límites reales de elementos. Contraste 4.5:1 normal, 3:1 grande. Documentar evidencia asociada a cada commit; no trasladar resultados antiguos a versiones nuevas sin repetir pruebas.
+
+Las observaciones recientes sobre inicio fueron aclaradas: logo y acompañante sí aparecen; la captura mostraba scroll inferior. El problema es distribución vertical y navegación, no desaparición de la cabecera. No rediseñar de nuevo los elementos ya aprobados.

@@ -1,7 +1,7 @@
 import React from 'react';
 import { HomeCategoryId } from '../types/lea';
 
-export type CategoryArtKind = 'book' | 'pencil' | 'math' | 'puzzle' | 'gift';
+export type CategoryArtKind = 'book' | 'pencil' | 'math' | 'puzzle' | 'gift' | 'sounds' | 'alphabet' | 'syllables' | 'words' | 'phrase' | 'story';
 
 /**
  * Exact approved pastel category vector illustrations from LEA_diseno_aprobado.html.
@@ -11,7 +11,7 @@ export const CategoryArtIcon: React.FC<{
   className?: string;
 }> = ({ kind, className = '' }) => {
   return (
-    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+    <svg viewBox="0 0 80 80" width="68" height="68" className={className} aria-hidden="true">
       {kind === 'book' && (
         <>
           <path
@@ -30,6 +30,12 @@ export const CategoryArtIcon: React.FC<{
           <path d="M18 13l4-7 4 7-4 7z" fill="#f6ce76" />
         </>
       )}
+      {kind === 'sounds' && <g><circle cx="30" cy="39" r="26" fill="#e7d7f4"/><text x="30" y="51" textAnchor="middle" fontSize="34" fontWeight="750" fill="#715692">a</text><path d="M55 31Q65 39 55 47M62 22Q79 39 62 56" stroke="#789e8d" strokeWidth="4" fill="none" strokeLinecap="round"/></g>}
+      {kind === 'alphabet' && <g>{['A','B','C'].map((letter,i)=><g key={letter} transform={`translate(${7+i*18} ${8+i*11})`}><rect width="29" height="34" rx="8" fill={['#b9d9c5','#e5c2d5','#d0c2ea'][i]}/><text x="14.5" y="25" textAnchor="middle" fontSize="22" fontWeight="750" fill="#514363">{letter}</text></g>)}</g>}
+      {kind === 'syllables' && <g>{['ma','pa','sa'].map((letter,i)=><g key={letter} transform={`translate(${i%2===0?6:42} ${i===2?44:12})`}><rect width="32" height="28" rx="9" fill={['#dfc3e8','#f4d8a0','#c5e1d1'][i]}/><text x="16" y="19" fontSize="15" fontWeight="750" textAnchor="middle" fill="#524266">{letter}</text></g>)}</g>}
+      {kind === 'words' && <g><rect x="5" y="17" width="34" height="36" rx="9" fill="#c6d9ee"/><rect x="41" y="17" width="34" height="36" rx="9" fill="#ecd5aa"/><text x="22" y="40" fontSize="18" fontWeight="750" textAnchor="middle" fill="#365777">ca</text><text x="58" y="40" fontSize="18" fontWeight="750" textAnchor="middle" fill="#76532b">sa</text><path d="M20 63H60" stroke="#86ad9b" strokeWidth="5" strokeLinecap="round"/></g>}
+      {kind === 'phrase' && <g><rect x="7" y="12" width="66" height="52" rx="12" fill="#d5e5ef"/><circle cx="20" cy="26" r="6" fill="#e2b66e"/><path d="M32 26H60M17 40H62M17 49H48" stroke="#6387a2" strokeWidth="4" strokeLinecap="round"/></g>}
+      {kind === 'story' && <g><path d="M7 18Q25 9 40 23Q55 9 73 18V63Q55 54 40 67Q25 54 7 63Z" fill="#d5c4e7" stroke="#9e86ba" strokeWidth="1.5"/><path d="M40 23V67" stroke="#fff" strokeWidth="2"/><circle cx="24" cy="34" r="8" fill="#f3d486"/><path d="M12 52L24 42 35 52Z" fill="#84af99"/><path d="M48 32H65M48 42H62M48 52H65" stroke="#fff" strokeWidth="3" strokeLinecap="round"/></g>}
       {kind === 'pencil' && (
         <g transform="rotate(33 40 40)">
           <rect x="28" y="9" width="24" height="45" rx="6" fill="#e6b761" />
