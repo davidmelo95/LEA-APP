@@ -301,6 +301,12 @@ export function App() {
 
   const router = useLeaRouter({
     initialView: { kind: 'home' },
+    dismissOverlay:()=>{
+      if(pendingExitTarget){setPendingExitTarget(null);return true;}
+      if(showAdultGate){setShowAdultGate(false);return true;}
+      if(showWorldPreview){setShowWorldPreview(false);return true;}
+      return false;
+    },
     shouldConfirmExit: () => hasActiveProgressRef.current && !sessionResult,
     onRequestExitConfirm: (target) => {
       audioEngine.playSequence([{ text: '¿Quieres salir del juego o seguimos jugando?' }]);
@@ -2340,7 +2346,8 @@ export function App() {
           hasActiveProgressRef.current = false;
           setSessionResult(null);
           if (target) {
-            router.navigate(target, { replace: true });
+            if(target.kind==='home')router.goHome(true);
+            else router.goBack(true);
           } else {
             router.goHome(true);
           }
