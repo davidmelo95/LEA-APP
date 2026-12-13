@@ -2,7 +2,11 @@
 
 Registro acumulativo por bloque y PR. No confundir fechas de registro con fechas de cada commit. El historial Git conserva los cambios granulares; esta síntesis inicial no pretende reconstruir conversaciones ausentes ni cada commit antiguo. Las decisiones completas están en LEA_ESPECIFICACION.md y la evidencia en LEA_CUMPLIMIENTO.md y LEA_AUDITORIA_CIERRE.md.
 
-## En curso — continuidad documental (13 de diciembre de 2026)
+## En curso — revisión física y refuerzo pedagógico (13 de diciembre de 2026)
+- Anexo K: correcciones de escenarios, hadas/sirenas/palacio, barra inferior negra, estados de propiedad, continuidad por contenido, formación guiada de oraciones, variedad y progresión.
+- 20 palabras adicionales con ilustraciones existentes y 16 frases adicionales; pruebas nuevas de continuidad, sílabas, catálogo, anclaje y operaciones. CI y aceptación física pendientes. Nube consultada, no implementada.
+
+## Continuidad documental (PR #5, CI exitosa, fusión pendiente) (13 de diciembre de 2026)
 - Propietario aprueba memoria portable para cambiar de IA sin perder el hilo: AGENTS.md, LEA_ESTADO_ACTUAL.md, LEA_PENDIENTES.md y este historial.
 - Actualizar README y enlaces de continuidad; preservar historial, añadir evidencia de CI de main tras PR #4. Sin cambios funcionales ni audio.
 - Actualizar estado de integración y evidencia al comprobar PR/CI; no afirmar aprobación física.
