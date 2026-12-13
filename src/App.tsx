@@ -13,6 +13,7 @@ import {
   PlayTriangleIcon,
   StarGlyphIcon,
 } from './art/CategoryIcons';
+import { ADVANCED_MATH_RANGES, advancedMathStatus } from './engine/advancedMath';
 import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
@@ -697,6 +698,7 @@ export function App() {
             gameType: meta.primaryMechanic,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
             returnToLevelId:meta.returnToLevelId,
+            mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -890,7 +892,7 @@ export function App() {
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
-      Boolean(activeProfile.fixedMechanicMode) ||
+      Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
       activePlayMeta.literacyKind === 'abcExplore' ||
       activePlayMeta.gameFamily === 'memory' ||
       activePlayMeta.gameFamily === 'puzzle' ||
@@ -1770,6 +1772,11 @@ export function App() {
             </div>
           )}
 
+          {(router.view.area==='sumas'||router.view.area==='restas')&&(()=>{
+            const area=router.view.area;
+            const kind:MathGameKind=area==='sumas'?'sumStars':'subStars';
+            return <section className="lea-card mt-3 flex flex-col gap-2 p-3"><h3 className="font-extrabold">Retos de cálculo avanzado</h3><p className="text-xs">Se desbloquean al dominar los números y las operaciones anteriores.</p>{ADVANCED_MATH_RANGES.map((range,index)=>{const status=advancedMathStatus(activeProfile,area,index);return <button key={range.max} type="button" disabled={!status.available} data-earned={status.available} className="lea-collection-secondary text-left" onClick={()=>launchPlayMeta({area,skillId:area==='sumas'?'math_add':'math_sub',title:'Reto hasta '+range.max,gameFamily:'math',primaryMechanic:kind,mathKind:kind,levelDifficultyOverride:5,levelParams:{mathMin:range.min,mathMax:range.max,targetItemIds:[]}})}><strong>Hasta {range.max}</strong><span className="block text-xs">{status.reason}</span></button>})}</section>;
+          })()}
           {router.view.area === 'abc' && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {(
@@ -2265,8 +2272,8 @@ export function App() {
               if (nextAction.area === previous.area && !nextAction.level) {
                 launchPlayMeta({
                   ...previous,
-                  primaryMechanic: nextAction.mechanic,
-                  mathKind: previous.gameFamily === 'math' ? nextAction.mechanic as MathGameKind : previous.mathKind,
+                  primaryMechanic: (previous.levelParams?.mathMax??0)>20?previous.primaryMechanic:nextAction.mechanic,
+                  mathKind: previous.gameFamily === 'math' ? ((previous.levelParams?.mathMax??0)>20?previous.mathKind:nextAction.mechanic as MathGameKind) : previous.mathKind,
                   literacyKind: previous.gameFamily === 'literacy' ? nextAction.mechanic as LiteracyGameKind : previous.literacyKind,
                   logicKindOverride: previous.gameFamily === 'logic' ? nextAction.mechanic as LogicKind : previous.logicKindOverride,
                   levelDifficultyOverride: previous.levelDifficultyOverride,
