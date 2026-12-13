@@ -1,4 +1,4 @@
-import { DEFAULT_AIDS,canRequestVisual,canRequestAid } from '../engine/learningAids';
+import { DEFAULT_AIDS,canRequestVisual,canRequestAid,visualHint,extraAudio } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
@@ -61,6 +61,8 @@ export const WritingTraceGame: React.FC<Props> = ({
   const isDrawingRef = useRef(false);
   const traceCursorRef = useRef({ stroke: 0, point: 0 });
   const completionRef = useRef(false);
+  const failedGesturesRef=useRef(0);
+  const gestureStartRef=useRef('');
   const drawnSegmentsRef = useRef<DrawnSegment[]>([]);
   const roundTraceRef = useRef<Map<number, TraceGuide>>(new Map());
   const lastSparkleAtRef = useRef(0);
@@ -214,6 +216,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     startTimeRef.current = Date.now();
     isDrawingRef.current = false;
     traceCursorRef.current = { stroke: 0, point: 0 };
+    failedGesturesRef.current=0;
     completionRef.current = false;
     drawnSegmentsRef.current = [];
     setProgressPct(0);
@@ -322,6 +325,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     if (!canvas) return;
     canvas.setPointerCapture(e.pointerId);
     isDrawingRef.current = true;
+    gestureStartRef.current=traceCursorRef.current.stroke+':'+traceCursorRef.current.point;
     const { nx, ny, clientX, clientY } = getPointerPos(e);
     drawnSegmentsRef.current.push({ color: inkColor, points: [{ nx, ny }] });
     redrawCanvas();
@@ -352,6 +356,11 @@ export const WritingTraceGame: React.FC<Props> = ({
       cursor.stroke++; cursor.point = 0;
       if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
       else redrawCanvas();
+      failedGesturesRef.current=0;
+    }else if(gestureStartRef.current===cursor.stroke+':'+cursor.point){
+      const misses=++failedGesturesRef.current;
+      if(visualHint(learningAids,misses)){setAssisted(true);setGuideGlow(true);window.setTimeout(()=>setGuideGlow(false),2600);}
+      if(extraAudio(learningAids,misses)){setAssisted(true);void audioEngine.playSequence([{text:'Observa el inicio del trazo y sigue el modelo despacio.'}]);}
     }
   };
 
