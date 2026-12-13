@@ -1,3 +1,5 @@
+import { DEFAULT_AIDS,visualHint,canRequestAid } from '../engine/learningAids';
+import type { LearningAids } from '../types/lea';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
 import { EduIllustration } from '../art/EduIllustration';
@@ -20,6 +22,7 @@ interface LogicProps {
   difficulty: ConcreteDifficulty;
   logicKindOverride?: LogicKind;
   hintSignal?: number;
+  learningAids?:LearningAids;
   onPromptChange: (text: string) => void;
   onCompanionMood: (mood: CompanionMood) => void;
   onRoundComplete: (outcome: RoundOutcome) => void;
@@ -94,6 +97,7 @@ export const LogicGame: React.FC<LogicProps> = ({
   difficulty,
   logicKindOverride,
   hintSignal = 0,
+  learningAids=DEFAULT_AIDS,
   onPromptChange,
   onCompanionMood,
   onRoundComplete,
@@ -139,16 +143,15 @@ export const LogicGame: React.FC<LogicProps> = ({
   }, [roundNumber, worldId, logicKindOverride]);
 
   useEffect(() => {
-    if (hintSignal > 0) {
+    if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
-      setErrors((e) => Math.max(e, 2));
       onCompanionMood('encourage');
-      audioEngine.playSequence([{ text: 'Mira con calma la opción que brilla de color dorado.' }]);
+      if(learningAids.audio!=='independent')audioEngine.playSequence([{ text: learningAids.visual==='minimal'?'Observa con calma y vuelve a intentarlo.':'Mira con calma la opción que brilla de color dorado.' }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
-  const showHint = errors >= 2;
+  const showHint = visualHint(learningAids,errors,assisted);
 
   const completeRound = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     const wasFirstTry = errors === 0;
