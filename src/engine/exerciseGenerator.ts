@@ -1,3 +1,6 @@
+import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
+import { getSyllableExamples } from './syllablePractice';
+import { PRACTICE_WORDS } from '../data/practiceVocabulary';
 import {
   ALPHABET,
   AlphabetEntry,
@@ -504,7 +507,7 @@ export interface MemoryCardData {
   visualKey: string;
 }
 
-const UNIQUE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
+const BASE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
   { artKey: 'abeja', word: 'abeja' },
   { artKey: 'delfin', word: 'delfín' },
   { artKey: 'gato', word: 'gato' },
@@ -527,11 +530,14 @@ const UNIQUE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
   { artKey: 'tren', word: 'tren' },
 ];
 
+export const UNIQUE_IMAGE_GALLERY=Array.from(new Map([...BASE_IMAGE_GALLERY,...Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!=='area').map(e=>({artKey:e.id,word:e.word}))].map(e=>[e.artKey,e])).values());
+
 export function generateMemoryDeck(
   rawVariant: LegacyMemoryVariant,
   requestedPairCount: number,
   worldObjects: WorldObjectKind[],
   rng: () => number = Math.random,
+  difficulty:ConcreteDifficulty=5,
 ): MemoryCardData[] {
   const variant = normalizeMemoryVariant(rawVariant);
   const pairCount = Math.max(2, Math.min(12, requestedPairCount));
@@ -546,7 +552,7 @@ export function generateMemoryDeck(
     )[] = [];
 
     for (const obj of shuffle(uniqueWorldObjs, rng)) {
-      if (chosenVisuals.length >= pairCount) break;
+      if (chosenVisuals.length >= Math.ceil(pairCount/2)) break;
       chosenVisuals.push({ type: 'world', obj });
     }
     for (const item of gallery) {
@@ -660,43 +666,26 @@ export function generateMemoryDeck(
       cards.push({ ...base, uid: `${pairId}_a` }, { ...base, uid: `${pairId}_b` });
     }
   } else if (variant === 'silaba_imagen') {
-    // Deduplicate artKeys so no two syllable pairs show the same picture
-    const seenArt = new Set<string>();
-    const uniqueSyl = Object.values(SYLLABLE_FAMILIES)
-      .flat()
-      .filter((s) => {
-        if (seenArt.has(s.artKey)) return false;
-        seenArt.add(s.artKey);
-        return true;
-      });
-    const picked = sampleUnique(uniqueSyl, pairCount, undefined, rng);
-    for (const s of picked) {
-      const pairId = `si_${s.syllable}`;
-      cards.push(
-        {
-          uid: `${pairId}_syl`,
-          pairId,
-          kind: 'text',
-          label: s.syllable,
-          spokenText: s.syllable,
-          clipFile: s.clipFile,
-          visualKey: `syl:${s.syllable}`,
-        },
-        {
-          uid: `${pairId}_art`,
-          pairId,
-          kind: 'letterArt',
-          label: s.word,
-          artKey: s.artKey,
-          spokenText: s.word,
-          clipFile: s.clipFile,
-          visualKey: `art:${s.artKey}`,
-        },
-      );
+    // Only actual initial syllables. All displayed images and sounds are unique.
+    const seenArt=new Set<string>(),seenSound=new Set<string>();
+    const picked:{s:SyllableEntry;example:ReturnType<typeof getSyllableExamples>[number]}[]=[];
+    const syllables=shuffle(Object.values(SYLLABLE_FAMILIES).flat().filter(s=>s.tier<=difficulty),rng);
+    for(const s of syllables){
+      const sound=s.syllable.replace(/^v/,'b');
+      if(seenSound.has(sound))continue;
+      const example=shuffle(getSyllableExamples(s.syllable).filter(w=>w.position===0&&!seenArt.has(w.artKey)),rng)[0];
+      if(!example)continue;
+      picked.push({s,example});seenArt.add(example.artKey);seenSound.add(sound);
+      if(picked.length===pairCount)break;
+    }
+    for(const {s,example} of picked){
+      const pairId='si_'+s.syllable;
+      cards.push({uid:pairId+'_syl',pairId,kind:'text',label:s.syllable,spokenText:s.syllable,clipFile:s.clipFile,visualKey:'syl:'+s.syllable},
+      {uid:pairId+'_art',pairId,kind:'letterArt',label:'',artKey:example.artKey,spokenText:example.word,visualKey:'art:'+example.artKey});
     }
   } else if (variant === 'palabra_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = WORDS.filter((w) => {
+    const uniqueWords = WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
@@ -730,7 +719,7 @@ export function generateMemoryDeck(
     // Exact countable quantities 1..10 (up to 10 pairs, cap to 10 so every dot count is clearly countable)
     const maxCountPairs = Math.min(pairCount, 10);
     const nums = sampleUnique([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], maxCountPairs, undefined, rng);
-    const obj = worldObjects[0] ?? 'estrella';
+    const objects=worldObjects.length?worldObjects:['estrellaMar' as WorldObjectKind];
     for (const n of nums) {
       const pairId = `num_${n}`;
       cards.push(
@@ -749,7 +738,7 @@ export function generateMemoryDeck(
           kind: 'count',
           label: '',
           count: n,
-          objectKind: obj,
+          objectKind: pickRandom(objects,rng),
           spokenText: numberToSpanish(n),
           clipFile: numberClip(n),
           visualKey: `count:${n}`,
@@ -757,22 +746,10 @@ export function generateMemoryDeck(
       );
     }
   } else if (variant === 'suma_resultado') {
-    // 12 equations with 100% UNIQUE sums (2 through 13) so NO two equations share an answer!
-    const uniqueSumCandidates: [number, number][] = [
-      [1, 1], // 2
-      [1, 2], // 3
-      [2, 2], // 4
-      [2, 3], // 5
-      [3, 3], // 6
-      [4, 3], // 7
-      [5, 3], // 8
-      [4, 5], // 9
-      [5, 5], // 10
-      [6, 5], // 11
-      [7, 5], // 12
-      [8, 5], // 13
-    ];
-    const picked = sampleUnique(uniqueSumCandidates, Math.min(pairCount, uniqueSumCandidates.length), undefined, rng);
+    // Sample a different decomposition for each unique result, bounded by difficulty.
+    const max=[5,8,10,15,20][difficulty-1];
+    const results=sampleUnique(Array.from({length:max-1},(_,i)=>i+2),Math.min(pairCount,max-1),undefined,rng);
+    const picked=results.map(total=>{const a=1+Math.floor(rng()*(total-1));return [a,total-a] as [number,number];});
     for (const [a, b] of picked) {
       const sum = a + b;
       const pairId = `sum_${a}_${b}_${sum}`;
@@ -798,22 +775,9 @@ export function generateMemoryDeck(
       );
     }
   } else if (variant === 'resta_resultado') {
-    // 12 subtraction equations with 100% UNIQUE differences (1 through 12)!
-    const uniqueSubCandidates: [number, number][] = [
-      [3, 2],  // 1
-      [5, 3],  // 2
-      [6, 3],  // 3
-      [7, 3],  // 4
-      [8, 3],  // 5
-      [9, 3],  // 6
-      [10, 3], // 7
-      [10, 2], // 8
-      [11, 2], // 9
-      [12, 2], // 10
-      [14, 3], // 11
-      [15, 3], // 12
-    ];
-    const picked = sampleUnique(uniqueSubCandidates, Math.min(pairCount, uniqueSubCandidates.length), undefined, rng);
+    const max=[5,8,10,15,20][difficulty-1];
+    const results=sampleUnique(Array.from({length:max-1},(_,i)=>i+1),Math.min(pairCount,max-1),undefined,rng);
+    const picked=results.map(diff=>{const b=1+Math.floor(rng()*(max-diff));return [diff+b,b] as [number,number];});
     for (const [a, b] of picked) {
       const diff = a - b;
       const pairId = `sub_${a}_${b}_${diff}`;
@@ -1079,6 +1043,16 @@ const CLASSIFY_GROUPS: {
   },
 ];
 
+/** Explicit catalog categories, with no ambiguous "not in category" labels. */
+export const EXPANDED_CLASSIFY_GROUPS=[
+  ...CLASSIFY_GROUPS,
+  ...([{id:'animales_extra',label:'animales',category:'animal'},{id:'comida_extra',label:'alimentos',category:'comida'},{id:'vehiculos_extra',label:'vehículos',category:'transporte'},{id:'lugares_extra',label:'lugares',category:'lugar'}] as const).map(group=>{
+    const matches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category===group.category).map(e=>({artKey:e.id,label:e.word}));
+    const nonMatches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!==group.category&&e.category!=='area'&&e.category!=='fantasia'&&e.category!=='persona').map(e=>({artKey:e.id,label:e.word}));
+    return {id:group.id,label:group.label,examples:matches.slice(0,2).map(e=>e.artKey),matches:matches.slice(2),nonMatches};
+  })
+].filter(g=>g.matches.length>0&&g.nonMatches.length>=3);
+
 const SHAPE_BANK: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string }[] = [
   { id: 'circle', label: 'círculo' },
   { id: 'square', label: 'cuadrado' },
@@ -1138,12 +1112,14 @@ export function generateLogicRound(
   if (kind === 'pattern') {
     const picked = sampleUnique(safeObjs, 3, undefined, rng);
     const [a, b, c] = picked;
-    const isABC = difficulty >= 3 && Boolean(c);
-    const sequence = isABC ? [a, b, c, a, b] : [a, b, a, b];
-    const correctObject = isABC ? c : a;
+    const templates=difficulty<=1?[[a,b]]:difficulty===2?[[a,b],[a,a,b],[a,b,b]]:difficulty<=4?[[a,b,c],[a,a,b],[a,b,b],[a,b,a,c]]:[[a,b,c],[a,a,b,b],[a,b,a,c],[a,b,c,b],[a,a,b,c]];
+    const unit=templates[(roundIndex-1)%templates.length];
+    const length=unit.length*2-1+(roundIndex%2);
+    const sequence=Array.from({length},(_,i)=>unit[i%unit.length]);
+    const correctObject=unit[length%unit.length];
     return {
       kind: 'pattern',
-      itemId: `logic_pattern_${isABC ? 'abc' : 'ab'}_${roundIndex}`,
+      itemId: `logic_pattern_${unit.join('_')}_${length}`,
       promptText: 'Observa el orden. ¿Qué dibujo sigue en el patrón?',
       sequence,
       patternOptions: shuffle(picked.slice(0, 3), rng),
@@ -1170,7 +1146,9 @@ export function generateLogicRound(
 
   if (kind === 'sequence') {
     const obj = pickRandom(safeObjs, rng);
-    const values = difficulty <= 2 ? [1, 2, 3] : [1, 2, 3, 4];
+    const size=difficulty<=2?3:4;
+    const max=difficulty<=2?5:difficulty===3?7:9;
+    const values=sampleUnique(Array.from({length:max},(_,i)=>i+1),size,undefined,rng).sort((a,b)=>a-b);
     const orderItems = shuffle(
       values.map((v) => ({
         id: `seq_${v}`,
@@ -1182,7 +1160,7 @@ export function generateLogicRound(
     );
     return {
       kind: 'sequence',
-      itemId: `logic_seq_${values.length}_${roundIndex}`,
+      itemId: `logic_seq_${values.join('_')}`,
       promptText: 'Toca los grupos del más pequeño al más grande.',
       orderPrompt: 'Ordena de menor a mayor',
       orderItems,
@@ -1190,7 +1168,7 @@ export function generateLogicRound(
   }
 
   if (kind === 'classify') {
-    const grp = pickRandom(CLASSIFY_GROUPS, rng);
+    const grp = pickRandom(EXPANDED_CLASSIFY_GROUPS, rng);
     const good = pickRandom(grp.matches, rng);
     const bads = sampleUnique(grp.nonMatches, difficulty <= 2 ? 2 : 3, undefined, rng);
     return {
@@ -1284,12 +1262,13 @@ export function generateLogicRound(
 
   if (kind === 'maze') {
     const goal = pickRandom(UNIQUE_IMAGE_GALLERY, rng);
+    const winner=Math.floor(rng()*3);
     const paths = shuffle(
       [
-        { id: 'camino_sol', color: '#f59e0b', label: 'Camino dorado', artKey: 'sol', reachesGoal: true },
+        { id: 'camino_sol', color: '#f59e0b', label: 'Camino dorado', artKey: 'sol', reachesGoal: false },
         { id: 'camino_nube', color: '#38bdf8', label: 'Camino azul', artKey: 'nube', reachesGoal: false },
         { id: 'camino_flor', color: '#ec4899', label: 'Camino rosa', artKey: 'flor', reachesGoal: false },
-      ],
+      ].map((path,i)=>({...path,reachesGoal:i===winner})),
       rng,
     );
     return {
@@ -1302,7 +1281,7 @@ export function generateLogicRound(
   }
 
   // soundSeq
-  const seqLen = difficulty <= 2 ? 2 : 3;
+  const seqLen = difficulty <= 2 ? 2 : difficulty<=4?3:4;
   const picked = sampleUnique(UNIQUE_IMAGE_GALLERY, seqLen + 1, undefined, rng);
   const targets = picked.slice(0, seqLen).map((it) => ({ id: it.artKey, word: it.word, artKey: it.artKey }));
   const wrong1 = [...targets].reverse();
