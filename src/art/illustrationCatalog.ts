@@ -1,3 +1,5 @@
+import { EXPANSION_ILLUSTRATIONS } from './VocabularyExpansionArt';
+
 export type IllustrationCategory =
   | 'area'
   | 'animal'
@@ -24,6 +26,7 @@ export interface IllustrationCatalogEntry {
  * MUST exist here and MUST have a dedicated visual renderer in EduIllustration.tsx.
  */
 export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
+  ...EXPANSION_ILLUSTRATIONS,
   // Areas
   numeros: { id: 'numeros', word: 'números', meaning: 'Bloques de números 1, 2 y 3', category: 'area', available: true },
   sumas: { id: 'sumas', word: 'suma', meaning: 'Signo de suma', category: 'area', available: true },
