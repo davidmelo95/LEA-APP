@@ -185,3 +185,7 @@ Fase 1 de PR #9 validada por CI 49178035038 del SHA c794ea64. La implementación
 
 ### Anexo U. Evidencia de regresión
 La prueba de objetivos de 90 niveles pasó tras corregir el filtro fonológico (CI 49179486762, SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6). Se añadió cobertura de juegos auxiliares y cuentos después de ese SHA. No considerar validadas las nuevas pruebas ni la eficacia pedagógica real hasta disponer de evidencia correspondiente. Sin cambios de nube.
+
+
+## Anexo V
+CI 49179817738 exitosa en 9fed5eb4. Inspección visual de las nueve hojas de contacto originales y 32 portadas móviles. 34 redibujos, conservando identificadores; las pruebas de SVG no certifican reconocimiento por niños. Pendiente CI y revisión visual de los redibujos, otras imágenes, actividades y recompensas; sin verificación física de Android. No declarar completa la fase visual.
