@@ -116,3 +116,12 @@ Se añade src/data/motivation.ts como fuente única de reglas, catálogo y migra
 ## 10. Renovación de escenarios y experiencia móvil
 
 Rama lea-mundos-ux desde main 08ddd18. Anexo I documenta las decisiones. worldMotifs centraliza los 25 catálogos, WorldMotifArt añade 50 motivos; RevisedWorldScenes usa terreno ilustrado y actores relativos al viewport. PuzzleMasterIllustration usa el terreno de los mundos renovados; WardrobeArt y RoomArt incorporan emblemas. Se mantiene el total de 32 mundos y 320 IDs de tesoro; algunos nombres/arte de los premios genéricos se actualizan al nuevo motivo. Ninguna grabación MP3 ni motor de música cambia. Economía de saldo separado y compras pequeñas; se mantiene el total acumulado. ParentPanel tiene menú de siete secciones, LearningItemLabel convierte claves internas a imágenes/etiquetas. Se incluyen pruebas del catálogo, compras, migración, vistas móviles y navegación. La validación artística y las barras del sistema requieren comprobar Android físico.
+
+
+## Evidencia posterior a la fusión de PR #4 (13 de diciembre de 2026)
+
+La versión funcional `main 01945553f33cda8e4acd11303ba572433bba5db2` superó [GitHub Actions 49148432961](https://github.com/davidmelo95/LEA-APP/actions/runs/49148432961). Se comprobaron los estados exitosos de TypeScript, pruebas, compilación, exportación de locuciones pendientes, Chromium y capturas/reporte. El head `de421eae9903dca4eeb828ec4932bc238567a05c` también superó [49147688854](https://github.com/davidmelo95/LEA-APP/actions/runs/49147688854). No se inspeccionaron todas las capturas ni se verificó el total exacto de pruebas en este relevo. Anexo I y [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md) recogen el estado de producto vigente; [LEA_PENDIENTES.md](LEA_PENDIENTES.md) separa validación física, locuciones y mantenimiento. La evidencia anterior se mantiene como historia, no como certificado del HEAD futuro. Pendiente Android real y aprobación visual/auditiva.
+
+## 11. Protocolo de continuidad
+
+El propietario aprobó documentación portable entre asistentes. Ver [AGENTS.md](AGENTS.md), [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md), [LEA_PENDIENTES.md](LEA_PENDIENTES.md) y [CHANGELOG.md](CHANGELOG.md). Actualizar estos archivos junto con código y requisitos afectados; no depender de chats. Esta revisión es sólo documental.
