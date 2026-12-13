@@ -78,3 +78,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] 100 objetivos silábicos con contexto real y ejemplos representativos corregidos; 247 nuevas ilustraciones registradas. Se mantienen todos los archivos Muse originales.
 - [ ] Validación integral de la revisión final, pruebas en Android, revisión semántica de vocabulario y calidad de ilustraciones/locuciones. Revisar brechas vu, ñi, ñu, el, un; aceptar escasez lingüística sin inventar ejemplos. Verificar recuperación de sílabas faltantes y nivel avanzado.
 - [ ] Siguiente bloque: auditoría gráfica de los 32 mundos, con posiciones apropiadas de actores y motivos, y revisión física; después sincronización Google/Firebase opcional, límites gratuitos, seguridad y respaldo local. Fusionar únicamente SHA validado. No se necesita configurar Firebase todavía.
+
+
+## Anexo Q: auditoría gráfica
+- [x] Verificación de renderizado de 617 palabras / 628 claves educativas sin faltantes según CI anterior. Revisar semántica, tamaño y estilo en hojas de contacto.
+- [x] Integración de 32 mundos en catálogo compartido; 15 nuevos motivos, gemaAmbar explícita, actividades adicionales y 320 tesoros con IDs conservados. Corregir cualquier regresión visual identificada.
+- [ ] Confirmar CI del head final, revisar reporte auditoria-grafica.json, geometría y capturas (32 mundos × 3 tamaños, conteo y álbum por mundo, 17 hojas). Las pruebas de existencia y geometría no reemplazan inspección de las capturas ni prueba física Android.
+- [ ] Siguiente bloque: sincronización Google/Firebase opcional y gratuita, respaldo local y seguridad; locuciones pendientes de Muse. Fusionar sólo SHA validado.
