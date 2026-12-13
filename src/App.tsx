@@ -44,6 +44,7 @@ import {
   AdventureLevel,
   ALL_AREAS,
   didMasterLevel,
+  getReadingPrerequisite,
   getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
@@ -514,6 +515,8 @@ export function App() {
 
   const launchLevel = useCallback(
     (level: AdventureLevel, returnToLevelId?: string) => {
+      const prerequisite=getReadingPrerequisite(level,activeProfile);
+      if(prerequisite){launchPlayMeta({...buildPlayMetaFromLevel(prerequisite),returnToLevelId:level.id});return;}
       const meta = {...buildPlayMetaFromLevel(level),returnToLevelId};
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
@@ -525,7 +528,7 @@ export function App() {
       }
       launchPlayMeta(meta, true);
     },
-    [launchPlayMeta, activeProfile.worldRotation],
+    [launchPlayMeta, activeProfile],
   );
 
   const launchAdaptiveReview = useCallback(() => {
@@ -643,7 +646,7 @@ export function App() {
 
         let contentEvidenceReady = true;
         if (meta.levelParams?.targetItemIds && meta.levelParams.targetItemIds.length > 0) {
-          const ev = evaluateLevelContentEvidence(meta.levelParams.targetItemIds, p.itemMastery ?? {});
+          const ev = evaluateLevelContentEvidence(meta.levelParams.targetItemIds, p.itemMastery ?? {}, meta.area);
           contentEvidenceReady = ev.ready;
         }
 
@@ -672,7 +675,7 @@ export function App() {
 
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
-          meta.levelId && mastered && (meta.area !== 'mono' || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
+          meta.levelId && mastered && (!['mono','numeros','sumas','restas','abc','silabas'].includes(meta.area) || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
             ? [...prevCompleted, meta.levelId]
             : prevCompleted;
 
@@ -830,9 +833,12 @@ export function App() {
           timestamp: now,
         });
 
+        // Number tracing must not teach the recognition engine that a numeral has been identified.
+        const evidenceId=area==='escritura'&&itemId.startsWith('num_')?`trace_${itemId}`:itemId;
+        const previousItem=p.itemMastery?.[evidenceId];
         const currentItem =
-          p.itemMastery?.[itemId] ??
-          createInitialItemMastery(itemId, inferItemCategory(area, itemId), area, skillId, now);
+          (previousItem?.area===area?previousItem:undefined) ??
+          createInitialItemMastery(evidenceId, inferItemCategory(area, evidenceId), area, skillId, now);
         const updatedItem = recordAttemptOnItem(currentItem, {
           correct,
           firstTry: effectiveFirstTry,
@@ -860,7 +866,7 @@ export function App() {
         return {
           ...p,
           skills: { ...p.skills, [skillId]: updatedSkill },
-          itemMastery: { ...(p.itemMastery ?? {}), [itemId]: updatedItem },
+          itemMastery: { ...(p.itemMastery ?? {}), [evidenceId]: updatedItem },
           recentAttempts: nextAttempts,
           updatedAt: now,
         };
@@ -910,6 +916,7 @@ export function App() {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
       Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
+      (Boolean(activePlayMeta.levelId)&&(['numeros','abc','sumas','restas'].includes(activePlayMeta.area))) ||
       (activePlayMeta.gameFamily==='logic' && activePlayMeta.levelId!=='logica_lv_15') ||
       activePlayMeta.literacyKind === 'abcExplore' ||
       activePlayMeta.gameFamily === 'memory' ||
