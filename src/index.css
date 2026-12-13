@@ -812,3 +812,17 @@
 .lea-floating-star:active { filter:brightness(1.08); }
 .lea-result-stars svg {max-width:21vw; filter:drop-shadow(0 3px 1px #b98a4550);}
 .lea-star-hinted svg {filter:drop-shadow(0 0 7px #f5c45d);}
+
+/* Scenic animation: the outer SVG group sets location, the inner group moves independently. */
+@keyframes lea-scenery-fly {0%,100%{transform:translate(-20px,3px) rotate(-3deg)}50%{transform:translate(34px,-13px) rotate(4deg)}}
+@keyframes lea-scenery-breathe {0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes lea-scenery-sway {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes lea-scenery-hop {0%,70%,100%{transform:translateY(0)}82%{transform:translateY(-13px)}}
+@keyframes lea-scenery-twinkle {0%,100%{opacity:.4}50%{opacity:1}}
+.lea-scenery-fly {animation:lea-scenery-fly 16s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-breathe {animation:lea-scenery-breathe 3s ease-in-out infinite}
+.lea-scenery-sway {animation:lea-scenery-sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-hop {animation:lea-scenery-hop 6s ease-in-out infinite}
+.lea-scenery-twinkle {animation:lea-scenery-twinkle 4s ease-in-out infinite}
+.lea-reduced-motion [class*="lea-scenery-"],.lea-paused [class*="lea-scenery-"] {animation:none!important}
+@media(prefers-reduced-motion:reduce){[class*="lea-scenery-"]{animation:none!important}}

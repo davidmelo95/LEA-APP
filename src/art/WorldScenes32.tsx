@@ -1,5 +1,6 @@
 import React from 'react';
 import { WorldId, WorldTheme } from '../types/lea';
+import { WorldTerrain, WorldEnvironmentDetails, usesCustomTerrain } from './WorldEnvironmentDetails';
 
 interface Props {
   world: WorldTheme;
@@ -970,6 +971,7 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
 export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reducedMotion = false }) => {
   const { sky, hills } = world.palette;
   const dedicatedScene = world.id === 'hielo' || world.id === 'baile';
+  const customTerrain=usesCustomTerrain(world);
 
   return (
     <div
@@ -984,7 +986,8 @@ export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reduc
       >
         {/* Dedicated compositions own their ground plane; no generic hills behind interiors. */}
         {dedicatedScene && <rect width={isPortrait ? 390 : 780} height="690" fill={world.id === 'hielo' ? '#dcebf7' : '#f4e6ee'} />}
-        {!dedicatedScene && <>
+        {customTerrain && <WorldTerrain world={world} width={isPortrait?390:780}/>}
+        {!dedicatedScene && !customTerrain && <>
         {/* Layer 1: Soft pastel sky + gentle sun/moon glow */}
         <rect width={isPortrait ? 390 : 780} height="690" fill={sky} />
         <circle
@@ -1014,12 +1017,13 @@ export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reduc
         {/* Layer 3: world-specific landmark and animated actors */}
         <g transform={isPortrait ? undefined : dedicatedScene ? 'scale(2 1)' : 'translate(195 0)'}>
           {renderWorldLandmarkAndActors(world.id)}
+          <WorldEnvironmentDetails world={world}/>
           {/* Subtle ambient sparkles on every world */}
           {!dedicatedScene && <SparkleGroup />}
         </g>
 
         {/* Landscape side balance: extra gentle clouds & actors on wide screens */}
-        {!isPortrait && !dedicatedScene && (
+        {!isPortrait && !dedicatedScene && !customTerrain && (
           <g>
             <CloudActor x={98} y={118} scale={0.86} opacity={0.62} />
             <CloudActor x={684} y={144} scale={0.8} opacity={0.58} delay="-4.5s" />
