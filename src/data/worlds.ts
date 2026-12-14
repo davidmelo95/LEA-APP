@@ -11,7 +11,7 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
   // ======================= 14 NIÑA / FANTASÍA / CUENTOS =======================
   hadas: {
     id: 'hadas',
-    name: 'Jardín de las Hadas',
+    name: 'Bosque de las Hadas',
     shortName: 'Hadas',
     musicTheme: 'fairy',
     group: 'nina',
@@ -41,8 +41,8 @@ export const WORLDS: Record<WorldId, WorldTheme> = {
     rewardName: 'Flor encantada',
     rewardObject: 'florMagica',
     particleType: 'fairyDust',
-    ambientLabel: 'Mariposas y destellos',
-    puzzleTitle: 'Casita del jardín encantado',
+    ambientLabel: 'Hadas, luciérnagas y destellos',
+    puzzleTitle: 'Casita del bosque encantado',
     sceneFamily: 'fairy',
   },
   sirenas: {
