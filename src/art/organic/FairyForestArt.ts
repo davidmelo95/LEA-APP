@@ -101,7 +101,7 @@ export const FAIRY_FOREST_ART = `<defs>
 <g data-organic-anchor="right"><g color="#9fbe98"><use href="#art-bush" transform="translate(870 433) scale(.85 .6)"/></g></g>
 <g data-organic-anchor="left"><use href="#art-rock" transform="translate(34 450) rotate(0) scale(0.9)"/></g>
 <g data-organic-anchor="left"><use href="#art-rock" transform="translate(215 426) rotate(0) scale(0.7)"/></g>
-<g data-organic-anchor="right"><use href="#art-rock" transform="translate(951 451) rotate(0) scale(1.2)"/><use href="#art-mushroom" transform="translate(34 436) rotate(0) scale(0.94)"/></g>
+<g data-organic-anchor="right"><use href="#art-rock" transform="translate(951 451) rotate(0) scale(1.2)"/></g><g data-organic-anchor="left"><use href="#art-mushroom" transform="translate(34 436) rotate(0) scale(0.94)"/></g>
 <g data-organic-anchor="left"><use href="#art-mushroom" transform="translate(85 445) rotate(0) scale(0.6)"/></g>
 <g data-organic-anchor="left"><use href="#art-mushroom" transform="translate(226 411) rotate(0) scale(0.62)"/></g>
 <g data-organic-anchor="right"><use href="#art-mushroom" transform="translate(928 433) rotate(0) scale(0.86)"/></g>
