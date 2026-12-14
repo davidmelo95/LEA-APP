@@ -1526,13 +1526,13 @@ export function App() {
       {showWorldPreview && router.view.kind === 'home' && (
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
-            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
+            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => {setShowWorldPreview(false);router.closeOverlay();}} aria-label="Cerrar">×</button></header>
             <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
             <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
             <div className="lea-preview-list">
               {Object.values(WORLDS).map((item) => (
-                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
+                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
                   <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
                   <strong>{item.name}</strong>
                   {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
@@ -2397,7 +2397,7 @@ export function App() {
             audioEngine.stopAll();
             router.navigate({ kind: 'parent' });
           }}
-          onCancel={() => setShowAdultGate(false)}
+          onCancel={() => {setShowAdultGate(false);router.closeOverlay();}}
         />
       )}
 
