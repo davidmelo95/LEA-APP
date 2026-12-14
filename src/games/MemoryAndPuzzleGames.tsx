@@ -144,7 +144,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
     if (card.clipFile) {
       audioEngine.playImmediateClip({ clipFile: card.clipFile, text: card.spokenText });
     } else if (card.kind === 'audio' || card.kind === 'text' || card.kind==='letterArt') {
-      audioEngine.playImmediateClip({ text: card.spokenText });
+      audioEngine.playImmediateClip({ text: card.spokenText, contentType: /^(upper:|lower:|letter:)/.test(card.visualKey)?'letter':card.kind==='letterArt'?'word':undefined });
     }
   };
 
