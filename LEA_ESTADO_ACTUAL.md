@@ -111,3 +111,7 @@ Fase 2 validada en CI 49179817738, SHA 9fed5eb4. Artefacto visual descargado e i
 
 ### Anexo V. Segunda pasada
 CI 49181063950 exitosa en 8f489eca, corrección de la prueba gráfica y validación de los 34 redibujos. Los 34 se inspeccionaron en hoja renderizada del artefacto 16703512911. Se incorporaron 16 acciones adicionales (50 redibujos en fase 3) y mayor cobertura de auditoría. Pendiente CI exacta y revisión gráfica de la última ampliación. Sin nube ni fusión.
+
+
+## Anexo W
+Fase 3: CI exitosa 49181506337 del SHA e76e098f; 50 redibujos inspeccionados en dos pasadas, 32 capturas de actividad revisadas y 628 claves sin arte ausente. Se cierra alcance gráfico de publicación con limitaciones de estilo y sin prueba física. Fase 4 iniciada: correcciones de cola y asignación de locuciones, pruebas adicionales, CI de nueva revisión pendiente. CSV 3467 locuciones pendientes de Muse; respaldo TTS español, no inglés. No fusionado ni nube.
