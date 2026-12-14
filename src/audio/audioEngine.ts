@@ -75,9 +75,11 @@ export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechConte
   const trimmed = raw.trim();
   if (!trimmed) return '';
 
-  if (contentType === 'letter' || (/^[A-ZÑ]$/.test(trimmed) && trimmed.length === 1)) {
+  // Only interpret isolated uppercase characters as letter names in untyped text.
+  // A standalone Y in a word or sentence is the conjunction, pronounced i.
+  if (contentType === 'letter' || (!contentType && /^[A-ZÑ]$/.test(trimmed))) {
     const lower = trimmed.toLowerCase();
-    return SPANISH_LETTER_NAMES[lower] ?? lower;
+    return SPANISH_LETTER_NAMES[lower] ?? trimmed.replace(/^([A-ZÑ])(?=\s|,)/, (_,l:string)=>SPANISH_LETTER_NAMES[l.toLowerCase()]??l);
   }
 
   if (contentType === 'syllable' || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
@@ -102,7 +104,7 @@ export function selectStrictSpanishVoice(
   voices: Pick<SpeechSynthesisVoice, 'name' | 'lang'>[],
   voiceId: VoiceId,
 ): Pick<SpeechSynthesisVoice, 'name' | 'lang'> | null {
-  const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
+  const spanishVoices = voices.filter((v) => /^es(?:[-_]|$)/i.test(v.lang));
   if (spanishVoices.length === 0) return null;
 
   const pack = VOICE_PACKS[normalizeVoiceId(voiceId)];
@@ -212,16 +214,16 @@ export class SpeechQueueController {
   public playPrioritySequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
     this.stopAll();
     if (items.length === 0) return Promise.resolve();
-    const promises = items.map((item) => this.enqueue(item, rateOverride));
+    const promises = items.map((item) => this.enqueue(item, rateOverride, true));
     return Promise.all(promises).then(() => undefined);
   }
 
-  public enqueue(item: SpeechItem, rateOverride?: number): Promise<void> {
+  public enqueue(item: SpeechItem, rateOverride?: number, preserveSequence = false): Promise<void> {
     return new Promise<void>((resolve) => {
       // Cap queued short clips to prevent unbounded backlog on frantic rapid taps
-      if (this.queue.length >= 12) {
-        const dropped = this.queue.shift();
-        dropped?.resolve();
+      if (!preserveSequence && this.queue.length >= 128) {
+        resolve();
+        return;
       }
       this.queue.push({ item, rateOverride, resolve });
       if (!this.processing) {
@@ -242,7 +244,7 @@ export class SpeechQueueController {
           await this.playSingle(
             next.item,
             currentToken,
-            next.rateOverride ?? next.item.rateOverride,
+            next.item.rateOverride ?? next.rateOverride,
             (fn) => {
               if(currentToken===this.token)this.cancelCurrent = fn;
               else fn();
@@ -507,6 +509,7 @@ class LeaAudioEngine {
         finish(true);
       });
 
+      if(token!==this.controller.getToken()||settled)return;
       const playPromise = audio.play();
       if (playPromise) {
         playPromise.then(() => { this.autoplayBlocked = false; }).catch((err: unknown) => {
@@ -516,9 +519,9 @@ class LeaAudioEngine {
             return;
           }
           const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
-          if (name === 'AbortError' || name === 'NotAllowedError') {
-            if (name === 'NotAllowedError') this.autoplayBlocked = true;
-            finish(true);
+          if (name === 'NotAllowedError') {
+            this.autoplayBlocked = true;
+            finish(false); // Try Spanish TTS rather than silently treating blocked playback as success.
             return;
           }
           finish(false);
@@ -604,7 +607,8 @@ class LeaAudioEngine {
       });
 
       try {
-        window.speechSynthesis.speak(utter);
+        if(token===this.controller.getToken())window.speechSynthesis.speak(utter);
+        else done();
       } catch {
         done();
       }
