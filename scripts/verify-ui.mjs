@@ -17,6 +17,17 @@ const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});c
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
+ await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1280,800]]){
+   await page.setViewportSize({width,height});await home();
+   const left=await page.locator('.lea-home-welcome').boundingBox(),right=await page.locator('.lea-home-learning').boundingBox(),nav=await page.locator('nav').boundingBox();
+   assert.ok(left&&right&&nav);
+   assert.ok(left.x+left.width<=right.x+1,'Las columnas se superponen');
+   assert.ok(Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'El menú tapa el contenido');
+   await page.screenshot({path:'ui-audit/inicio-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Orientación horizontal: pantalla de giro, actividad conservada y sin fondo vertical',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();const id=await stage.getAttribute('data-trace-id');
@@ -360,6 +371,7 @@ try{
  });
  const visualReport=JSON.parse(await readFile('ui-audit/auditoria-grafica.json','utf8'));
  report.worldGeometry=[];
+ report.illustrationQuality=[];
  for(const world of worldIds)await check('Mundo '+world+' · escenarios, actividades y tesoros',async()=>{
   const catalog=visualReport.worlds.find(w=>w.id===world);assert.ok(catalog);
   await page.setViewportSize({width:844,height:390});await home(world);
@@ -370,7 +382,7 @@ try{
    await page.setViewportSize({width,height});
    const panorama=page.locator('[data-world-panorama="'+world+'"]');
    await panorama.waitFor({state:width>height?'attached':'detached'});await page.waitForTimeout(120);
-   if(width>height){assert.equal(await panorama.count(),1);assert.equal(await page.locator('[data-panorama-original], [data-panorama-extensions]').count(),0,'No deben existir paneles laterales ni escenario vertical en horizontal');assert.equal(await page.locator('[data-continuous-world="'+world+'"]').count(),1);const img=panorama.locator('image[data-landscape-image]');if(await img.count()){const href=await img.getAttribute('href');const valid=await page.evaluate(async(src)=>{const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch{return false;}},href);assert.ok(valid,'Fondo ilustrado no cargado: '+world);}const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
+   if(width>height){assert.equal(await panorama.count(),1);assert.equal(await page.locator('[data-panorama-original], [data-panorama-extensions]').count(),0,'No deben existir paneles laterales ni escenario vertical en horizontal');assert.equal(await page.locator('[data-continuous-world="'+world+'"]').count(),1);const img=page.locator('img[data-landscape-image="'+world+'"]');if(await img.count()){const detail=await img.evaluate(async image=>{await image.decode();const rect=image.getBoundingClientRect(),style=getComputedStyle(image);return {naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,renderWidth:rect.width,renderHeight:rect.height,devicePixelRatio,filter:style.filter,objectFit:style.objectFit};});assert.ok(detail.naturalWidth>0&&detail.naturalHeight>0,'Fondo ilustrado no cargado: '+world);assert.equal(detail.filter,'none');assert.equal(detail.objectFit,'cover');report.illustrationQuality.push({world,width,height,...detail,masterResolutionMet:detail.naturalWidth>=2560&&detail.naturalHeight>=1440});}const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
    const geometry=await page.locator('[data-theme-actor]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {kind:n.getAttribute('data-theme-actor'),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
    assert.equal(geometry.length,0);
     if(width<=height){await page.getByTestId('rotate-screen').waitFor();assert.equal(await page.locator('[data-scene-world]').count(),0);}else{assert.equal(await page.getByTestId('rotate-screen').count(),0);}
