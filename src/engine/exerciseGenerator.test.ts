@@ -295,3 +295,37 @@ test('Respaldo español distingue el nombre de letra de la palabra y evita locuc
  for(const card of generateMemoryDeck('mayus_minus',4,['perla'],()=>.5))assert.equal(card.clipFile,undefined,card.uid);
  for(const card of generateMemoryDeck('letra_dibujo',4,['perla'],()=>.5).filter(c=>c.kind==='letterArt'))assert.equal(card.clipFile,undefined,card.uid);
 });
+
+test('Muse cubre el catálogo completo y las operaciones dinámicas hasta cien con MP3',async()=>{
+ const {numberToSpanish,numberClip}=await import('../data/curriculum');
+ const {MUSE_RECORDED_FILES}=await import('../audio/recordedFiles');
+ assert.equal(MUSE_RECORDED_FILES.size,4097);
+ const missing:string[]=[];
+ const check=(text:string,contentType?:import('../audio/audioEngine').SpeechContentType,clipFile?:string)=>{
+  const parts=audioEngine.expandRecordedSpeech({text,contentType,clipFile});
+  if(!parts.length||parts.some(p=>!audioEngine.resolveRecordedClip(p)))missing.push(text);
+ };
+ for(let a=0;a<=100;a++){
+  check(numberToSpanish(a),'number',numberClip(a));
+  for(let b=0;b<=100;b++){
+   if(a+b<=100)check('¿Cuánto es '+numberToSpanish(a)+' más '+numberToSpanish(b)+'?','math');
+   if(b<=a){
+    check('¿Cuánto es '+numberToSpanish(a)+' menos '+numberToSpanish(b)+'?','math');
+    if(b>0)check('Tienes '+numberToSpanish(a)+' y quitas '+numberToSpanish(b)+'. Toca '+numberToSpanish(b)+' para ver cuántos quedan.','math');
+   }
+  }
+ }
+ for(const e of buildFullAudioCatalog())check(e.spokenText,undefined,e.fileName);
+ assert.deepEqual(missing.slice(0,20),[]);
+});
+test('La reproducción nunca invoca la síntesis de voz del sistema',async()=>{
+ const {audioEngine:engine}=await import('../audio/audioEngine');
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window');
+ let calls=0;
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{speechSynthesis:{speak:()=>calls++,cancel:()=>{}}}});
+ try{
+  await engine.playSequence([{text:'Locución de prueba inexistente ZZXXQQ'}]);
+  assert.equal(calls,0);
+  assert.ok(engine.getMissingSpeech().some(e=>e.text==='Locución de prueba inexistente ZZXXQQ'));
+ }finally{if(old)Object.defineProperty(globalThis,'window',old);else Reflect.deleteProperty(globalThis,'window');}
+});
