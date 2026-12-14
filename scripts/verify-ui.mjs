@@ -164,11 +164,24 @@ try{
     assert.ok(Math.abs(b.x-b.y)<.001,JSON.stringify(b));
     assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));
    }
-   const homeBounds=await page.locator('[data-testid="home-screen"]').boundingBox();
-   const princess=geometry.actors.find(b=>b.kind==='winter-princess'),moose=geometry.actors.find(b=>b.kind==='winter-moose');
-   assert.ok(homeBounds&&princess.right<=homeBounds.x+2&&moose.left>=homeBounds.x+homeBounds.width-2,JSON.stringify({width,height,homeBounds,princess,moose}));
+   const princess=geometry.actors.find(b=>b.kind==='winter-princess'),snowman=geometry.actors.find(b=>b.kind==='snowman'),moose=geometry.actors.find(b=>b.kind==='winter-moose');
+   assert.ok(princess.right<width*.25&&snowman.left>width*.55&&snowman.right+width*.015<moose.left,JSON.stringify({width,height,princess,snowman,moose}));
+   const snowfall=await art.evaluate(svg=>{
+    const nodes=[...svg.querySelectorAll('[data-snow-origin="sky"]')];
+    const matrix=svg.getScreenCTM(),left=svg.viewBox.baseVal.x;
+    const positions=nodes.map(n=>n.getScreenCTM().e).sort((a,b)=>a-b);
+    const animation=nodes[0].firstElementChild.getAnimations()[0];
+    const frames=animation?.effect?.getKeyframes()||[];
+    return {count:nodes.length,positions,left:matrix.a*left+matrix.e,first:frames[0]?.transform,last:frames.at(-1)?.transform};
+   });
+   assert.equal(snowfall.count,28);
+   assert.ok(snowfall.positions[0]<width*.04&&snowfall.positions.at(-1)>width*.96,JSON.stringify(snowfall));
+   assert.match(snowfall.first||'',/-28px/);assert.match(snowfall.last||'',/590px/);
+   const layout=()=>page.evaluate(()=>['[data-testid="home-screen"]','.lea-home-landscape','.lea-bottom-nav'].map(selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.maxWidth,s.columnGap,s.gridTemplateColumns];}));
+   const iceLayout=await layout();await home('hadas');assert.deepEqual(await layout(),iceLayout,'Hielo debe conservar el mismo diseño de menú');
+   await home('hielo');
    const nav=await page.locator('nav').boundingBox(),left=await page.locator('.lea-home-welcome').boundingBox(),right=await page.locator('.lea-home-learning').boundingBox();
-   assert.ok(nav&&left&&right&&left.x+left.width<=right.x+1&&Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'La reserva lateral no debe romper el menú');
+   assert.ok(nav&&left&&right&&left.x+left.width<=right.x+1&&Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'El paisaje no debe modificar el menú');
    await page.screenshot({path:'ui-audit/palacio-hielo-'+width+'x'+height+'.png'});
   }
   await page.setViewportSize({width:1920,height:1080});await home('hielo');
