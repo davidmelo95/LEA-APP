@@ -43,3 +43,8 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - 14 objetivos táctiles, seis reacciones: puerta iluminada, pinos que se sacuden, muñeco, princesa, cristales y alce. Reutiliza el motor y sus protecciones para actividad y movimiento reducido.
 
 - Revisión Hielo: palacio aumentado 28% lineal; 28 copos de seis brazos descienden desde fuera del borde superior hasta el inferior, distribuidos en todo el ancho sin deformación. Princesa a la izquierda, muñeco y alce a la derecha con separación horizontal. Regla general: adaptar el paisaje a los menús existentes, nunca cambiar su posición, tamaño o distribución para acomodar una ilustración. Mantener protagonistas separados y priorizar los laterales; en pantallas estrechas puede existir oclusión parcial por controles, que mantienen prioridad.
+
+## Piloto 4: Aventura del Océano
+- Paisaje SVG continuo 1000×562 con playa cálida, mar turquesa pastel, islas lejanas, palmeras en dunas, nubes, sol y oleaje. Protagonistas laterales: cerdito blanco de manchas oscuras a la izquierda y velero de madera café con vela crema a la derecha. Conchas, estrellas de mar, vegetación y aves.
+- 32 flores rosas pequeñas caen desde arriba hasta abajo, repartidas en todo el ancho mediante anclajes proporcionales que no deforman sus formas. Movimiento de vela, olas, palmeras, cola y orejas del cerdito.
+- 13 objetivos táctiles, seis tipos de reacción: velero, cerdito, palmeras, conchas, estrellas y flores de la arena. No hay cambios de menús, tamaños, actividades, catálogo ni progreso. La interfaz conserva prioridad.
