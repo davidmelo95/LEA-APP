@@ -172,3 +172,7 @@ Artefacto 16704775343 de CI 49181506337: 628 claves educativas, cero ausentes y 
 
 ### Anexo W. Segunda pasada
 Primera tanda auditiva validada por CI 49182933948. Hallazgos adicionales: coincidencia por texto entre sílaba y palabra; voz inglesa disponible antes que española; narración extensa limitada a 12 s; errores TTS no informados al adulto. Correcciones y pruebas registradas; falta CI exacta y prueba audible en dispositivo. No habilitar nube ni fusionar sin autorización.
+
+
+## Anexo X
+Se detectan entradas fantasma por cierre de selector sin consumir historial; callbacks de partidas antiguas sin guardia; promesas de guardado ok:false tratadas como éxito; cola de IndexedDB que retrasa escritura local y reasigna marcas temporales; respaldo CSS morado antes del montaje. Correcciones y pruebas registradas. Evidencia: CI 49183276136 fase 4, 49183907104 protección de sesiones, 49183979636 router inicial. Resto de CI pendiente; Android real no probado. Mantener alcance de publicación, sin más funcionalidad ni nube.
