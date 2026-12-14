@@ -46,6 +46,40 @@ try{
   await page.goBack();await page.getByTestId('home-screen').waitFor();
   assert.equal(await page.evaluate(()=>history.length),before);
  });
+
+ await check('Cerrar selectores con sus botones no deja pantallas fantasma en el historial',async()=>{
+  await home();
+  for(let i=0;i<3;i++){
+   await page.getByRole('button',{name:'Elegir mundos'}).click();
+   await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
+   await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+   await page.waitForFunction(()=>history.state?.depth===1&&!history.state?.overlay);
+   await page.getByTestId('open-parent-gate').click();
+   await page.getByRole('dialog',{name:'Acceso para padres y madres'}).waitFor();
+   await page.getByRole('button',{name:'Volver al juego',exact:true}).click();
+   await page.waitForFunction(()=>history.state?.depth===1&&!history.state?.overlay);
+  }
+  await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.state?.depth),1);
+ });
+ await check('Inicio vuelve a la entrada raíz y no duplica el camino',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);await click(/Explorar las 27 letras/);
+  await page.locator('[data-game-stage="abcExplore"]').waitFor();
+  await page.getByTestId('hud-back').click();
+  await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('nav').getByRole('button',{name:'Inicio',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#home'&&history.state?.depth===1);
+  await page.locator('[data-home-category="reading"]').click();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.state?.depth),1);
+ });
  await check('Manifiesto PWA: barra nativa solicitada en negro',async()=>{
   await home();const href=await page.locator('link[rel="manifest"]').getAttribute('href');
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
