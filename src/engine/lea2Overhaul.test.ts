@@ -400,3 +400,14 @@ test('PWA ICONS: smiling-book-only SVGs (no lea. text) and all 5 PNG assets pres
 
 
  test('Un fallo al reproducir una locución no bloquea la cola siguiente',async()=>{const spoken:string[]=[];const q=new SpeechQueueController(async item=>{if(item.text==='fallo')throw new Error('clip');spoken.push(item.text);});await q.playPrioritySequence([{text:'fallo'},{text:'siguiente'}]);assert.deepEqual(spoken,['siguiente']);});
+
+test('Locuciones largas y conteo rápido conservan el orden y todos los elementos',async()=>{
+ const spoken:string[]=[];const rates:(number|undefined)[]=[];
+ const q=new SpeechQueueController(async(item,_token,rate)=>{spoken.push(item.text);rates.push(rate);});
+ const items=Array.from({length:35},(_,i)=>({text:String(i+1),...(i===5?{rateOverride:.8}:{})}));
+ await q.playPrioritySequence(items,1);
+ assert.deepEqual(spoken,items.map(i=>i.text));assert.equal(rates[5],.8);
+ spoken.length=0;
+ await Promise.all(Array.from({length:100},(_,i)=>q.enqueue({text:String(i+1)})));
+ assert.deepEqual(spoken,Array.from({length:100},(_,i)=>String(i+1)));
+});
