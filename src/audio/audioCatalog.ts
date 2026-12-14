@@ -261,7 +261,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   for(const a of ALPHABET){add(a.word,'palabras');add(`${a.letter} mayúscula`,'letras');add(`${a.letter} minúscula`,'letras');add(`Encuentra la minúscula de ${a.letter} de ${a.word}`,'letras');}
   for(const list of Object.values(SYLLABLE_FAMILIES))for(const s of list)add(s.word,'palabras');
   for(const w of PRACTICE_WORDS)add(w.word,'palabras');
-  for(const reward of ALL_REWARDS)add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
+  for(const reward of ALL_REWARDS)if(reward.worldId!=='reinoDragones')add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
   for(const label of ['círculo','cuadrado','triángulo','estrella','rombo','hexágono'])add(`Toca la figura que es un ${label}.`);
   for(const label of ['Animales','Frutas y comida','Vehículos','Naturaleza y cielo'])add(`¿Cuál de estos pertenece al grupo de ${label}?`);
   return entries.map((e) => ({

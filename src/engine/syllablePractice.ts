@@ -74,7 +74,7 @@ export function makeSyllablePractice(
       if(!example){picked.length=0;break;}
       picked.push({syllable,example});used.add(example.id);art.add(example.artKey);
     }
-    if(picked.length>=2)return {style,imageOptions:picked,exampleIds:picked.map(o=>o.example.id)};
+    if(picked.length>=3)return {style,imageOptions:picked,exampleIds:picked.map(o=>o.example.id)};
     style='wordSound';
   }
   if(style==='complete'){

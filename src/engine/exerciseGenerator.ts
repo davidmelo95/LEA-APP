@@ -107,7 +107,7 @@ export function generateCountRound(
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
-  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
+  const optionCount = difficulty <= 2 ? 3 : 4;
 
   const distractors: number[] = [];
   for (const conf of selection.confusedDistractorIds) {
@@ -225,7 +225,7 @@ export function generateMathOpRound(
 
   const [a, b] = selection.chosen;
   const answer = op === 'add' ? a + b : a - b;
-  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
+  const optionCount = difficulty <= 2 ? 3 : 4;
   const distractorPool: number[] = [];
   for (let n = Math.max(0, answer - 4); n <= maxTotal; n++) {
     if (n !== answer) distractorPool.push(n);
@@ -317,7 +317,7 @@ export function generateAdaptiveSyllableRound(
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
-  const optCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
+  const optCount = difficulty <= 2 ? 3 : 4;
   const options = generateSyllableChoices(
     selection.chosen,
     pool,
@@ -354,7 +354,7 @@ export function generateWordRound(
   );
   const chosen = selection.chosen;
 
-  const extraDistractors = difficulty >= 3 ? 2 : difficulty === 2 ? 1 : 0;
+  const extraDistractors = Math.max(1,3-chosen.syllables.length,difficulty>=3?2:1);
   const distractorSource =
     ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0
       ? ctx.levelParams.allowedFamilies.flatMap((f) => SYLLABLE_FAMILIES[f] ?? [])
@@ -952,8 +952,9 @@ export interface LogicRound {
   // compare
   leftGroup?: { kind: WorldObjectKind; count: number };
   rightGroup?: { kind: WorldObjectKind; count: number };
+  middleGroup?: {kind:WorldObjectKind;count:number};
   askMore?: boolean;
-  correctSide?: 'left' | 'right';
+  correctSide?: 'left' | 'middle' | 'right';
   // pattern
   sequence?: WorldObjectKind[];
   patternOptions?: WorldObjectKind[];
@@ -1109,18 +1110,19 @@ export function generateLogicRound(
     const max = difficulty <= 2 ? 5 : difficulty === 3 ? 7 : 9;
     const obj = pickRandom(safeObjs, rng);
     const askMore = roundIndex % 2 === 1;
-    let left = 1 + Math.floor(rng() * max);
-    let right = 1 + Math.floor(rng() * max);
-    if (left === right) right = right < max ? right + 1 : Math.max(1, right - 1);
-    const correctSide = askMore ? (left > right ? 'left' : 'right') : left < right ? 'left' : 'right';
+    const [left,middle,right]=sampleUnique(Array.from({length:max},(_,i)=>i+1),3,undefined,rng);
+    const counts=[left,middle,right];
+    const winner=askMore?Math.max(...counts):Math.min(...counts);
+    const correctSide=(['left','middle','right'] as const)[counts.indexOf(winner)];
     return {
       kind: 'compare',
-      itemId: `logic_compare_${left}_${right}_${askMore ? 'more' : 'less'}`,
+      itemId: `logic_compare_${left}_${right}_${askMore ? 'more' : 'less'}`, // Preserve evidence ID format.
       promptText: askMore
         ? '¿En qué caja hay MÁS dibujos? Toca la que tiene más.'
         : '¿En qué caja hay MENOS dibujos? Toca la que tiene menos.',
       leftGroup: { kind: obj, count: left },
       rightGroup: { kind: obj, count: right },
+      middleGroup: {kind:obj,count:middle},
       askMore,
       correctSide,
     };

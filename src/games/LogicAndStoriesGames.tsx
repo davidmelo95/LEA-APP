@@ -195,17 +195,18 @@ export const LogicGame: React.FC<LogicProps> = ({
   };
 
   /* 1. COMPARE */
-  if (round.kind === 'compare' && round.leftGroup && round.rightGroup) {
-    const maxCount = Math.max(round.leftGroup.count, round.rightGroup.count);
-    const objSz = Math.min(58, getDynamicObjectSize(fit, maxCount));
+  if (round.kind === 'compare' && round.leftGroup && round.middleGroup && round.rightGroup) {
+    const maxCount = Math.max(round.leftGroup.count,round.middleGroup.count,round.rightGroup.count);
+    const objSz = Math.min(fit.isLandscape?58:Math.max(24,(fit.width-66)/9),getDynamicObjectSize(fit,maxCount));
     return (
       <div
-        className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 py-1 sm:gap-5 sm:px-3"
+        className="lea-open-stage grid min-h-0 flex-1 grid-cols-3 items-center gap-2 overflow-hidden px-1 py-1 sm:gap-4 sm:px-3"
         data-game-stage="logica"
         data-logic-kind="compare"
       >
         {[
           { id: 'left', group: round.leftGroup, win: round.correctSide === 'left' },
+          { id: 'middle', group: round.middleGroup, win: round.correctSide === 'middle' },
           { id: 'right', group: round.rightGroup, win: round.correctSide === 'right' },
         ].map((g) => (
           <button
@@ -213,7 +214,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             type="button"
             data-answer-option={g.id}
             onClick={(e) => judge(g.id, g.win, e)}
-            className={`lea-tile-3d flex h-full max-h-64 min-h-32 flex-wrap content-center items-center justify-center gap-2 rounded-3xl p-3 ${
+            className={`lea-tile-3d flex h-full max-h-64 min-h-0 min-w-0 flex-wrap content-center items-center justify-center gap-1 rounded-3xl p-1.5 sm:p-3 ${
               goodId === g.id
                 ? 'bg-emerald-400/95 ring-4 ring-emerald-200'
                 : badId === g.id
