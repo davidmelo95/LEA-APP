@@ -123,3 +123,7 @@ Primera revisión auditiva validada (CI 49182933948). Segunda revisión de selec
 
 ## Anexo X
 Fase 4 CI 49183276136 exitosa; escucha física pendiente. Fase 5 iniciada: protección de sesión/guardado (CI 49183907104) y primera corrección de historial de diálogos/Inicio (CI 49183979636) validadas. Guardado inmediato, respaldo negro de arranque y nuevas pruebas de regresión guardados; CI exacta posterior pendiente. PR #9 sin fusionar.
+
+
+## Anexo Y
+Fase 5 supera CI 49184361244 (949e60c5). Respaldo manual integral confirmado por inspección de Profile/LeaDatabase y exportador; mejoras de confirmación, validación de archivo y guardado verificable implementadas, nuevas pruebas de ciclo multiperfil y navegador pendientes de CI. Sin nube, sin fusión. Pendiente prueba física y autorización de publicación.
