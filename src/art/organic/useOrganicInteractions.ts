@@ -1,9 +1,12 @@
 import { useEffect, type RefObject } from 'react';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const WATER_TOUCHES = new Set(['mermaid','fish','turtle','coral']);
 const COLORS: Record<string,string> = {
   'fairy-green':'#cdecb0', 'fairy-blue':'#c1e2ff', house:'#ffe5a1',
   swing:'#f7e1b1', firefly:'#fff2ac', flower:'#f7c6d8',
+  mermaid:'#c3e8d3', fish:'#e0f6f4', turtle:'#d9ebc7', coral:'#edc2d6',
+  clam:'#fff1d9', starfish:'#f8cfb1', 'reef-palace':'#fff1bd',
 };
 const BLOCKED = 'button,a,input,select,textarea,label,nav,header,footer,[role="button"],[role="dialog"],[role="menu"],[contenteditable="true"],[data-game-stage],[data-testid="active-gameplay-stage"]';
 
@@ -66,7 +69,7 @@ export function useOrganicInteractions(ref: RefObject<SVGSVGElement|null>, art: 
         burst.setAttribute('pointer-events','none');
         for (let i=0;i<6;i++) {
           const p=document.createElementNS(SVG_NS,'path'), angle=i*Math.PI/3;
-          p.setAttribute('d',kind==='flower'?'M0 0Q8 -9 9 0Q5 8 0 0Z':'M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z');
+          p.setAttribute('d',WATER_TOUCHES.has(kind)?'M0 -6A6 6 0 1 1 0 6A6 6 0 1 1 0 -6Z':kind==='flower'?'M0 0Q8 -9 9 0Q5 8 0 0Z':'M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z');
           p.setAttribute('fill',COLORS[kind]||'#fff1c7');
           p.setAttribute('stroke','#fff9e8');
           p.setAttribute('stroke-width','.6');
