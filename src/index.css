@@ -1341,3 +1341,19 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @media(prefers-reduced-motion:reduce){[class*="lea-organic-adventure-"]{animation:none!important}.lea-organic-adventure-rocket-fire{opacity:0!important}}
 .lea-paused [class*="lea-organic-adventure-"],.lea-reduced-motion [class*="lea-organic-adventure-"]{animation:none!important}
 .lea-paused .lea-organic-adventure-rocket-fire,.lea-reduced-motion .lea-organic-adventure-rocket-fire{opacity:0!important}
+
+/* Segundo bloque de aventuras: efectos locales y tranquilos. */
+@keyframes lea-block-coin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.22)}}
+@keyframes lea-block-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-15px)}}
+@keyframes lea-block-dino{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.015,1.025)}}
+@keyframes lea-block-flier{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.88)}}
+@keyframes lea-block-smoke{0%,100%{transform:translate(0,0);opacity:.62}50%{transform:translate(4px,-5px);opacity:.82}}
+.lea-scenery-organic-block-smoke{animation:lea-block-smoke 12s ease-in-out infinite}
+.lea-organic-block-dino{animation:lea-block-dino 5s ease-in-out infinite;transform-origin:0px 12px}
+.lea-organic-block-flier{animation:lea-block-flier 2.8s ease-in-out infinite;transform-origin:0px 0px}
+[data-organic-active="true"] .lea-organic-block-coin{animation:lea-block-coin 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-hop{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-dino{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-flier{animation-duration:.65s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-block-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-block-"],.lea-reduced-motion [class*="lea-organic-block-"]{animation:none!important}
