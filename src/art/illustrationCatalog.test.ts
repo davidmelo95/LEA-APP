@@ -108,14 +108,14 @@ describe('Illustration catalog & exact word-image semantic integrity (§4)', () 
   });
 });
 
-describe('32 Living Worlds (incl. Jardín de las Hadas) & 30 Animated Avatars (§8, §12)', () => {
-  it('provides 32 distinct worlds including mandatory Jardín de las Hadas', () => {
+describe('32 Living Worlds (incl. Bosque de las Hadas) & 30 Animated Avatars (§8, §12)', () => {
+  it('provides 32 distinct worlds including mandatory Bosque de las Hadas', () => {
     assert.equal(ALL_WORLD_IDS.length, 32);
     assert.equal(WORLD_LIST.length, 32);
     assert.equal(GIRL_WORLDS.length, 15);
     assert.equal(BOY_WORLDS.length, 17);
-    assert.ok(WORLDS.hadas, 'Mandatory Jardín de las Hadas world must exist');
-    assert.equal(WORLDS.hadas.name, 'Jardín de las Hadas');
+    assert.ok(WORLDS.hadas, 'Mandatory Bosque de las Hadas world must exist');
+    assert.equal(WORLDS.hadas.name, 'Bosque de las Hadas');
     assert.equal(WORLDS.hadas.sceneFamily, 'fairy');
   });
 
