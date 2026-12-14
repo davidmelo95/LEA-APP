@@ -209,3 +209,7 @@ CI 49183276136 válida para fase 4. CI 49183907104 y 49183979636 válidas para p
 
 ## Anexo Y
 CI 49184361244 exitosa de estabilidad. Exportación integral de base verificada por código; nueva confirmación de reemplazo y persistencia antes de éxito. Pruebas de ida y vuelta y navegador incorporadas, pendientes de CI. Historial conservado (80 sesiones/120 intentos recientes), acumulados y configuración íntegros; cachés y partida en curso no incluidos. Sin prueba física ni fusión.
+
+
+## Anexo Z
+Integridad comprobada en 49198220345 (8eb0ffb0); 8194 MP3, 1260 originales intactos. PR #10 elimina voz del sistema en reproducción y mantiene alternativa grabada para operaciones/órdenes dinámicas. CI exacta pendiente. No afirmar validación auditiva humana ni cobertura de toda situación dinámica; si falta un clip se registra aviso, sin TTS. Descarga de paquetes preserva caché válida. Sin nube ni cambios a datos.

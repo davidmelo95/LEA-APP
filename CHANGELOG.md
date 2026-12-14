@@ -127,3 +127,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - CI 49184361244 exitosa de estabilidad.
 - Respaldo de todos los perfiles y datos persistidos, confirmación previa al reemplazo, rechazo de perfiles duplicados y versiones futuras, éxito sólo tras guardado verificado.
 - Nuevas pruebas de ciclo multiperfil y navegador. CI exacta pendiente; sin nube ni fusión.
+
+
+## Anexo Z. Integración definitiva de Muse
+- 8194 MP3 reconocidos; 1260 originales intactos, 6934 nuevos verificados.
+- Reproducción sólo MP3; secuencias grabadas para cálculo y órdenes dinámicas; avisos de ausencias sin TTS.
+- Descarga offline de 4097 por voz, caché Unicode, cuatro solicitudes simultáneas y estado parcial correcto. Pruebas actualizadas; CI exacta y Android real pendientes.

@@ -180,3 +180,7 @@ Se detectan entradas fantasma por cierre de selector sin consumir historial; cal
 
 ## Anexo Y
 Evidencia CI 49184361244: fase 5 automatizada exitosa. Solicitud del propietario: respaldo manual de absolutamente todo el progreso y configuración. Inspección de tipos y exportador confirma serialización de base completa. Restauración anterior podía anunciar éxito prematuro/reemplazar sin confirmación. Se corrige, se incorporan pruebas de igualdad de todos los campos persistidos con dos perfiles y restauración desde navegador. CI exacta pendiente. Límites de historial detallado existentes y exclusión de cachés/partida en curso se documentan; no prometer datos que no se hayan almacenado.
+
+
+## Anexo Z
+Auditoría exhaustiva de árboles 49198220345: 1408 archivos intactos, 0 eliminados; 6934 nuevos audios exactamente esperados, 2 informes, sólo recordedFiles.ts modificado. 4097 archivos por voz; sin vacíos ni duplicados por SHA. CI posterior fallaba por prueba de 4 pendientes, catálogo real cero. PR #10 corrige prueba, voz del sistema desactivada, composición con grabaciones, descarga y mensajes; CI y prueba física pendientes. Muse declara voces sintéticas juveniles y 134 ajustes fonéticos, no escucha humana total.
