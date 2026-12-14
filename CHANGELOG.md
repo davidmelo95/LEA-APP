@@ -110,3 +110,8 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - CI 49181506337 exitosa para 50 redibujos; inspección de las 16 acciones y 32 actividades.
 - Cola de voz conserva secuencias largas y conteo rápido, velocidad por elemento, protección de cancelación y respaldo español ante bloqueo.
 - Se corrigen asignaciones de locuciones de letras, mayúsculas/minúsculas e imágenes de memorama. Pruebas nuevas; validación de revisión de audio pendiente. MP3 originales conservados.
+
+
+### Anexo W. Segunda pasada
+- Primera tanda auditiva pasa CI 49182933948.
+- Respaldo español reintenta voces tardías, no mezcla categorías de clips, informa errores y permite narraciones largas. Nuevas pruebas; validación exacta pendiente.
