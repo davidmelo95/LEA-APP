@@ -1115,7 +1115,7 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 [data-organic-touch="lobster"][data-organic-active="true"] :is(.lea-scenery-organic-lobster-clawL,.lea-scenery-organic-lobster-clawR){animation-duration:.3s}
 
 /* Ice palace: slow winter movement, without a raster layer or foreground overlay. */
-@keyframes lea-organic-winter-snow{0%{transform:translate(0,-36px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(30px,150px);opacity:0}}
+@keyframes lea-organic-winter-snow{0%{transform:translate(0,-28px);opacity:.95}25%{transform:translate(7px,126px);opacity:.95}50%{transform:translate(-5px,280px);opacity:.95}75%{transform:translate(6px,434px);opacity:.95}100%{transform:translate(0,590px);opacity:.95}}
 @keyframes lea-organic-winter-pine{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
 @keyframes lea-organic-snowman-idle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.6deg)}}
 @keyframes lea-organic-winter-cape{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
@@ -1126,7 +1126,7 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @keyframes lea-organic-winter-greet{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-6deg)}70%{transform:translateY(-3px) rotate(6deg)}}
 @keyframes lea-organic-snow-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @keyframes lea-organic-crystal-flash{0%,100%{transform:scale(1)}45%{transform:scale(1.12);filter:drop-shadow(0 0 8px #f7fdff)}}
-.lea-scenery-organic-winter-snow{animation:lea-organic-winter-snow 10s linear infinite;filter:drop-shadow(0 1px 1px #8ba6c6)}
+.lea-scenery-organic-winter-snow{transform:translateY(var(--lea-snow-rest,0px));animation:lea-organic-winter-snow 16s linear infinite;filter:drop-shadow(0 1px 1px #8ba6c6)}
 .lea-scenery-organic-winter-pine{animation:lea-organic-winter-pine 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
 .lea-scenery-organic-snowman-idle{animation:lea-organic-snowman-idle 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
 .lea-scenery-organic-winter-cape{animation:lea-organic-winter-cape 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
@@ -1142,13 +1142,6 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-organic-ice-light{transition:opacity .18s ease}
 @media(prefers-reduced-motion:reduce){.lea-organic-ice-light{transition:none}}
 
-/* Winter pilot: reserve side gutters for characters, without changing activity mechanics. */
-@media (orientation:landscape) {
- [data-world-id="hielo"] [data-testid="home-screen"] {max-width:min(980px,calc(100% - 52dvh));}
- [data-world-id="hielo"] .lea-nav-content:has(.lea-category-menu-grid){max-width:min(672px,calc(100% - 52dvh));}
- [data-world-id="hielo"] .lea-bottom-nav{max-width:min(540px,calc(100vw - 56dvh));}
- [data-world-id="hielo"] .lea-home-landscape{gap:clamp(8px,1.5vw,24px);}
-}
 @keyframes lea-organic-moose-ear{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
 .lea-scenery-organic-moose-earL,.lea-scenery-organic-moose-earR{animation:lea-organic-moose-ear 2.8s ease-in-out infinite alternate;transform-box:fill-box}
 .lea-scenery-organic-moose-earL{transform-origin:right center}
