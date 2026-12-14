@@ -206,6 +206,51 @@ try{
   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Aventura del Océano: paisaje continuo, actores y flores de cielo a suelo',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('oceano');
+   const art=page.locator('[data-organic-scene="oceano"]');await art.waitFor({state:'attached'});
+   assert.equal(await art.locator('[data-ocean-boat="brown-cream"]').count(),1);
+   assert.equal(await art.locator('[data-ocean-pig="white-black"]').count(),1);
+   const geometry=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const flowers=[...svg.querySelectorAll('[data-flower-origin="sky"]')];
+    const positions=flowers.map(n=>n.getScreenCTM().e).sort((a,b)=>a-b);
+    const frames=flowers[0].firstElementChild.getAnimations()[0]?.effect?.getKeyframes()||[];
+    const actors=['ocean-pig','ocean-boat'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors,count:flowers.length,positions,first:frames[0]?.transform,last:frames.at(-1)?.transform};
+   });
+   assert.ok(geometry.refs);assert.equal(geometry.count,32);
+   assert.ok(geometry.positions[0]<width*.04&&geometry.positions.at(-1)>width*.96,JSON.stringify(geometry.positions));
+   assert.match(geometry.first||'',/-30px/);assert.match(geometry.last||'',/590px/);
+   for(const b of geometry.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
+   assert.ok(geometry.actors[0].right<width*.3&&geometry.actors[1].left>width*.6);
+   const layout=()=>page.evaluate(()=>['[data-testid="home-screen"]','.lea-home-landscape','.lea-bottom-nav'].map(selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.maxWidth,s.columnGap,s.gridTemplateColumns];}));
+   const oceanLayout=await layout();await home('hadas');assert.deepEqual(await layout(),oceanLayout);
+   await home('oceano');await page.screenshot({path:'ui-audit/aventura-oceano-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('oceano');
+  const art=page.locator('[data-organic-scene="oceano"]');
+  for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
