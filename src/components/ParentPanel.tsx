@@ -31,7 +31,7 @@ import { WORLD_LIST } from '../data/worlds';
 import { VOICE_PACK_LIST } from '../audio/voiceCatalog';
 import { audioEngine } from '../audio/audioEngine';
 import { getAdaptiveReviewItems, getPracticeSuggestions } from '../engine/adaptive';
-import { createDefaultProfile, parseBackupJson } from '../storage/storage';
+import { createDefaultProfile, parseBackupJson, serializeBackupJson } from '../storage/storage';
 import { CompanionArt } from '../art/CompanionArt';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 import {
@@ -187,7 +187,7 @@ interface ParentPanelProps {
   onSwitchProfile: (profileId: string) => void;
   onAddProfile: (profile: Profile) => void;
   onDeleteProfile: (profileId: string) => void;
-  onImportDatabase: (db: LeaDatabase) => void;
+  onImportDatabase: (db: LeaDatabase) => Promise<{ok:boolean;error?:string}>;
   onReopenOnboarding?: () => void;
   onClose: () => void;
 }
@@ -224,6 +224,8 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: 630 });
   const [downloadStatusMsg, setDownloadStatusMsg] = useState<string | null>(null);
   const abortCtrlRef = useRef<AbortController | null>(null);
+  const [pendingBackup,setPendingBackup]=useState<LeaDatabase|null>(null);
+  const [restoringBackup,setRestoringBackup]=useState(false);
   const [importStatus, setImportStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const [newName, setNewName] = useState('');
@@ -286,24 +288,27 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
   };
 
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const blob = new Blob([serializeBackupJson(db)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `lea-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImportStatus(null);
+    setPendingBackup(null);
     try {
       const text = await file.text();
       const parsed = parseBackupJson(text);
       if (parsed.ok) {
-        onImportDatabase(parsed.data);
-        setImportStatus({ ok: true, msg: 'Respaldo restaurado correctamente.' });
+        setPendingBackup(parsed.data);
       } else {
         setImportStatus({ ok: false, msg: parsed.error });
       }
@@ -311,6 +316,17 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
       setImportStatus({ ok: false, msg: 'No se pudo leer el archivo seleccionado.' });
     }
     e.target.value = '';
+  };
+
+  const confirmRestore=async()=>{
+    if(!pendingBackup||restoringBackup)return;
+    setRestoringBackup(true);
+    try{
+      const result=await onImportDatabase(pendingBackup);
+      setImportStatus({ok:result.ok,msg:result.ok?'Respaldo completo restaurado y guardado correctamente.':result.error??'No se pudo guardar el respaldo. Conserva tu archivo y vuelve a intentarlo.'});
+      if(result.ok)setPendingBackup(null);
+    }catch{setImportStatus({ok:false,msg:'No se pudo restaurar el respaldo.'});}
+    finally{setRestoringBackup(false);}
   };
 
   const handleCreateProfile = (e: React.FormEvent) => {
@@ -1235,9 +1251,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-lg font-bold text-slate-900">Guardar o recuperar progreso</h2>
+                <h2 className="text-lg font-bold text-slate-900">Respaldo completo de LEA</h2>
                 <p className="text-xs text-slate-600">
-                  Exporta todos los perfiles y estrellas en un archivo JSON para trasladarlos a otra tablet o restaurarlos después.
+                  Exporta todos los perfiles, aprendizaje, historial conservado, ajustes, niveles, estrellas, logros, tesoros, vestidor, casita y compras con estrellas en un solo archivo JSON. Los audios descargados sin internet se descargan de nuevo en cada dispositivo.
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -1254,13 +1270,24 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                     Importar JSON
                     <input
                       type="file"
-                      accept="application/json"
+                      accept="application/json,.json"
+                      disabled={restoringBackup}
                       onChange={handleImportFile}
                       className="hidden"
                     />
                   </label>
                 </div>
 
+                {pendingBackup&&(
+                  <div role="group" aria-label="Confirmar restauración" data-testid="backup-confirm" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-slate-800">
+                    <strong>Restaurar {pendingBackup.profiles.length} {pendingBackup.profiles.length===1?'perfil':'perfiles'}</strong>
+                    <p>Este archivo reemplazará todos los perfiles y ajustes actuales. Exporta un respaldo de los datos actuales antes de continuar.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" disabled={restoringBackup} onClick={()=>void confirmRestore()} className="rounded-xl bg-indigo-700 px-3 py-2 font-bold text-white" data-testid="backup-restore-confirm">{restoringBackup?'Guardando…':'Restaurar respaldo completo'}</button>
+                      <button type="button" disabled={restoringBackup} onClick={()=>setPendingBackup(null)} className="rounded-xl bg-white px-3 py-2 font-bold" data-testid="backup-restore-cancel">Cancelar</button>
+                    </div>
+                  </div>
+                )}
                 {importStatus && (
                   <div
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold ${
