@@ -335,8 +335,12 @@ function openIdb(): Promise<IDBDatabase | null> {
           db.createObjectStore(IDB_STORE);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      let settled=false;
+      const finish=(db:IDBDatabase|null)=>{if(settled){db?.close();return;}settled=true;clearTimeout(timer);resolve(db);};
+      const timer=setTimeout(()=>finish(null),3000);
+      req.onsuccess = () => finish(req.result);
+      req.onerror = () => finish(null);
+      req.onblocked = () => finish(null);
     } catch {
       resolve(null);
     }
@@ -372,15 +376,16 @@ export async function loadDatabase(): Promise<LeaDatabase> {
         resolve(null);
       }
     });
+    idb.close();
   }
 
-  if (typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEY);
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     if (raw) {
       const parsed = parseBackupJson(raw);
       if (parsed.ok) fromLocal = parsed.data;
     }
-  }
+  } catch { /* Private browsing or blocked local storage: rely on IndexedDB. */ }
 
   const chosen = pickNewestDatabase(fromIdb, fromLocal);
   if (chosen) {
@@ -393,64 +398,52 @@ export async function loadDatabase(): Promise<LeaDatabase> {
     return hydrated;
   }
 
-  const legacyRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(LEGACY_KEY) : null;
+  let legacyRaw:string|null=null;
+  try {legacyRaw=typeof localStorage !== 'undefined'?localStorage.getItem(LEGACY_KEY):null;}catch{}
   const fresh = createInitialDatabase(legacyRaw);
   await saveDatabase(fresh);
   return fresh;
 }
 
 /**
- * Serialized write queue so rapid successive updates NEVER race or overwrite newer state with older snapshots.
+ * Save the latest snapshot to localStorage synchronously at the time of the
+ * action (Android can suspend or kill the page before an async queue drains).
+ * IndexedDB remains serialized; both copies use exactly the same timestamp.
  */
-let writeQueue: Promise<{ ok: boolean; error?: string }> = Promise.resolve({ ok: true });
+type SaveResult={ok:boolean;error?:string};
+let writeQueue:Promise<SaveResult>=Promise.resolve({ok:true});
+let lastSubmittedTimestamp=0;
 
-async function performSave(db: LeaDatabase): Promise<{ ok: boolean; error?: string }> {
-  const stamped: LeaDatabase = {
-    ...db,
-    version: DB_VERSION,
-    updatedAt: Math.max(Date.now(), computeDatabaseTimestamp(db)),
-  };
-
-  let savedLocal = false;
-  let savedIdb = false;
-
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
-      savedLocal = true;
-    } catch {
-      savedLocal = false;
-    }
-  }
-
-  const idb = await openIdb();
-  if (idb) {
-    savedIdb = await new Promise<boolean>((resolve) => {
-      try {
-        const tx = idb.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(stamped, STORAGE_KEY);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
-      } catch {
-        resolve(false);
-      }
-    });
-  }
-
-  if (!savedLocal && !savedIdb) {
-    return {
-      ok: false,
-      error: 'No se pudo guardar el progreso en el dispositivo (almacenamiento lleno o bloqueado).',
-    };
-  }
-  return { ok: true };
+async function performIndexedSave(stamped:LeaDatabase,savedLocal:boolean):Promise<SaveResult>{
+ let savedIdb=false;
+ const idb=await openIdb();
+ if(idb){
+  try{
+   savedIdb=await new Promise<boolean>(resolve=>{
+    try{
+     const tx=idb.transaction(IDB_STORE,'readwrite');
+     let settled=false;
+     const finish=(ok:boolean)=>{if(settled)return;settled=true;clearTimeout(timer);resolve(ok);};
+     const timer=setTimeout(()=>{try{tx.abort();}catch{}finish(false);},4000);
+     tx.oncomplete=()=>finish(true);
+     tx.onerror=()=>finish(false);
+     tx.onabort=()=>finish(false);
+     tx.objectStore(IDB_STORE).put(stamped,STORAGE_KEY);
+    }catch{resolve(false);}
+   });
+  }finally{idb.close();}
+ }
+ return savedLocal||savedIdb?{ok:true}:{ok:false,error:'No se pudo guardar el progreso en el dispositivo (almacenamiento lleno o bloqueado).'};
 }
 
-export function saveDatabase(db: LeaDatabase): Promise<{ ok: boolean; error?: string }> {
-  writeQueue = writeQueue.then(
-    () => performSave(db),
-    () => performSave(db),
-  );
-  return writeQueue;
+export function saveDatabase(db:LeaDatabase):Promise<SaveResult>{
+ const stamp=Math.max(Date.now(),computeDatabaseTimestamp(db),lastSubmittedTimestamp+1);
+ lastSubmittedTimestamp=stamp;
+ const stamped:LeaDatabase={...db,version:DB_VERSION,updatedAt:stamp};
+ let savedLocal=false;
+ try{
+  if(typeof localStorage!=='undefined'){localStorage.setItem(STORAGE_KEY,JSON.stringify(stamped));savedLocal=true;}
+ }catch{/* IndexedDB can still save independently. */}
+ writeQueue=writeQueue.then(()=>performIndexedSave(stamped,savedLocal),()=>performIndexedSave(stamped,savedLocal));
+ return writeQueue;
 }
