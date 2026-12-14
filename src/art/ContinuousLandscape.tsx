@@ -134,11 +134,41 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
  </g>
 }
 
+// A small, independent layer of moving atmospheric details, not a second backdrop.
+const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
+ hadas:[['mariposa',.13,260,42,'float'],['luciernaga',.85,215,28,'twinkle'],['luciernaga',.10,420,23,'twinkle']],
+ sirenas:[['pezRayado',.13,200,57,'float'],['pezGlobo',.86,340,48,'float'],['pez',.78,155,35,'float']],
+ hielo:[['copo',.12,180,34,'twinkle'],['copo',.85,325,28,'twinkle'],['copo',.23,90,21,'twinkle']],
+ guerreraDragon:[['luciernaga',.14,180,23,'twinkle'],['luciernaga',.88,350,25,'twinkle'],['mariposa',.80,150,36,'float']],
+ bosque:[['mariposa',.13,235,40,'float'],['mariposa',.87,320,32,'float']],
+ baile:[['estrellaDeseo',.15,180,24,'twinkle'],['estrellaDeseo',.85,225,22,'twinkle']],
+ biblioteca:[['estrellaDeseo',.13,220,23,'twinkle'],['estrellaDeseo',.87,350,18,'twinkle']],
+ luciernagas:[['lamparaFlotante',.12,200,46,'float'],['lamparaFlotante',.87,150,40,'float'],['luciernaga',.17,410,24,'twinkle'],['luciernaga',.83,295,25,'twinkle']],
+ suenos:[['mariposa',.13,245,32,'float'],['estrellaDeseo',.86,180,23,'twinkle']],
+ milEstrellas:[['estrellaDeseo',.12,130,22,'twinkle'],['estrellaDeseo',.86,220,26,'twinkle'],['estrellaDeseo',.79,105,18,'twinkle']]
+};
+
+function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
+ const underwater=world.id==='sirenas';
+ const snowfall=world.id==='hielo';
+ const petals=world.id==='oceano'||world.id==='suenos';
+ return <g data-landscape-atmosphere={world.id}>
+  {(ILLUSTRATED_MOTION[world.id]??[]).map((p,i)=><g key={i} data-landscape-animated={p[0]}><PropArt p={p} w={w}/></g>)}
+  {(underwater||snowfall||petals)&&Array.from({length:underwater?10:8},(_,i)=>{
+   const x=w*(i%2?.78+(i%4)*.048:.06+(i%4)*.048),y=55+(i*83)%480;
+   return <g key={i} transform={`translate(${x} ${y})`}><g data-landscape-animated={underwater?'bubble':snowfall?'snow':'petal'} className={underwater?'lea-landscape-bubble':'lea-landscape-fall'} style={{animationDelay:`-${i*1.37}s`}}>
+    {underwater?<circle r={4+i%4*2} fill="#e8fffa" fillOpacity=".14" stroke="#f7ffff" strokeOpacity=".7" strokeWidth="1.5"/>:snowfall?<circle r={2+i%3} fill="#fff" opacity=".84"/>:<ellipse rx="4.5" ry="2.8" transform="rotate(28)" fill="#f0b8c8" opacity=".85"/>}
+   </g></g>;
+  })}
+ </g>;
+}
+
 export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:WorldTheme;aspect:number;reducedMotion?:boolean}){
  const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
   {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={illustrated?'illustration':'vector'} data-panorama-width={w}>
    {illustrated?<image href={`./world-landscape/${world.id}.webp`} width={w} height="690" preserveAspectRatio="xMidYMid slice" data-landscape-image={world.id}/>:<VectorLandscape world={world} width={w}/>}
+   <LandscapeAtmosphere world={world} w={w}/>
   </svg>}
  </div>
 }
