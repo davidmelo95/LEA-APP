@@ -1,0 +1,1861 @@
+{
+  "generado_en": "2026-12-14T01:48:54+00:00",
+  "catalogo": {
+    "ruta": "/home/hatch/workspace/lea-audios-src/Muse Audios/LEA-audios-pendientes-Muse.json",
+    "registros": 3467,
+    "categorias": {
+      "cuentos": 72,
+      "fonologia": 1138,
+      "frases_lectura": 405,
+      "instrucciones": 882,
+      "letras": 81,
+      "motivacion": 201,
+      "numeros": 1,
+      "palabras": 687
+    },
+    "duplicados_en_catalogo": [],
+    "colisiones_sin_distinguir_mayusculas": []
+  },
+  "voces": {
+    "femenina-natural": {
+      "carpeta": "/home/hatch/workspace/lea-audios-nuevos/audio/femenina-natural",
+      "esperados": 3467,
+      "presentes": 3467,
+      "validos": 3467,
+      "faltantes": 0,
+      "extra": 0,
+      "invalidos": 0,
+      "tamano_total_bytes": 154893531,
+      "tamano_total": "147.7 MiB",
+      "tamano_promedio_bytes": 44677,
+      "tamano_min_bytes": 9689,
+      "tamano_max_bytes": 95370,
+      "por_categoria": {
+        "cuentos": {
+          "esperados": 72,
+          "presentes": 72,
+          "faltantes": 0
+        },
+        "fonologia": {
+          "esperados": 1138,
+          "presentes": 1138,
+          "faltantes": 0
+        },
+        "frases_lectura": {
+          "esperados": 405,
+          "presentes": 405,
+          "faltantes": 0
+        },
+        "instrucciones": {
+          "esperados": 882,
+          "presentes": 882,
+          "faltantes": 0
+        },
+        "letras": {
+          "esperados": 81,
+          "presentes": 81,
+          "faltantes": 0
+        },
+        "motivacion": {
+          "esperados": 201,
+          "presentes": 201,
+          "faltantes": 0
+        },
+        "numeros": {
+          "esperados": 1,
+          "presentes": 1,
+          "faltantes": 0
+        },
+        "palabras": {
+          "esperados": 687,
+          "presentes": 687,
+          "faltantes": 0
+        }
+      },
+      "subdirectorios": [],
+      "faltantes_detalle": [],
+      "extra_detalle": [],
+      "invalidos_detalle": []
+    },
+    "masculina": {
+      "carpeta": "/home/hatch/workspace/lea-audios-nuevos/audio/masculina",
+      "esperados": 3467,
+      "presentes": 3467,
+      "validos": 3467,
+      "faltantes": 0,
+      "extra": 0,
+      "invalidos": 0,
+      "tamano_total_bytes": 147680850,
+      "tamano_total": "140.8 MiB",
+      "tamano_promedio_bytes": 42596,
+      "tamano_min_bytes": 8853,
+      "tamano_max_bytes": 87429,
+      "por_categoria": {
+        "cuentos": {
+          "esperados": 72,
+          "presentes": 72,
+          "faltantes": 0
+        },
+        "fonologia": {
+          "esperados": 1138,
+          "presentes": 1138,
+          "faltantes": 0
+        },
+        "frases_lectura": {
+          "esperados": 405,
+          "presentes": 405,
+          "faltantes": 0
+        },
+        "instrucciones": {
+          "esperados": 882,
+          "presentes": 882,
+          "faltantes": 0
+        },
+        "letras": {
+          "esperados": 81,
+          "presentes": 81,
+          "faltantes": 0
+        },
+        "motivacion": {
+          "esperados": 201,
+          "presentes": 201,
+          "faltantes": 0
+        },
+        "numeros": {
+          "esperados": 1,
+          "presentes": 1,
+          "faltantes": 0
+        },
+        "palabras": {
+          "esperados": 687,
+          "presentes": 687,
+          "faltantes": 0
+        }
+      },
+      "subdirectorios": [],
+      "faltantes_detalle": [],
+      "extra_detalle": [],
+      "invalidos_detalle": []
+    }
+  },
+  "pares_entre_voces": {
+    "nota": "Los nombres idénticos entre carpetas son lo esperado (la misma locución en dos voces). El problema es un nombre presente en una voz y ausente en la otra.",
+    "nombres_en_ambas_voces": 3467,
+    "pares_completos": 3467,
+    "solo_en_femenina-natural": [],
+    "solo_en_masculina": []
+  },
+  "progreso": {
+    "ruta": "/home/hatch/workspace/lea-audios-nuevos/progreso.json",
+    "presente": true,
+    "error_lectura": null,
+    "nota": "progreso.json refleja la última corrida registrada por generate.py; la verificación válida es lo que hay en disco.",
+    "resumen": {
+      "total": 6934,
+      "completed_or_skipped": 6934,
+      "generated_this_run": 215,
+      "skipped_existing": 6715,
+      "failed_count": 0,
+      "updated_at": "2026-12-14T01:48:24+0000",
+      "elapsed_s": 117
+    },
+    "fallidos_registrados": [],
+    "fallidos_que_ya_existen_en_disco": []
+  },
+  "pendientes": [],
+  "ajustes_foneticos": {
+    "total": 134,
+    "por_tipo": {
+      "punto-final": 95,
+      "exclamacion": 29,
+      "acento-fonetico": 5,
+      "fonetico": 1,
+      "manual-reintento": 4
+    },
+    "por_voz": {
+      "femenina-natural": 45,
+      "masculina": 89
+    },
+    "detalle": [
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_mota.mp3",
+        "category": "palabras",
+        "original_text": "mota",
+        "adjustment": "punto-final",
+        "spoken_text": "mota."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_pote.mp3",
+        "category": "palabras",
+        "original_text": "pote",
+        "adjustment": "punto-final",
+        "spoken_text": "pote."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_25c43b3f.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba la",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba la."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_35c69306.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba mu",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba mu."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_45b56315.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba fe",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba fe."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_25ddd325.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba ve",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba ve."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_2bdddc97.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba vo",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba vo."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_89bb2fa3.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra papá",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra papá."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_c467158d.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra suma",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra suma."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_fc348561.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra foto",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra foto."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_c95a22ef.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra goma",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra goma."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_5ed040ca.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra pico",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra pico."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_5a997f8c.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra eco",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra eco."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_9bd23693.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra pela",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra pela."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_de84d90a.mp3",
+        "category": "palabras",
+        "original_text": "muy",
+        "adjustment": "punto-final",
+        "spoken_text": "muy."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_911d75c0.mp3",
+        "category": "palabras",
+        "original_text": "rueda",
+        "adjustment": "punto-final",
+        "spoken_text": "rueda."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_8f7c089a.mp3",
+        "category": "palabras",
+        "original_text": "amarilla",
+        "adjustment": "punto-final",
+        "spoken_text": "amarilla."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_b8c80eb6.mp3",
+        "category": "palabras",
+        "original_text": "flor",
+        "adjustment": "punto-final",
+        "spoken_text": "flor."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_b12f9017.mp3",
+        "category": "palabras",
+        "original_text": "astronauta",
+        "adjustment": "punto-final",
+        "spoken_text": "astronauta."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_7d187e86.mp3",
+        "category": "palabras",
+        "original_text": "bufanda",
+        "adjustment": "punto-final",
+        "spoken_text": "bufanda."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_82306882.mp3",
+        "category": "palabras",
+        "original_text": "ver",
+        "adjustment": "punto-final",
+        "spoken_text": "ver."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_b03f7191.mp3",
+        "category": "letras",
+        "original_text": "F minúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "F minúscula."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_f520b882.mp3",
+        "category": "letras",
+        "original_text": "K minúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "K minúscula."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_35b508e0.mp3",
+        "category": "palabras",
+        "original_text": "Naranja",
+        "adjustment": "punto-final",
+        "spoken_text": "Naranja."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_6117d157.mp3",
+        "category": "palabras",
+        "original_text": "tiza",
+        "adjustment": "punto-final",
+        "spoken_text": "tiza."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_b878fdef.mp3",
+        "category": "palabras",
+        "original_text": "esponja",
+        "adjustment": "punto-final",
+        "spoken_text": "esponja."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_70452e6c.mp3",
+        "category": "palabras",
+        "original_text": "violín",
+        "adjustment": "punto-final",
+        "spoken_text": "violín."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_bota.mp3",
+        "category": "palabras",
+        "original_text": "bota",
+        "adjustment": "punto-final",
+        "spoken_text": "bota."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_roca.mp3",
+        "category": "palabras",
+        "original_text": "roca",
+        "adjustment": "punto-final",
+        "spoken_text": "roca."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_rosa.mp3",
+        "category": "palabras",
+        "original_text": "rosa",
+        "adjustment": "punto-final",
+        "spoken_text": "rosa."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_canica.mp3",
+        "category": "palabras",
+        "original_text": "canica",
+        "adjustment": "punto-final",
+        "spoken_text": "canica."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_aro.mp3",
+        "category": "palabras",
+        "original_text": "aro",
+        "adjustment": "punto-final",
+        "spoken_text": "aro."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_trono.mp3",
+        "category": "palabras",
+        "original_text": "trono",
+        "adjustment": "punto-final",
+        "spoken_text": "trono."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_platano.mp3",
+        "category": "palabras",
+        "original_text": "plátano",
+        "adjustment": "punto-final",
+        "spoken_text": "plátano."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_vela.mp3",
+        "category": "palabras",
+        "original_text": "vela",
+        "adjustment": "punto-final",
+        "spoken_text": "vela."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_pico.mp3",
+        "category": "palabras",
+        "original_text": "pico",
+        "adjustment": "punto-final",
+        "spoken_text": "pico."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_nave.mp3",
+        "category": "palabras",
+        "original_text": "nave",
+        "adjustment": "punto-final",
+        "spoken_text": "nave."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_dinero.mp3",
+        "category": "palabras",
+        "original_text": "dinero",
+        "adjustment": "punto-final",
+        "spoken_text": "dinero."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_mota.mp3",
+        "category": "palabras",
+        "original_text": "mota",
+        "adjustment": "punto-final",
+        "spoken_text": "mota."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_pote.mp3",
+        "category": "palabras",
+        "original_text": "pote",
+        "adjustment": "punto-final",
+        "spoken_text": "pote."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_lona.mp3",
+        "category": "palabras",
+        "original_text": "lona",
+        "adjustment": "punto-final",
+        "spoken_text": "lona."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_visera.mp3",
+        "category": "palabras",
+        "original_text": "visera",
+        "adjustment": "punto-final",
+        "spoken_text": "visera."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_regadera.mp3",
+        "category": "palabras",
+        "original_text": "regadera",
+        "adjustment": "punto-final",
+        "spoken_text": "regadera."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_regata.mp3",
+        "category": "palabras",
+        "original_text": "regata",
+        "adjustment": "punto-final",
+        "spoken_text": "regata."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_joropo.mp3",
+        "category": "palabras",
+        "original_text": "joropo",
+        "adjustment": "punto-final",
+        "spoken_text": "joropo."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_cosido.mp3",
+        "category": "palabras",
+        "original_text": "cosido",
+        "adjustment": "punto-final",
+        "spoken_text": "cosido."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_aljibe.mp3",
+        "category": "palabras",
+        "original_text": "aljibe",
+        "adjustment": "punto-final",
+        "spoken_text": "aljibe."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_tripa.mp3",
+        "category": "palabras",
+        "original_text": "tripa",
+        "adjustment": "punto-final",
+        "spoken_text": "tripa."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_trusa.mp3",
+        "category": "palabras",
+        "original_text": "trusa",
+        "adjustment": "punto-final",
+        "spoken_text": "trusa."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_amiga.mp3",
+        "category": "palabras",
+        "original_text": "amiga",
+        "adjustment": "punto-final",
+        "spoken_text": "amiga."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_abeto.mp3",
+        "category": "palabras",
+        "original_text": "abeto",
+        "adjustment": "punto-final",
+        "spoken_text": "abeto."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_caravana.mp3",
+        "category": "palabras",
+        "original_text": "caravana",
+        "adjustment": "punto-final",
+        "spoken_text": "caravana."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_lava.mp3",
+        "category": "palabras",
+        "original_text": "lava",
+        "adjustment": "punto-final",
+        "spoken_text": "lava."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_pide.mp3",
+        "category": "palabras",
+        "original_text": "pide",
+        "adjustment": "punto-final",
+        "spoken_text": "pide."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_suda.mp3",
+        "category": "palabras",
+        "original_text": "suda",
+        "adjustment": "punto-final",
+        "spoken_text": "suda."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_84ed1e5b.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza una estrella mágica",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza una estrella mágica."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_442a4b4c.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la letra T de Tigre",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la letra T de Tigre."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_2bc8c1df.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba no",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba no."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_51d38b0d.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba ri",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba ri."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_bf356b05.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba que",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba que."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_5edc9cd3.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la sílaba plu",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la sílaba plu."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_88b1bc31.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra dedo",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra dedo."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_0cb81873.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra ola",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra ola."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_25ad9c77.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra coco",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra coco."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_f8bb3e91.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra loro",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra loro."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_b0039890.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra chile",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra chile."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_f8ddd0d3.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra lodo",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra lodo."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_693e32e5.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra nabo",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra nabo."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_088d50b8.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra mota",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra mota."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_7a6a3db3.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra canoa",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra canoa."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_b9eba368.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra chivo",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra chivo."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_e0ed9dac.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra amiga",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra amiga."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_cea68967.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra ave",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra ave."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_eaff4948.mp3",
+        "category": "instrucciones",
+        "original_text": "Traza la palabra seta",
+        "adjustment": "punto-final",
+        "spoken_text": "Traza la palabra seta."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_f3c39683.mp3",
+        "category": "palabras",
+        "original_text": "hoy",
+        "adjustment": "punto-final",
+        "spoken_text": "hoy."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_c5f3ec87.mp3",
+        "category": "palabras",
+        "original_text": "flota",
+        "adjustment": "punto-final",
+        "spoken_text": "flota."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_ad54d423.mp3",
+        "category": "palabras",
+        "original_text": "regala",
+        "adjustment": "punto-final",
+        "spoken_text": "regala."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_85fe55a4.mp3",
+        "category": "palabras",
+        "original_text": "mete",
+        "adjustment": "punto-final",
+        "spoken_text": "mete."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_cb89f30a.mp3",
+        "category": "palabras",
+        "original_text": "lejos",
+        "adjustment": "punto-final",
+        "spoken_text": "lejos."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_a5632782.mp3",
+        "category": "letras",
+        "original_text": "D mayúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "D mayúscula."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_82306882.mp3",
+        "category": "palabras",
+        "original_text": "ver",
+        "adjustment": "punto-final",
+        "spoken_text": "ver."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_964bfed7.mp3",
+        "category": "letras",
+        "original_text": "G mayúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "G mayúscula."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_5d95c3dc.mp3",
+        "category": "letras",
+        "original_text": "Encuentra la minúscula de F de Flor",
+        "adjustment": "punto-final",
+        "spoken_text": "Encuentra la minúscula de F de Flor."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_7504a2f8.mp3",
+        "category": "letras",
+        "original_text": "J mayúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "J mayúscula."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_ce2dbcb0.mp3",
+        "category": "letras",
+        "original_text": "R mayúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "R mayúscula."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_9a3d2faa.mp3",
+        "category": "letras",
+        "original_text": "S minúscula",
+        "adjustment": "punto-final",
+        "spoken_text": "S minúscula."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_515fd1f8.mp3",
+        "category": "palabras",
+        "original_text": "melón",
+        "adjustment": "punto-final",
+        "spoken_text": "melón."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_73a1679b.mp3",
+        "category": "palabras",
+        "original_text": "ungüento",
+        "adjustment": "punto-final",
+        "spoken_text": "ungüento."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_53443bb7.mp3",
+        "category": "palabras",
+        "original_text": "mecedora",
+        "adjustment": "punto-final",
+        "spoken_text": "mecedora."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_b76613ae.mp3",
+        "category": "palabras",
+        "original_text": "duende",
+        "adjustment": "punto-final",
+        "spoken_text": "duende."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_be2d0439.mp3",
+        "category": "palabras",
+        "original_text": "jengibre",
+        "adjustment": "punto-final",
+        "spoken_text": "jengibre."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_195a6ff5.mp3",
+        "category": "palabras",
+        "original_text": "pliego",
+        "adjustment": "punto-final",
+        "spoken_text": "pliego."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_603da67d.mp3",
+        "category": "palabras",
+        "original_text": "fusible",
+        "adjustment": "punto-final",
+        "spoken_text": "fusible."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_6525b246.mp3",
+        "category": "palabras",
+        "original_text": "refugio",
+        "adjustment": "punto-final",
+        "spoken_text": "refugio."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_28e1d0c4.mp3",
+        "category": "palabras",
+        "original_text": "enfermera",
+        "adjustment": "punto-final",
+        "spoken_text": "enfermera."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mira_lola_luna.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola mira la luna.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Lola mira la luna!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mira_lola_nube.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola mira la nube.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Lola mira la nube!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mira_tito_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito mira su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito mira su mapa!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_toma_lola_jugo.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola toma jugo.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Lola toma jugo!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_aplica.mp3",
+        "category": "palabras",
+        "original_text": "aplica",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Aplica!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_seda.mp3",
+        "category": "palabras",
+        "original_text": "seda",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Seda!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_pupitre.mp3",
+        "category": "palabras",
+        "original_text": "pupitre",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pupitre!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_toma_tito_jugo.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito toma jugo.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito toma jugo!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_saca_lola_moneda.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola saca la moneda.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Lola saca la moneda!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_saca_tito_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito saca su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito saca su mapa!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_saca_dani_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Dani saca su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Dani saca su mapa!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_dibuja_tito_gato.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito dibuja su gato.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito dibuja su gato!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_come_pepe_tuna.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe come una tuna.",
+        "adjustment": "acento-fonetico",
+        "spoken_text": "Pépe come una tuna."
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mide_pepe_mesa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide la mesa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pepe mide la mesa!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mide_pepe_mano.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide su mano.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pepe mide su mano!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "phrase_exp_mide_pepe_pala.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide la pala.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pepe mide la pala!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "extra_b2cf6c52.mp3",
+        "category": "palabras",
+        "original_text": "válvula",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Válvula!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_seda.mp3",
+        "category": "palabras",
+        "original_text": "seda",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Seda!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_pupitre.mp3",
+        "category": "palabras",
+        "original_text": "pupitre",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pupitre!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mira_tito_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito mira su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito mira su mapa!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phono_practice_count_labio.mp3",
+        "category": "fonologia",
+        "original_text": "¿Cuántas sílabas tiene la palabra labio?",
+        "adjustment": "fonetico",
+        "spoken_text": "¿cuántas sílabas tiene la palabra labio?."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_toma_tito_jugo.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito toma jugo.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito toma jugo!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phono_practice_rhyme_toro.mp3",
+        "category": "fonologia",
+        "original_text": "¿Qué dibujo rima con toro?",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡¿qué dibujo rima con toro?!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_toma_lola_jugo.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola toma jugo.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Lola toma jugo!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mira_lola_nube.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola mira la nube.",
+        "adjustment": "acento-fonetico",
+        "spoken_text": "Lóla mira la nube."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_saca_tito_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito saca su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito saca su mapa!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_come_pepe_tuna.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe come una tuna.",
+        "adjustment": "acento-fonetico",
+        "spoken_text": "Pépe come una tuna."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_dibuja_tito_gato.mp3",
+        "category": "frases_lectura",
+        "original_text": "Tito dibuja su gato.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Tito dibuja su gato!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mide_pepe_pala.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide la pala.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pepe mide la pala!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_saca_dani_moneda.mp3",
+        "category": "frases_lectura",
+        "original_text": "Dani saca la moneda.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Dani saca la moneda!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mide_pepe_mano.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide su mano.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Pepe mide su mano!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_saca_dani_mapa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Dani saca su mapa.",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Dani saca su mapa!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mide_pepe_mesa.mp3",
+        "category": "frases_lectura",
+        "original_text": "Pepe mide la mesa.",
+        "adjustment": "acento-fonetico",
+        "spoken_text": "Pépe mide la mesa."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_saca_lola_moneda.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola saca la moneda.",
+        "adjustment": "acento-fonetico",
+        "spoken_text": "Lóla saca la moneda."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "extra_b2cf6c52.mp3",
+        "category": "palabras",
+        "original_text": "válvula",
+        "adjustment": "exclamacion",
+        "spoken_text": "¡Válvula!"
+      },
+      {
+        "voice": "femenina-natural",
+        "fileName": "word_jicama.mp3",
+        "category": "palabras",
+        "original_text": "jícama",
+        "adjustment": "manual-reintento",
+        "spoken_text": "jicama."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_jicama.mp3",
+        "category": "palabras",
+        "original_text": "jícama",
+        "adjustment": "manual-reintento",
+        "spoken_text": "jicama."
+      },
+      {
+        "voice": "masculina",
+        "fileName": "word_aplica.mp3",
+        "category": "palabras",
+        "original_text": "aplica",
+        "adjustment": "manual-reintento",
+        "spoken_text": "¡Aplica!"
+      },
+      {
+        "voice": "masculina",
+        "fileName": "phrase_exp_mira_lola_luna.mp3",
+        "category": "frases_lectura",
+        "original_text": "Lola mira la luna.",
+        "adjustment": "manual-reintento",
+        "spoken_text": "¡Lola mira la luna!"
+      }
+    ]
+  },
+  "especificaciones": {
+    "esperadas": {
+      "codec": "mp3",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_rate_bps": 128000
+    },
+    "tolerancia_bit_rate_bps": 2000,
+    "tamano_minimo_bytes": 4000,
+    "metodo": "tamaño mínimo y cabecera MP3 verificados en TODOS los archivos presentes; ffprobe solo en una muestra por categoría y voz (primer archivo presente en orden de catálogo)",
+    "muestra_ffprobe": [
+      {
+        "voice": "femenina-natural",
+        "category": "cuentos",
+        "fileName": "story_jardin_hadas_p1.mp3",
+        "text": "En el jardín mágico una abeja cuida una flor.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 4.401,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "fonologia",
+        "fileName": "phono_phoneme_m_letra.mp3",
+        "text": "¿Qué dibujo empieza con el mismo sonido que mono?",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 4.314,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "frases_lectura",
+        "fileName": "phrase_papa_mapa.mp3",
+        "text": "Papá mira el mapa.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 1.879,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "instrucciones",
+        "fileName": "extra_a9f44173.mp3",
+        "text": "Lectura. Elige tu aventura de letras, sílabas o cuentos.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 5.488,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "letras",
+        "fileName": "extra_a856fc29.mp3",
+        "text": "A mayúscula",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 1.488,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "motivacion",
+        "fileName": "extra_e4f3bbb1.mp3",
+        "text": "¡Conseguiste una nueva flor encantada!",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 3.053,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "numeros",
+        "fileName": "num_0.mp3",
+        "text": "cero",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 0.662,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "femenina-natural",
+        "category": "palabras",
+        "fileName": "word_ola.mp3",
+        "text": "ola",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 0.619,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "cuentos",
+        "fileName": "story_jardin_hadas_p1.mp3",
+        "text": "En el jardín mágico una abeja cuida una flor.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 4.14,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "fonologia",
+        "fileName": "phono_phoneme_m_letra.mp3",
+        "text": "¿Qué dibujo empieza con el mismo sonido que mono?",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 3.749,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "frases_lectura",
+        "fileName": "phrase_papa_mapa.mp3",
+        "text": "Papá mira el mapa.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 2.01,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "instrucciones",
+        "fileName": "extra_a9f44173.mp3",
+        "text": "Lectura. Elige tu aventura de letras, sílabas o cuentos.",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 4.836,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "letras",
+        "fileName": "extra_a856fc29.mp3",
+        "text": "A mayúscula",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 1.358,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "motivacion",
+        "fileName": "extra_e4f3bbb1.mp3",
+        "text": "¡Conseguiste una nueva flor encantada!",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 2.749,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "numeros",
+        "fileName": "num_0.mp3",
+        "text": "cero",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 0.706,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      },
+      {
+        "voice": "masculina",
+        "category": "palabras",
+        "fileName": "word_ola.mp3",
+        "text": "ola",
+        "ok": true,
+        "codec": "mp3",
+        "sample_rate_hz": 44100,
+        "channels": 1,
+        "bit_rate_bps": 128000,
+        "duration_s": 0.576,
+        "checks": {
+          "codec_mp3": true,
+          "sample_rate_44100": true,
+          "mono": true,
+          "bit_rate_128kbps": true,
+          "duracion_mayor_que_cero": true
+        }
+      }
+    ],
+    "muestra_ok": 16,
+    "muestra_total": 16
+  },
+  "tamanos": {
+    "por_voz_bytes": {
+      "femenina-natural": 154893531,
+      "masculina": 147680850
+    },
+    "total_bytes": 302574381,
+    "total": "288.6 MiB"
+  },
+  "zips": {
+    "omitidos": false,
+    "carpeta": "/home/hatch/workspace/lea-audios-nuevos/zips",
+    "locuciones_por_lote": 150,
+    "total_lotes": 24,
+    "estructura_interna": "audio/femenina-natural/ + audio/masculina/",
+    "informe_en_primer_zip": true,
+    "informe_como_archivo_aparte_en_zips": true,
+    "lotes": [
+      {
+        "archivo": "lea-audios-lote-01.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 3999941,
+        "tamano_audio": "3.8 MiB",
+        "primera_locucion": "word_ola.mp3",
+        "ultima_locucion": "word_chelo.mp3",
+        "incluye_informe": true
+      },
+      {
+        "archivo": "lea-audios-lote-02.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 4307977,
+        "tamano_audio": "4.1 MiB",
+        "primera_locucion": "word_chopo.mp3",
+        "ultima_locucion": "word_capote.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-03.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 5096252,
+        "tamano_audio": "4.9 MiB",
+        "primera_locucion": "word_careta.mp3",
+        "ultima_locucion": "phono_practice_count_puma.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-04.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 15106438,
+        "tamano_audio": "14.4 MiB",
+        "primera_locucion": "phono_practice_count_pipa.mp3",
+        "ultima_locucion": "phono_practice_count_mora.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-05.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 15319172,
+        "tamano_audio": "14.6 MiB",
+        "primera_locucion": "phono_practice_count_muro.mp3",
+        "ultima_locucion": "phono_practice_count_bobina.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-06.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 15459188,
+        "tamano_audio": "14.7 MiB",
+        "primera_locucion": "phono_practice_count_bodega.mp3",
+        "ultima_locucion": "phono_practice_count_cose.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-07.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 15462530,
+        "tamano_audio": "14.7 MiB",
+        "primera_locucion": "phono_practice_count_cucaracha.mp3",
+        "ultima_locucion": "phono_practice_count_vocales.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-08.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 19440668,
+        "tamano_audio": "18.5 MiB",
+        "primera_locucion": "phono_practice_count_volante.mp3",
+        "ultima_locucion": "phono_practice_initial_tejido.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-09.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 19648397,
+        "tamano_audio": "18.7 MiB",
+        "primera_locucion": "phono_practice_initial_tetera.mp3",
+        "ultima_locucion": "phono_practice_initial_bolero.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-10.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 19708152,
+        "tamano_audio": "18.8 MiB",
+        "primera_locucion": "phono_practice_initial_bóveda.mp3",
+        "ultima_locucion": "phono_practice_initial_jalapeño.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-11.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 11851333,
+        "tamano_audio": "11.3 MiB",
+        "primera_locucion": "phono_practice_initial_jarabe.mp3",
+        "ultima_locucion": "phrase_exp_usa_nena_pala.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-12.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 9495722,
+        "tamano_audio": "9.1 MiB",
+        "primera_locucion": "phrase_exp_usa_nena_lupa.mp3",
+        "ultima_locucion": "phrase_exp_seca_memo_pala.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-13.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 12718176,
+        "tamano_audio": "12.1 MiB",
+        "primera_locucion": "phrase_exp_seca_lola_mano.mp3",
+        "ultima_locucion": "extra_f14e2434.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-14.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 17365051,
+        "tamano_audio": "16.6 MiB",
+        "primera_locucion": "extra_8c6acd88.mp3",
+        "ultima_locucion": "extra_e0e80ebf.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-15.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 16000005,
+        "tamano_audio": "15.3 MiB",
+        "primera_locucion": "extra_41cef4af.mp3",
+        "ultima_locucion": "extra_eefbac81.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-16.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 16442185,
+        "tamano_audio": "15.7 MiB",
+        "primera_locucion": "extra_4cb32f83.mp3",
+        "ultima_locucion": "extra_c42414f6.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-17.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 16350235,
+        "tamano_audio": "15.6 MiB",
+        "primera_locucion": "extra_fcb1e1e6.mp3",
+        "ultima_locucion": "extra_bbfb293f.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-18.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 16368199,
+        "tamano_audio": "15.6 MiB",
+        "primera_locucion": "extra_ba3a8203.mp3",
+        "ultima_locucion": "extra_290ac211.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-19.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 12519638,
+        "tamano_audio": "11.9 MiB",
+        "primera_locucion": "extra_2969bddf.mp3",
+        "ultima_locucion": "extra_594e785a.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-20.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 7629101,
+        "tamano_audio": "7.3 MiB",
+        "primera_locucion": "extra_9633a836.mp3",
+        "ultima_locucion": "extra_53607b57.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-21.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 8182469,
+        "tamano_audio": "7.8 MiB",
+        "primera_locucion": "extra_f6d23e19.mp3",
+        "ultima_locucion": "extra_379c8870.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-22.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 8069216,
+        "tamano_audio": "7.7 MiB",
+        "primera_locucion": "extra_91107a0c.mp3",
+        "ultima_locucion": "extra_598d4c23.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-23.zip",
+        "locuciones": 150,
+        "archivos_audio": 300,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 14329002,
+        "tamano_audio": "13.7 MiB",
+        "primera_locucion": "extra_0b4b86a8.mp3",
+        "ultima_locucion": "extra_2635affd.mp3",
+        "incluye_informe": false
+      },
+      {
+        "archivo": "lea-audios-lote-24.zip",
+        "locuciones": 17,
+        "archivos_audio": 34,
+        "faltantes_en_lote": 0,
+        "bytes_audio": 1705334,
+        "tamano_audio": "1.6 MiB",
+        "primera_locucion": "extra_e53c2e38.mp3",
+        "ultima_locucion": "extra_5057b6a5.mp3",
+        "incluye_informe": false
+      }
+    ]
+  },
+  "veredicto": {
+    "ok": true,
+    "problemas": []
+  },
+  "nota_honesta": "Las dos voces (femenina-natural y masculina) son voces SINTÉTICAS juveniles generadas por TTS, no grabaciones de personas ni voces infantiles reales. Este control de calidad es técnico y automático (conteo, tamaño, cabecera MP3 de todos los archivos y ffprobe de una muestra por categoría y voz): NO hubo validación auditiva humana total de todas las locuciones, así que no se garantiza que la pronunciación y la entonación sean correctas en cada clip. Conviene una escucha humana por muestreo antes de darlos por buenos, y escuchar sí o sí los clips con ajuste fonético o de punto final, que son los de mayor riesgo de sonar raro (sobre todo palabras muy cortas)."
+}
