@@ -5,7 +5,7 @@ import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = ['guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
@@ -137,7 +137,6 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
 
 // A small, independent layer of moving atmospheric details, not a second backdrop.
 const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
- hielo:[['copo',.12,180,34,'twinkle'],['copo',.85,325,28,'twinkle'],['copo',.23,90,21,'twinkle']],
  guerreraDragon:[['luciernaga',.14,180,23,'twinkle'],['luciernaga',.88,350,25,'twinkle'],['mariposa',.80,150,36,'float']],
  bosque:[['mariposa',.13,235,40,'float'],['mariposa',.87,320,32,'float']],
  baile:[['estrellaDeseo',.15,180,24,'twinkle'],['estrellaDeseo',.85,225,22,'twinkle']],
