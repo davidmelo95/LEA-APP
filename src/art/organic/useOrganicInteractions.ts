@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const WATER_TOUCHES = new Set(['mermaid','fish','turtle','coral','lobster']);
+const WATER_TOUCHES = new Set(['mermaid','fish','turtle','coral','lobster','ocean-boat']);
 const COLORS: Record<string,string> = {
   'fairy-green':'#cdecb0', 'fairy-blue':'#c1e2ff', house:'#ffe5a1',
   swing:'#f7e1b1', firefly:'#fff2ac', flower:'#f7c6d8',
@@ -9,6 +9,7 @@ const COLORS: Record<string,string> = {
   clam:'#fff1d9', starfish:'#f8cfb1', lobster:'#f2c5b6',
   'winter-pine':'#f3f9ff','snowman':'#e8d9f6','winter-princess':'#d8e8ff',
   'ice-crystal':'#d0efff','winter-moose':'#f5e5ee','ice-palace':'#fff0d7', 'reef-palace':'#fff1bd',
+  'ocean-boat':'#ddf5ef','ocean-pig':'#f5d6d9','ocean-palm':'#e4edbd','ocean-shell':'#fbe0de','ocean-starfish':'#f9d0b2',
 };
 const BLOCKED = 'button,a,input,select,textarea,label,nav,header,footer,[role="button"],[role="dialog"],[role="menu"],[contenteditable="true"],[data-game-stage],[data-testid="active-gameplay-stage"]';
 
