@@ -5,7 +5,7 @@ import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = ['milEstrellas'] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
@@ -147,7 +147,7 @@ const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
 function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
  const underwater=world.id==='sirenas';
  const snowfall=world.id==='hielo';
- const petals=world.id==='suenos';
+ const petals=false;
  return <g data-landscape-atmosphere={world.id}>
   {(ILLUSTRATED_MOTION[world.id]??[]).map((p,i)=><g key={i} data-landscape-animated={p[0]}><PropArt p={p} w={w}/></g>)}
   {(underwater||snowfall||petals)&&Array.from({length:underwater?10:8},(_,i)=>{
