@@ -6,7 +6,7 @@ import {TropicalIslandScene} from './TropicalIslandScene';
 /** Approved raster scenes, composed as single illustrations. No side panels. */
 export const ILLUSTRATED_WORLDS = ['hadas','sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
-type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob')?];
+type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
@@ -51,7 +51,7 @@ const Castle=({x,y,s=1,stone=false}:{x:number;y:number;s?:number;stone?:boolean}
 const Bridge=({x,y,s=1}:{x:number;y:number;s?:number})=><g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-112 15Q0-103 112 15L92 27Q0-55-92 27Z" fill="#bd9c86"/><path d="M-118-1Q0-112 118-1" stroke="#e7c5a5" strokeWidth="11" fill="none" strokeLinecap="round"/>{[-98,-65,-32,0,32,65,98].map(x=><path key={x} d={`M${x} ${-12-(1-Math.abs(x)/100)*55}v-25`} stroke="#c49e83" strokeWidth="6" strokeLinecap="round"/>)}<path d="M-101-40Q0-136 101-40" stroke="#c49e83" strokeWidth="6" fill="none" strokeLinecap="round"/></g>;
 const Building=({x,y,w,h,c,night=false}:{x:number;y:number;w:number;h:number;c:string;night?:boolean})=><g transform={`translate(${x} ${y-h})`}><rect width={w} height={h} rx="8" fill={c}/><rect x="7" y="6" width={w-14} height="5" rx="3" fill="#fff" opacity=".32"/>{Array.from({length:Math.floor(h/36)},(_,r)=><g key={r}>{Array.from({length:Math.floor(w/25)},(_,j)=><rect key={j} x={8+j*25} y={20+r*36} width="13" height="19" rx="4" fill={night?(r+j)%3?'#c7d6e2':'#f7dfaa':'#f0eee5'} opacity=".68"/>)}</g>)}</g>;
 const Shelf=({x,y,c='#b49a85',s=1}:{x:number;y:number;c?:string;s?:number})=><g transform={`translate(${x} ${y}) scale(${s})`}><rect width="166" height="345" rx="13" fill={c}/>{[0,1,2].map(i=><g key={i}><rect x="10" y={12+i*110} width="146" height="96" rx="7" fill="#f1e3cd"/>{Array.from({length:6},(_,j)=><rect key={j} x={19+j*21} y={24+i*110+(j%3)*7} width="15" height={75-(j%3)*7} rx="4" fill={['#c8aed9','#8eb8c8','#d9adab','#e1c381','#a4c0a4'][(i+j)%5]}/>)}<rect x="6" y={103+i*110} width="154" height="8" rx="4" fill={c}/></g>)}</g>;
-const PropArt=({p,w}:{p:Prop;w:number})=>{const [kind,f,y,size,motion]=p;const x=f*w,sky=y<380;return <g data-landscape-prop={kind} transform={`translate(${x-size/2} ${y-size})`}>{!sky&&<Shade x={size/2} y={size*.92} r={size*.36}/>}<g className={motion?`lea-scenery-${motion==='bob'?'breathe':motion==='float'?'breathe':motion}`:undefined}><WorldObjectArt kind={kind} size={size}/></g></g>};
+const PropArt=({p,w}:{p:Prop;w:number})=>{const [kind,f,y,size,motion]=p;const x=f*w,sky=y<380;return <g data-landscape-prop={kind} transform={`translate(${x-size/2} ${y-size})`}>{!sky&&<Shade x={size/2} y={size*.92} r={size*.36}/>}<g className={motion?`lea-scenery-${motion==='bob'?'breathe':motion}`:undefined}><WorldObjectArt kind={kind} size={size}/></g></g>};
 const GroundFlowers=({w,water=false}:{w:number;water?:boolean})=><g>{[.04,.095,.21,.76,.89,.96].map((f,i)=><g key={i}><Blossom x={w*f} y={615+(i*23)%60} s={.55+i%3*.15} c={i%2?'#f6dca7':'#e9a8b9'}/><Blossom x={w*f+28} y={648+i%2*22} s={.43} c={water?'#c4b2da':'#f3cfac'}/></g>)}</g>;
 
 function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
@@ -136,8 +136,8 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
 
 // A small, independent layer of moving atmospheric details, not a second backdrop.
 const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
- hadas:[['mariposa',.13,260,42,'float'],['luciernaga',.85,215,28,'twinkle'],['luciernaga',.10,420,23,'twinkle']],
- sirenas:[['pezRayado',.13,200,57,'float'],['pezGlobo',.86,340,48,'float'],['pez',.78,155,35,'float']],
+ hadas:[['mariposa',.13,260,42,'flutter'],['luciernaga',.85,215,28,'twinkle'],['luciernaga',.10,420,23,'twinkle']],
+ sirenas:[['pezRayado',.13,200,57,'swim'],['pezGlobo',.86,340,48,'swim'],['pez',.78,155,35,'swim']],
  hielo:[['copo',.12,180,34,'twinkle'],['copo',.85,325,28,'twinkle'],['copo',.23,90,21,'twinkle']],
  guerreraDragon:[['luciernaga',.14,180,23,'twinkle'],['luciernaga',.88,350,25,'twinkle'],['mariposa',.80,150,36,'float']],
  bosque:[['mariposa',.13,235,40,'float'],['mariposa',.87,320,32,'float']],
