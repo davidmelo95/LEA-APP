@@ -153,20 +153,27 @@ try{
    assert.equal(await art.locator('[data-snowman-hat="none"]').count(),1);
    assert.equal(await art.locator('[data-snowman-nose="carrot"]').count(),1);
    assert.equal(await art.locator('[data-landscape-animated="snowflake"]').count(),28);
+   assert.equal(await art.locator('[data-snowflake-visible="true"]').count(),28);
+   assert.equal(await art.locator('[data-palace-scale="1.28"]').count(),1);
    const geometry=await art.evaluate(svg=>{
     const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
-    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors:['snowman','winter-princess','winter-rabbit','ice-palace'].map(kind=>{const node=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=node.getBoundingClientRect(),m=node.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};})};
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors:['snowman','winter-princess','winter-moose','ice-palace'].map(kind=>{const node=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=node.getBoundingClientRect(),m=node.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};})};
    });
    assert.ok(geometry.refs,'Referencia SVG inválida');
    for(const b of geometry.actors){
     assert.ok(Math.abs(b.x-b.y)<.001,JSON.stringify(b));
     assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));
    }
+   const homeBounds=await page.locator('[data-testid="home-screen"]').boundingBox();
+   const princess=geometry.actors.find(b=>b.kind==='winter-princess'),moose=geometry.actors.find(b=>b.kind==='winter-moose');
+   assert.ok(homeBounds&&princess.right<=homeBounds.x+2&&moose.left>=homeBounds.x+homeBounds.width-2,JSON.stringify({width,height,homeBounds,princess,moose}));
+   const nav=await page.locator('nav').boundingBox(),left=await page.locator('.lea-home-welcome').boundingBox(),right=await page.locator('.lea-home-learning').boundingBox();
+   assert.ok(nav&&left&&right&&left.x+left.width<=right.x+1&&Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'La reserva lateral no debe romper el menú');
    await page.screenshot({path:'ui-audit/palacio-hielo-'+width+'x'+height+'.png'});
   }
   await page.setViewportSize({width:1920,height:1080});await home('hielo');
   const art=page.locator('[data-organic-scene="hielo"]');
-  for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-rabbit']){
+  for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']){
    const fired=await art.evaluate((svg,kind)=>{
     const stage=svg.closest('[data-world-id]');
     for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
