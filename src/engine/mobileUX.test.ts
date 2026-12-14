@@ -273,3 +273,22 @@ test('Biblioteca: reloj montado y objetos sobre mesas sin cápsula',()=>{
  for(const marker of ['data-library-clock-panel','data-library-tea-table','data-library-side-table'])assert.ok(scene.includes(marker));
  assert.equal((scene.match(/data-organic-touch="storybook-book"/g)||[]).length,1);
 });
+
+test('Cinco mundos de aventura: SVG local, motivos propios y reacciones',()=>{
+ const expected={
+  heroes:['hero-shield','hero-glider','hero-spider','hero-car','hero-lantern','hero-banner'],
+  trueno:['thunder-hall','thunder-lightning','thunder-hammer','thunder-helmet','thunder-shield'],
+  estrellasGuardianes:['guardian-observatory','guardian-rocket','guardian-satellite','guardian-crystal','guardian-star'],
+  detectives:['detective-clock','detective-magnifier','detective-car','detective-lamp','detective-bat','detective-clue'],
+  robots:['robot-blue','robot-gold','robot-battery','robot-gear','robot-console']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+  }
+ }
+});
