@@ -311,3 +311,23 @@ test('Segundo bloque de aventuras: cinco paisajes locales y sus motivos',()=>{
   }
  }
 });
+
+test('Tercer bloque de aventuras: cinco paisajes SVG y motivos históricos',()=>{
+ const expected={
+  juguetes:['toy-bear','toy-train','toy-kite','toy-car','toy-blocks','toy-ball'],
+  monstruos:['monster-mint','monster-lilac','monster-door-mint','monster-door-lilac','monster-battery','monster-potion'],
+  submarinos:['submarine-yellow','submarine-striped-fish','submarine-puffer','submarine-crab','submarine-shell','submarine-starfish'],
+  construccion:['build-crane','build-excavator','build-truck','build-cone','build-helmet','build-bricks'],
+  ninja:['soccer-ball','soccer-flag','soccer-cup','soccer-medal']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+   if(id==='ninja')assert.equal((scene.match(/data-soccer-goal="true"/g)||[]).length,2);
+  }
+ }
+});
