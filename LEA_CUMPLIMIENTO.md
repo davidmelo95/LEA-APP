@@ -197,3 +197,7 @@ CI 49181063950 valida 34 redibujos y prueba corregida en 8f489eca. Inspección v
 
 ## Anexo W
 Fase visual CI 49181506337 exitosa y comprobación de los 50 redibujos en hojas renderizadas y 32 capturas de actividad. No afirmar validación estética universal ni verificación física. Inicio fase auditiva con cambios en programación de voz y pruebas; 3467 locuciones pendientes de grabación, respaldo español del dispositivo; 1260 MP3 preservados. CI de cambios de audio pendiente. Ninguna grabación se declara escuchada o fonéticamente certificada.
+
+
+### Anexo W. Segunda pasada
+CI 49182933948 válida para primera tanda de audio. Se incorporan mejoras de respaldo y pruebas de categoría/voz tardía después de ese SHA. Falta CI exacta y verificación audible/física. No se alteran grabaciones originales.
