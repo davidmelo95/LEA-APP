@@ -176,3 +176,7 @@ Primera tanda auditiva validada por CI 49182933948. Hallazgos adicionales: coinc
 
 ## Anexo X
 Se detectan entradas fantasma por cierre de selector sin consumir historial; callbacks de partidas antiguas sin guardia; promesas de guardado ok:false tratadas como éxito; cola de IndexedDB que retrasa escritura local y reasigna marcas temporales; respaldo CSS morado antes del montaje. Correcciones y pruebas registradas. Evidencia: CI 49183276136 fase 4, 49183907104 protección de sesiones, 49183979636 router inicial. Resto de CI pendiente; Android real no probado. Mantener alcance de publicación, sin más funcionalidad ni nube.
+
+
+## Anexo Y
+Evidencia CI 49184361244: fase 5 automatizada exitosa. Solicitud del propietario: respaldo manual de absolutamente todo el progreso y configuración. Inspección de tipos y exportador confirma serialización de base completa. Restauración anterior podía anunciar éxito prematuro/reemplazar sin confirmación. Se corrige, se incorporan pruebas de igualdad de todos los campos persistidos con dos perfiles y restauración desde navegador. CI exacta pendiente. Límites de historial detallado existentes y exclusión de cachés/partida en curso se documentan; no prometer datos que no se hayan almacenado.
