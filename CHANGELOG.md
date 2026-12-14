@@ -104,3 +104,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - Corrige expresión regular del test SVG; CI 49181063950 exitosa para 34 redibujos, inspeccionados en hoja real.
 - 16 acciones redibujadas con contexto y gestos, 50 claves redibujadas acumuladas en fase 3.
 - Amplía auditoría a todas las claves de vocabulario, palabras decodificables y decisiones narrativas. Validación de la revisión posterior pendiente.
+
+
+## Anexo W. Cierre visual e inicio de fase auditiva
+- CI 49181506337 exitosa para 50 redibujos; inspección de las 16 acciones y 32 actividades.
+- Cola de voz conserva secuencias largas y conteo rápido, velocidad por elemento, protección de cancelación y respaldo español ante bloqueo.
+- Se corrigen asignaciones de locuciones de letras, mayúsculas/minúsculas e imágenes de memorama. Pruebas nuevas; validación de revisión de audio pendiente. MP3 originales conservados.
