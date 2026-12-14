@@ -166,8 +166,9 @@ function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
 export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:WorldTheme;aspect:number;reducedMotion?:boolean}){
  const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
+  {illustrated&&<img key={world.id} src={`./world-landscape/${world.id}.webp`} alt="" draggable={false} data-landscape-image={world.id} className="absolute inset-0 block h-full w-full object-cover" style={{imageRendering:'auto',objectPosition:'center',filter:'none',opacity:1}}/>}
   {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={illustrated?'illustration':'vector'} data-panorama-width={w}>
-   {illustrated?<image href={`./world-landscape/${world.id}.webp`} width={w} height="690" preserveAspectRatio="xMidYMid slice" data-landscape-image={world.id}/>:<VectorLandscape world={world} width={w}/>}
+   {!illustrated&&<VectorLandscape world={world} width={w}/> }
    <LandscapeAtmosphere world={world} w={w}/>
   </svg>}
  </div>
