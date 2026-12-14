@@ -163,3 +163,17 @@ test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones
  for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
+
+test('Aventura del Océano: velero crema, cerdito manchado, flores desde el cielo y SVG local',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.oceano,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="oceano"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-ocean-boat="brown-cream"/);
+ assert.match(scene,/data-ocean-pig="white-black"/);
+ assert.match(scene,/data-ocean-sail="cream"/);
+ assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,32);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,13);
+ for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
