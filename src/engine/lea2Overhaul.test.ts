@@ -503,7 +503,7 @@ test('Respaldo completo conserva todos los perfiles y configuraciones en un cicl
  p.skills={read_syllables:{...createInitialSkillProgress('read_syllables','mono',now),attempts:1,correct:1,firstTryCorrect:1,recentAutonomous:[true],sessionsCompleted:1}};
  p.sessions=[{id:'backup_session',timestamp:now,area:'mono',gameType:'monoComplete',monoMode:{type:'single',value:'ma'},levelId:'mono_lv_1',worldId:'sirenas',stars:3,autonomousAccuracy:95,totalItems:8,durationSec:74,practiceExampleIds:['mano'],assessment:true}];
  const wearable=SHOP_WEARABLES[0],furniture=SHOP_FURNITURE[0];
- const goal=WARDROBE.find(a=>a.rule.kind==='stars'&&a.rule.target>52);
+ const goal=WARDROBE.find(a=>a.rule.kind==='stars'&&a.rule.n>52);
  p.rewardProgress={sessionsByArea:{mono:9},storyIds:[INTERACTIVE_STORIES[0].id],earnedIds:[wearable.id,furniture.id],wardrobe:{[wearable.slot]:{id:wearable.id,color:2}},room:{[furniture.slot]:furniture.id},customWardrobe:true,spentStars:6,goalId:goal?.id};
  p.rewardProgress=normalizeRewardProgress(p);
  const b=createDefaultProfile({id:'backup_b',name:'Perfil B',age:7,onboardingCompleted:true});b.audio.voiceVolume=.45;
