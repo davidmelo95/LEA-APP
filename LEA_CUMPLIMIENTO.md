@@ -201,3 +201,7 @@ Fase visual CI 49181506337 exitosa y comprobación de los 50 redibujos en hojas 
 
 ### Anexo W. Segunda pasada
 CI 49182933948 válida para primera tanda de audio. Se incorporan mejoras de respaldo y pruebas de categoría/voz tardía después de ese SHA. Falta CI exacta y verificación audible/física. No se alteran grabaciones originales.
+
+
+## Anexo X
+CI 49183276136 válida para fase 4. CI 49183907104 y 49183979636 válidas para primeras correcciones de estabilidad. Cambios adicionales de almacenamiento y pruebas de navegador pendientes de CI exacta. No se altera catálogo, niveles, mundos ni 1260 MP3; no se declara verificado Android real. Los errores de guardado se comunican al adulto. No se habilita nube ni se fusiona main.
