@@ -122,7 +122,7 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
     "manzana"
   ],
   "reinoDragones": [
-    "amigoIsla", "tablaSurf", "ukelele", "collarFlores", "cocoIsla",
+    "ramoIsla", "tablaSurf", "ukelele", "collarFlores", "cocoIsla",
     "florTropical", "barcoVela", "palmera", "concha", "estrellaMar"
   ],
   "heroes": [
@@ -284,7 +284,7 @@ export const REVISED_MOTIFS:Partial<Record<WorldId,WorldObjectKind[]>>={
   ]
 };
 export const MOTIF_LABELS:Partial<Record<WorldObjectKind,string>>={
-  amigoIsla:'Amigo de la isla', tablaSurf:'Tabla de surf', ukelele:'Ukelele', collarFlores:'Collar de flores', cocoIsla:'Coco tropical',
+  amigoIsla:'Ramo tropical', ramoIsla:'Ramo tropical', munecoNieve:'Muñeco de nieve', tablaSurf:'Tabla de surf', ukelele:'Ukelele', collarFlores:'Collar de flores', cocoIsla:'Coco tropical',
   balonCampeon:"Balón de fútbol", copaCampeon:"Copa de campeón", sirenaPelirroja:"Sirena", banderaMeta:"Bandera de meta",
   "hadaAzul": "Hada azul",
   "hadaVerde": "Hada verde y amarilla",

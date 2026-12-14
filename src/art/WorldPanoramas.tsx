@@ -10,7 +10,7 @@ type Plan={kind:SceneKind; sky?:string; far?:string; mid?:string; near?:string; 
 export const PANORAMA_PLANS:Record<WorldId,Plan>={
  hadas:{kind:'wood',props:['hadaAzul','hongoBosque','hadaVerde','florMagica']},
  sirenas:{kind:'underwater',sky:'#a4d4db',far:'#91bfb9',mid:'#86b1b0',near:'#d9ccb3',props:['pezRayado','coral','pezGlobo','caballitoMar']},
- hielo:{kind:'ice',sky:'#dcebf7',far:'#b8cce3',mid:'#c4deef',near:'#e9f5fc',props:['copo','cristal','pinguino','gemaAzul']},
+ hielo:{kind:'ice',sky:'#dcebf7',far:'#b8cce3',mid:'#c4deef',near:'#e9f5fc',props:['copo','cristal','munecoNieve','gemaAzul']},
  guerreraDragon:{kind:'mountain',props:['farolChino','abanico','farolChino','florMagica']},
  bosque:{kind:'wood',props:['conejitoBosque','manzana','cervatillo','hongoBosque']},
  baile:{kind:'ballroom',sky:'#f4e6ee',far:'#d9c4e1',near:'#ead9ce',props:['coronaHielo','florMagica','espejoHielo','perla']},
@@ -21,7 +21,7 @@ export const PANORAMA_PLANS:Record<WorldId,Plan>={
  oceano:{kind:'sea',sky:'#c3e1e8',far:'#a9c6b6',mid:'#87c6d0',near:'#ead4b0',props:['florTropical','barcoVela','olaMar','concha']},
  arquera:{kind:'wood',props:['arco','cervatillo','diana','manzana']},
  deseos:{kind:'pond',sky:'#d3dcc9',far:'#9fc2b3',mid:'#92c5c5',near:'#a0be8d',props:['luciernaga','nenufarRosa','ranaVerde','nenufar']},
- reinoDragones:{kind:'sea',sky:'#c8b9e8',far:'#9dbfa6',mid:'#8bd6d7',near:'#f0cfaa',props:['tablaSurf','amigoIsla','ukelele','florTropical']},
+ reinoDragones:{kind:'sea',sky:'#c8b9e8',far:'#9dbfa6',mid:'#8bd6d7',near:'#f0cfaa',props:['tablaSurf','ramoIsla','ukelele','florTropical']},
  heroes:{kind:'city',sky:'#d9a8b5',far:'#c5b5c8',mid:'#a0a9c4',near:'#8b9dbb',props:['planeador','auto','arana','telarana']},
  trueno:{kind:'mountain',sky:'#8599b4',far:'#a8b5c2',mid:'#7f9a9e',near:'#8da29a',props:['rayo','martillo','cascoNordico','escudo']},
  estrellasGuardianes:{kind:'space',sky:'#777fae',far:'#a69cca',mid:'#96b5ce',near:'#777fae',props:['planeta','satelite','cohete','estrellaFugaz']},

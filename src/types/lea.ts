@@ -311,7 +311,8 @@ export type WorldObjectKind =
   | 'barcoVela'
   | 'cerditoManchas'
   | 'tablaSurf'
-  | 'amigoIsla'
+  | 'amigoIsla' // Legacy key, renders a tropical bouquet.
+  | 'ramoIsla'
   | 'ukelele'
   | 'collarFlores'
   | 'cocoIsla'

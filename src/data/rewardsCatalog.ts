@@ -57,7 +57,7 @@ const CUSTOM_WORLD_REWARDS: Partial<
     { name: 'Cristal mágico', category: 'tesoro', article: 'un nuevo', objectKind: 'cristal', unlockHint: 'Completa tu primera aventura en Hielo' },
     { name: 'Copo brillante', category: 'objeto_magico', article: 'un nuevo', objectKind: 'copo', unlockHint: 'Juega 2 sesiones en el Palacio de Hielo' },
     { name: 'Corona invernal', category: 'accesorio', article: 'una nueva', objectKind: 'coronaHielo', unlockHint: 'Consigue 3 estrellas en Hielo' },
-    { name: 'Pingüino amigo', category: 'mascota', article: 'un nuevo', objectKind: 'pinguino', unlockHint: 'Explora 4 actividades nevadas' },
+    { name: 'Muñeco de nieve', category: 'mascota', article: 'un nuevo', objectKind: 'munecoNieve', unlockHint: 'Explora 4 actividades nevadas' },
     { name: 'Bufanda celeste', category: 'vestuario', article: 'una nueva', objectKind: 'bufanda', unlockHint: 'Juega 5 aventuras de invierno' },
     { name: 'Espejo de escarcha', category: 'decoracion', article: 'un nuevo', objectKind: 'espejoHielo', unlockHint: 'Descubre 6 tesoros de cristal' },
     { name: 'Gema glaciar', category: 'tesoro', article: 'una nueva', objectKind: 'gemaAzul', unlockHint: 'Sigue practicando sin prisa' },
