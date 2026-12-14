@@ -175,11 +175,27 @@ try{
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
   await page.screenshot({path:'ui-audit/trazo.png'});
  });
+ await check('Trazos: controles y papel completos al girar a tablet',async()=>{
+  await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
+  const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
+  const id=await stage.getAttribute('data-trace-id');
+  for(const [width,height] of [[844,390],[1024,768],[1280,800]]){
+   await page.setViewportSize({width,height});await page.locator('.lea-trace-wide').waitFor();await page.waitForTimeout(160);
+   assert.equal(await stage.getAttribute('data-trace-id'),id);
+   const box=await stage.boundingBox();assert.ok(box);
+   const elements=await stage.locator('canvas,[data-trace-dock],button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {name:n.getAttribute('aria-label')||n.textContent||n.tagName,x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height};}));
+   assert.ok(elements.every(e=>e.w>0&&e.h>0&&e.x>=box.x-2&&e.y>=box.y-2&&e.r<=box.x+box.width+2&&e.b<=box.y+box.height+2),JSON.stringify(elements));
+   const canvas=await stage.locator('canvas').boundingBox();assert.ok(Math.abs(canvas.width/canvas.height-1.2)<.04,JSON.stringify(canvas));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   await page.screenshot({path:'ui-audit/trazo-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+ });
  await check('Estrellas: sin recorte',async()=>{
   await home();await page.locator('[data-home-category="math"]').click();await click(/Burbujas mágicas y números/);await click(/Estrellas de números/);
   const stage=page.getByTestId('magical-star-stage');await stage.waitFor();
   await page.waitForTimeout(400);
-  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=2);
+  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=3);
   const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas.png'});
@@ -188,7 +204,7 @@ try{
   await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);await click(/Estrellas de suma/);
   const stage=page.getByTestId('magical-star-stage');await stage.waitFor();
   await page.waitForTimeout(400);
-  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=2);
+  const items=stage.locator('[data-testid^="floating-star-"]');assert.ok(await items.count()>=3);
   const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas-suma.png'});
@@ -339,8 +355,11 @@ try{
   await page.locator('[data-scene-world="'+world+'"]').waitFor();
   await page.addStyleTag({content:'.lea-theme-actor,.lea-theme-actor *{animation:none!important;transition:none!important}'});
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
-  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1024,768],[1280,800]]){
    await page.setViewportSize({width,height});
+   const panorama=page.locator('[data-world-panorama="'+world+'"]');
+   await panorama.waitFor({state:width>height?'attached':'detached'});await page.waitForTimeout(120);
+   if(width>height){const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
    const geometry=await page.locator('[data-theme-actor]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {kind:n.getAttribute('data-theme-actor'),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
    assert.equal(geometry.length,catalog.actors.length);
    assert.ok(geometry.every(g=>g.width>0&&g.height>0),JSON.stringify(geometry));

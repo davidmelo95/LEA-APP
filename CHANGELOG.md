@@ -133,3 +133,7 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - 8194 MP3 reconocidos; 1260 originales intactos, 6934 nuevos verificados.
 - Reproducción sólo MP3; secuencias grabadas para cálculo y órdenes dinámicas; avisos de ausencias sin TTS.
 - Descarga offline de 4097 por voz, caché Unicode, cuatro solicitudes simultáneas y estado parcial correcto. Pruebas actualizadas; CI exacta y Android real pendientes.
+
+
+## Anexo AA · Tablet y panorama (13 dic 2026)
+Por solicitud de David: conservar las 31 ilustraciones verticales vigentes y sus animaciones; en horizontal, composición SVG panorámica proporcional por cada uno de los 32 mundos, con extensiones laterales temáticas y sin estirar el dibujo central. Sustituir solo Reino de los Dragones Mágicos por Isla de los Amigos Estelares (recreación vectorial tropical de la referencia, conserva ID interno reinoDragones, diez motivos y diez IDs de tesoros). Trazos: papel proporcional, controles completos y rejilla adaptable a dimensiones reales. Mínimo tres respuestas distintas en conteo, operaciones, sílabas y comparación; construcción de palabras con distractor cuando procede; respetar decisiones narrativas y actividades que por naturaleza no son selección múltiple. Se preservan 165 niveles, progreso, 320 IDs de recompensas y 8194 MP3; anuncio de recompensa de la isla usa locución existente. Verificación de geometría y capturas en móvil y tablet añadida; resultados de CI y revisión física pendientes de esta revisión. No modificar main sin autorización de David.

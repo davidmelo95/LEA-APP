@@ -131,3 +131,7 @@ Fase 5 supera CI 49184361244 (949e60c5). Respaldo manual integral confirmado por
 
 ## Anexo Z
 Muse incorporado: 8194 MP3 verificados por nombres y blobs, originales intactos (auditoría 49198220345). PR #10 en rama lea-cierre-audios integra reproducción sólo grabada, descarga completa y corrige prueba obsoleta. CI exacta pendiente; prueba física Android y pronunciación pendientes. Sin nube.
+
+
+## Anexo AA · Tablet y panorama (13 dic 2026)
+Por solicitud de David: conservar las 31 ilustraciones verticales vigentes y sus animaciones; en horizontal, composición SVG panorámica proporcional por cada uno de los 32 mundos, con extensiones laterales temáticas y sin estirar el dibujo central. Sustituir solo Reino de los Dragones Mágicos por Isla de los Amigos Estelares (recreación vectorial tropical de la referencia, conserva ID interno reinoDragones, diez motivos y diez IDs de tesoros). Trazos: papel proporcional, controles completos y rejilla adaptable a dimensiones reales. Mínimo tres respuestas distintas en conteo, operaciones, sílabas y comparación; construcción de palabras con distractor cuando procede; respetar decisiones narrativas y actividades que por naturaleza no son selección múltiple. Se preservan 165 niveles, progreso, 320 IDs de recompensas y 8194 MP3; anuncio de recompensa de la isla usa locución existente. Verificación de geometría y capturas en móvil y tablet añadida; resultados de CI y revisión física pendientes de esta revisión. No modificar main sin autorización de David.

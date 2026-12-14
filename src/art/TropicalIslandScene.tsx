@@ -28,11 +28,11 @@ const Hut=({x,y,s=1}:{x:number;y:number;s?:number})=><g transform={`translate(${
  </g>;
 const Flower=({x,y,s=1,c='#e9a0b2'}:{x:number;y:number;s?:number;c?:string})=><g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 20Q-31 5-37-15Q-10-21 0 2Q12-24 37-13Q25 10 0 20Z" fill="#7fae89"/>{Array.from({length:5},(_,i)=><ellipse key={i} cy="-12" rx="12" ry="19" transform={`rotate(${i*72})`} fill={c} stroke="#bd8493" strokeWidth=".7"/>)}<circle r="8" fill="#f5ce83"/><path d="M0 0L12-15" stroke="#eab96c" strokeWidth="3" strokeLinecap="round"/><circle cx="12" cy="-15" r="3" fill="#fff0c0"/></g>;
 const Prop=({kind,x,y,size,motion}:{kind:WorldObjectKind;x:number;y:number;size:number;motion?:string})=><g transform={`translate(${x-size/2} ${y-size/2})`}><g className={motion?'lea-scenery-'+motion:undefined}><WorldObjectArt kind={kind} size={size}/></g></g>;
-export function TropicalIslandScene({aspect,portrait}:{aspect:number;portrait:boolean}){
+export function TropicalIslandScene({aspect,portrait,embedded=false}:{aspect:number;portrait:boolean;embedded?:boolean}){
  const width=portrait?Math.max(280,690*aspect):Math.max(690,690*aspect),height=690,c=width/2;
  const id=useId().replace(/:/g,'');
  const shore=`M0 470Q${width*.22} 420 ${c} 482T${width} 458V690H0Z`;
- return <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 block h-full w-full" data-island-scene={portrait?'portrait':'landscape'} data-world-panorama={portrait?undefined:'reinoDragones'} data-panorama-width={portrait?undefined:width}>
+ return <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" width={embedded?width:undefined} height={embedded?height:undefined} className={embedded?undefined:"absolute inset-0 block h-full w-full"} data-island-scene={portrait?'portrait':'landscape'} data-world-panorama={portrait?undefined:'reinoDragones'} data-panorama-width={portrait?undefined:width}>
  <defs><linearGradient id={id+'sky'} x2="0" y2="1"><stop stopColor="#bdb4ec"/><stop offset=".58" stopColor="#f5c8d4"/><stop offset="1" stopColor="#f7dfa9"/></linearGradient><linearGradient id={id+'sea'} x2="0" y2="1"><stop stopColor="#65c1cf"/><stop offset="1" stopColor="#a5e1db"/></linearGradient><linearGradient id={id+'sand'} x2="0" y2="1"><stop stopColor="#f8d7b0"/><stop offset="1" stopColor="#f3c5a7"/></linearGradient></defs>
  <rect width={width} height={height} fill={`url(#${id}sky)`}/>
  <circle cx={width*.75} cy="167" r="53" fill="#fff2b5" opacity=".9"/>
@@ -54,5 +54,6 @@ export function TropicalIslandScene({aspect,portrait}:{aspect:number;portrait:bo
  {!portrait&&<><Prop kind="concha" x={width*.3} y={661} size={37}/><Prop kind="olaMar" x={width*.82} y={468} size={58}/></>}
  <g opacity=".95">{Array.from({length:portrait?6:12},(_,i)=>{const left=i%2===0;return <Flower key={i} x={left?(i*29)%88:width-(i*31)%88} y={i<4?25+(i*9)%45:645+(i*9)%50} s={.64+(i%3)*.18} c={i%3===0?'#f2c389':'#e7a0b1'}/>})}</g>
  <path d={`M${width*.57} 6Q${width*.77} 83 ${width} 12`} stroke="#ae8d79" fill="none" strokeWidth="2.5"/>{Array.from({length:portrait?4:7},(_,i)=>{const x=width*.59+i*(width*.38)/(portrait?4:7),y=16+Math.sin((i+1)*Math.PI/(portrait?5:8))*29;return <g key={i} transform={`translate(${x} ${y}) rotate(${i%2?9:-8})`}><path d="M-10 0H15L3 30Z" fill={['#e9a1ad','#ebc879','#90c9c5'][i%3]}/><circle cx="3" cy="9" r="3" fill="#fff1d4"/></g>})}
+ {embedded&&<><Prop kind="amigoIsla" x={width*.19} y={583} size={92}/><Prop kind="tablaSurf" x={width*.12} y={494} size={76}/><Prop kind="ukelele" x={width*.85} y={589} size={72}/><Prop kind="barcoVela" x={width*.73} y={403} size={75}/></>}
  </svg>
 }

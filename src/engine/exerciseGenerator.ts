@@ -107,7 +107,7 @@ export function generateCountRound(
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty <= 3 ? 3 : 4;
 
   const distractors: number[] = [];
   for (const conf of selection.confusedDistractorIds) {
@@ -225,7 +225,7 @@ export function generateMathOpRound(
 
   const [a, b] = selection.chosen;
   const answer = op === 'add' ? a + b : a - b;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty <= 3 ? 3 : 4;
   const distractorPool: number[] = [];
   for (let n = Math.max(0, answer - 4); n <= maxTotal; n++) {
     if (n !== answer) distractorPool.push(n);
@@ -317,7 +317,7 @@ export function generateAdaptiveSyllableRound(
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
-  const optCount = difficulty <= 2 ? 3 : 4;
+  const optCount = difficulty <= 3 ? 3 : 4;
   const options = generateSyllableChoices(
     selection.chosen,
     pool,
