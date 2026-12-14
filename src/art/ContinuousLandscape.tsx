@@ -12,7 +12,6 @@ type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:stri
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
 export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]|OrganicWorldId>,Design>={
- oceano:{scene:'ocean',sky:['#b5dcea','#eaf0d8'],far:'#9dbdad',mid:'#83c4ce',ground:'#f0d5af',props:[['barcoVela',.27,410,124,'bob'],['cerditoManchas',.16,605,105,'breathe'],['estrellaMar',.79,620,54],['concha',.89,655,48],['florTropical',.08,655,58]]},
  arquera:{scene:'archer',sky:['#c0e4e9','#f0edcf'],far:'#adc8b4',mid:'#9ebf94',ground:'#c4d8a5',props:[['casitaArquera',.82,351,160],['diana',.17,423,108],['cervatillo',.80,580,99,'breathe'],['arco',.11,621,75],['flecha',.23,648,72],['manzana',.09,650,34]]},
  deseos:{scene:'pond',sky:['#bac6de','#f7d8b7'],far:'#99b5ac',mid:'#a3c5a6',ground:'#c0d4ac',props:[['ranaVerde',.16,596,90,'breathe'],['nenufarRosa',.29,510,79,'bob'],['nenufar',.67,561,82,'bob'],['nenufarRosa',.85,460,64,'bob'],['luciernaga',.12,218,29,'twinkle'],['luciernaga',.86,245,24,'twinkle']]},
  reinoDragones:{scene:'island',sky:['#c8b9e8','#f5d5b8'],far:'#9dbfa6',mid:'#8bd6d7',ground:'#f0cfaa',props:[]},
@@ -149,7 +148,7 @@ const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
 function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
  const underwater=world.id==='sirenas';
  const snowfall=world.id==='hielo';
- const petals=world.id==='oceano'||world.id==='suenos';
+ const petals=world.id==='suenos';
  return <g data-landscape-atmosphere={world.id}>
   {(ILLUSTRATED_MOTION[world.id]??[]).map((p,i)=><g key={i} data-landscape-animated={p[0]}><PropArt p={p} w={w}/></g>)}
   {(underwater||snowfall||petals)&&Array.from({length:underwater?10:8},(_,i)=>{
