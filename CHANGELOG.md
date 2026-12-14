@@ -115,3 +115,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 ### Anexo W. Segunda pasada
 - Primera tanda auditiva pasa CI 49182933948.
 - Respaldo español reintenta voces tardías, no mezcla categorías de clips, informa errores y permite narraciones largas. Nuevas pruebas; validación exacta pendiente.
+
+
+## Anexo X. Estabilidad
+- Cierra validación automatizada de fase 4: CI 49183276136.
+- Protege registros y recompensas de callbacks tardíos/duplicados, informa fallos de guardado y mejora historial de selectores e Inicio (CI parciales 49183907104, 49183979636).
+- Guarda localStorage inmediatamente, replica IndexedDB en orden y elimina color morado de respaldo al arrancar. Nuevas pruebas de regresión; CI exacta y Android real pendientes.
