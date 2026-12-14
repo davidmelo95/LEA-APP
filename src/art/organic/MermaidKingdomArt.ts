@@ -30,6 +30,18 @@ export const MERMAID_KINGDOM_ART = `<defs>
 <path d="M0 32V69M-11 52H11" fill="none" stroke="#d7c4da" stroke-width="2"/>
 </g>
 <g id="art-palace-star"><path d="M0-29Q5-30 10-10Q33-21 32-10Q32-4 14 7Q28 26 20 29Q13 32 0 16Q-13 32-20 29Q-28 25-14 7Q-33-4-32-10Q-30-20-10-10Q-6-30 0-29Z" fill="#ecd3a6" stroke="#c8ad95" stroke-width="2"/><path d="M0-17L0 9M-18-7L0 1L18-7M-12 18L0 4L12 18" stroke="#fff0cf" stroke-width="3" stroke-linecap="round" fill="none"/><circle r="4.5" fill="url(#art-pearl)"/></g>
+<linearGradient id="art-ref-cream" x2=".8" y2="1"><stop stop-color="#fff3d8"/><stop offset="1" stop-color="#e9d7e9"/></linearGradient>
+<linearGradient id="art-ref-lavender" x2=".25" y2="1"><stop stop-color="#e5c9f1"/><stop offset="1" stop-color="#b7a0d7"/></linearGradient>
+<radialGradient id="art-ref-scallop" cx=".5" cy=".85" r=".85"><stop stop-color="#fff1cc"/><stop offset=".6" stop-color="#f1dce6"/><stop offset="1" stop-color="#dfbddb"/></radialGradient>
+<g id="art-ref-star"><path d="M0-24Q5-27 10-9L27-7Q33-4 27 2L14 13L17 29Q17 34 11 30L0 22L-13 30Q-19 33-17 26L-14 12L-28 2Q-33-3-26-7L-10-9Z" fill="#ffe3a5"/><path d="M-7-12Q-4-19 0-19" fill="none" stroke="#fff2c8" stroke-width="3" stroke-linecap="round"/></g>
+<g id="art-ref-tower">
+<path d="M-31 110V10Q0-8 31 10V110Q0 124-31 110Z" fill="url(#art-ref-cream)"/>
+<path d="M-38 8Q-48-2-37-16Q-31-25-23-27Q-29-36-13-45Q-17-53-5-63L0-75Q14-64 16-52Q29-43 26-34Q41-24 38-15Q53 0 39 10Q0 18-38 8Z" fill="url(#art-ref-lavender)"/>
+<path d="M-37-15Q-19-30-1-20Q19-11 38-15M-23-35Q0-45 26-34M-9-53Q4-58 16-52" stroke="#eed8f5" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
+<path d="M-38 8Q-20-1 0 3Q19-1 39 10Q27 17 15 14Q0 21-14 15Q-27 18-38 8Z" fill="#bba4dc"/>
+<path d="M-12 65V47Q-12 34 0 31Q12 34 12 47V65Z" fill="#ffe9ae" stroke="#f4d49d" stroke-width="3"/><path d="M0 34V65" stroke="#fff5ce" stroke-width="2.5"/>
+<use href="#art-ref-star" transform="translate(0 -78) scale(.64)"/>
+</g>
 </defs>
 <g data-organic-anchor="terrain"><rect width="1000" height="562" fill="url(#art-sea)"/></g>
 <g data-organic-anchor="terrain"><path d="M0 0H1000V35Q888 16 755 36T491 22T234 36T0 29Z" fill="#e4f5ef" opacity=".82"/><path d="M0 48Q140 16 288 43T570 36T1000 32M0 20Q145 45 289 17T590 25T1000 15" fill="none" stroke="#f4fcf4" stroke-width="4" opacity=".8"/></g>
@@ -38,30 +50,36 @@ export const MERMAID_KINGDOM_ART = `<defs>
 <g data-organic-anchor="left-soft"><g opacity=".47" fill="#9fb5bf"><path d="M10 331V228Q22 203 47 195L57 151L68 195Q90 209 98 228V331Z"/><path d="M79 343V267Q99 234 131 228L143 190L156 229Q184 240 197 267V343Z"/></g></g>
 <g data-organic-anchor="right-soft"><g opacity=".45" fill="#91b8bd"><path d="M850 345Q816 275 836 201Q871 208 877 251Q905 205 930 228Q914 269 931 296Q967 235 1000 257V355Z"/></g></g>
 <g data-organic-anchor="terrain"><path d="M0 446Q119 385 256 422Q448 475 620 433Q798 384 1000 430V562H0Z" fill="url(#art-sand)"/><path d="M0 487Q218 445 399 502Q632 544 1000 467V562H0Z" fill="#eadcc2"/><path d="M0 535Q250 490 485 548Q747 561 1000 513V562H0Z" fill="#daccb6" opacity=".65"/><path d="M305 466Q412 448 512 467T708 467M360 516Q463 498 561 516T739 513" stroke="#f6ead2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>
-<!-- The shell palace grows organically out of the reef: shell walls, scallop roofs, starfish finials. -->
-<g data-organic-anchor="left"><g data-palace-material="shells-and-starfish"><path d="M-20 434Q-3 401 38 383Q75 364 126 375Q172 349 221 379Q264 362 307 399L334 438Q220 471 86 458Z" fill="#a7bdb8"/><path d="M-12 428Q80 392 150 402Q249 372 316 431Q223 447 85 445Z" fill="#bfc9bf"/>
-<g transform="translate(66 312) rotate(-7) scale(.96)"><use href="#art-shelltower"/><use href="#art-palace-star" transform="translate(0 -70) scale(.45)"/></g>
-<g transform="translate(264 315) rotate(7) scale(.94)"><use href="#art-shelltower"/><use href="#art-palace-star" transform="translate(0 -70) scale(.45)"/></g>
-<path d="M102 418C91 379 92 311 113 277Q136 243 172 245Q211 242 235 277C253 316 251 379 241 419Q174 444 102 418Z" fill="url(#art-stone)" stroke="#c6adc4" stroke-width="2"/>
-<path d="M109 408Q105 348 129 284M123 416Q116 351 141 273M142 421Q136 351 153 269M161 425Q157 353 165 268M182 425Q187 351 178 268M200 421Q209 351 192 273M222 417Q234 355 209 281M236 408Q248 347 219 288" fill="none" stroke="#f8e2df" stroke-width="5" opacity=".82"/>
-<!-- Large scallop shell is the actual crown and roof, not a decoration on an ordinary castle. -->
-<path d="M173 288C135 284 100 271 83 247C62 219 80 188 104 191Q112 153 141 165Q157 133 178 153Q201 136 214 167Q246 154 253 192C277 186 293 219 271 247Q235 280 173 288Z" fill="url(#art-shell)" stroke="#bba1c3" stroke-width="2.8"/>
-<path d="M173 282Q112 250 94 211M173 282Q130 237 119 179M173 282Q153 223 150 169M173 282Q180 213 178 157M173 282Q207 226 208 173M173 282Q241 239 245 190M173 282Q251 261 268 221" fill="none" stroke="#f9e7e9" stroke-width="5" stroke-linecap="round"/>
-<path d="M104 191Q112 153 141 165Q157 133 178 153Q201 136 214 167Q246 154 253 192" fill="none" stroke="#fff1e3" stroke-width="3.2" stroke-linecap="round"/>
-<use href="#art-palace-star" transform="translate(178 145) scale(.69)"/>
-<use href="#art-palace-star" transform="translate(113 300) rotate(-15) scale(.42)"/><use href="#art-palace-star" transform="translate(235 300) rotate(16) scale(.42)"/>
-<path d="M114 318Q173 341 231 318" stroke="#d8bacd" stroke-width="3" fill="none"/>
-<g fill="url(#art-pearl)"><circle cx="118" cy="319" r="4.5"/><circle cx="129" cy="322" r="4.5"/><circle cx="140" cy="325" r="4.5"/><circle cx="151" cy="327" r="4.5"/><circle cx="162" cy="329" r="4.5"/><circle cx="173" cy="329" r="4.5"/><circle cx="184" cy="329" r="4.5"/><circle cx="195" cy="327" r="4.5"/><circle cx="206" cy="325" r="4.5"/><circle cx="217" cy="322" r="4.5"/><circle cx="228" cy="319" r="4.5"/></g>
+<!-- Reference reconstruction: cream towers, layered lilac roofs, giant pink scallop, shell door, lavender stone arch bridge. -->
+<g data-organic-anchor="left"><g data-palace-material="shells-and-starfish" data-palace-reference="scallop-bridge">
+<g transform="translate(18 114) scale(.93)">
+<path d="M-35 347Q39 283 149 291Q247 267 326 316L363 367Q254 395 99 389L-35 377Z" fill="#9ebdc1"/>
+<g opacity=".72" fill="#94bfa9"><path d="M15 335Q-2 286 12 254Q25 282 26 308Q36 268 55 260Q56 294 38 337Z"/><path d="M309 337Q290 286 306 238Q322 271 320 302Q333 262 348 258Q348 299 333 341Z"/></g>
+<g transform="translate(108 104) scale(.85)"><use href="#art-ref-tower"/></g>
+<g transform="translate(258 60) scale(1.1)"><use href="#art-ref-tower"/></g>
+<g transform="translate(42 177) scale(.94)"><use href="#art-ref-tower"/></g>
+<g transform="translate(307 177) scale(.83)"><use href="#art-ref-tower"/></g>
+<!-- Main scallop stands behind the low front facade, matching the reference silhouette. -->
+<path d="M178 251C144 248 102 225 88 193C71 165 83 139 107 137C105 112 126 99 146 112C153 81 189 78 204 109C229 95 251 111 249 136C277 135 288 161 274 187C259 220 218 248 178 251Z" fill="url(#art-ref-scallop)" stroke="#f8e7e8" stroke-width="7" stroke-linejoin="round"/>
+<path d="M178 246Q127 205 105 145M178 246Q146 184 142 120M178 246Q180 174 178 98M178 246Q211 184 213 119M178 246Q245 205 255 144" fill="none" stroke="#fff1e8" stroke-width="5.5" opacity=".8" stroke-linecap="round"/>
+<path d="M158 230V205Q158 189 178 181Q199 189 199 205V230Z" fill="#ffe6a8" stroke="#f6d9a5" stroke-width="4"/><path d="M178 184V229" stroke="#fff4cd" stroke-width="3"/>
+<path d="M65 322V265Q62 251 79 247Q72 226 91 219Q108 212 121 225Q132 201 151 211Q177 192 199 211Q222 201 234 225Q251 213 266 227Q280 236 274 249Q292 252 289 268V322Z" fill="url(#art-ref-cream)"/>
+<path d="M64 265Q81 254 92 255Q104 242 120 246Q148 217 177 224Q211 217 234 246Q250 242 264 255Q280 254 289 265" fill="none" stroke="#e1cbe9" stroke-width="9" stroke-linecap="round"/>
+<path d="M64 258Q82 246 92 248Q104 235 119 238Q148 211 177 218Q211 211 235 238Q250 235 265 248Q280 246 289 258" fill="none" stroke="#f7e9ef" stroke-width="4" stroke-linecap="round"/>
 <g data-organic-touch="reef-palace">
-<path d="M137 422V368Q134 340 172 325Q208 340 207 368V422Q172 435 137 422Z" fill="#a78fae" stroke="#c8a7c2" stroke-width="3"/>
-<path d="M145 419V370Q145 349 172 335Q199 349 199 370V419Q172 429 145 419Z" fill="#8cafc4"/><path d="M172 335V424" stroke="#d7c4d8" stroke-width="3"/>
-<path d="M142 367Q124 351 128 339Q140 325 148 341Q144 321 158 319Q170 319 172 334Q177 317 188 320Q199 324 196 341Q205 325 216 338Q221 353 201 367" fill="url(#art-shell)" stroke="#c4a8c2" stroke-width="2"/>
-<path d="M142 362L136 340M151 347L155 325M172 334V321M193 348L188 326M203 362L209 340" stroke="#fbe6e8" stroke-width="2.4" stroke-linecap="round"/>
-<circle cx="165" cy="392" r="3.5" fill="url(#art-pearl)"/><circle cx="179" cy="392" r="3.5" fill="url(#art-pearl)"/>
-<g class="lea-organic-reef-light" opacity="0"><ellipse cx="172" cy="380" rx="61" ry="67" fill="url(#art-glow)"/><path d="M149 417V370Q149 351 172 340Q195 351 195 370V417Z" fill="#fff0c8"/></g></g>
-<path d="M132 423Q172 437 213 423L230 435Q172 454 115 435Z" fill="#e6d1d4"/><path d="M115 435Q172 454 230 435L240 446Q172 466 104 446Z" fill="#cabac8"/>
-<use href="#art-shellclosed" transform="translate(37 417) rotate(-21) scale(.43)"/><use href="#art-shellclosed" transform="translate(301 419) rotate(17) scale(.47)"/><use href="#art-palace-star" transform="translate(96 412) rotate(14) scale(.32)"/><use href="#art-palace-star" transform="translate(249 414) rotate(-14) scale(.35)"/>
-<g opacity=".85"><use href="#art-coral" transform="translate(18 434) rotate(-13) scale(.7)" color="#d0a4c1"/><use href="#art-coral" transform="translate(298 433) rotate(12) scale(.66)" color="#e7b3b3"/></g></g></g>
+<path d="M128 324V292Q128 251 178 248Q228 251 228 292V324Z" fill="#f4dba7"/>
+<path d="M136 324V292Q136 260 178 256Q220 260 220 292V324Z" fill="url(#art-ref-lavender)"/>
+<path d="M178 321L143 273M178 321L161 259M178 321V257M178 321L195 259M178 321L214 274" fill="none" stroke="#bba0d4" stroke-width="2.8" opacity=".8"/>
+<path d="M178 324Q157 315 154 300Q155 291 165 295Q170 282 178 290Q186 282 191 295Q201 291 202 300Q199 315 178 324Z" fill="#ffe4ad"/>
+<g class="lea-organic-reef-light" opacity="0"><ellipse cx="178" cy="289" rx="60" ry="51" fill="url(#art-glow)"/><path d="M139 323V292Q139 263 178 259Q217 263 217 292V323Z" fill="#fff1cb" opacity=".6"/></g></g>
+<!-- Wide stone bridge carries the palace. Its arch remains genuinely open. -->
+<path d="M-24 330Q23 311 76 320Q137 310 192 321Q255 309 330 323L357 349V402H246Q241 351 177 347Q116 349 111 402H-24Z" fill="#b5adcF"/>
+<path d="M-24 332Q43 315 96 329Q151 319 197 330Q266 314 330 328L353 343Q294 340 243 353Q216 336 177 337Q126 339 96 362Q47 346-24 354Z" fill="#cbc1df"/>
+<path d="M103 402Q106 345 177 341Q247 345 254 402" fill="none" stroke="#d1c6e2" stroke-width="10" stroke-linecap="round"/>
+<path d="M-18 370Q20 359 48 369M10 389Q48 379 82 390M273 374Q307 362 348 374" fill="none" stroke="#a69ec5" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+<g transform="translate(285 366) rotate(11) scale(.68)"><use href="#art-ref-star"/><circle cx="-6" cy="1" r="1.9" fill="#9c777d"/><circle cx="6" cy="1" r="1.9" fill="#9c777d"/><path d="M-4 7Q0 11 4 7" fill="none" stroke="#b98683" stroke-width="1.6" stroke-linecap="round"/></g>
+<g fill="#a8c9aa"><path d="M57 320Q32 304 43 290Q57 279 63 301Q55 274 69 269Q85 275 77 301Q92 281 103 291Q111 308 85 321Z"/><path d="M260 319Q242 296 253 290Q263 284 270 303Q265 274 280 275Q294 284 285 306Q300 286 312 299Q316 313 296 322Z"/></g>
+</g></g></g>
 <g data-organic-anchor="right"><path d="M695 451Q719 408 758 405Q791 372 836 396Q877 350 920 387Q965 367 1019 409V477Q847 502 695 451Z" fill="#a7bec0"/><path d="M719 449Q763 413 807 423Q864 392 917 416Q965 398 1000 423V461Q834 484 719 449Z" fill="#c4cecb"/><use href="#art-rock" transform="translate(799 432) rotate(-9) scale(0.85)" /><use href="#art-rock" transform="translate(953 435) rotate(12) scale(1.2)" /></g>
 <!-- Original mermaid: red flowing hair, purple shell top, green tail. -->
 <g data-organic-anchor="right-soft"><g data-landscape-animated="mermaid" data-organic-touch="mermaid" transform="translate(762 226) scale(0.78)"><g class="lea-scenery-organic-mermaid-swim" style="animation-delay:0s"><g class="lea-organic-mermaid-body">
