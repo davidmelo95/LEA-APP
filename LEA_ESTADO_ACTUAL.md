@@ -115,3 +115,7 @@ CI 49181063950 exitosa en 8f489eca, corrección de la prueba gráfica y validaci
 
 ## Anexo W
 Fase 3: CI exitosa 49181506337 del SHA e76e098f; 50 redibujos inspeccionados en dos pasadas, 32 capturas de actividad revisadas y 628 claves sin arte ausente. Se cierra alcance gráfico de publicación con limitaciones de estilo y sin prueba física. Fase 4 iniciada: correcciones de cola y asignación de locuciones, pruebas adicionales, CI de nueva revisión pendiente. CSV 3467 locuciones pendientes de Muse; respaldo TTS español, no inglés. No fusionado ni nube.
+
+
+### Anexo W. Segunda pasada
+Primera revisión auditiva validada (CI 49182933948). Segunda revisión de selección de clips, reintentos de TTS español y límites de narración guardada en rama de cierre; CI exacta pendiente. Sin nube ni fusión.
