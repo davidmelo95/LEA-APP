@@ -145,6 +145,16 @@ test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones
  assert.equal((scene.match(/data-snowflake-visible="true"/g)||[]).length,28);
  assert.match(scene,/data-organic-touch="winter-princess" data-safe-side="left"/);
  assert.match(scene,/data-organic-touch="winter-moose" data-safe-side="right"/);
+ assert.match(scene,/data-organic-touch="snowman" data-safe-side="right"/);
+ assert.equal((scene.match(/data-snow-origin="sky"/g)||[]).length,28);
+ for(const aspect of [4/3,16/9,20/9]){
+  const f=organicFrame({width:1000,height:562},aspect*690,690);
+  const [left,,w]=f.viewBox.split(" ").map(Number);
+  for(const x of [18,500,982]){
+   const shift=Number(f.transform("snow-"+x).match(/translate\(([^ ]+)/)?.[1]);
+   assert.ok(Math.abs((x+shift-left)/w-x/1000)<1e-8);
+  }
+ }
  assert.doesNotMatch(scene,/winter-rabbit/);
  assert.match(scene,/data-snowman-hat="none"/);
  assert.match(scene,/data-snowman-nose="carrot"/);
