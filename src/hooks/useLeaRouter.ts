@@ -136,6 +136,8 @@ export function useLeaRouter({
     return { kind: 'home' };
   }, []);
 
+  // Read synchronously: delayed game callbacks must see the current route, not a previous render.
+  const getCurrentView=useCallback(()=>viewRef.current,[]);
   const pendingInternalBack=useRef(false);
   const restoringProtectedEntry=useRef(false);
   const goBack = useCallback(
@@ -213,6 +215,7 @@ export function useLeaRouter({
 
   return {
     view,
+    getCurrentView,
     setViewDirectly: setView,
     navigate,
     armOverlay,
