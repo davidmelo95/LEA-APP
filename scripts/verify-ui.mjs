@@ -303,8 +303,8 @@ try{
   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   await page.setViewportSize({width:844,height:390});
  });
- await check('Bloque 1: cinco composiciones de cuento, sin modificar los menús',async()=>{
-  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos']){
+ await check('Bloque de cuento: siete composiciones sin modificar los menús',async()=>{
+  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera']){
    for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width,height});await home(id);
     const art=page.locator('[data-organic-scene="'+id+'"]');await art.waitFor({state:'attached'});
@@ -317,7 +317,7 @@ try{
      assert.equal(await art.locator('[data-spring-cherry]').count(),2);
      assert.equal(await art.locator('[data-spring-petal="falling"]').count(),12);
      const spring=await art.evaluate(svg=>{
-      const actors=['spring-cricket','spring-dragon'].map(kind=>{
+      const actors=['spring-cricket','spring-dragon','spring-gong'].map(kind=>{
        const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();
        return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,sx:Math.hypot(m.a,m.b),sy:Math.hypot(m.c,m.d)};
       });
@@ -327,10 +327,13 @@ try{
      for(const a of spring.actors){
       assert.ok(a.left>=0&&a.right<=width&&a.top>=0&&a.bottom<=height,JSON.stringify(a));
       assert.ok(Math.abs(a.sx-a.sy)<.001,JSON.stringify(a));
-      assert.ok(a.left>width*.58,JSON.stringify(a));
+      assert.ok(a.kind==='spring-cricket'?a.left>width*.58:a.right<width*.42,JSON.stringify(a));
      }
      assert.ok(spring.petals.every(t=>t>=30&&t<=42));
     }
+    if(id==='milEstrellas'){assert.equal(await art.locator('[data-desert-palace="domes"]').count(),1);assert.equal(await art.locator('[data-desert-lamp="gold"]').count(),1);}
+    if(id==='arquera'){assert.equal(await art.locator('[data-archer-arrow="horizontal"]').count(),2);assert.equal(await art.locator('[data-archer-target="true"]').count(),1);}
+    if(id==='biblioteca'){assert.equal(await art.locator('[data-library-tea-table]').count(),1);assert.equal(await art.locator('[data-organic-touch="storybook-book"]').count(),1);}
     await page.screenshot({path:'ui-audit/bloque1-'+id+'-'+width+'x'+height+'.png'});
    }
    const art=page.locator('[data-organic-scene="'+id+'"]');
