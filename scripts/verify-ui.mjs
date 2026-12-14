@@ -414,6 +414,56 @@ try{
   await click(/Hasta 100/);await page.getByTestId('magical-star-stage').waitFor();
   await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
  });
+
+ await check('Respaldo manual: exportar todos los perfiles, cancelar, restaurar y recuperar tras recargar',async()=>{
+  const backupPage=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  try{
+   const openBackup=async()=>{
+    await backupPage.goto(base+'/?autostart=1&world=sirenas');
+    await backupPage.getByTestId('home-screen').waitFor();
+    await backupPage.waitForFunction(()=>!!localStorage.getItem('lea_app_db_v2'));
+    await backupPage.getByTestId('open-parent-gate').click();
+    const gate=backupPage.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+    const numbers=(await gate.locator('label[for="adult-math-input"]').innerText()).match(/\d+/g).map(Number);
+    await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+    await backupPage.locator('[data-parent-tab="respaldo"]').click();
+   };
+   const getDB=()=>backupPage.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));
+   await openBackup();
+   const original=await getDB();
+   const sample=structuredClone(original);
+   const child=sample.profiles[0];child.name='Prueba de respaldo';child.audio.voiceVolume=.42;
+   child.totalStarsEarned=42;child.worldRotation.favorites=['sirenas','oceano'];
+   child.learningAids={...child.learningAids,mono:{audio:'guided',visual:'minimal'}};
+   const second=structuredClone(child);second.id='profile_backup_second';second.name='Segundo perfil';second.audio.voiceVolume=.62;
+   sample.profiles.push(second);sample.activeProfileId=second.id;
+   const file={name:'lea-test-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sample))};
+   await backupPage.locator('input[type=file]').setInputFiles(file);
+   await backupPage.getByTestId('backup-confirm').waitFor();
+   await backupPage.getByTestId('backup-restore-cancel').click();
+   assert.deepEqual(await getDB(),original,'cancelar no cambia los datos');
+   await backupPage.locator('input[type=file]').setInputFiles(file);
+   await backupPage.getByTestId('backup-restore-confirm').click();
+   await backupPage.getByText('Respaldo completo restaurado y guardado correctamente.',{exact:true}).waitFor();
+   await openBackup();
+   const restored=await getDB();
+   assert.equal(restored.activeProfileId,second.id);
+   assert.equal(restored.profiles.length,2);
+   assert.equal(restored.profiles[0].audio.voiceVolume,.42);
+   assert.equal(restored.profiles[1].audio.voiceVolume,.62);
+   assert.equal(restored.profiles[0].totalStarsEarned,42);
+   assert.deepEqual(restored.profiles[0].worldRotation.favorites,['sirenas','oceano']);
+   assert.deepEqual(restored.profiles[0].learningAids.mono,{audio:'guided',visual:'minimal'});
+   const downloadEvent=backupPage.waitForEvent('download');
+   await backupPage.getByRole('button',{name:'Exportar respaldo',exact:true}).click();
+   const download=await downloadEvent;
+   const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+   assert.deepEqual(exported.profiles.map(p=>p.id),restored.profiles.map(p=>p.id));
+   assert.equal(exported.activeProfileId,restored.activeProfileId);
+   assert.equal(exported.profiles[1].audio.voiceVolume,.62);
+   await backupPage.screenshot({path:'ui-audit/respaldo-integral.png'});
+  }finally{await backupPage.close();}
+ });
 }finally{
  await browser.close();
  await writeFile('ui-audit/reporte.json',JSON.stringify(report,null,2));
