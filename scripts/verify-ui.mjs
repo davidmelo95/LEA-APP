@@ -80,6 +80,40 @@ try{
   await page.goBack();await page.getByTestId('home-screen').waitFor();
   assert.equal(await page.evaluate(()=>history.state?.depth),1);
  });
+
+ await check('Atrás en actividad con progreso: permanecer y salir sin premios tardíos',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
+  const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
+  await stage.locator('[data-answer-option="ma"]').first().click();
+  await page.goBack();
+  await page.getByTestId('exit-confirm-modal').waitFor();
+  await page.waitForFunction(()=>history.state?.leaView?.kind==='play');
+  await page.getByTestId('exit-stay-btn').click();
+  await page.getByTestId('active-gameplay-stage').waitFor();
+  await page.getByTestId('hud-back').click();
+  await page.getByTestId('exit-confirm-modal').waitFor();
+  await page.getByTestId('exit-confirm-btn').click();
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await page.waitForTimeout(850);
+  assert.equal(await page.getByTestId('session-result-card').count(),0);
+  assert.equal(await page.getByTestId('active-gameplay-stage').count(),0);
+  await page.goBack();await page.getByRole('button',{name:/Monosílabos/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+ });
+ await check('Android simulado: color solicitado negro durante cambios de mundo',async()=>{
+  const android=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 16; moto edge 60 neo) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36'});
+  try{
+   for(const world of ['sirenas','baile','ninja']){
+    await android.goto(base+'/?autostart=1&world='+world);
+    await android.getByTestId('home-screen').waitFor();
+    await android.waitForFunction(()=>document.querySelector('meta[name="theme-color"]')?.content==='#000000');
+    assert.equal(await android.locator('.lea-system-inset').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+    assert.equal(await android.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+   }
+  }finally{await android.close();}
+ });
  await check('Manifiesto PWA: barra nativa solicitada en negro',async()=>{
   await home();const href=await page.locator('link[rel="manifest"]').getAttribute('href');
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
