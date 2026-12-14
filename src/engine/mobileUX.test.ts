@@ -99,6 +99,8 @@ test('Bosque de las Hadas aprobado: SVG, escala al 50%, pelo azul oscuro y 16 lu
  assert.equal((scene.match(/data-landscape-animated="petal"/g)||[]).length,7);
  assert.equal((scene.match(/class="lea-scenery-organic-wingL"/g)||[]).length,2);
  assert.ok(!scene.includes('href="#art-'));
+ for(const kind of ['fairy-green','fairy-blue','house','swing','firefly','flower']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.equal((scene.match(/data-fairy-wings=/g)||[]).length,2);
 });
 
 test('Marco orgánico adapta bordes sin recortar la altura ni escalar personajes horizontalmente',()=>{
