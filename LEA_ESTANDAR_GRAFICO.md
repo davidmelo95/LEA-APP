@@ -34,3 +34,10 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - 20 objetivos táctiles, 8 reacciones: sirena, peces, tortuga, coral, concha, estrella de mar, entrada al palacio y langosta. Sin audio nuevo ni imágenes externas. Mantener espacio central libre para LEA.
 
 - Revisión del piloto: contorno continuo de cadera a aleta de dos lóbulos, margen lateral adicional para tablet y móvil; langosta coral pastel caminando sobre la arena con pinzas animadas.
+
+- Referencia visual aportada por David: cuatro torres crema con techos lavanda escalonados y estrellas doradas, concha rosa monumental, fachada de conchas con puerta morada y puente arqueado lavanda. Reconstrucción manual en SVG, no reproducción raster.
+
+## Piloto 3: Palacio de Hielo
+- Composición continua 1000×562 con montañas nevadas, bosque de pinos, lago helado, palacio de cristal, sol invernal y nieve animada (28 copos). Tonos azul glaciar, lavanda y crema.
+- Muñeco de nieve con nariz de zanahoria y sin sombrero, princesa de invierno original, conejo, cristales y pinos integrados en el suelo.
+- 14 objetivos táctiles, seis reacciones: puerta iluminada, pinos que se sacuden, muñeco, princesa, cristales y conejo. Reutiliza el motor y sus protecciones para actividad y movimiento reducido.
