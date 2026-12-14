@@ -65,6 +65,7 @@ const SPANISH_LETTER_NAMES: Record<string, string> = {
 };
 
 const CLIP_SAFETY_TIMEOUT_MS = 12000;
+const RECORDED_NUMBER_NAMES=Array.from({length:101},(_,n)=>numberToSpanish(n));
 
 // Semantically equivalent, existing Muse instructions for wording variants outside the finite catalog.
 const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries([
@@ -435,10 +436,10 @@ class LeaAudioEngine {
     void this.playSequence([item]);
   }
 
-  /** Use recorded components for a dynamic operation only when ALL pieces exist. */
+  /** Use recorded components for dynamic speech only when ALL pieces exist. */
   public expandRecordedSpeech(item:SpeechItem):SpeechItem[]{
     if(this.resolveRecordedClip(item))return [item];
-    const names=Array.from({length:101},(_,n)=>numberToSpanish(n));
+    const names=RECORDED_NUMBER_NAMES;
     const key=normalizeClipText(item.text);
     const partsForWords=(raw:string):SpeechItem[]=>raw.trim().split(/\s+/).filter(Boolean).map(text=>({text,contentType:'word' as const}));
     const complete=(parts:SpeechItem[])=>parts.length>0&&parts.every(p=>this.resolveRecordedClip(p))?parts:[item];
@@ -455,9 +456,10 @@ class LeaAudioEngine {
     const math=key.match(/^(?:cuánto es )?(.+) (más|menos) (.+)$/);
     if(!math){
       // Only concatenate known word recordings when reading a short label/phrase, never guess an instruction.
-      if(item.contentType==='word'||item.contentType==='phrase')return complete(partsForWords(key));
       const alias=RECORDED_INSTRUCTION_ALIASES[key];
-      return alias?complete([alias]):[item];
+      if(alias)return complete([alias]);
+      if(item.contentType==='word'||item.contentType==='phrase')return complete(partsForWords(key));
+      return [item];
     }
     const a=names.indexOf(math[1]),b=names.indexOf(math[3]);
     if(a<0||b<0)return [item];
