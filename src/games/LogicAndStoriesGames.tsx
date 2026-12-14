@@ -147,7 +147,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     if (hintSignal > 0 && canRequestAid(learningAids)) {
       setAssisted(true);
       onCompanionMood('encourage');
-      if(learningAids.audio!=='independent')audioEngine.playSequence([{ text: learningAids.visual==='minimal'?'Observa con calma y vuelve a intentarlo.':'Mira con calma la opción que brilla de color dorado.' }]);
+      if(learningAids.audio!=='independent')audioEngine.playSequence([{ text: learningAids.visual==='minimal'?round!.promptText:'Mira con calma la opción que brilla de color dorado.' }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
@@ -184,7 +184,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     emitEffectFromEvent(e, 'encourage', world.particleType);
     onAttemptLog(false, round!.itemId, false, id, false);
     const p = pickMotivationalPhrase('error', true);
-    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,errors+1)?[{text:'Observa las opciones con calma y vuelve a escuchar la pregunta.'}]:[])]);
+    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text },...(extraAudio(learningAids,errors+1)?[{text:round!.promptText}]:[])]);
     window.setTimeout(() => setBadId(null), 460);
   };
 
