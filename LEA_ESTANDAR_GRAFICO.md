@@ -71,3 +71,11 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 
 ## Revisión de fidelidad del bloque 1
 Comparados directamente con las cuatro ilustraciones históricas de main en public/world-landscape. Se conservan sus identidades en SVG sin volver a usar WebP como fondo: bosque de manzanas (cielo celeste, árboles frutales, conejo, cervatillo, diana y flecha horizontal); salón de baile real (rosas y malvas, tres arcos, cortinas, columnas, candelabros, reloj a medianoche y zapatilla sobre cojín al centro inferior); biblioteca mágica (estantes arqueados, escalera, sillón lavanda, rosas, té, libros y alfombra); reino de los sueños (cielo lavanda, luna dormida, estrella fugaz, conejo dormido con manta, arroyo, puente, refugio en árbol y nenúfar). Los elementos arquitectónicos son estáticos; péndulo, vapor, animales y vegetación tienen animaciones discretas. La escena oriental conserva la referencia del usuario, sin guerrera, y su validación anterior exitosa. Los cuatro rediseños necesitan una revisión visual nueva.
+
+## Revisión: integración espacial y mundos 11–12
+- Primavera oriental: gong dorado ampliado a la izquierda, dragón detrás del cerezo izquierdo, templo derecho despejado. Se conserva el resto.
+- Bosque Encantado: cabaña integrada a la ladera, senderito, arbustos y flores a sus pies.
+- Biblioteca: reloj en panel arquitectónico, mesa de té con vela y tetera lisa de porcelana, mesita propia para rosa roja, retirada la cápsula de cristal; vapor, inclinación de la tetera y llama interactiva. No se altera Baile Real ni Sueños.
+- Palacio de las Mil Estrellas: referencia WebP original inspeccionada directamente. Cielo lavanda, rosa y arena en planos continuos; luna creciente, 42 puntos estelares suaves, seis estrellas decorativas, cinco cúpulas, palmeras, faroles, tienda con cojines, alfombra, lámpara dorada sobre roca con tela. 13 objetivos táctiles, animaciones suaves y arquitectura fija.
+- Bosque de la Arquera: basado en la composición vectorial anterior (no existe WebP histórico de ese mundo en main). Pinos, manzanos, sendero, cabaña, cervatillo, liebre, diana, arco y dos flechas horizontales. 16 objetivos táctiles.
+- Registro orgánico: 12/32. Pendiente nueva validación automática y revisión visual. Los mundos históricos que se convierten permanecen en SVG; se conservan IDs, catálogo, menús y progreso.
