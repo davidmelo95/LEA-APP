@@ -65,6 +65,19 @@ const SPANISH_LETTER_NAMES: Record<string, string> = {
 };
 
 const CLIP_SAFETY_TIMEOUT_MS = 12000;
+const RECORDED_NUMBER_NAMES=Array.from({length:101},(_,n)=>numberToSpanish(n));
+
+// Semantically equivalent, existing Muse instructions for wording variants outside the finite catalog.
+const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries([
+ ['Cuenta los objetos y elige cuántos hay.',{text:'¿Cuántos contaste en total? Toca el número correcto.',clipFile:'count_q.mp3'}],
+ ['Escucha otra vez el orden de la frase.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Observa los bordes y los colores de la pieza.',{text:'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.',clipFile:'inst_puzzle.mp3'}],
+ ['Crea tu propia oración. Elige quién, qué hace y con qué objeto.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Elige quién hace algo.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Elige qué hace.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Elige el objeto.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+].map(([key,value])=>[normalizeClipText(key as string),value as SpeechItem]));
+
 
 /**
  * Normalizes Spanish text for natural Latin American pronunciation:
@@ -277,13 +290,13 @@ class LeaAudioEngine {
   private missingSpeech = new Map<string,{text:string;reason:string;count:number}>();
   public getMissingSpeech(){return [...this.missingSpeech.values()].sort((a,b)=>b.count-a.count);}
   private logMissing(text:string,reason:string){const key=normalizeClipText(text);if(!key)return;const old=this.missingSpeech.get(key);if(this.missingSpeech.size<1500||old)this.missingSpeech.set(key,{text,reason,count:(old?.count??0)+1});}
-  public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
+  public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>e.reason==='sin grabación disponible'&&!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
   private autoplayBlocked = false;
   public wasAutoplayBlocked() { return this.autoplayBlocked; }
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
-  private notice: AudioNotice = { hasSpanishTtsVoice: true, message: null };
+  private notice: AudioNotice = { hasSpanishTtsVoice: false, message: null };
   private noticeListeners = new Set<NoticeListener>();
   private legacyCachesCleaned = false;
   private downloadAbortFlag = false;
@@ -296,7 +309,9 @@ class LeaAudioEngine {
         const playedRecorded = await this.tryPlayRecordedClip(item, token, rateOverride, registerCancel);
         if (!playedRecorded && token === this.controller.getToken()) {
           this.logMissing(item.text,this.resolveRecordedClip(item)?'archivo no reproducido':'sin grabación disponible');
-          await this.speakSpanishTTS(item.text, token, rateOverride, item.contentType, registerCancel);
+          this.setNotice({hasSpanishTtsVoice:false,message:'No se pudo reproducir una grabación de Muse. Comprueba la conexión o descarga la voz completa. La voz del sistema está desactivada.'});
+        }else if(playedRecorded&&token===this.controller.getToken()&&this.notice.message){
+          this.setNotice({hasSpanishTtsVoice:false,message:null});
         }
       },
       (speaking) => {
@@ -402,7 +417,7 @@ class LeaAudioEngine {
    * Safe to interrupt at any moment — cancelled promises always resolve cleanly.
    */
   public playSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
-    return this.controller.playPrioritySequence(items.flatMap(item=>this.expandRecordedMath(item)), rateOverride);
+    return this.controller.playPrioritySequence(items.flatMap(item=>this.expandRecordedSpeech(item)), rateOverride);
   }
 
   /**
@@ -410,7 +425,7 @@ class LeaAudioEngine {
    * rapid taps where cutting off the previous number mid-word feels broken.
    */
   public enqueueClip(item: SpeechItem, rateOverride?: number): Promise<void> {
-    const expanded=this.expandRecordedMath(item);
+    const expanded=this.expandRecordedSpeech(item);
     return Promise.all(expanded.map(part=>this.controller.enqueue(part,rateOverride))).then(()=>{});
   }
 
@@ -421,12 +436,31 @@ class LeaAudioEngine {
     void this.playSequence([item]);
   }
 
-  /** Use recorded components for a dynamic operation only when ALL pieces exist. */
-  private expandRecordedMath(item:SpeechItem):SpeechItem[]{
+  /** Use recorded components for dynamic speech only when ALL pieces exist. */
+  public expandRecordedSpeech(item:SpeechItem):SpeechItem[]{
     if(this.resolveRecordedClip(item))return [item];
-    const names=Array.from({length:101},(_,n)=>numberToSpanish(n));
-    const math=normalizeClipText(item.text).match(/^(?:cuánto es )?(.+) (más|menos) (.+)$/);
-    if(!math)return [item];
+    const names=RECORDED_NUMBER_NAMES;
+    const key=normalizeClipText(item.text);
+    const partsForWords=(raw:string):SpeechItem[]=>raw.trim().split(/\s+/).filter(Boolean).map(text=>({text,contentType:'word' as const}));
+    const complete=(parts:SpeechItem[])=>parts.length>0&&parts.every(p=>this.resolveRecordedClip(p))?parts:[item];
+    const num=(text:string):SpeechItem=>({text,contentType:'number'});
+    const subtract=key.match(/^tienes (.+) y quitas (.+) toca (.+) para ver cuántos quedan$/);
+    if(subtract&&names.includes(subtract[1])&&names.includes(subtract[2])&&subtract[2]===subtract[3])return complete([{text:'Tienes'},num(subtract[1]),{text:'Quita'},num(subtract[2]),{text:'¿Cuántos quedan?'}]);
+    if(/^muy bien quitaste .+ cuántos quedaron$/.test(key))return complete([{text:'¡Muy bien! Lo lograste.',clipFile:'praise1.mp3'},{text:'¿Cuántos quedan?'}]);
+    const order=key.match(/^escucha el orden (.+) toca la tarjeta con ese mismo orden$/);
+    if(order){const list=item.text.match(/Escucha el orden:\s*(.+?)\.\s*Toca la tarjeta/i)?.[1];if(list)return complete([{text:'Escucha el orden.'},...list.split(',').map(text=>({text:text.trim(),contentType:'word' as const})),{text:'Toca la tarjeta con ese mismo orden.'}]);}
+    const search=key.match(/^ojos de detective encuentra dónde está escondido (.+)$/);
+    if(search)return complete([{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}, {text:search[1],contentType:'word'}]);
+    const path=key.match(/^sigue el camino con tus ojos cuál llega hasta (.+)$/);
+    if(path)return complete([{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}, {text:path[1],contentType:'word'}]);
+    const math=key.match(/^(?:cuánto es )?(.+) (más|menos) (.+)$/);
+    if(!math){
+      // Only concatenate known word recordings when reading a short label/phrase, never guess an instruction.
+      const alias=RECORDED_INSTRUCTION_ALIASES[key];
+      if(alias)return complete([alias]);
+      if(item.contentType==='word'||item.contentType==='phrase')return complete(partsForWords(key));
+      return [item];
+    }
     const a=names.indexOf(math[1]),b=names.indexOf(math[3]);
     if(a<0||b<0)return [item];
     const parts:SpeechItem[]=[...(normalizeClipText(item.text).startsWith('cuánto es ')?[{text:'¿Cuánto es?'}]:[]),{text:names[a],contentType:'number'},{text:math[2]},{text:names[b],contentType:'number'}];
@@ -444,7 +478,11 @@ class LeaAudioEngine {
     }
     if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
     const supplemental=supplementalClipFile(item.text);
-    return RECORDED_CLIP_FILES.has(supplemental)?supplemental:undefined;
+    if(RECORDED_CLIP_FILES.has(supplemental))return supplemental;
+    // An isolated syllable pronounced as a word is acoustically identical (e.g. la); never use a letter name.
+    if(item.contentType==='word')return findRecordedText(item.text,'silabas');
+    if(item.contentType==='syllable')return findRecordedText(item.text,'palabras');
+    return undefined;
   }
 
   private async tryPlayRecordedClip(
@@ -471,7 +509,7 @@ class LeaAudioEngine {
       audio.preload = 'auto';
       audio.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
       // Preserve natural studio MP3 cadence at 1.0 unless explicit slow/fast override is requested
-      const rate = item.rateOverride ?? rateOverride ?? 1.0;
+      const rate = item.rateOverride ?? rateOverride ?? this.settings.speechRate;
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
@@ -518,7 +556,7 @@ class LeaAudioEngine {
           const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
           if (name === 'NotAllowedError') {
             this.autoplayBlocked = true;
-            finish(false); // Try Spanish TTS rather than silently treating blocked playback as success.
+            finish(false); // Recorded-only: retry after a real user gesture, never synthesize speech.
             return;
           }
           finish(false);
@@ -529,106 +567,6 @@ class LeaAudioEngine {
 
   public normalizeSpanishForSpeech(raw: string, contentType?: SpeechContentType): string {
     return normalizeSpanishForSpeech(raw, contentType);
-  }
-
-  private async speakSpanishTTS(
-    text: string,
-    token: number,
-    rateOverride: number | undefined,
-    contentType: SpeechContentType | undefined,
-    registerCancel: (fn: () => void) => void,
-  ): Promise<void> {
-    const normalized = this.normalizeSpanishForSpeech(text, contentType);
-    if (
-      !normalized ||
-      token !== this.controller.getToken() ||
-      typeof window === 'undefined'
-    ) {
-      return;
-    }
-    if(!('speechSynthesis' in window)){
-      this.setNotice({hasSpanishTtsVoice:false,message:'Este navegador no admite voz de respaldo. Algunas instrucciones nuevas no se podrán escuchar; usa un navegador compatible con voz en español.'});
-      this.logMissing(text,'navegador sin síntesis de voz');
-      return;
-    }
-
-    const voices = await this.waitForVoices(1100);
-    if (token !== this.controller.getToken()) return;
-
-    const voiceId = normalizeVoiceId(this.settings.voiceId);
-    const spanishVoice = selectStrictSpanishVoice(voices, voiceId) as SpeechSynthesisVoice | null;
-
-    if (!spanishVoice) {
-      this.setNotice({
-        hasSpanishTtsVoice: false,
-        message:
-          'Este dispositivo no tiene una voz en español instalada para textos nuevos. Se reproducen los 630 audios grabados en español y se bloquea el inglés.',
-      });
-      return;
-    }
-
-    this.setNotice({ hasSpanishTtsVoice: true, message: null });
-
-    return new Promise<void>((resolve) => {
-      if (token !== this.controller.getToken()) {
-        resolve();
-        return;
-      }
-      let settled = false;
-      const pack = VOICE_PACKS[voiceId];
-      const utter = new SpeechSynthesisUtterance(normalized);
-      utter.lang = spanishVoice.lang || 'es-MX';
-      utter.voice = spanishVoice;
-      utter.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
-      const baseRate = rateOverride ?? this.settings.speechRate;
-      utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
-      utter.pitch = pack.ttsPitch;
-
-      // Longer Spanish stories must not be truncated by the short-clip watchdog.
-      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(normalized.length*110/utter.rate)+4000));
-      const timer = window.setTimeout(() => {
-        done();
-        window.speechSynthesis.cancel();
-        if(token===this.controller.getToken()){
-          this.logMissing(text,'tiempo agotado en síntesis española');
-          this.setNotice({hasSpanishTtsVoice:true,message:'Una locución tardó demasiado. Toca Escuchar para repetirla.'});
-        }
-      }, timeout);
-
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        utter.onend = null;
-        utter.onerror = null;
-        resolve();
-      };
-
-      utter.onend = () => {this.setNotice({hasSpanishTtsVoice:true,message:null});done();};
-      utter.onerror = (event) => {
-        if(token===this.controller.getToken()&&!['canceled','interrupted'].includes(event.error)){
-          this.logMissing(text,'fallo de síntesis española: '+event.error);
-          this.setNotice({hasSpanishTtsVoice:true,message:'La voz española del dispositivo no pudo reproducir una locución. Revisa la voz instalada y vuelve a tocar Escuchar.'});
-        }
-        done();
-      };
-
-      registerCancel(() => {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {
-          // ignore
-        }
-        done();
-      });
-
-      try {
-        if(token===this.controller.getToken())window.speechSynthesis.speak(utter);
-        else done();
-      } catch {
-        done();
-      }
-    });
   }
 
   /**
@@ -659,7 +597,7 @@ class LeaAudioEngine {
   ): Promise<OfflineDownloadResult> {
     const normalized = normalizeVoiceId(voiceId);
     if (!RECORDED_VOICE_IDS.has(normalized) || typeof caches === 'undefined') {
-      return { cached: 0, total: 0, failed: 0, quotaExceeded: false, aborted: false };
+      return { cached: 0, total: RECORDED_CLIP_FILES.size, failed: RECORDED_CLIP_FILES.size, quotaExceeded: false, aborted: false };
     }
     this.downloadAbortFlag = false;
     const files = Array.from(RECORDED_CLIP_FILES);
@@ -669,32 +607,31 @@ class LeaAudioEngine {
     let failed = 0;
     let quotaExceeded = false;
 
-    for (let i = 0; i < files.length; i++) {
+    // Bounded batches keep memory usage low while avoiding 4,097 serial network round trips.
+    for (let i = 0; i < files.length; i += 4) {
       if (this.downloadAbortFlag || signal?.aborted) {
         return { cached, total: files.length, failed, quotaExceeded, aborted: true };
       }
-      const file = files[i];
-      const url = `${VOICE_PACKS[normalized].basePath}/${file}`;
-      try {
-        const existing = await cache.match(url);
-        if (!existing || !/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')) {
-          const response=await fetch(url,{cache:'reload',signal});
-          if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un audio MP3 válido');
-          await cache.put(url,response);
+      const batch=files.slice(i,i+4);
+      await Promise.all(batch.map(async file=>{
+        if(signal?.aborted||this.downloadAbortFlag||quotaExceeded)return;
+        const url=new URL(VOICE_PACKS[normalized].basePath+'/'+file,document.baseURI).href;
+        try{
+          const existing=await cache.match(url);
+          if(!existing||existing.status!==200||!/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')){
+            const response=await fetch(url,{cache:'reload',signal});
+            if(response.status!==200||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un MP3 válido');
+            await cache.put(url,response);
+          }
+          cached++;
+        }catch(err:unknown){
+          if(signal?.aborted||this.downloadAbortFlag)return;
+          failed++;
+          if(err&&typeof err==='object'&&'name' in err&&err.name==='QuotaExceededError')quotaExceeded=true;
         }
-        cached++;
-      } catch (err: unknown) {
-        failed++;
-        const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
-        if (name === 'QuotaExceededError') {
-          quotaExceeded = true;
-          onProgress?.(cached, files.length);
-          return { cached, total: files.length, failed, quotaExceeded: true, aborted: false };
-        }
-      }
-      if (i % 5 === 0 || i === files.length - 1) {
-        onProgress?.(cached, files.length);
-      }
+      }));
+      onProgress?.(cached,files.length);
+      if(quotaExceeded||signal?.aborted||this.downloadAbortFlag)return {cached,total:files.length,failed,quotaExceeded,aborted:Boolean(signal?.aborted||this.downloadAbortFlag)};
     }
     return { cached, total: files.length, failed, quotaExceeded, aborted: false };
   }
@@ -705,7 +642,7 @@ class LeaAudioEngine {
       const target = normalizeVoiceId(voiceId ?? this.settings.voiceId);
       const cache = await caches.open(getVoiceCacheName(target));
       const keys = await cache.keys();
-      return keys.filter(req=>RECORDED_CLIP_FILES.has(new URL(req.url).pathname.split('/').pop()??'')).length;
+      return new Set(keys.map(req=>{try{return decodeURIComponent(new URL(req.url).pathname.split('/').pop()??'');}catch{return '';}}).filter(file=>RECORDED_CLIP_FILES.has(file))).size;
     } catch {
       return 0;
     }

@@ -221,7 +221,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
     masculina: 0,
   });
   const [downloadingVoiceId, setDownloadingVoiceId] = useState<VoiceId | null>(null);
-  const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: 630 });
+  const [downloadProgress, setDownloadProgress] = useState({ loaded: 0, total: VOICE_PACK_LIST[0].recordedClipsCount });
   const [downloadStatusMsg, setDownloadStatusMsg] = useState<string | null>(null);
   const abortCtrlRef = useRef<AbortController | null>(null);
   const [pendingBackup,setPendingBackup]=useState<LeaDatabase|null>(null);
@@ -257,8 +257,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
     abortCtrlRef.current = ctrl;
     setDownloadingVoiceId(voiceId);
     setDownloadStatusMsg(null);
-    setDownloadProgress({ loaded: 0, total: 630 });
+    setDownloadProgress({ loaded: 0, total: VOICE_PACK_LIST[0].recordedClipsCount });
 
+    try {
     const res = await audioEngine.downloadVoicePackOffline(
       voiceId,
       (loaded, total) => setDownloadProgress({ loaded, total }),
@@ -276,11 +277,14 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
       setDownloadStatusMsg(
         `Descarga pausada (${res.cached}/${res.total} clips guardados). Puedes continuar cuando gustes.`,
       );
+    } else if(res.failed>0||res.cached!==res.total){
+      setDownloadStatusMsg(`Descarga incompleta (${res.cached}/${res.total}). Revisa la conexión y vuelve a intentarlo.`);
     } else {
       setDownloadStatusMsg(
         `¡Voz guardada sin internet! ${res.cached}/${res.total} archivos MP3 listos en caché.`,
       );
     }
+    }catch{setDownloadStatusMsg('No se pudo acceder al almacenamiento de audio. Revisa el espacio y vuelve a intentarlo.');setDownloadingVoiceId(null);}
   };
 
   const handleCancelDownload = () => {
@@ -864,7 +868,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 Voces oficiales en español latinoamericano (2 voces grabadas)
               </h2>
               <p className="mb-4 text-xs text-slate-500">
-                LEA usa 630 grabaciones de Muse por voz. Si falta una locución o no se puede reproducir, utiliza la voz española del dispositivo; puede sonar sintética.
+                LEA usa {VOICE_PACK_LIST[0].recordedClipsCount.toLocaleString('es-MX')} archivos MP3 de Muse por voz. No usa la voz del sistema. Descarga la voz elegida para jugar sin internet.
               </p>
 
               {audioNotice && (
@@ -872,7 +876,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   role="alert"
                   className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900"
                 >
-                  <strong>Aviso de voz del dispositivo:</strong> {audioNotice}
+                  <strong>Aviso de reproducción:</strong> {audioNotice}
                 </div>
               )}
 
@@ -903,7 +907,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                         </div>
                         <p className="mt-1 text-xs text-slate-600">{pack.statusNote}</p>
                         <p className="mt-2 text-xs font-bold text-emerald-700">
-                          En caché offline: {cached} / {pack.recordedClipsCount}
+                          En caché offline: {cached} / {pack.recordedClipsCount} · aprox. {pack.approxSizeMb} MB
                         </p>
                       </div>
 
@@ -930,7 +934,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                               audioEngine.playSequence([
                                 {
                                   clipFile: 'hello.mp3',
-                                  text: `¡Hola ${activeProfile.name}! Vamos a jugar y aprender juntos.`,
+                                  text: '¡Hola! Elige un juego para aprender y divertirte.',
                                 },
                               ]);
                             }}

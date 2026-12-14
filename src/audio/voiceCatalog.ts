@@ -23,7 +23,7 @@ export interface VoicePackInfo {
 export const LEGACY_VOICE_CACHE_NAMES = ['lea-voice-clips-v1', 'lea-voice-clips-v2'] as const;
 
 /**
- * 2 official natural Spanish (es-MX) recorded voice packs (630 MP3 each = 1,260 total).
+ * 2 official natural Spanish (es-MX) recorded voice packs (4,097 MP3 each = 8,194 total).
  * Preserves 100% of the Muse audio packs in public/audio/femenina-natural and public/audio/masculina.
  */
 export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
@@ -32,15 +32,15 @@ export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
     categoryLabel: 'Femenina',
     label: 'Voz femenina (Español latinoamericano)',
     shortLabel: 'Voz femenina',
-    description: 'Voz femenina natural, alegre y clara en español mexicano (630 audios grabados).',
+    description: 'Voz femenina natural, alegre y clara en español mexicano (4,097 archivos MP3).',
     language: 'es-MX',
     priorityOrder: 1,
     recordedClipsCount: MUSE_RECORDED_FILES.size,
-    approxSizeMb: 34,
+    approxSizeMb: 190,
     cacheName: 'lea-voice-femenina-v3',
     status: 'completo',
     statusNote:
-      'Grabaciones de Muse en español latinoamericano. Las locuciones faltantes usan respaldo de voz española del dispositivo.',
+      'Archivos de voz de Muse en español latinoamericano. Sin voz del sistema; descarga la voz para usarla sin internet.',
     basePath: './audio/femenina-natural',
     ttsPitch: 1.0,
     ttsRateOffset: -0.04,
@@ -63,15 +63,15 @@ export const VOICE_PACKS: Record<VoiceId, VoicePackInfo> = {
     categoryLabel: 'Masculina',
     label: 'Voz masculina (Español latinoamericano)',
     shortLabel: 'Voz masculina',
-    description: 'Voz masculina natural, amable y clara en español mexicano (630 audios grabados).',
+    description: 'Voz masculina natural, amable y clara en español mexicano (4,097 archivos MP3).',
     language: 'es-MX',
     priorityOrder: 2,
     recordedClipsCount: MUSE_RECORDED_FILES.size,
-    approxSizeMb: 34,
+    approxSizeMb: 183,
     cacheName: 'lea-voice-masculina-v3',
     status: 'completo',
     statusNote:
-      'Grabaciones de Muse en español latinoamericano. Las locuciones faltantes usan respaldo de voz española del dispositivo.',
+      'Archivos de voz de Muse en español latinoamericano. Sin voz del sistema; descarga la voz para usarla sin internet.',
     basePath: './audio/masculina',
     ttsPitch: 0.96,
     ttsRateOffset: -0.05,

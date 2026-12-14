@@ -800,3 +800,7 @@ El historial de pantallas no debe acumular entradas de selectores cerrados. Volv
 
 ## Anexo Y. Respaldo manual integral (decisión del propietario)
 El respaldo manual contiene la base completa de todos los perfiles y perfil activo, aprendizaje y evidencias por elemento, sesiones e intentos conservados, niveles, estrellas históricas y saldo gastado, logros, tesoros, vestidor, casita, mascotas, compras, objetivos, retos avanzados, preferencias de mundos y rotación, ajustes de voz, accesibilidad y ayudas/dificultad por materia. No es un resumen. Restauración requiere confirmación explícita de reemplazo de todos los datos y éxito de almacenamiento antes de anunciarlo. Los archivos MP3 descargados, caché de aplicación y estado de partida en curso no son parte del JSON; se descargan o generan de nuevo. No incorpora sincronización en nube.
+
+
+## Anexo Z. Integración de Muse sin voz del sistema
+Dos paquetes de 4097 MP3 cada uno (8194 total), incluidos 1260 originales intactos y 6934 nuevos. Reproducción exclusivamente de archivos Muse; operaciones y órdenes dinámicas usan secuencias de clips disponibles. Si falta una grabación, registrar el texto y mostrar aviso al adulto, nunca sintetizar voz del sistema. Mantener instrucciones visuales y estímulos; conservar caché válida anterior y permitir descarga completa reanudable. La calidad fonética requiere escucha física.

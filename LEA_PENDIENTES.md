@@ -162,3 +162,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Revisar y mejorar respaldo manual integral de aprendizaje, ajustes, premios y perfiles.
 - [ ] Confirmar CI de prueba de ida y vuelta completa y restauración en navegador. Revisar recuperación en otro Android real sin perder datos; conservar respaldo anterior antes de restaurar.
 - [ ] Cierre de publicación: prueba física de navegación, voz y barra nativa, autorización de David y fusión del SHA exacto validado. Nube fuera de alcance.
+
+
+## Anexo Z
+- [x] Verificar integridad de 1260 originales y 6934 nuevos; cero faltantes en catálogo.
+- [x] Implementar reproducción sin síntesis del sistema, composición de instrucciones y descarga de paquetes actualizados.
+- [ ] Validar CI exacta de PR #10; confirmar que no queden instrucciones dinámicas esenciales sin clip y revisar diagnóstico de ejecución.
+- [ ] Probar descarga, navegación, barra nativa y escucha en Android real; verificar naturalidad de voces y ajustes fonéticos señalados por Muse. Sin nube.

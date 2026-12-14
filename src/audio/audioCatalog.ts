@@ -346,10 +346,9 @@ export function findRecordedText(text:string,category?:AudioCatalogEntry['catego
  const key=normalizeClipText(text);
  if(category){
   const matches=typedRecorded.get(category+'|'+key);
-  if(matches?.size===1)return [...matches][0];
+  if(matches?.size)return [...matches][0]; // Same normalized speech and same category; stable catalog order.
   // A letter name, isolated syllable, or word is not interchangeable just because its spelling matches.
   if(['letras','silabas','palabras','numeros'].includes(category))return undefined;
-  if(matches&&matches.size>1)return undefined;
  }
  return CLIP_BY_EXACT_SPOKEN_TEXT.get(text)??CLIP_BY_NORMALIZED_TEXT.get(key);
 }

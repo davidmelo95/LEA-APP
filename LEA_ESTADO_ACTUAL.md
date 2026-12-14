@@ -127,3 +127,7 @@ Fase 4 CI 49183276136 exitosa; escucha física pendiente. Fase 5 iniciada: prote
 
 ## Anexo Y
 Fase 5 supera CI 49184361244 (949e60c5). Respaldo manual integral confirmado por inspección de Profile/LeaDatabase y exportador; mejoras de confirmación, validación de archivo y guardado verificable implementadas, nuevas pruebas de ciclo multiperfil y navegador pendientes de CI. Sin nube, sin fusión. Pendiente prueba física y autorización de publicación.
+
+
+## Anexo Z
+Muse incorporado: 8194 MP3 verificados por nombres y blobs, originales intactos (auditoría 49198220345). PR #10 en rama lea-cierre-audios integra reproducción sólo grabada, descarga completa y corrige prueba obsoleta. CI exacta pendiente; prueba física Android y pronunciación pendientes. Sin nube.
