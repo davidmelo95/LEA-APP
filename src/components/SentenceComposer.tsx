@@ -24,7 +24,7 @@ export const SentenceComposer:React.FC<{entries:DecodablePhraseEntry[];onComplet
   const options=step===0?subjects.map(w=>({id:w,label:w,art:undefined})):step===1?verbs.map(w=>({id:w,label:w,art:undefined})):objects.map(p=>({id:p.id,label:p.correctLabel,art:p.correctArt}));
   const pageCount=Math.max(1,Math.ceil(options.length/4));
   const actualPage=Math.min(page,pageCount-1);
-  const speak=(text:string)=>void audioEngine.playSequence([{text}]);
+  const speak=(text:string)=>void audioEngine.playSequence([{text,contentType:'word'}]);
   const select=(id:string,label:string)=>{
     if(locked)return;
     audioEngine.playSfx('pop');speak(label);
