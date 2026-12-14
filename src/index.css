@@ -1386,3 +1386,25 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 [data-organic-active="true"] .lea-organic-third-fish{animation-duration:1.2s}
 @media(prefers-reduced-motion:reduce){[class*="lea-organic-third-"]{animation:none!important}}
 .lea-paused [class*="lea-organic-third-"],.lea-reduced-motion [class*="lea-organic-third-"]{animation:none!important}
+
+/* Final block: animation is local to the moving object, not its support. */
+@keyframes lea-final-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes lea-final-ripple{0%,100%{opacity:.45;transform:translateX(0)}50%{opacity:.75;transform:translateX(6px)}}
+@keyframes lea-final-palm{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
+@keyframes lea-final-wings{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.8)}}
+@keyframes lea-final-pennant{0%,100%{transform:skewY(-2deg)}50%{transform:skewY(2deg)}}
+@keyframes lea-final-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.02)}}
+@keyframes lea-final-cape{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+.lea-scenery-organic-final-bob{animation:lea-final-bob 7s ease-in-out infinite}
+.lea-scenery-organic-final-ripple{animation:lea-final-ripple 11s ease-in-out infinite}
+.lea-scenery-organic-final-palm{animation:lea-final-palm 10s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-final-wings{animation:lea-final-wings 2.4s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-final-pennant{animation:lea-final-pennant 8s ease-in-out infinite}
+.lea-scenery-organic-final-cape{animation:lea-final-cape 6s ease-in-out infinite;transform-origin:0px -18px}
+.lea-organic-final-breathe,.lea-organic-final-frog{animation:lea-final-breathe 6s ease-in-out infinite;transform-origin:0px 15px}
+[data-organic-active="true"] .lea-organic-final-frog,[data-organic-active="true"] .lea-organic-final-breathe,[data-organic-active="true"] .lea-organic-final-egg,[data-organic-active="true"] .lea-organic-final-dragon,[data-organic-active="true"] .lea-organic-final-fairy,[data-organic-active="true"] .lea-organic-final-hero{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-final-tilt{animation:lea-adventure-touch-tilt 1.2s ease-in-out}
+[data-organic-active="true"] .lea-scenery-organic-final-bob{animation-duration:1.2s}
+[data-organic-active="true"] .lea-scenery-organic-final-wings{animation-duration:.65s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-final-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-final-"],.lea-reduced-motion [class*="lea-organic-final-"]{animation:none!important}
