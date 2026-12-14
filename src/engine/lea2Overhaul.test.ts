@@ -411,3 +411,37 @@ test('Locuciones largas y conteo rápido conservan el orden y todos los elemento
  await Promise.all(Array.from({length:100},(_,i)=>q.enqueue({text:String(i+1)})));
  assert.deepEqual(spoken,Array.from({length:100},(_,i)=>String(i+1)));
 });
+
+test('El respaldo reintenta las voces después de un catálogo vacío o exclusivamente inglés',async()=>{
+ const {audioEngine,selectStrictSpanishVoice}=await import('../audio/audioEngine');
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window');
+ let voices=[{name:'English',lang:'en-US'}];
+ const listeners=new Set<()=>void>();
+ const fakeWindow={setTimeout,clearTimeout,speechSynthesis:{
+  getVoices:()=>voices,
+  addEventListener:(_name:string,fn:()=>void)=>listeners.add(fn),
+  removeEventListener:(_name:string,fn:()=>void)=>listeners.delete(fn),
+ }};
+ Object.defineProperty(globalThis,'window',{configurable:true,value:fakeWindow});
+ try{
+  const first=await audioEngine.waitForVoices(5);
+  assert.equal(selectStrictSpanishVoice(first,'femenina-natural'),null);
+  assert.equal(listeners.size,0);
+  const retry=audioEngine.waitForVoices(100);
+  voices=[...voices,{name:'Español mexicano',lang:'es-MX'}];
+  for(const listener of [...listeners])listener();
+  const found=await retry;
+  assert.equal(selectStrictSpanishVoice(found,'femenina-natural')?.lang,'es-MX');
+  assert.equal(listeners.size,0);
+ }finally{
+  if(old)Object.defineProperty(globalThis,'window',old);
+  else Reflect.deleteProperty(globalThis,'window');
+ }
+});
+test('Una palabra no toma prestada una grabación aislada de otra categoría',async()=>{
+ const {findRecordedText}=await import('../audio/audioCatalog');
+ assert.equal(findRecordedText('la','silabas'),'sil_la.mp3');
+ assert.notEqual(findRecordedText('la','palabras'),'sil_la.mp3');
+ assert.equal(findRecordedText('veintidós','numeros'),'num_22.mp3');
+ assert.equal(findRecordedText('M de Mono','letras'),'abc_m.mp3');
+});
