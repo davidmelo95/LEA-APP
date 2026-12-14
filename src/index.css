@@ -1303,3 +1303,41 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 [data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-organic-teapot-body{animation:lea-organic-porcelain-tilt 1.2s ease-in-out}
 @media(prefers-reduced-motion:reduce){.lea-organic-archer-target-face,.lea-organic-teapot-body{animation:none!important}}
 .lea-paused .lea-organic-archer-target-face,.lea-paused .lea-organic-teapot-body,.lea-reduced-motion .lea-organic-archer-target-face,.lea-reduced-motion .lea-organic-teapot-body{animation:none!important}
+
+/* Aventura: movimiento localizado, no desplazar edificios, bancos ni soportes. */
+@keyframes lea-organic-adventure-float{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-5px)}}
+@keyframes lea-organic-adventure-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes lea-organic-adventure-flag{0%,100%{transform:skewY(-2deg)}50%{transform:skewY(2deg)}}
+@keyframes lea-organic-adventure-thunder{0%,100%{opacity:.68}50%{opacity:.86}}
+.lea-scenery-organic-adventure-float{animation:lea-organic-adventure-float 12s ease-in-out infinite}
+.lea-scenery-organic-adventure-sway{animation:lea-organic-adventure-sway 8s ease-in-out infinite;transform-origin:0px -90px}
+.lea-scenery-organic-adventure-flag{animation:lea-organic-adventure-flag 7s ease-in-out infinite;transform-origin:3px -123px}
+.lea-scenery-organic-adventure-thunder{animation:lea-organic-adventure-thunder 12s ease-in-out infinite}
+@keyframes lea-adventure-clock{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.lea-organic-adventure-clock-hand{animation:lea-adventure-clock 180s linear infinite;transform-origin:0px -150px}
+@keyframes lea-adventure-eyes{0%,93%,100%{opacity:1}96%{opacity:.2}}
+.lea-organic-adventure-eyes{animation:lea-adventure-eyes 8s ease-in-out infinite}
+@keyframes lea-adventure-touch-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
+@keyframes lea-adventure-touch-car{0%,100%{transform:translateX(0)}50%{transform:translateX(18px)}}
+@keyframes lea-adventure-touch-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+@keyframes lea-adventure-touch-gear{from{transform:rotate(0)}to{transform:rotate(80deg)}}
+@keyframes lea-adventure-touch-launch{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}
+@keyframes lea-adventure-touch-light{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes lea-adventure-touch-spider{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+.lea-organic-adventure-tilt{transform-origin:0px 0px}
+.lea-organic-adventure-robot-arm{transform-origin:34px -48px}
+.lea-organic-adventure-gear{transform-origin:0px 0px}
+.lea-organic-adventure-rocket-fire{opacity:0}
+[data-organic-active="true"] .lea-organic-adventure-tilt{animation:lea-adventure-touch-tilt 1.15s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-car{animation:lea-adventure-touch-car 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-robot-arm{animation:lea-adventure-touch-arm 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-gear{animation:lea-adventure-touch-gear 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-launch{animation:lea-adventure-touch-launch 1.25s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-rocket-fire{opacity:.88}
+[data-organic-active="true"] .lea-organic-adventure-light{animation:lea-adventure-touch-light 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-spider{animation:lea-adventure-touch-spider 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-telescope{animation:lea-adventure-touch-tilt 1.15s ease-in-out;transform-origin:0px 0px}
+[data-organic-active="true"] .lea-organic-adventure-clock-hand{animation-duration:4s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-adventure-"]{animation:none!important}.lea-organic-adventure-rocket-fire{opacity:0!important}}
+.lea-paused [class*="lea-organic-adventure-"],.lea-reduced-motion [class*="lea-organic-adventure-"]{animation:none!important}
+.lea-paused .lea-organic-adventure-rocket-fire,.lea-reduced-motion .lea-organic-adventure-rocket-fire{opacity:0!important}
