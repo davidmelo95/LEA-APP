@@ -298,6 +298,9 @@ export function App() {
   const [sessionOutcomes, setSessionOutcomes] = useState<RoundOutcome[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
   const sessionKeyRef = useRef<number>(1);
+  const finishedSessionRef=useRef<number|null>(null);
+  const acceptedRoundRef=useRef(0);
+  const saveRequestRef=useRef(0);
   const hasActiveProgressRef = useRef<boolean>(false);
   const dbRef = useRef(db);
   dbRef.current = db;
@@ -373,6 +376,7 @@ export function App() {
 
     loadDatabase().then((loadedDb) => {
       if (!mounted) return;
+      dbRef.current=loadedDb;
       setDb(loadedDb);
       const prof =
         loadedDb.profiles.find((p) => p.id === loadedDb.activeProfileId) ?? loadedDb.profiles[0];
@@ -412,12 +416,14 @@ export function App() {
   }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult, previewWorldId]);
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
-    const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
+    const request=++saveRequestRef.current;
+    const stamped: LeaDatabase = { ...nextDb, updatedAt: Math.max(Date.now(),(dbRef.current.updatedAt??0)+1) };
     dbRef.current = stamped;
     setDb(stamped);
     saveDatabase(stamped)
-      .then(() => setSaveError(null))
+      .then(result => {if(request===saveRequestRef.current)setSaveError(result.ok?null:result.error??'No se pudo guardar el progreso.');})
       .catch((err) => {
+        if(request!==saveRequestRef.current)return;
         setSaveError(
           err instanceof Error
             ? err.message
@@ -497,6 +503,8 @@ export function App() {
       hasActiveProgressRef.current = false;
       sessionStartRef.current = Date.now();
       sessionKeyRef.current += 1;
+      finishedSessionRef.current=null;
+      acceptedRoundRef.current=0;
       router.navigate({
         kind: 'play',
         area: meta.area,
@@ -629,8 +637,16 @@ export function App() {
     [router],
   );
 
+  const renderedSessionKey=router.view.kind==='play'?router.view.sessionKey:-1;
+  const canAcceptGameEvent=useCallback(()=>{
+    const current=router.getCurrentView();
+    return current.kind==='play'&&current.sessionKey===renderedSessionKey&&sessionKeyRef.current===renderedSessionKey&&finishedSessionRef.current!==renderedSessionKey;
+  },[router.getCurrentView,renderedSessionKey]);
+
   const finishSession = useCallback(
     (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number, practiceExampleIds: string[] = []) => {
+      if(!canAcceptGameEvent())return;
+      finishedSessionRef.current=renderedSessionKey;
       const now = Date.now();
       const durationSec = Math.max(5, Math.round((now - sessionStartRef.current) / 1000));
       const worldUsed = activeWorldId;
@@ -809,7 +825,7 @@ export function App() {
         newWearableIds:WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id),
       });
     },
-    [activeProfile, activeWorldId, updateActiveProfile],
+    [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
   );
 
   const handleAttemptLog = useCallback(
@@ -822,6 +838,7 @@ export function App() {
       confusedWith?: string,
       assisted?: boolean,
     ) => {
+      if(!canAcceptGameEvent())return;
       hasActiveProgressRef.current = true;
       const now = Date.now();
       const effectiveFirstTry = correct && firstTry && !assisted;
@@ -880,12 +897,13 @@ export function App() {
         };
       });
     },
-    [updateActiveProfile],
+    [updateActiveProfile,canAcceptGameEvent],
   );
 
   const handleRoundComplete = useCallback(
     (outcome: RoundOutcome) => {
-      if (router.view.kind !== 'play' || !activePlayMeta) return;
+      if (!canAcceptGameEvent() || !activePlayMeta || round<=acceptedRoundRef.current) return;
+      acceptedRoundRef.current=round;
       hasActiveProgressRef.current = true;
       const nextOutcomes = [...sessionOutcomes, outcome];
       setSessionOutcomes(nextOutcomes);
@@ -905,7 +923,7 @@ export function App() {
         setRound((r) => r + 1);
       }
     },
-    [activePlayMeta, activeProfile.sessionLength, finishSession, round, router.view.kind, sessionOutcomes],
+    [activePlayMeta, activeProfile.sessionLength, finishSession, round, canAcceptGameEvent, sessionOutcomes],
   );
 
   const totalRoundsForBar =
@@ -2109,8 +2127,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={numericParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2142,8 +2160,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2170,8 +2188,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2196,8 +2214,8 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 memoryPairsOverride={activePlayMeta.memoryPairsOverride}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
@@ -2223,8 +2241,8 @@ export function App() {
                 worldId={activeWorldId}
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
@@ -2251,8 +2269,8 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2274,9 +2292,9 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 storyId={activePlayMeta.storyId}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
-                onWorldChange={(wId) => setActiveWorldId(wId)}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
+                onWorldChange={(wId) => {if(canAcceptGameEvent())setActiveWorldId(wId);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
