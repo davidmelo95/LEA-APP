@@ -205,3 +205,7 @@ CI 49182933948 válida para primera tanda de audio. Se incorporan mejoras de res
 
 ## Anexo X
 CI 49183276136 válida para fase 4. CI 49183907104 y 49183979636 válidas para primeras correcciones de estabilidad. Cambios adicionales de almacenamiento y pruebas de navegador pendientes de CI exacta. No se altera catálogo, niveles, mundos ni 1260 MP3; no se declara verificado Android real. Los errores de guardado se comunican al adulto. No se habilita nube ni se fusiona main.
+
+
+## Anexo Y
+CI 49184361244 exitosa de estabilidad. Exportación integral de base verificada por código; nueva confirmación de reemplazo y persistencia antes de éxito. Pruebas de ida y vuelta y navegador incorporadas, pendientes de CI. Historial conservado (80 sesiones/120 intentos recientes), acumulados y configuración íntegros; cachés y partida en curso no incluidos. Sin prueba física ni fusión.
