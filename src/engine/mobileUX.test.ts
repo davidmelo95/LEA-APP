@@ -13,8 +13,8 @@ test('Regresión visual: fija los escenarios actuales y conserva arte no modific
   "src/art/WorldMotifArt.tsx": "40461d7e31782b3783dcd74d12c8213effcc138c",
   "src/art/WorldObjectArt.tsx": "4aeebcf6c96a3259be9cbbd04c062ff997a8b671",
   "src/data/worldMotifs.ts": "b137ba4c7648cfc035c7e1488ca0bbc941bac4a9",
-  "src/data/worlds.ts": "bd12e8af5caa523ac79e52f1d65a3d1d3a575f41",
-  "src/data/rewardsCatalog.ts": "b2fdac81ee0e49ff681ce71162998d34c01a1914",
+  "src/data/worlds.ts": "b5b512f5f19722bd2a686f5a6a0c85f5e8876ed7",
+  "src/data/rewardsCatalog.ts": "37305a87de5128f7fcb3cfec7422ced0052557bd",
   "src/art/WorldScenes32.tsx": "8f46982318a20571e7210a92965589bb6f424f61"
 };
  for(const [file,expected] of Object.entries(snapshots)){
@@ -45,6 +45,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {WorldScenes32} from '../art/WorldScenes32';
 import {CONTINUOUS_DESIGNS,ILLUSTRATED_WORLDS} from '../art/ContinuousLandscape';
+import {ORGANIC_WORLD_IDS} from '../art/organic/OrganicScene';
 import {hasWorldObjectArt} from '../art/WorldObjectArt';
 import {getWorldRewards} from '../data/rewardsCatalog';
 import {worldMarkup} from '../art/visualAudit';
@@ -52,7 +53,7 @@ import {worldMarkup} from '../art/visualAudit';
 test('32 fondos horizontales únicos, sin máscara de paneles y con arte local válido',()=>{
  const ids=Object.keys(WORLDS);
  assert.equal(ids.length,32);
- assert.equal(Object.keys(CONTINUOUS_DESIGNS).length+ILLUSTRATED_WORLDS.length,32);
+ assert.equal(Object.keys(CONTINUOUS_DESIGNS).length+ILLUSTRATED_WORLDS.length+ORGANIC_WORLD_IDS.length,32);
  const scenes=new Set<string>();
  for(const world of Object.values(WORLDS)){
   for(const aspect of [4/3,16/9,844/390]){
@@ -83,4 +84,19 @@ test('Hielo sin pingüino en actividades o premios; muñeco con zanahoria, isla 
  const landscape=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.reinoDragones,isPortrait:false,aspect:16/9}));
  assert.equal((portrait.match(/data-island-prop=/g)||[]).length,3);assert.equal((landscape.match(/data-island-prop=/g)||[]).length,7);
  assert.ok(!/data-island-prop="amigoIsla"/.test(portrait+landscape));
+});
+
+test('Bosque de las Hadas aprobado: SVG, escala al 50%, pelo azul oscuro y 16 luciérnagas',()=>{
+ assert.equal(WORLDS.hadas.name,'Bosque de las Hadas');
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.hadas,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="hadas"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-landscape-animated="fairy-green" transform="translate\(226 249\) rotate\(0\) scale\(0\.39\)"/);
+ assert.match(scene,/data-landscape-animated="fairy-blue" transform="translate\(769 186\) rotate\(0\) scale\(0\.375\)"/);
+ assert.match(scene,/data-fairy-hair="dark-blue"[^>]*fill="#344b74"/);
+ assert.equal((scene.match(/data-landscape-animated="firefly"/g)||[]).length,16);
+ assert.equal((scene.match(/data-landscape-animated="petal"/g)||[]).length,7);
+ assert.equal((scene.match(/class="lea-scenery-organic-wingL"/g)||[]).length,2);
+ assert.ok(!scene.includes('href="#art-'));
 });
