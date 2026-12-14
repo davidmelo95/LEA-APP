@@ -29,6 +29,8 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - El Bosque de las Hadas incluye dos hadas con alas visibles unidas al cuerpo, casa iluminada, columpio, luciérnagas y flores. Conservar escala corporal al 50% y cabello azul oscuro.
 
 ## Piloto 2: Reino de las Sirenas
-- SVG continuo de 1000×562, mismo marco adaptativo y motor del Bosque de las Hadas. Palacio de conchas integrado a un arrecife, rayos de luz, arena y capas de profundidad.
+- SVG continuo de 1000×562, mismo marco adaptativo y motor del Bosque de las Hadas. Palacio construido con grandes conchas acanaladas, perlas y estrellas de mar, integrado a un arrecife, rayos de luz, arena y capas de profundidad.
 - Sirena original de cabello rojo coral, top de conchas moradas y cola verde. Movimiento independiente de cabello y cola; 8 peces, una tortuga, 20 burbujas, algas y corales.
-- 19 objetivos táctiles, 7 reacciones: sirena, peces, tortuga, coral, concha, estrella de mar y entrada al palacio. Sin audio nuevo ni imágenes externas. Mantener espacio central libre para LEA.
+- 20 objetivos táctiles, 8 reacciones: sirena, peces, tortuga, coral, concha, estrella de mar, entrada al palacio y langosta. Sin audio nuevo ni imágenes externas. Mantener espacio central libre para LEA.
+
+- Revisión del piloto: contorno continuo de cadera a aleta de dos lóbulos, margen lateral adicional para tablet y móvil; langosta coral pastel caminando sobre la arena con pinzas animadas.
