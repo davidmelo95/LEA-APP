@@ -18,6 +18,8 @@ import { RACING_ART, PLATFORM_REALM_ART, CHAMPION_ISLAND_ART, SPACE_EXPLORERS_AR
 
 import { TOY_ROOM_ART, FRIENDLY_MONSTER_ART, SUBMARINE_EXPLORERS_ART, CONSTRUCTION_CITY_ART, SOCCER_STADIUM_ART } from './AdventureThirdBlockArt';
 
+import { WISH_LAKE_ART, STAR_FRIENDS_ISLAND_ART, LEGENDARY_HEROES_ART, KNIGHTS_CASTLE_ART, MAGICAL_CREATURES_ART } from './FinalBlockArt';
+
 type SceneDefinition = { art: string; width: number; height: number };
 /** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
 const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
@@ -48,8 +50,13 @@ const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
   submarinos: { art: SUBMARINE_EXPLORERS_ART, width: 1000, height: 562 },
   construccion: { art: CONSTRUCTION_CITY_ART, width: 1000, height: 562 },
   ninja: { art: SOCCER_STADIUM_ART, width: 1000, height: 562 },
+  deseos: { art: WISH_LAKE_ART, width: 1000, height: 562 },
+  reinoDragones: { art: STAR_FRIENDS_ISLAND_ART, width: 1000, height: 562 },
+  legendarios: { art: LEGENDARY_HEROES_ART, width: 1000, height: 562 },
+  caballeros: { art: KNIGHTS_CASTLE_ART, width: 1000, height: 562 },
+  criaturas: { art: MAGICAL_CREATURES_ART, width: 1000, height: 562 },
 };
-export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots','velocidad','plataformas','campeones','espacio','dinosaurios','juguetes','monstruos','submarinos','construccion','ninja'] as const;
+export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots','velocidad','plataformas','campeones','espacio','dinosaurios','juguetes','monstruos','submarinos','construccion','ninja','deseos','reinoDragones','legendarios','caballeros','criaturas'] as const;
 export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
 
 /** Preserve the full height; widen or narrow only the continuous terrain.
