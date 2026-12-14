@@ -1146,3 +1146,30 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-scenery-organic-moose-earL,.lea-scenery-organic-moose-earR{animation:lea-organic-moose-ear 2.8s ease-in-out infinite alternate;transform-box:fill-box}
 .lea-scenery-organic-moose-earL{transform-origin:right center}
 .lea-scenery-organic-moose-earR{transform-origin:left center;animation-direction:alternate-reverse}
+
+/* Aventura del Océano: organic shoreline, sail and little beach companions. */
+@keyframes lea-organic-ocean-wave{0%,100%{transform:translateY(-3px);opacity:.82}50%{transform:translateY(6px);opacity:1}}
+@keyframes lea-organic-ocean-boat{0%,100%{transform:translateY(-3px) rotate(-1.8deg)}50%{transform:translateY(3px) rotate(1.8deg)}}
+@keyframes lea-organic-ocean-sail{from{transform:scaleX(.97)}to{transform:scaleX(1.025)}}
+@keyframes lea-organic-ocean-palm{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+@keyframes lea-organic-ocean-pig{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.7px)}}
+@keyframes lea-organic-pig-tail{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes lea-organic-pig-ear{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes lea-organic-ocean-bird{0%,100%{transform:translate(-12px,0)}50%{transform:translate(20px,-9px)}}
+@keyframes lea-organic-ocean-flower-fall{0%{transform:translate(0,-30px) rotate(0deg)}25%{transform:translate(9px,126px) rotate(45deg)}50%{transform:translate(-7px,280px) rotate(90deg)}75%{transform:translate(8px,434px) rotate(135deg)}100%{transform:translate(0,590px) rotate(180deg)}}
+@keyframes lea-organic-ocean-hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-11px) rotate(-5deg)}70%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes lea-organic-ocean-boat-touch{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-6px) rotate(5deg)}70%{transform:translateY(3px) rotate(-4deg)}}
+@keyframes lea-organic-ocean-palm-touch{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}70%{transform:rotate(7deg)}}
+.lea-scenery-organic-ocean-wave{animation:lea-organic-ocean-wave 5s ease-in-out infinite}
+.lea-scenery-organic-ocean-boat{animation:lea-organic-ocean-boat 5.5s ease-in-out infinite;transform-origin:0px 5px}
+.lea-scenery-organic-ocean-sail{animation:lea-organic-ocean-sail 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-ocean-palm{animation:lea-organic-ocean-palm 6s ease-in-out infinite alternate;transform-origin:0px 0px}
+.lea-scenery-organic-ocean-pig{animation:lea-organic-ocean-pig 4.8s ease-in-out infinite}
+.lea-scenery-organic-pig-tail{animation:lea-organic-pig-tail .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right bottom}
+.lea-scenery-organic-pig-ear{animation:lea-organic-pig-ear 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-ocean-bird{animation:lea-organic-ocean-bird 11s ease-in-out infinite}
+.lea-scenery-organic-ocean-flower-fall{transform:translateY(var(--lea-snow-rest,0px));animation:lea-organic-ocean-flower-fall 18s linear infinite}
+.lea-scenery-organic-ocean-shell,.lea-scenery-organic-ocean-starfish,.lea-organic-ocean-pig-body,.lea-organic-ocean-shell-body,.lea-organic-ocean-starfish-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="ocean-pig"][data-organic-active="true"] .lea-organic-ocean-pig-body,[data-organic-touch="ocean-shell"][data-organic-active="true"] .lea-organic-ocean-shell-body,[data-organic-touch="ocean-starfish"][data-organic-active="true"] .lea-organic-ocean-starfish-body{animation:lea-organic-ocean-hop 1.15s ease-in-out;filter:drop-shadow(0 0 4px #fff3d5)}
+[data-organic-touch="ocean-boat"][data-organic-active="true"] .lea-scenery-organic-ocean-boat{animation:lea-organic-ocean-boat-touch 1.2s ease-in-out}
+[data-organic-touch="ocean-palm"][data-organic-active="true"] .lea-scenery-organic-ocean-palm{animation:lea-organic-ocean-palm-touch 1.2s ease-in-out}
