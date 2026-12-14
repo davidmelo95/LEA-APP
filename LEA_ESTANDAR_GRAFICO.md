@@ -21,3 +21,9 @@ Referencia artística oficial: Bosque de las Hadas, aprobado por David, con los 
 Sirenas, Hielo, Océano y Torre Encantada. Crear composiciones originales siguiendo el bosque aprobado, no replicar su arquitectura literalmente. Tras validar los cinco mundos, extender el criterio a los 27 restantes.
 
 Validación: TypeScript, pruebas automatizadas, producción, navegador y revisión real en celular/tablet. Las pruebas técnicas no sustituyen la evaluación artística.
+
+## Interacciones ambientales reutilizables
+- Cada objeto tocable se marca con `data-organic-touch`; se detecta su posición animada real, sin una capa que bloquee los botones.
+- Los efectos son breves, locales, offline y sin audio en este primer bloque. El movimiento reducido conserva iluminación o resaltado estático.
+- En ejercicios activos y modo tranquilo se desactivan las nuevas reacciones; la navegación y los controles siempre tienen prioridad.
+- El Bosque de las Hadas incluye dos hadas con alas visibles unidas al cuerpo, casa iluminada, columpio, luciérnagas y flores. Conservar escala corporal al 50% y cabello azul oscuro.

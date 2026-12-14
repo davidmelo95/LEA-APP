@@ -1024,7 +1024,7 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
    All classes share the existing lea-scenery-* reduced-motion contract. */
 @keyframes lea-organic-swing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 @keyframes lea-organic-cloud{from{transform:translateX(-14px)}to{transform:translateX(28px)}}
-@keyframes lea-organic-wing{from{transform:scaleX(.42) rotate(3deg)}to{transform:scaleX(1) rotate(-2deg)}}
+@keyframes lea-organic-wing{from{transform:scaleX(.72) rotate(3deg)}to{transform:scaleX(1) rotate(-2deg)}}
 @keyframes lea-organic-glow{from{opacity:.25}to{opacity:1}}
 @keyframes lea-organic-drift{from{transform:translate(-8px,9px)}to{transform:translate(19px,-18px)}}
 @keyframes lea-organic-fairy-green{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(44px,-32px) rotate(4deg)}55%{transform:translate(88px,7px) rotate(-2deg)}80%{transform:translate(24px,30px) rotate(3deg)}}
@@ -1046,3 +1046,21 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-scenery-organic-water{animation:lea-organic-water 2.2s linear infinite}
 .lea-reduced-motion [data-organic-scene] [class*="lea-scenery-organic-"],.lea-paused [data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}
 @media(prefers-reduced-motion:reduce){[data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}}
+
+/* Organic scenery touch reactions: separate from ambient movement. */
+@keyframes lea-organic-twirl {0%,100%{transform:rotate(0)}50%{transform:rotate(360deg) translateY(-12px)}100%{transform:rotate(360deg)}}
+@keyframes lea-organic-boost-swing {0%,100%{transform:rotate(0)}25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@keyframes lea-organic-flower-hop {0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-9px) scale(1.16)}}
+@keyframes lea-organic-firefly-flare {0%,100%{opacity:.8;transform:scale(1)}45%{opacity:1;transform:scale(1.9)}}
+@keyframes lea-organic-particle {0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--lea-burst-x),var(--lea-burst-y)) scale(.25)}}
+.lea-organic-fairy-body {transform-box:fill-box;transform-origin:center}
+[data-organic-active="true"] .lea-organic-fairy-body {animation:lea-organic-twirl 1.15s ease-in-out;filter:drop-shadow(0 0 5px #fff5ce)}
+[data-organic-touch="swing"][data-organic-active="true"] .lea-scenery-organic-swing {animation:lea-organic-boost-swing 1.8s ease-in-out}
+[data-organic-touch="house"][data-organic-active="true"] .lea-organic-house-light {opacity:1}
+.lea-organic-house-light {transition:opacity .18s ease}
+[data-organic-touch="firefly"][data-organic-active="true"] .lea-scenery-organic-glimmer {animation:lea-organic-firefly-flare 1.2s ease-in-out;filter:drop-shadow(0 0 5px #fff6ba);transform-box:fill-box;transform-origin:center}
+[data-organic-touch="flower"][data-organic-active="true"] .lea-scenery-organic-stem {animation:lea-organic-flower-hop 1.1s ease-in-out;filter:drop-shadow(0 0 3px #fce3d7)}
+.lea-organic-touch-particle {animation:lea-organic-particle .95s ease-out both}
+.lea-reduced-motion [data-organic-active] *,.lea-paused [data-organic-active] * {animation:none!important}
+.lea-paused [data-organic-burst],.lea-reduced-motion [data-organic-burst]{display:none}
+@media(prefers-reduced-motion:reduce){[data-organic-active] *{animation:none!important}[data-organic-burst]{display:none}.lea-organic-house-light{transition:none}}

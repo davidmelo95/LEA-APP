@@ -69,6 +69,7 @@ export const WorldStage: React.FC<Props> = ({
         gameplayMode ? 'lea-gameplay-lock flex flex-col' : 'min-h-dvh overflow-x-hidden'
       } ${reducedMotion ? 'lea-reduced-motion' : ''} ${tabHidden ? 'lea-paused' : ''}`}
       data-world-id={world.id}
+      data-ambient-interactions={!gameplayMode && !quietAmbient && !tabHidden ? "true" : "false"}
       data-gameplay-mode={gameplayMode ? 'true' : 'false'}
       style={cssVars}
     >

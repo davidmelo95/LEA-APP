@@ -1,4 +1,5 @@
-import React, { useId, useMemo } from 'react';
+import React, { useId, useMemo, useRef } from 'react';
+import { useOrganicInteractions } from './useOrganicInteractions';
 import type { WorldId } from '../../types/lea';
 import { FAIRY_FOREST_ART } from './FairyForestArt';
 
@@ -42,6 +43,8 @@ export function OrganicScene({worldId, width, height}: {worldId: OrganicWorldId;
     .replace(/<g data-organic-anchor="([^"]+)">/g, (_, anchor: string) =>
       `<g data-organic-anchor="${anchor}" transform="${frame.transform(anchor)}">`),
     [scene.art, prefix, frame]);
-  return <svg data-organic-scene={worldId} x={0} y={0} width={width} height={height} viewBox={frame.viewBox}
+  const svgRef = useRef<SVGSVGElement>(null);
+  useOrganicInteractions(svgRef, art);
+  return <svg ref={svgRef} data-organic-scene={worldId} x={0} y={0} width={width} height={height} viewBox={frame.viewBox}
     preserveAspectRatio="xMidYMid meet" overflow="hidden" aria-hidden="true" dangerouslySetInnerHTML={{__html: art}} />;
 }
