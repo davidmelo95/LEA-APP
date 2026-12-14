@@ -1009,3 +1009,13 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
   .lea-category-menu-grid .lea-menu-item {min-height:65px;padding:7px;gap:8px;}
   .lea-category-menu-grid .lea-menu-item>svg:first-child {width:46px;height:46px;flex-shrink:0;}
 }
+
+/* Independent motion paths for the pilot worlds; no artificial motion of the painted background. */
+@keyframes lea-scenery-float {0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-15px)}}
+@keyframes lea-scenery-swim {0%,100%{transform:translate(-22px,0)}50%{transform:translate(26px,-10px)}}
+@keyframes lea-scenery-flutter {0%,100%{transform:translate(-12px,4px) rotate(-7deg)}35%{transform:translate(14px,-16px) rotate(6deg)}70%{transform:translate(26px,-5px) rotate(-3deg)}}
+.lea-scenery-float {animation:lea-scenery-float 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-swim {animation:lea-scenery-swim 13s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-flutter {animation:lea-scenery-flutter 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-swim,.lea-scenery-flutter,.lea-scenery-float {will-change:transform}
+[data-landscape-animated]:nth-child(2n) .lea-scenery-swim,[data-landscape-animated]:nth-child(2n) .lea-scenery-flutter {animation-delay:-4s}
