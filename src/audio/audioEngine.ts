@@ -280,7 +280,6 @@ class LeaAudioEngine {
   public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
-  private voicesLoaded = false;
   private autoplayBlocked = false;
   public wasAutoplayBlocked() { return this.autoplayBlocked; }
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
@@ -375,11 +374,7 @@ class LeaAudioEngine {
   public async waitForVoices(timeoutMs = 1100): Promise<SpeechSynthesisVoice[]> {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
     const existing = window.speechSynthesis.getVoices();
-    if (existing.length > 0) {
-      this.voicesLoaded = true;
-      return existing;
-    }
-    if (this.voicesLoaded) return existing;
+    if (existing.some(v=>/^es(?:[-_]|$)/i.test(v.lang))) return existing;
     if (this.voiceLoadPromise) return this.voiceLoadPromise;
 
     this.voiceLoadPromise = new Promise<SpeechSynthesisVoice[]>((resolve) => {
@@ -387,15 +382,16 @@ class LeaAudioEngine {
       const finish = () => {
         if (settled) return;
         settled = true;
-        this.voicesLoaded = true;
+        window.clearTimeout(timer);
         window.speechSynthesis.removeEventListener?.('voiceschanged', onChange);
+        this.voiceLoadPromise = null;
         resolve(window.speechSynthesis.getVoices());
       };
       const onChange = () => {
-        if (window.speechSynthesis.getVoices().length > 0) finish();
+        if (window.speechSynthesis.getVoices().some(v=>/^es(?:[-_]|$)/i.test(v.lang))) finish();
       };
+      const timer=window.setTimeout(finish, timeoutMs);
       window.speechSynthesis.addEventListener?.('voiceschanged', onChange);
-      window.setTimeout(finish, timeoutMs);
     });
 
     return this.voiceLoadPromise;
@@ -479,7 +475,8 @@ class LeaAudioEngine {
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
-      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, CLIP_SAFETY_TIMEOUT_MS);
+      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(item.text.length*110/audio.playbackRate)+4000));
+      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, timeout);
 
       const finish = (ok: boolean) => {
         if (settled) return;
@@ -545,9 +542,13 @@ class LeaAudioEngine {
     if (
       !normalized ||
       token !== this.controller.getToken() ||
-      typeof window === 'undefined' ||
-      !('speechSynthesis' in window)
+      typeof window === 'undefined'
     ) {
+      return;
+    }
+    if(!('speechSynthesis' in window)){
+      this.setNotice({hasSpanishTtsVoice:false,message:'Este navegador no admite voz de respaldo. Algunas instrucciones nuevas no se podrán escuchar; usa un navegador compatible con voz en español.'});
+      this.logMissing(text,'navegador sin síntesis de voz');
       return;
     }
 
@@ -583,7 +584,16 @@ class LeaAudioEngine {
       utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
       utter.pitch = pack.ttsPitch;
 
-      const timer = window.setTimeout(() => { window.speechSynthesis.cancel(); done(); }, CLIP_SAFETY_TIMEOUT_MS);
+      // Longer Spanish stories must not be truncated by the short-clip watchdog.
+      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(normalized.length*110/utter.rate)+4000));
+      const timer = window.setTimeout(() => {
+        done();
+        window.speechSynthesis.cancel();
+        if(token===this.controller.getToken()){
+          this.logMissing(text,'tiempo agotado en síntesis española');
+          this.setNotice({hasSpanishTtsVoice:true,message:'Una locución tardó demasiado. Toca Escuchar para repetirla.'});
+        }
+      }, timeout);
 
       const done = () => {
         if (settled) return;
@@ -594,8 +604,14 @@ class LeaAudioEngine {
         resolve();
       };
 
-      utter.onend = done;
-      utter.onerror = done;
+      utter.onend = () => {this.setNotice({hasSpanishTtsVoice:true,message:null});done();};
+      utter.onerror = (event) => {
+        if(token===this.controller.getToken()&&!['canceled','interrupted'].includes(event.error)){
+          this.logMissing(text,'fallo de síntesis española: '+event.error);
+          this.setNotice({hasSpanishTtsVoice:true,message:'La voz española del dispositivo no pudo reproducir una locución. Revisa la voz instalada y vuelve a tocar Escuchar.'});
+        }
+        done();
+      };
 
       registerCancel(() => {
         try {
