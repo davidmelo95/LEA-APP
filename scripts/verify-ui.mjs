@@ -100,6 +100,44 @@ try{
   await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   assert.equal(await page.locator('[data-world-id][data-gameplay-mode="true"]').getAttribute('data-ambient-interactions'),'false');
  });
+ await check('Sirenas: composición continua, proporciones y reacciones submarinas',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('sirenas');
+   const art=page.locator('[data-organic-scene="sirenas"]');await art.waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-landscape-image="sirenas"]').count(),0);
+   const geometry=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const actor=svg.querySelector('[data-organic-touch="mermaid"]'),b=actor.getBoundingClientRect(),m=actor.getScreenCTM();
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};
+   });
+   assert.ok(geometry.refs,'Referencia SVG inválida');
+   assert.ok(Math.abs(geometry.x-geometry.y)<.001);
+   assert.ok(geometry.left>=0&&geometry.right<=width&&geometry.top>=0&&geometry.bottom<=height,JSON.stringify(geometry));
+   assert.equal(await art.locator('[data-mermaid-tail="green"]').count(),1);
+   await page.screenshot({path:'ui-audit/reino-sirenas-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('sirenas');
+  const art=page.locator('[data-organic-scene="sirenas"]');
+  for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
