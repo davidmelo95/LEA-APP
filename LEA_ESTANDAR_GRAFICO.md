@@ -39,5 +39,7 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 
 ## Piloto 3: Palacio de Hielo
 - Composición continua 1000×562 con montañas nevadas, bosque de pinos, lago helado, palacio de cristal, sol invernal y nieve animada (28 copos). Tonos azul glaciar, lavanda y crema.
-- Muñeco de nieve con nariz de zanahoria y sin sombrero, princesa de invierno original, conejo, cristales y pinos integrados en el suelo.
-- 14 objetivos táctiles, seis reacciones: puerta iluminada, pinos que se sacuden, muñeco, princesa, cristales y conejo. Reutiliza el motor y sus protecciones para actividad y movimiento reducido.
+- Muñeco de nieve con nariz de zanahoria y sin sombrero, princesa de invierno original, alce, cristales y pinos integrados en el suelo.
+- 14 objetivos táctiles, seis reacciones: puerta iluminada, pinos que se sacuden, muñeco, princesa, cristales y alce. Reutiliza el motor y sus protecciones para actividad y movimiento reducido.
+
+- Revisión Hielo: palacio aumentado 28% lineal (64% más área), 28 copos de seis brazos de mayor tamaño con contraste, princesa y alce anclados a bordes; se reservan franjas laterales en inicio y menú de categorías del mundo. Validar que no se pierdan controles ni se tape a los protagonistas. Para los siguientes mundos, priorizar protagonistas en márgenes y mantener el centro libre; adaptar la interfaz según el espacio disponible.
