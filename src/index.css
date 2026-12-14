@@ -972,3 +972,10 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @keyframes lea-turn-device { 0%,20% { transform: rotate(0deg); } 60%,85% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
 @media (orientation: portrait) { .lea-landscape-app { visibility: hidden; pointer-events: none; } html, body { overflow: hidden; } }
 @media (prefers-reduced-motion: reduce) { .lea-rotate-icon { animation: none; transform: rotate(90deg); } }
+
+@keyframes lea-landscape-fall { 0% {transform:translate(0,-45px);opacity:0} 15% {opacity:.85} 85% {opacity:.75} 100% {transform:translate(18px,100px);opacity:0} }
+@keyframes lea-landscape-bubble { 0% {transform:translate(0,45px);opacity:0} 20% {opacity:.8} 80% {opacity:.8} 100% {transform:translate(10px,-100px);opacity:0} }
+.lea-landscape-fall {animation:lea-landscape-fall 9s linear infinite}
+.lea-landscape-bubble {animation:lea-landscape-bubble 10s linear infinite}
+.lea-reduced-motion .lea-landscape-fall,.lea-reduced-motion .lea-landscape-bubble,.lea-paused .lea-landscape-fall,.lea-paused .lea-landscape-bubble {animation:none!important}
+@media(prefers-reduced-motion:reduce){.lea-landscape-fall,.lea-landscape-bubble{animation:none!important}}
