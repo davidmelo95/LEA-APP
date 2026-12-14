@@ -212,16 +212,19 @@ try{
    const art=page.locator('[data-organic-scene="oceano"]');await art.waitFor({state:'attached'});
    assert.equal(await art.locator('[data-ocean-boat="brown-cream"]').count(),1);
    assert.equal(await art.locator('[data-ocean-pig="white-black"]').count(),1);
+   assert.equal(await art.locator('[data-ocean-rooster="yellow-blue-red"]').count(),1);
+   const durations=await art.locator('[data-flower-origin="sky"]>g').evaluateAll(ns=>ns.map(n=>parseFloat(getComputedStyle(n).animationDuration)));
+   assert.ok(durations.every(d=>d>=30));
    const geometry=await art.evaluate(svg=>{
     const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
     const flowers=[...svg.querySelectorAll('[data-flower-origin="sky"]')];
     const positions=flowers.map(n=>n.getScreenCTM().e).sort((a,b)=>a-b);
     const frames=flowers[0].firstElementChild.getAnimations()[0]?.effect?.getKeyframes()||[];
-    const actors=['ocean-pig','ocean-boat'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
+    const actors=['ocean-pig','ocean-boat','ocean-rooster'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
     return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors,count:flowers.length,positions,first:frames[0]?.transform,last:frames.at(-1)?.transform};
    });
-   assert.ok(geometry.refs);assert.equal(geometry.count,32);
-   assert.ok(geometry.positions[0]<width*.04&&geometry.positions.at(-1)>width*.96,JSON.stringify(geometry.positions));
+   assert.ok(geometry.refs);assert.equal(geometry.count,12);
+   assert.ok(geometry.positions[0]<width*.05&&geometry.positions.at(-1)>width*.95,JSON.stringify(geometry.positions));
    assert.match(geometry.first||'',/-30px/);assert.match(geometry.last||'',/590px/);
    for(const b of geometry.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
    assert.ok(geometry.actors[0].right<width*.3&&geometry.actors[1].left>width*.6);
@@ -231,7 +234,7 @@ try{
   }
   await page.setViewportSize({width:1920,height:1080});await home('oceano');
   const art=page.locator('[data-organic-scene="oceano"]');
-  for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower']){
+  for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster']){
    const fired=await art.evaluate((svg,kind)=>{
     const stage=svg.closest('[data-world-id]');
     for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
