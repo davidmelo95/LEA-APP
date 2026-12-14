@@ -292,3 +292,22 @@ test('Cinco mundos de aventura: SVG local, motivos propios y reacciones',()=>{
   }
  }
 });
+
+test('Segundo bloque de aventuras: cinco paisajes locales y sus motivos',()=>{
+ const expected={
+  velocidad:['racing-car-red','racing-car-blue','racing-signal','racing-flag','racing-medal'],
+  plataformas:['platform-star','platform-coin','platform-pipe','platform-mushroom','platform-flower'],
+  campeones:['champion-cup','champion-banner','champion-medal','champion-car','champion-shell'],
+  espacio:['space-rocket','space-satellite','space-telescope','space-shooting-star','space-crystal'],
+  dinosaurios:['dino-flier','dino-triceratops','dino-stegosaurus','dino-baby','dino-egg','dino-fern']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+  }
+ }
+});
