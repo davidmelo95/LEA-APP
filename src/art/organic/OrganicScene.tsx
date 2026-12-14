@@ -16,6 +16,8 @@ import { HERO_CITY_ART, THUNDER_REALM_ART, STAR_GUARDIANS_ART, DETECTIVE_CITY_AR
 
 import { RACING_ART, PLATFORM_REALM_ART, CHAMPION_ISLAND_ART, SPACE_EXPLORERS_ART, DINOSAUR_VALLEY_ART } from './AdventureSecondBlockArt';
 
+import { TOY_ROOM_ART, FRIENDLY_MONSTER_ART, SUBMARINE_EXPLORERS_ART, CONSTRUCTION_CITY_ART, SOCCER_STADIUM_ART } from './AdventureThirdBlockArt';
+
 type SceneDefinition = { art: string; width: number; height: number };
 /** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
 const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
@@ -41,8 +43,13 @@ const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
   campeones: { art: CHAMPION_ISLAND_ART, width: 1000, height: 562 },
   espacio: { art: SPACE_EXPLORERS_ART, width: 1000, height: 562 },
   dinosaurios: { art: DINOSAUR_VALLEY_ART, width: 1000, height: 562 },
+  juguetes: { art: TOY_ROOM_ART, width: 1000, height: 562 },
+  monstruos: { art: FRIENDLY_MONSTER_ART, width: 1000, height: 562 },
+  submarinos: { art: SUBMARINE_EXPLORERS_ART, width: 1000, height: 562 },
+  construccion: { art: CONSTRUCTION_CITY_ART, width: 1000, height: 562 },
+  ninja: { art: SOCCER_STADIUM_ART, width: 1000, height: 562 },
 };
-export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots','velocidad','plataformas','campeones','espacio','dinosaurios'] as const;
+export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots','velocidad','plataformas','campeones','espacio','dinosaurios','juguetes','monstruos','submarinos','construccion','ninja'] as const;
 export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
 
 /** Preserve the full height; widen or narrow only the continuous terrain.
