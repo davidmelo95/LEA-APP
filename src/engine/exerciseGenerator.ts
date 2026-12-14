@@ -630,7 +630,6 @@ export function generateMemoryDeck(
           kind: 'text',
           label: a.letter,
           spokenText: `${a.letter} mayúscula`,
-          clipFile: a.clipAbc,
           visualKey: `upper:${a.letter}`,
         },
         {
@@ -639,7 +638,6 @@ export function generateMemoryDeck(
           kind: 'text',
           label: a.lower,
           spokenText: `${a.letter} minúscula`,
-          clipFile: a.clipAbc,
           visualKey: `lower:${a.lower}`,
         },
       );
@@ -665,7 +663,6 @@ export function generateMemoryDeck(
           label: a.word,
           artKey: a.artKey,
           spokenText: a.word,
-          clipFile: a.clipAbc,
           visualKey: `art:${a.artKey}`,
         },
       );
