@@ -155,3 +155,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Implementar protección de callbacks de juego y sesiones duplicadas (49183907104), historial de diálogos (49183979636).
 - [ ] Confirmar CI de guardado local inmediato, regresiones de historial, salida protegida y Android simulado; revisar resultados de prueba y corregir fallos.
 - [ ] Probar Android instalado con botón/gesto Atrás, barra inferior nativa, pausa/reanudación, lectura/voz, cierre/reapertura y recuperación de datos. No exigir nube ni eliminar progreso. Preparar publicación tras validación y autorización de David.
+
+
+## Anexo Y
+- [x] CI completa de estabilidad 49184361244.
+- [x] Revisar y mejorar respaldo manual integral de aprendizaje, ajustes, premios y perfiles.
+- [ ] Confirmar CI de prueba de ida y vuelta completa y restauración en navegador. Revisar recuperación en otro Android real sin perder datos; conservar respaldo anterior antes de restaurar.
+- [ ] Cierre de publicación: prueba física de navegación, voz y barra nativa, autorización de David y fusión del SHA exacto validado. Nube fuera de alcance.
