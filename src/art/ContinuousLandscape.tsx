@@ -1,7 +1,6 @@
 import React,{useId} from 'react';
 import type {WorldTheme,WorldId,WorldObjectKind} from '../types/lea';
 import {WorldObjectArt} from './WorldObjectArt';
-import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
@@ -12,11 +11,6 @@ type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:stri
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
 export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]|OrganicWorldId>,Design>={
- deseos:{scene:'pond',sky:['#bac6de','#f7d8b7'],far:'#99b5ac',mid:'#a3c5a6',ground:'#c0d4ac',props:[['ranaVerde',.16,596,90,'breathe'],['nenufarRosa',.29,510,79,'bob'],['nenufar',.67,561,82,'bob'],['nenufarRosa',.85,460,64,'bob'],['luciernaga',.12,218,29,'twinkle'],['luciernaga',.86,245,24,'twinkle']]},
- reinoDragones:{scene:'island',sky:['#c8b9e8','#f5d5b8'],far:'#9dbfa6',mid:'#8bd6d7',ground:'#f0cfaa',props:[]},
- legendarios:{scene:'hero',sky:['#b5d9ec','#f4e1d0'],far:'#bfd0dc',mid:'#98b8c9',ground:'#b4d0c4',props:[['heroeVolador',.18,172,127,'float'],['heroeVolador',.85,229,97,'float'],['auto',.16,551,105],['escudo',.84,625,73]]},
- caballeros:{scene:'knight',sky:['#c2dce9','#e8ead2'],far:'#a4bba8',mid:'#97bb9b',ground:'#c5d4ab',props:[['dragonAmigo',.20,154,116,'float'],['caballeroAmigo',.16,545,140,'breathe'],['caballo',.83,566,134,'breathe'],['escudo',.89,635,73]]},
- criaturas:{scene:'creatures',sky:['#e1d5ef','#fbe5d8'],far:'#c0d4d6',mid:'#aed0b0',ground:'#cbdca8',props:[['unicornio',.16,537,129,'breathe'],['dragonAmigo',.85,196,104,'float'],['hadaAzul',.17,201,69,'float'],['huevoMagico',.84,608,81],['florMagica',.11,650,66],['mariposa',.77,135,42,'float']]}
 };
 
 const Shade=({x,y,r=40}:{x:number;y:number;r?:number})=><ellipse cx={x} cy={y} rx={r} ry={r*.18} fill="#516c71" opacity=".14"/>;
@@ -39,7 +33,7 @@ const PropArt=({p,w}:{p:Prop;w:number})=>{const [kind,f,y,size,motion]=p;const x
 const GroundFlowers=({w,water=false}:{w:number;water?:boolean})=><g>{[.04,.095,.21,.76,.89,.96].map((f,i)=><g key={i}><Blossom x={w*f} y={615+(i*23)%60} s={.55+i%3*.15} c={i%2?'#f6dca7':'#e9a8b9'}/><Blossom x={w*f+28} y={648+i%2*22} s={.43} c={water?'#c4b2da':'#f3cfac'}/></g>)}</g>;
 
 function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
- const w=width,c=w/2, d=CONTINUOUS_DESIGNS[world.id as keyof typeof CONTINUOUS_DESIGNS],id=useId().replace(/:/g,'');
+ const w=width,c=w/2, d=(CONTINUOUS_DESIGNS as Partial<Record<WorldId,Design>>)[world.id],id=useId().replace(/:/g,'');
  if(!d)throw Error('Missing landscape: '+world.id);
  const kind=d.scene,night=['detective','guardians','space','thunder','pond'].includes(kind);
  const hill=(y:number,a:number,color:string)=><path d={`M0 ${y}Q${w*.12} ${y-a} ${w*.26} ${y-10}T${w*.52} ${y-18}T${w*.78} ${y-4}T${w} ${y-12}V690H0Z`} fill={color}/>;
@@ -147,7 +141,7 @@ export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:Wo
  const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id),organic=(ORGANIC_WORLD_IDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
   {illustrated&&<img key={world.id} src={`./world-landscape/${world.id}.webp`} alt="" draggable={false} data-landscape-image={world.id} className="absolute inset-0 block h-full w-full object-cover" style={{imageRendering:'auto',objectPosition:'center',filter:'none',opacity:1}}/>}
-  {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={organic?'organic-svg':illustrated?'illustration':'vector'} data-panorama-width={w}>
+  {<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={organic?'organic-svg':illustrated?'illustration':'vector'} data-panorama-width={w}>
    {organic?<OrganicScene worldId={world.id as OrganicWorldId} width={w} height={690}/>:<>
      {!illustrated&&<VectorLandscape world={world} width={w}/>}
      <LandscapeAtmosphere world={world} w={w}/>
