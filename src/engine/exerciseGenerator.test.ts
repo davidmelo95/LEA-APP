@@ -203,7 +203,7 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   assert.ok(summary.recordedToAuditCount > 0);
   const pending = catalog.filter(c=>c.status==='pendiente');
   assert.equal(summary.pendingCount,pending.length);
-  assert.equal(pending.filter(c=>c.fileName.endsWith('_letra.mp3')).length,4);
+  assert.equal(pending.length,0,'El catálogo completo de Muse debe estar cubierto');
   assert.ok(pending.every(c=>c.status==='pendiente'));
 });
 
