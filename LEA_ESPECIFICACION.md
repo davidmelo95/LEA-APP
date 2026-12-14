@@ -796,3 +796,7 @@ La selección de grabaciones respeta el tipo de contenido para letras, palabras,
 
 ## Anexo X. Estabilidad para publicación
 El historial de pantallas no debe acumular entradas de selectores cerrados. Volver a Inicio recupera la entrada raíz de la navegación actual. Salir de un juego no debe permitir que una devolución tardía registre otra ronda, sesión o recompensa. Cada partida y cada ronda se completan como máximo una vez. Guardado local inmediato con la misma marca temporal en IndexedDB y localStorage, sin nube. Los fallos de guardado deben comunicarse al adulto. Área web y color de tema solicitados negros desde el arranque en Android; la barra nativa depende del sistema.
+
+
+## Anexo Y. Respaldo manual integral (decisión del propietario)
+El respaldo manual contiene la base completa de todos los perfiles y perfil activo, aprendizaje y evidencias por elemento, sesiones e intentos conservados, niveles, estrellas históricas y saldo gastado, logros, tesoros, vestidor, casita, mascotas, compras, objetivos, retos avanzados, preferencias de mundos y rotación, ajustes de voz, accesibilidad y ayudas/dificultad por materia. No es un resumen. Restauración requiere confirmación explícita de reemplazo de todos los datos y éxito de almacenamiento antes de anunciarlo. Los archivos MP3 descargados, caché de aplicación y estado de partida en curso no son parte del JSON; se descargan o generan de nuevo. No incorpora sincronización en nube.
