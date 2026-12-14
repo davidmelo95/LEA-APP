@@ -303,8 +303,8 @@ try{
   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   await page.setViewportSize({width:844,height:390});
  });
- await check('Bloque de cuento: siete composiciones sin modificar los menús',async()=>{
-  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera']){
+ await check('Bloques de cuento y aventura: doce composiciones sin modificar los menús',async()=>{
+  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots']){
    for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width,height});await home(id);
     const art=page.locator('[data-organic-scene="'+id+'"]');await art.waitFor({state:'attached'});
@@ -334,6 +334,8 @@ try{
     if(id==='milEstrellas'){assert.equal(await art.locator('[data-desert-palace="domes"]').count(),1);assert.equal(await art.locator('[data-desert-lamp="gold"]').count(),1);}
     if(id==='arquera'){assert.equal(await art.locator('[data-archer-arrow="horizontal"]').count(),2);assert.equal(await art.locator('[data-archer-target="true"]').count(),1);}
     if(id==='biblioteca'){assert.equal(await art.locator('[data-library-tea-table]').count(),1);assert.equal(await art.locator('[data-organic-touch="storybook-book"]').count(),1);}
+    const markers={heroes:'hero-spider',trueno:'thunder-hammer',estrellasGuardianes:'guardian-rocket',detectives:'detective-clock',robots:'robot-console'};
+    if(markers[id])assert.equal(await art.locator('[data-organic-touch="'+markers[id]+'"]').count(),1);
     await page.screenshot({path:'ui-audit/bloque1-'+id+'-'+width+'x'+height+'.png'});
    }
    const art=page.locator('[data-organic-scene="'+id+'"]');
