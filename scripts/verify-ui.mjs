@@ -152,8 +152,8 @@ try{
    assert.equal(await art.locator('[data-ice-palace="crystal"]').count(),1);
    assert.equal(await art.locator('[data-snowman-hat="none"]').count(),1);
    assert.equal(await art.locator('[data-snowman-nose="carrot"]').count(),1);
-   assert.equal(await art.locator('[data-landscape-animated="snowflake"]').count(),28);
-   assert.equal(await art.locator('[data-snowflake-visible="true"]').count(),28);
+   assert.equal(await art.locator('[data-landscape-animated="snowflake"]').count(),20);
+   assert.equal(await art.locator('[data-snowflake-visible="true"]').count(),20);
    assert.equal(await art.locator('[data-palace-scale="1.28"]').count(),1);
    const geometry=await art.evaluate(svg=>{
     const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
@@ -174,8 +174,9 @@ try{
     const frames=animation?.effect?.getKeyframes()||[];
     return {count:nodes.length,positions,left:matrix.a*left+matrix.e,first:frames[0]?.transform,last:frames.at(-1)?.transform};
    });
-   assert.equal(snowfall.count,28);
+   assert.equal(snowfall.count,20);
    assert.ok(snowfall.positions[0]<width*.04&&snowfall.positions.at(-1)>width*.96,JSON.stringify(snowfall));
+   assert.ok(await art.locator('[data-snow-origin="sky"]>g').evaluateAll(ns=>ns.every(n=>parseFloat(getComputedStyle(n).animationDuration)>=20)));
    assert.match(snowfall.first||'',/-28px/);assert.match(snowfall.last||'',/590px/);
    const layout=()=>page.evaluate(()=>['[data-testid="home-screen"]','.lea-home-landscape','.lea-bottom-nav'].map(selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.maxWidth,s.columnGap,s.gridTemplateColumns];}));
    const iceLayout=await layout();await home('hadas');assert.deepEqual(await layout(),iceLayout,'Hielo debe conservar el mismo diseño de menú');
@@ -223,7 +224,7 @@ try{
     const actors=['ocean-pig','ocean-boat','ocean-rooster'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
     return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors,count:flowers.length,positions,first:frames[0]?.transform,last:frames.at(-1)?.transform};
    });
-   assert.ok(geometry.refs);assert.equal(geometry.count,12);
+   assert.ok(geometry.refs);assert.equal(geometry.count,16);
    assert.ok(geometry.positions[0]<width*.05&&geometry.positions.at(-1)>width*.95,JSON.stringify(geometry.positions));
    assert.match(geometry.first||'',/-30px/);assert.match(geometry.last||'',/590px/);
    for(const b of geometry.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
@@ -235,6 +236,46 @@ try{
   await page.setViewportSize({width:1920,height:1080});await home('oceano');
   const art=page.locator('[data-organic-scene="oceano"]');
   for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Torre Encantada: paisaje vectorial, camaleón y seis reacciones',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('luciernagas');
+   const art=page.locator('[data-organic-scene="luciernagas"]');await art.waitFor({state:'attached'});
+   assert.equal(await art.locator('[data-tower-landmark="enchanted"]').count(),1);
+   assert.equal(await art.locator('[data-chameleon-color="green"]').count(),1);
+   assert.equal(await art.locator('[data-landscape-animated="tower-lantern"]').count(),8);
+   assert.equal(await art.locator('[data-landscape-animated="tower-firefly"]').count(),16);
+   const geo=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const actors=['chameleon','tower-window'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors};
+   });
+   assert.ok(geo.refs);
+   for(const b of geo.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
+   assert.ok(geo.actors[0].right<width*.35&&geo.actors[1].left>width*.65);
+   await page.screenshot({path:'ui-audit/torre-encantada-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('luciernagas');
+  const art=page.locator('[data-organic-scene="luciernagas"]');
+  for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower']){
    const fired=await art.evaluate((svg,kind)=>{
     const stage=svg.closest('[data-world-id]');
     for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
