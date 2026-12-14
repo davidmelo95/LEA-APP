@@ -116,7 +116,7 @@ test('Marco orgánico adapta bordes sin recortar la altura ni escalar personajes
  }
 });
 
-test('Reino de las Sirenas: escenario orgánico completo y siete tipos de reacciones',()=>{
+test('Reino de las Sirenas: escenario orgánico completo y ocho tipos de reacciones',()=>{
  const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.sirenas,isPortrait:false,aspect:16/9}));
  assert.match(scene,/data-organic-scene="sirenas"/);
  assert.match(scene,/data-landscape-medium="organic-svg"/);
@@ -126,7 +126,10 @@ test('Reino de las Sirenas: escenario orgánico completo y siete tipos de reacci
  assert.match(scene,/data-mermaid-top="purple-shells"/);
  assert.equal((scene.match(/data-landscape-animated="fish"/g)||[]).length,8);
  assert.equal((scene.match(/data-landscape-animated="bubble"/g)||[]).length,20);
- assert.equal((scene.match(/data-organic-touch=/g)||[]).length,19);
- for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,20);
+ assert.match(scene,/data-mermaid-fin="complete"/);
+ assert.match(scene,/data-palace-material="shells-and-starfish"/);
+ assert.equal((scene.match(/data-landscape-animated="lobster"/g)||[]).length,1);
+ for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace','lobster']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
