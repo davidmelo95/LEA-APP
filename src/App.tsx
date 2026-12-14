@@ -1021,13 +1021,22 @@ export function App() {
               db.activeProfileId === profileId ? remaining[0].id : db.activeProfileId;
             persistDb({ ...db, activeProfileId: nextActive, profiles: remaining });
           }}
-          onImportDatabase={(importedDb) => {
-            persistDb(importedDb);
+          onImportDatabase={async(importedDb) => {
+            const request=++saveRequestRef.current;
+            const restored={...importedDb,updatedAt:Math.max(Date.now(),(dbRef.current.updatedAt??0)+1,importedDb.updatedAt??0)};
+            const result=await saveDatabase(restored);
+            if(!result.ok){if(request===saveRequestRef.current)setSaveError(result.error??'No se pudo guardar el respaldo.');return result;}
+            dbRef.current=restored;
+            setDb(restored);
+            setSaveError(null);
+            setPreviewWorldId(null);
+            audioEngine.stopAll();
             const prof =
               importedDb.profiles.find((p) => p.id === importedDb.activeProfileId) ??
               importedDb.profiles[0];
             const pick = selectNextWorld(prof.worldRotation);
             setActiveWorldId(pick.nextWorldId);
+            return result;
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
           onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoBack(true); }}
