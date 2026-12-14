@@ -1247,3 +1247,15 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @media(prefers-reduced-motion:reduce){.lea-scenery-organic-spring-petal{visibility:hidden}.lea-organic-spring-cricket-react,.lea-organic-spring-dragon-react{animation:none!important}}
 .lea-reduced-motion .lea-scenery-organic-spring-petal,.lea-paused .lea-scenery-organic-spring-petal{visibility:hidden}
 .lea-reduced-motion .lea-organic-spring-cricket-react,.lea-reduced-motion .lea-organic-spring-dragon-react,.lea-paused .lea-organic-spring-cricket-react,.lea-paused .lea-organic-spring-dragon-react{animation:none!important}
+
+/* Revisión de escenarios de cuento: elementos fijos no flotan; movimientos locales. */
+.lea-scenery-organic-storybook-static{animation:none}
+@keyframes lea-organic-clock-pendulum{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.lea-scenery-organic-clock-pendulum{animation:lea-organic-clock-pendulum 4.2s ease-in-out infinite;transform-origin:0px -15px}
+@keyframes lea-organic-storybook-steam{0%,100%{transform:translate(0,2px);opacity:.45}50%{transform:translate(2px,-5px);opacity:.7}}
+.lea-scenery-organic-storybook-steam{animation:lea-organic-storybook-steam 6s ease-in-out infinite}
+[data-organic-touch="storybook-clock"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-chandelier"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-bridge"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-chair"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-organic-storybook-react{animation:none;filter:drop-shadow(0 0 2px #f5dfb7)}
