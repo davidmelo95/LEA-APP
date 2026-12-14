@@ -57,3 +57,8 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - ID histórico luciernagas y nombre de catálogo conservados. Paisaje de atardecer pastel con torre alta de piedra crema y tejado lavanda a la derecha, enredadera, ventana cálida, bosque, sendero, flores y arbustos. Camaleón verde sobre rama a la izquierda; 8 faroles amarillos flotantes y 40 luciérnagas luminosas por todo el escenario. 58 objetivos táctiles, seis reacciones: ventana, camaleón, faroles, luciérnagas, mariposas y flores. Menús, actividades y progreso intactos.
 
 - Revisión Torre: 40 luciérnagas con halos dorados cálidos y brillo gradual asincrónico, repartidas de borde a borde y en varias alturas; faroles de escala máxima .59 y vaivén exclusivamente vertical de 18 s. Interfaz intacta.
+
+- Torre, revisión de confort: 40 luciérnagas con halo reducido de radio 21 a 13 y núcleo de 4.2 a 2.5; opacidad del halo limitada a .42, brillo y reacción táctil atenuados.
+
+## Bloque 1 (mundos 6–10)
+- Guerrera y Dragón, Bosque Encantado, Salón de Baile Real, Biblioteca Mágica y Reino de los Sueños. Composiciones SVG propias, con personajes originales, escenarios exteriores e interiores, objetos integrados y reacciones. Baile Real conserva zapatilla de cristal abajo al centro y reloj a las doce. No modifica interfaz ni catálogo. Pendiente validación y revisión visual.
