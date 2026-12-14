@@ -1,12 +1,12 @@
 import { useEffect, type RefObject } from 'react';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const WATER_TOUCHES = new Set(['mermaid','fish','turtle','coral']);
+const WATER_TOUCHES = new Set(['mermaid','fish','turtle','coral','lobster']);
 const COLORS: Record<string,string> = {
   'fairy-green':'#cdecb0', 'fairy-blue':'#c1e2ff', house:'#ffe5a1',
   swing:'#f7e1b1', firefly:'#fff2ac', flower:'#f7c6d8',
   mermaid:'#c3e8d3', fish:'#e0f6f4', turtle:'#d9ebc7', coral:'#edc2d6',
-  clam:'#fff1d9', starfish:'#f8cfb1', 'reef-palace':'#fff1bd',
+  clam:'#fff1d9', starfish:'#f8cfb1', lobster:'#f2c5b6', 'reef-palace':'#fff1bd',
 };
 const BLOCKED = 'button,a,input,select,textarea,label,nav,header,footer,[role="button"],[role="dialog"],[role="menu"],[contenteditable="true"],[data-game-stage],[data-testid="active-gameplay-stage"]';
 
