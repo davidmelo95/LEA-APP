@@ -5,7 +5,7 @@ import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas'] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
@@ -140,7 +140,6 @@ const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
  bosque:[['mariposa',.13,235,40,'float'],['mariposa',.87,320,32,'float']],
  baile:[['estrellaDeseo',.15,180,24,'twinkle'],['estrellaDeseo',.85,225,22,'twinkle']],
  biblioteca:[['estrellaDeseo',.13,220,23,'twinkle'],['estrellaDeseo',.87,350,18,'twinkle']],
- luciernagas:[['lamparaFlotante',.12,200,46,'float'],['lamparaFlotante',.87,150,40,'float'],['luciernaga',.17,410,24,'twinkle'],['luciernaga',.83,295,25,'twinkle']],
  suenos:[['mariposa',.13,245,32,'float'],['estrellaDeseo',.86,180,23,'twinkle']],
  milEstrellas:[['estrellaDeseo',.12,130,22,'twinkle'],['estrellaDeseo',.86,220,26,'twinkle'],['estrellaDeseo',.79,105,18,'twinkle']]
 };
