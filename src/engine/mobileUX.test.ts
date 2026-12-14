@@ -7,15 +7,15 @@ import {ORGANIC_ART_KEYS} from '../art/OrganicCardArt';
 import {RENDERED_ILLUSTRATION_KEYS} from '../art/EduIllustration';
 import {eduMarkup} from '../art/visualAudit';
 
-test('Regresión visual: fija la revisión panorámica solicitada y conserva la referencia de arte no modificado',()=>{
+test('Regresión visual: fija los escenarios actuales y conserva arte no modificado',()=>{
  const snapshots={
-  "src/art/RevisedWorldScenes.tsx": "2f6d63568cd2e32cfe6e92ed28f0b23945516603",
-  "src/art/WorldMotifArt.tsx": "a6f8bbc9a30b14cc53e781494c82eabd742dce7d",
+  "src/art/RevisedWorldScenes.tsx": "9de901f78ae5b0dfb9a1042589001ce333cd9d2c",
+  "src/art/WorldMotifArt.tsx": "40461d7e31782b3783dcd74d12c8213effcc138c",
   "src/art/WorldObjectArt.tsx": "4aeebcf6c96a3259be9cbbd04c062ff997a8b671",
-  "src/data/worldMotifs.ts": "8e4d67a50aeab38a2ec80c6e6aa90dd6abccf136",
-  "src/data/worlds.ts": "c6f798e6d3d40c8597cf62552bed761b032565a5",
-  "src/data/rewardsCatalog.ts": "203eb91f781d0ff4ac36abf191eb0c72bd68c434",
-  "src/art/WorldScenes32.tsx": "e17fbd8469df420fc15d528f6f7c69c2385b01ed"
+  "src/data/worldMotifs.ts": "b137ba4c7648cfc035c7e1488ca0bbc941bac4a9",
+  "src/data/worlds.ts": "bd12e8af5caa523ac79e52f1d65a3d1d3a575f41",
+  "src/data/rewardsCatalog.ts": "b2fdac81ee0e49ff681ce71162998d34c01a1914",
+  "src/art/WorldScenes32.tsx": "8f46982318a20571e7210a92965589bb6f424f61"
 };
  for(const [file,expected] of Object.entries(snapshots)){
   const buffer=readFileSync(file);
@@ -40,3 +40,47 @@ test('Redibujos orgánicos mantienen las claves del banco y producen formas real
 import { WORLDS } from '../data/worlds';
 import { ACTORS } from '../art/RevisedWorldScenes';
  test('Fútbol conserva ID histórico y los actores solicitados están presentes',()=>{assert.equal(WORLDS.ninja.name,'Estadio de Fútbol');assert.equal(WORLDS.ninja.id,'ninja');assert.ok(WORLDS.ninja.objects.includes('balonCampeon'));assert.ok(ACTORS.oceano?.some(a=>a[0]==='cerditoManchas'));assert.ok(ACTORS.oceano?.some(a=>a[0]==='florTropical'&&a[4]==='fall'));assert.ok(ACTORS.sirenas?.some(a=>a[0]==='sirenaPelirroja'));});
+
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {WorldScenes32} from '../art/WorldScenes32';
+import {CONTINUOUS_DESIGNS,ILLUSTRATED_WORLDS} from '../art/ContinuousLandscape';
+import {hasWorldObjectArt} from '../art/WorldObjectArt';
+import {getWorldRewards} from '../data/rewardsCatalog';
+import {worldMarkup} from '../art/visualAudit';
+
+test('32 fondos horizontales únicos, sin máscara de paneles y con arte local válido',()=>{
+ const ids=Object.keys(WORLDS);
+ assert.equal(ids.length,32);
+ assert.equal(Object.keys(CONTINUOUS_DESIGNS).length+ILLUSTRATED_WORLDS.length,32);
+ const scenes=new Set<string>();
+ for(const world of Object.values(WORLDS)){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world,isPortrait:false,aspect,reducedMotion:true}));
+   assert.ok(scene.includes('data-world-panorama="'+world.id+'"'),world.id);
+   assert.equal((scene.match(/data-world-panorama=/g)||[]).length,1,world.id);
+   assert.ok(!/data-panorama-original|data-panorama-extensions|<mask\b/.test(scene),world.id);
+   assert.ok(!scene.includes('data-missing-world-art'),world.id);
+   if(aspect===16/9)scenes.add(scene);
+  }
+  if((ILLUSTRATED_WORLDS as readonly string[]).includes(world.id)){
+   const bytes=readFileSync('public/world-landscape/'+world.id+'.webp');
+   assert.equal(bytes.subarray(0,4).toString(),'RIFF');
+   assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+  }
+ }
+ assert.equal(scenes.size,32);
+ for(const d of Object.values(CONTINUOUS_DESIGNS))for(const prop of d.props)assert.ok(hasWorldObjectArt(prop[0]),prop[0]);
+});
+test('Hielo sin pingüino en actividades o premios; muñeco con zanahoria, isla sin criatura y menos motivos en móvil',()=>{
+ assert.ok(WORLDS.hielo.objects.includes('munecoNieve'));assert.ok(!WORLDS.hielo.objects.includes('pinguino'));
+ assert.equal(getWorldRewards('hielo')[3].id,'hielo_r4');assert.equal(getWorldRewards('hielo')[3].objectKind,'munecoNieve');
+ assert.ok(hasWorldObjectArt('munecoNieve'));
+ assert.equal(getWorldRewards('reinoDragones')[0].id,'reinoDragones_r1');assert.equal(getWorldRewards('reinoDragones')[0].objectKind,'ramoIsla');
+ assert.ok(!WORLDS.reinoDragones.objects.includes('amigoIsla'));
+ assert.equal(worldMarkup('amigoIsla'),worldMarkup('ramoIsla'));
+ const portrait=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.reinoDragones,isPortrait:true,aspect:390/844}));
+ const landscape=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.reinoDragones,isPortrait:false,aspect:16/9}));
+ assert.equal((portrait.match(/data-island-prop=/g)||[]).length,3);assert.equal((landscape.match(/data-island-prop=/g)||[]).length,7);
+ assert.ok(!/data-island-prop="amigoIsla"/.test(portrait+landscape));
+});

@@ -1,6 +1,6 @@
 import { WorldObjectArt } from './WorldObjectArt';
 import { RevisedWorldScene } from './RevisedWorldScenes';
-import { PanoramicWorldCanvas } from './WorldPanoramas';
+import { ContinuousLandscape } from './ContinuousLandscape';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
 import React from 'react';
 import { WorldId, WorldTheme } from '../types/lea';
@@ -976,6 +976,7 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
  * and expands harmoniously on wider viewports so landmarks stay well-framed on all 12 resolutions.
  */
 export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, aspect=16/9, reducedMotion = false }) => {
+  if(!isPortrait)return <ContinuousLandscape world={world} aspect={aspect} reducedMotion={reducedMotion}/>;
   if(REVISED_MOTIFS[world.id])return <RevisedWorldScene world={world} reducedMotion={reducedMotion} isPortrait={isPortrait} aspect={aspect}/>;
   const {sky,hills}=world.palette;
   const dedicatedScene=world.id==='hielo'||world.id==='baile';
@@ -994,6 +995,6 @@ export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, aspec
     <g>{renderWorldLandmarkAndActors(world.id)}<WorldEnvironmentDetails world={world}/>{!dedicatedScene&&<SparkleGroup/>}</g>
   </>;
   return <div className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} data-scene-world={world.id} aria-hidden="true">
-    {isPortrait?<svg viewBox="0 0 390 690" preserveAspectRatio="xMidYMid slice" className="block h-full w-full">{portraitArt}</svg>:<PanoramicWorldCanvas world={world} aspect={aspect}>{portraitArt}</PanoramicWorldCanvas>}
+    <svg viewBox="0 0 390 690" preserveAspectRatio="xMidYMid slice" className="block h-full w-full">{portraitArt}</svg>
   </div>;
 };

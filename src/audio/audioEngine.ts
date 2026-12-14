@@ -153,7 +153,7 @@ export function buildStarRewardAnnouncement(
   const countPhrase = formatSpanishStarsCount(stars);
   const starHeadline = `¡Ganaste ${countPhrase}!`;
 
-  if(reward?.worldId==='reinoDragones'&&isNewReward){
+  if(reward&&(reward.worldId==='reinoDragones'||reward.objectKind==='munecoNieve')&&isNewReward){
     const celebration='¡Mira qué premio tan especial desbloqueaste!';
     return {starHeadline,fullSpokenText:`¡Felicidades! ${starHeadline} ${celebration}`,items:[{text:'¡Felicidades!'},{text:starHeadline},{text:celebration}]};
   }

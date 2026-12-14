@@ -359,10 +359,11 @@ try{
    await page.setViewportSize({width,height});
    const panorama=page.locator('[data-world-panorama="'+world+'"]');
    await panorama.waitFor({state:width>height?'attached':'detached'});await page.waitForTimeout(120);
-   if(width>height){const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
+   if(width>height){assert.equal(await panorama.count(),1);assert.equal(await page.locator('[data-panorama-original], [data-panorama-extensions]').count(),0,'No deben existir paneles laterales ni escenario vertical en horizontal');assert.equal(await page.locator('[data-continuous-world="'+world+'"]').count(),1);const img=panorama.locator('image[data-landscape-image]');if(await img.count()){const href=await img.getAttribute('href');const valid=await page.evaluate(async(src)=>{const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch{return false;}},href);assert.ok(valid,'Fondo ilustrado no cargado: '+world);}const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
    const geometry=await page.locator('[data-theme-actor]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {kind:n.getAttribute('data-theme-actor'),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
-   assert.equal(geometry.length,catalog.actors.length);
+   assert.equal(geometry.length,width>height?0:catalog.actors.length);
    assert.ok(geometry.every(g=>g.width>0&&g.height>0),JSON.stringify(geometry));
+   if(world==='reinoDragones'){const props=await page.locator('[data-island-prop]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-island-prop')));assert.ok(!props.includes('amigoIsla'));assert.equal(props.length,width>height?7:3);}
    report.worldGeometry.push({world,width,height,actors:geometry});
    assert.equal(await page.locator('[data-missing-world-art],[data-missing-illustration]').count(),0);
    await page.screenshot({path:'ui-audit/mundo-'+world+'-'+width+'x'+height+'.png'});

@@ -247,7 +247,7 @@ export const WorldSceneryLayers: React.FC<Props> = ({ world, isPortrait, reduced
                 <WorldObjectArt kind="copo" size={46} />
               </div>
               <div className="animate-lea-float absolute bottom-2 right-[6%] opacity-85">
-                <WorldObjectArt kind="pinguino" size={54} />
+                <WorldObjectArt kind="munecoNieve" size={54} />
               </div>
               <div
                 className="animate-lea-float-slow absolute right-[9%] top-[26%] opacity-80"

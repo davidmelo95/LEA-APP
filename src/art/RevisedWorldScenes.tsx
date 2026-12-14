@@ -2,7 +2,7 @@ import React from 'react';
 import type {WorldId,WorldObjectKind,WorldTheme} from '../types/lea';
 import {WorldObjectArt} from './WorldObjectArt';
 import {REVISED_MOTIFS} from '../data/worldMotifs';
-import {PanoramicWorldCanvas} from './WorldPanoramas';
+import {ContinuousLandscape} from './ContinuousLandscape';
 import {TropicalIslandScene} from './TropicalIslandScene';
 
 /** Scene art spans the actual viewport. Actors are positioned relative to the screen,
@@ -19,7 +19,7 @@ export const ACTORS:Partial<Record<WorldId,Actor[]>>={
  milEstrellas:[['alfombra',13,16,67,'float'],['alfombra',85,32,66,'float'],['alfombra',65,9,42,'float'],['lamparaDeseos',12,38,51],['lamparaDeseos',87,79,56],['estrellaDeseo',92,13,24,'twinkle']],
  oceano:[['barcoVela',21,53,90,'bob'],['barcoVela',79,49,55,'bob'],['cerditoManchas',15,66,85,'hop'],['florTropical',10,63,37,'sway'],['estrellaMar',88,78,43],['concha',7,88,43],['olaMar',91,55,45,'float'],['florTropical',91,89,37],['florTropical',12,9,23,'fall'],['florTropical',32,8,20,'fall'],['florTropical',70,10,23,'fall'],['florTropical',90,6,19,'fall']],
  arquera:[['flecha',14,15,49,'right'],['flecha',85,23,48,'left'],['diana',86,69,62],['cervatillo',15,76,57,'breathe'],['arco',13,79,43],['casitaArquera',88,75,66]],
-  reinoDragones:[['barcoVela',73,58,86,'bob'],['tablaSurf',9,74,86],['amigoIsla',17,88,99,'hop'],['ukelele',91,80,78],['concha',78,88,43],['estrellaMar',88,94,42],['florTropical',13,9,23,'fall'],['florTropical',86,12,23,'fall'],['collarFlores',92,48,48,'sway'],['cocoIsla',7,86,45]],
+  reinoDragones:[], // Both orientations draw a complete island; no floating duplicate actors.
  heroes:[['planeador',15,13,65,'right'],['telarana',89,12,46],['arana',88,29,46,'float'],['arana',9,35,38,'hop'],['telarana',8,79,39],['auto',87,85,50,'right']],
  trueno:[['rayo',14,13,54,'lightning'],['rayo',85,18,52,'lightning'],['guerreroNordico',84,35,88,'breathe'],['martillo',11,34,52,'float'],['cascoNordico',12,77,53],['escudo',88,85,46]],
  estrellasGuardianes:[['planeta',13,12,65],['planeta',87,25,82,'float'],['luna',65,8,44],['cohete',12,33,59,'right'],['satelite',88,45,51,'float'],['planeta',8,68,63],['cohete',84,79,51,'left'],['estrellaFugaz',48,13,28,'twinkle']],
@@ -65,7 +65,10 @@ export function RevisedWorldTerrain({world}:{world:WorldTheme}){
  if(id==='arquera'||id==='bosque'||id==='hadas'||id==='suenos'||id==='criaturas')return <g><Hills p={p}/><Tree x={22} y={340} s={1.7} apple={id==='bosque'}/><Tree x={367} y={390} s={1.75} apple={id==='bosque'}/><Tree x={10} y={660} s={1.25} c="#88ad92"/><Tree x={380} y={660} s={1.25} c="#88ad92"/>{id==='arquera'&&<House x={195} y={386} s={1.2}/>} {id==='bosque'&&<House x={195} y={398} s={.9}/>} {id==='suenos'&&<g opacity=".75"><path d="M130 355V225H260V355Z" fill="#cfbed4"/><path d="M118 225Q195 110 272 225Z" fill="#b69ac1"/>{[130,260].map(x=><g key={x}><rect x={x-17} y="200" width="34" height="155" fill="#d8c2d6"/><path d={`M${x-23} 200L${x} 145 ${x+23} 200Z`} fill="#b69ac1"/></g>)}</g>}{id==='criaturas'&&<g fill="none" strokeWidth="13" opacity=".65"><path d="M85 230A110 110 0 0 1 305 230" stroke="#e1a9ba"/><path d="M98 230A97 97 0 0 1 292 230" stroke="#f0d29b"/><path d="M111 230A84 84 0 0 1 279 230" stroke="#a5c5b3"/><path d="M124 230A71 71 0 0 1 266 230" stroke="#b1bddd"/></g>}<path d="M150 395Q195 450 80 690H310Q215 450 240 395Z" fill="#e8d9b8" opacity=".6"/></g>;
  return <Hills p={p}/>;
 }
-export const RevisedWorldScene:React.FC<{world:WorldTheme;reducedMotion?:boolean;isPortrait?:boolean;aspect?:number}>=({world,reducedMotion=false,isPortrait=true,aspect=16/9})=><div className={`lea-revised-scene pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} data-scene-world={world.id} data-revised-world={world.id} aria-hidden="true">
- {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={isPortrait}/>:isPortrait?<svg viewBox="0 0 390 690" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><RevisedWorldTerrain world={world}/></svg>:<PanoramicWorldCanvas world={world} aspect={aspect}><RevisedWorldTerrain world={world}/></PanoramicWorldCanvas>}
+export const RevisedWorldScene:React.FC<{world:WorldTheme;reducedMotion?:boolean;isPortrait?:boolean;aspect?:number}>=({world,reducedMotion=false,isPortrait=true,aspect=16/9})=>{
+ if(!isPortrait)return <ContinuousLandscape world={world} aspect={aspect} reducedMotion={reducedMotion}/>;
+ return <div className={`lea-revised-scene pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} data-scene-world={world.id} data-revised-world={world.id} aria-hidden="true">
+ {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait/>:<svg viewBox="0 0 390 690" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><RevisedWorldTerrain world={world}/></svg>}
  {(ACTORS[world.id]??[]).map(([kind,x,y,size,motion],i)=><div key={i} data-theme-actor={kind} className="lea-theme-actor" style={{left:x+'%',top:y+'%',width:`clamp(26px,${size/3.9}vw,${size*1.22}px)`}}><div className={motion?'lea-motif-'+motion:''} style={{animationDelay:`-${i*1.7}s`}}><div style={world.id==='arquera'&&kind==='flecha'?{transform:'rotate(35deg)'}:undefined}><WorldObjectArt kind={kind} size={size}/></div></div></div>)}
  </div>;
+};
