@@ -54,4 +54,6 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - Segunda revisión Océano: referencia de animales proporcionada por David (96×87): reconstrucción manual con cabeza grande, orejas rosas, cuerpo pequeño, manchas orgánicas y gallo esbelto de cuento; 16 flores con descenso lento de 30–42 s. Hielo: 20 copos, descenso de 20–28 s.
 
 ## Piloto 5: Bosque de la Torre Encantada
-- ID histórico luciernagas y nombre de catálogo conservados. Paisaje de atardecer pastel con torre alta de piedra crema y tejado lavanda a la derecha, enredadera, ventana cálida, bosque, sendero, flores y arbustos. Camaleón verde sobre rama a la izquierda; 8 faroles amarillos flotantes y 16 luciérnagas luminosas. 34 objetivos táctiles, seis reacciones: ventana, camaleón, faroles, luciérnagas, mariposas y flores. Menús, actividades y progreso intactos.
+- ID histórico luciernagas y nombre de catálogo conservados. Paisaje de atardecer pastel con torre alta de piedra crema y tejado lavanda a la derecha, enredadera, ventana cálida, bosque, sendero, flores y arbustos. Camaleón verde sobre rama a la izquierda; 8 faroles amarillos flotantes y 40 luciérnagas luminosas por todo el escenario. 58 objetivos táctiles, seis reacciones: ventana, camaleón, faroles, luciérnagas, mariposas y flores. Menús, actividades y progreso intactos.
+
+- Revisión Torre: 40 luciérnagas con halos dorados cálidos y brillo gradual asincrónico, repartidas de borde a borde y en varias alturas; faroles de escala máxima .59 y vaivén exclusivamente vertical de 18 s. Interfaz intacta.
