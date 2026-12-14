@@ -148,3 +148,10 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Primera revisión de audio, CI 49182933948 exitosa.
 - [ ] Validar segunda revisión de categorías, carga tardía de voz, avisos y temporización. Comprobar grabaciones y respaldo TTS de forma audible en Android real antes de publicación definitiva.
 - [ ] Estabilidad: regresar desde submenús, salida protegida, barra inferior y persistencia.
+
+
+## Anexo X
+- [x] CI de segunda auditoría auditiva: 49183276136.
+- [x] Implementar protección de callbacks de juego y sesiones duplicadas (49183907104), historial de diálogos (49183979636).
+- [ ] Confirmar CI de guardado local inmediato, regresiones de historial, salida protegida y Android simulado; revisar resultados de prueba y corregir fallos.
+- [ ] Probar Android instalado con botón/gesto Atrás, barra inferior nativa, pausa/reanudación, lectura/voz, cierre/reapertura y recuperación de datos. No exigir nube ni eliminar progreso. Preparar publicación tras validación y autorización de David.
