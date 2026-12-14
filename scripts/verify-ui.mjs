@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 
 const base='http://127.0.0.1:4173';
 const worldIds=['sirenas','hielo','hadas','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas','oceano','arquera','deseos','reinoDragones','heroes','trueno','estrellasGuardianes','detectives','legendarios','velocidad','robots','plataformas','campeones','espacio','juguetes','dinosaurios','monstruos','submarinos','construccion','ninja','caballeros','criaturas'];
-const sizes=[[320,568],[360,640],[390,844],[412,915],[640,360],[844,390],[768,1024],[1024,768],[800,1280],[1280,800],[1440,900],[1920,1080]];
+const sizes=[[568,320],[640,360],[844,390],[915,412],[1024,768],[1280,800],[1440,900],[1920,1080]];
 const report={checks:[],errors:[],missing:[]};
 await mkdir('ui-audit',{recursive:true});
 for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{} await new Promise(r=>setTimeout(r,500));}
 const browser=await chromium.launch({headless:true});
-const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1});
 page.setDefaultTimeout(8000);
 page.on('pageerror',e=>report.errors.push(e.message));
 page.on('response',r=>{if(r.status()===404&&!r.url().endsWith('/favicon.ico'))report.missing.push(r.url());});
@@ -17,6 +17,61 @@ const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});c
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
+ await check('Pilotos: movimiento real independiente y preferencia de movimiento reducido',async()=>{
+  for(const world of ['hadas','sirenas','hielo']){
+   await page.setViewportSize({width:844,height:390});await home(world);
+   const actors=page.locator('[data-landscape-animated] [class*="lea-scenery-"],[data-landscape-animated].lea-landscape-fall,[data-landscape-animated].lea-landscape-bubble');
+   await actors.first().waitFor({state:'attached'});
+   const states=await actors.evaluateAll(nodes=>nodes.map(n=>({name:getComputedStyle(n).animationName,state:getComputedStyle(n).animationPlayState,duration:getComputedStyle(n).animationDuration})));
+   assert.ok(states.some(s=>s.name!=='none'&&s.state==='running'&&parseFloat(s.duration)>0),world+JSON.stringify(states));
+   await page.emulateMedia({reducedMotion:'reduce'});
+   try{assert.ok(await actors.evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')),world);}
+   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  }
+ });
+ await check('Bosque de las Hadas: escena completa, referencias y personajes sin deformación',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('hadas');
+   const art=page.locator('[data-organic-scene="hadas"]');await art.waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-landscape-image="hadas"]').count(),0);
+   const geometry=await art.evaluate(svg=>{
+    const frame=svg.getScreenCTM(),refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const fairies=[...svg.querySelectorAll('[data-landscape-animated^="fairy-"]')].map(n=>{
+     const r=n.getBoundingClientRect(),m=n.getScreenCTM();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scaleX:Math.hypot(m.a,m.b),scaleY:Math.hypot(m.c,m.d)};
+    });
+    return {ratio:svg.viewBox.baseVal.width/svg.viewBox.baseVal.height,scaleX:Math.hypot(frame.a,frame.b),scaleY:Math.hypot(frame.c,frame.d),refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),fairies};
+   });
+   assert.ok(geometry.refs,'Referencias SVG rotas');
+   assert.ok(Math.abs(geometry.ratio-width/height)<.02);
+   assert.ok(Math.abs(geometry.scaleX-geometry.scaleY)<.001);
+   assert.equal(geometry.fairies.length,2);
+   for(const fairy of geometry.fairies){assert.ok(Math.abs(fairy.scaleX-fairy.scaleY)<.001);assert.ok(fairy.left>=0&&fairy.right<=width&&fairy.top>=0&&fairy.bottom<=height,JSON.stringify(fairy));}
+   assert.equal(await art.locator('[data-landscape-animated="firefly"]').count(),16);
+   await page.screenshot({path:'ui-audit/bosque-hadas-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1280,800]]){
+   await page.setViewportSize({width,height});await home();
+   const left=await page.locator('.lea-home-welcome').boundingBox(),right=await page.locator('.lea-home-learning').boundingBox(),nav=await page.locator('nav').boundingBox();
+   assert.ok(left&&right&&nav);
+   assert.ok(left.x+left.width<=right.x+1,'Las columnas se superponen');
+   assert.ok(Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'El menú tapa el contenido');
+   await page.screenshot({path:'ui-audit/inicio-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Orientación horizontal: pantalla de giro, actividad conservada y sin fondo vertical',async()=>{
+  await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
+  const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();const id=await stage.getAttribute('data-trace-id');
+  await page.setViewportSize({width:390,height:844});
+  await page.getByTestId('rotate-screen').waitFor();await page.locator('[data-scene-world]').waitFor({state:'detached'});
+  assert.equal(await page.locator('.lea-landscape-app').getAttribute('inert'),'');
+  await page.screenshot({path:'ui-audit/girar-dispositivo.png'});
+  await page.setViewportSize({width:844,height:390});await page.getByTestId('rotate-screen').waitFor({state:'detached'});await stage.waitFor();
+  assert.equal(await stage.getAttribute('data-trace-id'),id);
+ });
  await check('Atrás: selector de mundos, puerta de padres y pantallas anidadas',async()=>{
   await home();
   await page.getByRole('button',{name:'Elegir mundos'}).click();
@@ -103,7 +158,7 @@ try{
   await page.goBack();await page.getByTestId('home-screen').waitFor();
  });
  await check('Android simulado: color solicitado negro durante cambios de mundo',async()=>{
-  const android=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 16; moto edge 60 neo) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36'});
+  const android=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 16; moto edge 60 neo) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36'});
   try{
    for(const world of ['sirenas','baile','ninja']){
     await android.goto(base+'/?autostart=1&world='+world);
@@ -119,23 +174,24 @@ try{
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
   assert.equal(manifest.theme_color,'#000000');
   assert.equal(manifest.background_color,'#000000');
+  assert.equal(manifest.orientation,'landscape');
   assert.equal(await page.locator('.lea-system-inset').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
  });
  await check('Tarjetas: palabra visible, botón de escucha separado y controles dentro de pantalla',async()=>{
-  await page.setViewportSize({width:390,height:844});await home();await page.locator('[data-home-category="reading"]').click();await click(/Vocales y sonidos/);
+  await page.setViewportSize({width:844,height:390});await home();await page.locator('[data-home-category="reading"]').click();await click(/Vocales y sonidos/);
   const phon=page.locator('[data-game-stage="phonological"]');await phon.waitFor();
   assert.ok(await phon.locator('.lea-picture-label').first().innerText());
   assert.ok(await phon.locator('.lea-audio-pill').count()>0);
   const choices=phon.locator('[data-answer-option]:has(svg[data-art-key])');
   assert.ok(await choices.evaluateAll(nodes=>nodes.every(n=>n.querySelector('.lea-picture-label')?.textContent?.trim())));
   await phon.locator('.lea-audio-pill').first().click();
-  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+  for(const [width,height] of [[568,320],[640,360],[844,390]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(100);
    const bounds=await phon.locator('.lea-picture-label,.lea-audio-pill').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
    assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.right<=width+1&&b.bottom<=height+1),JSON.stringify(bounds));
    await page.screenshot({path:'ui-audit/tarjetas-fonologia-'+width+'x'+height+'.png'});
   }
-  await page.setViewportSize({width:390,height:844});await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
+  await page.setViewportSize({width:844,height:390});await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
   const word=page.locator('[data-game-stage="buildWord"]');await word.waitFor();
   assert.ok(await word.locator('.lea-picture-label').first().innerText());
   assert.ok(await word.locator('.lea-audio-pill').count()>0);
@@ -158,7 +214,7 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'hay scroll vertical');
   });
  }
- await page.setViewportSize({width:390,height:844});
+ await page.setViewportSize({width:844,height:390});
  await check('Trazo: no terminar antes del final',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
@@ -189,7 +245,7 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    await page.screenshot({path:'ui-audit/trazo-'+width+'x'+height+'.png'});
   }
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:844,height:390});
  });
  await check('Estrellas: sin recorte',async()=>{
   await home();await page.locator('[data-home-category="math"]').click();await click(/Burbujas mágicas y números/);await click(/Estrellas de números/);
@@ -288,18 +344,18 @@ try{
   await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
  await check('Vestidor y casita: vista previa visible durante edición móvil',async()=>{
-  await home();await page.setViewportSize({width:360,height:640});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
+  await home();await page.setViewportSize({width:640,height:360});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   await page.locator('[data-wardrobe-slot="clothes"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();
   await page.locator('[data-wearable-color="1"]').scrollIntoViewIfNeeded();
-  const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=640,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
+  const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=360,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
   assert.equal(await page.locator('.lea-live-dressing [data-companion-costume]').getAttribute('data-companion-costume'),'personal');
   await page.screenshot({path:'ui-audit/vestidor-movil.png'});
   await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
   assert.equal(await page.locator('[data-room-slot="lamp"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-furniture-id]').first().scrollIntoViewIfNeeded();
-  const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=640,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
+  const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=360,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
   await page.screenshot({path:'ui-audit/casita-movil.png'});
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:844,height:390});
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
@@ -349,9 +405,10 @@ try{
  });
  const visualReport=JSON.parse(await readFile('ui-audit/auditoria-grafica.json','utf8'));
  report.worldGeometry=[];
+ report.illustrationQuality=[];
  for(const world of worldIds)await check('Mundo '+world+' · escenarios, actividades y tesoros',async()=>{
   const catalog=visualReport.worlds.find(w=>w.id===world);assert.ok(catalog);
-  await page.setViewportSize({width:390,height:844});await home(world);
+  await page.setViewportSize({width:844,height:390});await home(world);
   await page.locator('[data-scene-world="'+world+'"]').waitFor();
   await page.addStyleTag({content:'.lea-theme-actor,.lea-theme-actor *{animation:none!important;transition:none!important}'});
   const theme=await page.locator('meta[name="theme-color"]').getAttribute('content');assert.match(theme,/^#[0-9a-f]{6}$/i);
@@ -359,16 +416,18 @@ try{
    await page.setViewportSize({width,height});
    const panorama=page.locator('[data-world-panorama="'+world+'"]');
    await panorama.waitFor({state:width>height?'attached':'detached'});await page.waitForTimeout(120);
-   if(width>height){assert.equal(await panorama.count(),1);assert.equal(await page.locator('[data-panorama-original], [data-panorama-extensions]').count(),0,'No deben existir paneles laterales ni escenario vertical en horizontal');assert.equal(await page.locator('[data-continuous-world="'+world+'"]').count(),1);const img=panorama.locator('image[data-landscape-image]');if(await img.count()){const href=await img.getAttribute('href');const valid=await page.evaluate(async(src)=>{const image=new Image();image.src=src;try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch{return false;}},href);assert.ok(valid,'Fondo ilustrado no cargado: '+world);}const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
+   if(width>height){assert.equal(await panorama.count(),1);assert.equal(await page.locator('[data-panorama-original], [data-panorama-extensions]').count(),0,'No deben existir paneles laterales ni escenario vertical en horizontal');assert.equal(await page.locator('[data-continuous-world="'+world+'"]').count(),1);const img=page.locator('img[data-landscape-image="'+world+'"]');if(await img.count()){const detail=await img.evaluate(async image=>{await image.decode();const rect=image.getBoundingClientRect(),style=getComputedStyle(image);return {naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,renderWidth:rect.width,renderHeight:rect.height,devicePixelRatio,filter:style.filter,objectFit:style.objectFit};});assert.ok(detail.naturalWidth>0&&detail.naturalHeight>0,'Fondo ilustrado no cargado: '+world);assert.equal(detail.filter,'none');assert.equal(detail.objectFit,'cover');report.illustrationQuality.push({world,width,height,...detail,masterResolutionMet:detail.naturalWidth>=2560&&detail.naturalHeight>=1440});}const geom=await panorama.evaluate(n=>{const m=n.getScreenCTM();return {view:n.viewBox.baseVal.width/n.viewBox.baseVal.height,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});assert.ok(Math.abs(geom.x-geom.y)<.001,JSON.stringify(geom));assert.ok(Math.abs(geom.view-width/height)<.02,JSON.stringify(geom));}
    const geometry=await page.locator('[data-theme-actor]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {kind:n.getAttribute('data-theme-actor'),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
-   assert.equal(geometry.length,width>height?0:catalog.actors.length);
+   assert.equal(geometry.length,0);
+    if(width<=height){await page.getByTestId('rotate-screen').waitFor();assert.equal(await page.locator('[data-scene-world]').count(),0);}else{assert.equal(await page.getByTestId('rotate-screen').count(),0);}
+    if(width>height&&['hadas','sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas','oceano'].includes(world))assert.ok(await page.locator('[data-landscape-animated]').count()>0,'Faltan animaciones ambientales '+world);
    assert.ok(geometry.every(g=>g.width>0&&g.height>0),JSON.stringify(geometry));
-   if(world==='reinoDragones'){const props=await page.locator('[data-island-prop]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-island-prop')));assert.ok(!props.includes('amigoIsla'));assert.equal(props.length,width>height?7:3);}
+   if(world==='reinoDragones'){const props=await page.locator('[data-island-prop]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-island-prop')));assert.ok(!props.includes('amigoIsla'));assert.equal(props.length,width>height?7:0);}
    report.worldGeometry.push({world,width,height,actors:geometry});
    assert.equal(await page.locator('[data-missing-world-art],[data-missing-illustration]').count(),0);
    await page.screenshot({path:'ui-audit/mundo-'+world+'-'+width+'x'+height+'.png'});
   }
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:844,height:390});
   await page.locator('[data-home-category="math"]').click();await click(/Números y conteo/);
   const count=page.locator('[data-game-stage="count"]');await count.waitFor();
   const objects=await count.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-world-art')));
@@ -436,7 +495,7 @@ try{
  });
 
  await check('Respaldo manual: exportar todos los perfiles, cancelar, restaurar y recuperar tras recargar',async()=>{
-  const backupPage=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  const backupPage=await browser.newPage({viewport:{width:844,height:390},acceptDownloads:true});
   try{
    const openBackup=async()=>{
     await backupPage.goto(base+'/?autostart=1&world=sirenas');

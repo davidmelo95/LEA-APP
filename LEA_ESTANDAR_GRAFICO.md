@@ -1,0 +1,23 @@
+# LEA: estándar gráfico de mundos
+
+Referencia artística oficial: Bosque de las Hadas, aprobado por David, con los ajustes finales de escala al 50% de las dos hadas y cabello azul oscuro de la azul. El escenario no contiene castillo.
+
+## Reglas obligatorias
+- Mismo lenguaje de ilustración infantil orgánica, colores pastel, sombras delicadas, curvas refinadas y profundidad en tres planos.
+- No usar iconos genéricos o ilustraciones ajenas superpuestas al escenario. Los objetos deben compartir perspectiva, iluminación, contornos, materiales y nivel de detalle. Usar sombras de contacto y oclusión cuando correspondan.
+- El centro permanece disponible para las actividades. Distribución equilibrada en los bordes y planos, sin saturar ni dejar vacío el entorno.
+- SVG local y escalable con animaciones CSS propias de cada objeto. No usar fondos raster reescalados como sustituto de ilustración vectorial.
+- Las alas, luces, agua, vegetación, pétalos y personajes se animan de manera independiente, suave y coherente. Respetar movimiento reducido, quietAmbient y visibilidad del documento.
+- Solo horizontal. Mantener altura de composición y escalar uniformemente los elementos detallados. Adaptar el terreno continuo y anclar los planos laterales al ancho. No formar paneles, líneas divisorias ni deformar personajes.
+- No incorporar personajes protegidos ni logotipos ajenos. Conservar los IDs históricos, recursos de aprendizaje, audio y progreso.
+
+## Implementación reutilizable
+- src/art/organic/OrganicScene.tsx: registro de escenas locales, aislamiento de referencias SVG y marco de composición adaptable.
+- src/art/organic/FairyForestArt.ts: ilustración de referencia. Las anclas terrain/left/right/left-soft/right-soft permiten adaptar el lienzo sin deformar los dibujos. Las clases lea-scenery-organic-* reutilizan el control de accesibilidad de WorldStage.
+- src/art/ContinuousLandscape.tsx: usa el registro orgánico antes de los escenarios raster o vectoriales anteriores. No combina el bosque aprobado con el WebP antiguo.
+- El archivo WebP anterior permanece como respaldo histórico, no como fondo activo.
+
+## Siguiente bloque
+Sirenas, Hielo, Océano y Torre Encantada. Crear composiciones originales siguiendo el bosque aprobado, no replicar su arquitectura literalmente. Tras validar los cinco mundos, extender el criterio a los 27 restantes.
+
+Validación: TypeScript, pruebas automatizadas, producción, navegador y revisión real en celular/tablet. Las pruebas técnicas no sustituyen la evaluación artística.

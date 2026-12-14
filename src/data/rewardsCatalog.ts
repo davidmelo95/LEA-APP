@@ -31,7 +31,7 @@ const CUSTOM_WORLD_REWARDS: Partial<
 > = {
   hadas: [
     { name: 'Flor encantada', category: 'tesoro', article: 'una nueva', objectKind: 'florMagica', unlockHint: 'Completa tu primera aventura en Hadas' },
-    { name: 'Alas mágicas', category: 'accesorio', article: 'unas nuevas', objectKind: 'alaHada', unlockHint: 'Juega 2 sesiones en el Jardín de las Hadas' },
+    { name: 'Alas mágicas', category: 'accesorio', article: 'unas nuevas', objectKind: 'alaHada', unlockHint: 'Juega 2 sesiones en el Bosque de las Hadas' },
     { name: 'Varita de destellos', category: 'objeto_magico', article: 'una nueva', objectKind: 'varita', unlockHint: 'Consigue 3 estrellas en una actividad' },
     { name: 'Mariposa de lavanda', category: 'mascota', article: 'una nueva', objectKind: 'mariposa', unlockHint: 'Explora 4 actividades en Hadas' },
     { name: 'Corona floral', category: 'vestuario', article: 'una nueva', objectKind: 'coronaFloral', unlockHint: 'Completa 5 rondas seguidas' },

@@ -961,3 +961,88 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-trace-actions button{flex:1 1 100px;min-width:0;justify-content:center;padding-inline:8px;white-space:normal;line-height:1.15}
 @media(orientation:landscape) and (max-height:480px){.lea-trace-wide{grid-template-columns:minmax(0,1fr) minmax(182px,36%)}.lea-trace-dock{gap:4px;padding:6px;justify-content:space-between}.lea-trace-ink-row{gap:3px}.lea-trace-ink{width:30px;height:30px}.lea-trace-actions button{min-height:36px;font-size:11px;flex-basis:74px;padding-inline:4px}.lea-trace-ink-row>span{font-size:12px;padding:3px 8px}}
 @media(orientation:landscape){.lea-revised-scene>svg[data-world-panorama]{opacity:1}.lea-theme-actor{max-width:14vh}}
+
+/* Landscape-only experience. Keep the React tree mounted when rotating. */
+.lea-landscape-app { min-height: 100dvh; }
+.lea-rotate-screen { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: linear-gradient(155deg,#e6e2f4,#e4f2df 70%,#f8e9cb); color: #463356; overflow: auto; }
+.lea-rotate-screen h1 { font-size: clamp(24px,7vw,36px); font-weight: 800; margin: 0; }
+.lea-rotate-screen p { font-size: 17px; margin: 0; max-width: 320px; }
+.lea-rotate-screen button { background: #75549f; color: white; padding: 13px 24px; border: 0; border-radius: 18px; font-size: 17px; font-weight: 750; min-height: 48px; }
+.lea-rotate-icon { transform-origin: 90px 65px; animation: lea-turn-device 3.8s ease-in-out infinite; }
+@keyframes lea-turn-device { 0%,20% { transform: rotate(0deg); } 60%,85% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
+@media (orientation: portrait) { .lea-landscape-app { visibility: hidden; pointer-events: none; } html, body { overflow: hidden; } }
+@media (prefers-reduced-motion: reduce) { .lea-rotate-icon { animation: none; transform: rotate(90deg); } }
+
+@keyframes lea-landscape-fall { 0% {transform:translate(0,-45px);opacity:0} 15% {opacity:.85} 85% {opacity:.75} 100% {transform:translate(18px,100px);opacity:0} }
+@keyframes lea-landscape-bubble { 0% {transform:translate(0,45px);opacity:0} 20% {opacity:.8} 80% {opacity:.8} 100% {transform:translate(10px,-100px);opacity:0} }
+.lea-landscape-fall {animation:lea-landscape-fall 9s linear infinite}
+.lea-landscape-bubble {animation:lea-landscape-bubble 10s linear infinite}
+.lea-reduced-motion .lea-landscape-fall,.lea-reduced-motion .lea-landscape-bubble,.lea-paused .lea-landscape-fall,.lea-paused .lea-landscape-bubble {animation:none!important}
+@media(prefers-reduced-motion:reduce){.lea-landscape-fall,.lea-landscape-bubble{animation:none!important}}
+
+/* Landscape layout follows screen height, not desktop-width breakpoints. */
+@media (orientation: landscape) {
+  [data-testid="home-screen"] { max-width: min(980px, 100%); }
+  .lea-home-landscape { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(12px,3vw,36px); padding-block: clamp(4px,1.2dvh,14px); }
+  [data-testid="home-screen"] .lea-section-title { margin-top:0; }
+  .lea-category-menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-content:start; }
+  .lea-bottom-nav {max-width: min(540px, 90vw);}
+}
+@media (orientation: landscape) and (max-height:480px) {
+  [data-testid="home-screen"] {gap:4px;padding-bottom:calc(56px + var(--lea-safe-bottom));}
+  [data-testid="home-screen"] header {flex-wrap:nowrap;}
+  [data-testid="home-screen"] .lea-home-welcome>div:first-child {margin-block:2px;}
+  [data-testid="home-screen"] .lea-mascot-svg {width:clamp(64px,22dvh,100px);height:clamp(56px,19dvh,88px);}
+  [data-testid="home-screen"] .lea-greeting-bubble {padding:5px 9px;}
+  [data-testid="home-screen"] .lea-greeting-title {font-size:clamp(16px,5dvh,22px);}
+  [data-testid="home-screen"] .lea-greeting-sub {font-size:11px;}
+  [data-testid="home-screen"] .lea-resume-btn {margin-top:5px;padding:6px 8px;gap:8px;min-height:48px;}
+  [data-testid="home-screen"] .lea-play-box {width:36px;height:36px;border-radius:10px;}
+  [data-testid="home-screen"] .lea-category-tile {min-height:clamp(55px,18dvh,83px);font-size:13px;gap:2px;padding:3px;}
+  [data-testid="home-screen"] .lea-category-tile svg {width:clamp(31px,10dvh,47px);height:clamp(29px,9dvh,43px);}
+  [data-testid="home-screen"] .lea-section-title {padding:5px 9px;font-size:13px;margin-bottom:5px;}
+  [data-testid="home-category-grid"] {gap:6px;}
+  .lea-nav-content {padding-bottom:calc(62px + var(--lea-safe-bottom));}
+  .lea-bottom-nav {padding:3px;bottom:max(4px,var(--lea-safe-bottom));}
+  .lea-bottom-nav>button {min-height:44px;gap:1px;font-size:11px;}
+  .lea-bottom-nav>button>svg {width:20px;height:20px;}
+  .lea-category-menu-grid .lea-menu-item {min-height:65px;padding:7px;gap:8px;}
+  .lea-category-menu-grid .lea-menu-item>svg:first-child {width:46px;height:46px;flex-shrink:0;}
+}
+
+/* Independent motion paths for the pilot worlds; no artificial motion of the painted background. */
+@keyframes lea-scenery-float {0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-15px)}}
+@keyframes lea-scenery-swim {0%,100%{transform:translate(-22px,0)}50%{transform:translate(26px,-10px)}}
+@keyframes lea-scenery-flutter {0%,100%{transform:translate(-12px,4px) rotate(-7deg)}35%{transform:translate(14px,-16px) rotate(6deg)}70%{transform:translate(26px,-5px) rotate(-3deg)}}
+.lea-scenery-float {animation:lea-scenery-float 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-swim {animation:lea-scenery-swim 13s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-flutter {animation:lea-scenery-flutter 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-swim,.lea-scenery-flutter,.lea-scenery-float {will-change:transform}
+[data-landscape-animated]:nth-child(2n) .lea-scenery-swim,[data-landscape-animated]:nth-child(2n) .lea-scenery-flutter {animation-delay:-4s}
+
+/* Organic storybook scenes: movement is applied to the actual artwork groups.
+   All classes share the existing lea-scenery-* reduced-motion contract. */
+@keyframes lea-organic-swing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes lea-organic-cloud{from{transform:translateX(-14px)}to{transform:translateX(28px)}}
+@keyframes lea-organic-wing{from{transform:scaleX(.42) rotate(3deg)}to{transform:scaleX(1) rotate(-2deg)}}
+@keyframes lea-organic-glow{from{opacity:.25}to{opacity:1}}
+@keyframes lea-organic-drift{from{transform:translate(-8px,9px)}to{transform:translate(19px,-18px)}}
+@keyframes lea-organic-fairy-green{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(44px,-32px) rotate(4deg)}55%{transform:translate(88px,7px) rotate(-2deg)}80%{transform:translate(24px,30px) rotate(3deg)}}
+@keyframes lea-organic-fairy-blue{0%,100%{transform:translate(0,0)}30%{transform:translate(-68px,-25px) rotate(-4deg)}65%{transform:translate(-24px,33px) rotate(3deg)}}
+@keyframes lea-organic-petal{0%{transform:translate(0,-30px);opacity:0}15%{opacity:.9}85%{opacity:.8}100%{transform:translate(50px,490px) rotate(12deg);opacity:0}}
+@keyframes lea-organic-stem{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes lea-organic-water{to{stroke-dashoffset:-38}}
+.lea-scenery-organic-swing{animation:lea-organic-swing 5s ease-in-out infinite alternate}
+.lea-scenery-organic-cloud{animation:lea-organic-cloud 32s ease-in-out infinite alternate}
+.lea-scenery-organic-wingL,.lea-scenery-organic-wingR{transform-box:fill-box;animation:lea-organic-wing .65s ease-in-out infinite alternate}
+.lea-scenery-organic-wingL{transform-origin:right center}
+.lea-scenery-organic-wingR{transform-origin:left center}
+.lea-scenery-organic-glimmer{animation:lea-organic-glow 2.2s ease-in-out infinite alternate}
+.lea-scenery-organic-drift{animation:lea-organic-drift 7s ease-in-out infinite alternate}
+.lea-scenery-organic-fairy-green{animation:lea-organic-fairy-green 14s ease-in-out infinite}
+.lea-scenery-organic-fairy-blue{animation:lea-organic-fairy-blue 17s ease-in-out infinite}
+.lea-scenery-organic-petal{animation:lea-organic-petal 13s linear infinite}
+.lea-scenery-organic-stem{transform-box:fill-box;transform-origin:center bottom;animation:lea-organic-stem 4.5s ease-in-out infinite alternate}
+.lea-scenery-organic-water{animation:lea-organic-water 2.2s linear infinite}
+.lea-reduced-motion [data-organic-scene] [class*="lea-scenery-organic-"],.lea-paused [data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}}

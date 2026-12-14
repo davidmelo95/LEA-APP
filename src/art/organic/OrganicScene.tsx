@@ -1,0 +1,47 @@
+import React, { useId, useMemo } from 'react';
+import type { WorldId } from '../../types/lea';
+import { FAIRY_FOREST_ART } from './FairyForestArt';
+
+type SceneDefinition = { art: string; width: number; height: number };
+/** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
+const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
+  hadas: { art: FAIRY_FOREST_ART, width: 1000, height: 562 },
+};
+export const ORGANIC_WORLD_IDS = ['hadas'] as const;
+export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
+
+/** Preserve the full height; widen or narrow only the continuous terrain.
+ * Detailed artwork remains uniformly scaled and anchored to the relevant edge.
+ * The same approved composition is retained at its original aspect ratio.
+ */
+export function organicFrame(scene: Pick<SceneDefinition, 'width'|'height'>, width: number, height: number) {
+  const canvasWidth = scene.height * Math.max(1, width / Math.max(1, height));
+  const offset = (scene.width - canvasWidth) / 2;
+  const transform = (anchor: string) => {
+    switch (anchor) {
+      case 'terrain': return `translate(${offset} 0) scale(${canvasWidth / scene.width} 1)`;
+      case 'left': return `translate(${offset} 0)`;
+      case 'right': return `translate(${-offset} 0)`;
+      case 'left-soft': return `translate(${offset * .6} 0)`;
+      case 'right-soft': return `translate(${-offset * .6} 0)`;
+      default: return 'translate(0 0)';
+    }
+  };
+  return {viewBox: `${offset} 0 ${canvasWidth} ${scene.height}`, transform};
+}
+
+/** SVG compositor with isolated ids and no raster fallback.
+ * CSS movement inherits the stage's reduced-motion and visibility settings.
+ */
+export function OrganicScene({worldId, width, height}: {worldId: OrganicWorldId; width: number; height: number}) {
+  const prefix = 'lea-organic-' + useId().replace(/[^a-zA-Z0-9_-]/g, '') + '-';
+  const scene = ORGANIC_SCENES[worldId]!;
+  const frame = useMemo(() => organicFrame(scene,width,height), [scene,width,height]);
+  const art = useMemo(() => scene.art
+    .replace(/(id="|href="#|url\(#)art-/g, '$1' + prefix)
+    .replace(/<g data-organic-anchor="([^"]+)">/g, (_, anchor: string) =>
+      `<g data-organic-anchor="${anchor}" transform="${frame.transform(anchor)}">`),
+    [scene.art, prefix, frame]);
+  return <svg data-organic-scene={worldId} x={0} y={0} width={width} height={height} viewBox={frame.viewBox}
+    preserveAspectRatio="xMidYMid meet" overflow="hidden" aria-hidden="true" dangerouslySetInnerHTML={{__html: art}} />;
+}
