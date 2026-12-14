@@ -262,7 +262,15 @@ try{
    assert.equal(await art.locator('[data-tower-landmark="enchanted"]').count(),1);
    assert.equal(await art.locator('[data-chameleon-color="green"]').count(),1);
    assert.equal(await art.locator('[data-landscape-animated="tower-lantern"]').count(),8);
-   assert.equal(await art.locator('[data-landscape-animated="tower-firefly"]').count(),16);
+   assert.equal(await art.locator('[data-landscape-animated="tower-firefly"]').count(),40);
+   const lights=await art.evaluate(svg=>{
+    const flies=[...svg.querySelectorAll('[data-firefly-glow="warm"]')].map(n=>({x:n.getScreenCTM().e,y:n.getScreenCTM().f}));
+    const lamps=[...svg.querySelectorAll('[data-organic-touch="tower-lantern"]')].map(n=>({scale:Math.hypot(n.transform.baseVal.getItem(1).matrix.a,n.transform.baseVal.getItem(1).matrix.b),duration:parseFloat(getComputedStyle(n.firstElementChild).animationDuration)}));
+    return {flies,lamps};
+   });
+   assert.ok(lights.lamps.every(n=>n.scale<=.6&&n.duration>=18));
+   assert.ok(lights.flies.some(n=>n.x<width*.1)&&lights.flies.some(n=>n.x>width*.9)&&lights.flies.some(n=>n.x>width*.4&&n.x<width*.6));
+   assert.ok(lights.flies.some(n=>n.y<height*.2)&&lights.flies.some(n=>n.y>height*.85));
    const geo=await art.evaluate(svg=>{
     const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
     const actors=['chameleon','tower-window'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
