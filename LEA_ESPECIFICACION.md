@@ -788,3 +788,7 @@ Conservar escenarios, IDs, progreso y catálogo. Corregir primero imágenes con 
 
 ### Anexo V. Segunda pasada gráfica
 Las acciones deben representar un gesto y su objeto/contexto, no sólo una flecha ni una mano poligonal. Auditar todas las claves de ilustración usadas, aunque dos palabras compartan texto, incluidas opciones de decisiones narrativas. Mantener el vocabulario, las rutas, los escenarios y los identificadores aprobados.
+
+
+### Anexo W. Respaldo de voz
+La selección de grabaciones respeta el tipo de contenido para letras, palabras, sílabas y números. Si el dispositivo tarda en cargar sus voces españolas, reintentar sin elegir una voz inglesa. No cortar narraciones largas con el mismo límite de tiempo de clips cortos; comunicar fallos de respaldo al adulto.
