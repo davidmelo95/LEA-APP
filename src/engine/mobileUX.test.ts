@@ -45,7 +45,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {WorldScenes32} from '../art/WorldScenes32';
 import {CONTINUOUS_DESIGNS,ILLUSTRATED_WORLDS} from '../art/ContinuousLandscape';
-import {ORGANIC_WORLD_IDS} from '../art/organic/OrganicScene';
+import {ORGANIC_WORLD_IDS,organicFrame} from '../art/organic/OrganicScene';
 import {hasWorldObjectArt} from '../art/WorldObjectArt';
 import {getWorldRewards} from '../data/rewardsCatalog';
 import {worldMarkup} from '../art/visualAudit';
@@ -99,4 +99,17 @@ test('Bosque de las Hadas aprobado: SVG, escala al 50%, pelo azul oscuro y 16 lu
  assert.equal((scene.match(/data-landscape-animated="petal"/g)||[]).length,7);
  assert.equal((scene.match(/class="lea-scenery-organic-wingL"/g)||[]).length,2);
  assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Marco orgánico adapta bordes sin recortar la altura ni escalar personajes horizontalmente',()=>{
+ for(const aspect of [4/3,16/9,20/9,844/390]){
+  const f=organicFrame({width:1000,height:562},aspect*690,690);
+  const [x,y,w,h]=f.viewBox.split(' ').map(Number);
+  assert.ok(Math.abs(w/h-aspect)<1e-8);
+  assert.equal(y,0);assert.equal(h,562);
+  assert.equal(f.transform('left'), 'translate('+x+' 0)');
+  assert.equal(f.transform('right'), 'translate('+(-x)+' 0)');
+  assert.ok(!f.transform('left-soft').includes('scale'));
+  assert.ok(!f.transform('right-soft').includes('scale'));
+ }
 });
