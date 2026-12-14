@@ -256,7 +256,8 @@ export const LiteracyGames: React.FC<Props> = ({
       const practice=roundData.practice;
       const prompt=practice.style==='imageChoice'?'¿Qué dibujo empieza con '+roundData.target.syllable+'?':practice.style==='complete'?'¿Qué sílaba falta en la palabra?':'Escucha la palabra. ¿Qué sílaba oyes '+describePosition(practice.example!)+'?';
       onPromptChange(prompt);
-      const items=[{text:prompt,contentType:'instruction' as const},...(practice.example?[{text:practice.example.word,contentType:'word' as const}]:[])];
+      const instruction=practice.style==='imageChoice'?{clipFile:'inst_phonological.mp3',text:'Escucha con atención los sonidos de las palabras y elige el dibujo.'}:practice.style==='complete'?{clipFile:'inst_mono_complete.mp3',text:'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?'}:{clipFile:'inst_mono_listen.mp3',text:'Escucha bien y toca la sílaba que suena.'};
+      const items=[instruction,...(practice.style==='imageChoice'?[{clipFile:roundData.target.clipFile,text:roundData.target.syllable,contentType:'syllable' as const}]:practice.example?[{text:practice.example.word,contentType:'word' as const}]:[])];
       audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);
     } else if (roundData.type === 'monoListen'||roundData.type === 'monoComplete') {
       onPromptChange('Escucha con atención y toca la sílaba que suena.');
