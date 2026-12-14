@@ -23,6 +23,10 @@ export function organicFrame(scene: Pick<SceneDefinition, 'width'|'height'>, wid
   const canvasWidth = scene.height * Math.max(1, width / Math.max(1, height));
   const offset = (scene.width - canvasWidth) / 2;
   const transform = (anchor: string) => {
+    if (anchor.startsWith('snow-')) {
+      const x = Number(anchor.slice(5));
+      if (Number.isFinite(x)) return `translate(${offset + x * (canvasWidth / scene.width - 1)} 0)`;
+    }
     switch (anchor) {
       case 'terrain': return `translate(${offset} 0) scale(${canvasWidth / scene.width} 1)`;
       case 'left': return `translate(${offset} 0)`;
