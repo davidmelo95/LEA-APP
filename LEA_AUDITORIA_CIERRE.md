@@ -144,3 +144,39 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S
 Auditar la revisión exacta de la rama lea-ajustes-prueba-android: comparar con f8d638eb9c7003daa078a0d33fa2ce9daeefa540, verificar mundos no solicitados, 320 IDs, render de motivos nuevos, tipografía, navegación, trazos y dominio numérico. La clonación al entorno local no fue posible por falta de acceso de red; cambios vía conector GitHub. No se ejecutaron lint, test, build ni Chromium localmente. Prueba física Android y aprobación estética pendientes.
+
+
+## Anexo T
+Auditar rama lea-cierre-publicacion contra dfa4c07d. PR #8 CI 49174291517 fue exitosa, pero no valida los cambios de T ni demuestra comportamiento físico. Prioridad: Atrás consecutivo sin nuevas entradas; barra Android; integridad de sirena y posición de zapatilla; SVG educativos idénticos (diagnóstico, no toda coincidencia es error); escucha de clips y alcance de TTS; progresión por evidencia, opciones iniciales y separación de objetivos. No hay escucha/inspección gráfica integral ni ejecución local de pruebas. Nube excluida.
+
+
+## Anexo U
+Hallazgos: aprobaciones por resultado global sin evidencia del objetivo en áreas distintas de mono, registros numéricos de escritura y reconocimiento compartidos, mezcla de comprensión escuchada y leída, ABC con fallback fuera de ámbito, resta concreta puntuable sin quitar. Implementación y regresiones documentadas en desarrollo. Verificar CI exacta, sesiones reales, retrocompatibilidad y ayudas; estructura 165 no equivale a auditoría semántica integral de los 165. No borrar progreso ni activar nube. Pendiente evidencia de revisión visual, audible y física.
+
+
+### Anexo U. Hallazgos adicionales
+La regresión detectó un objetivo bloqueado por tier fonológico; corregido y validado en c32bb40e, CI 49179486762. También se detectaron calificación de exploración de memorama como aciertos autónomos para desbloqueo, valor 70% sin preguntas en cuentos y colisión de IDs numéricos de memorama. Se separa finalización del tablero, se elimina valor artificial, se distinguen registros y se añaden pruebas. Falta validar revisión posterior, inspección física y revisión del conjunto gráfico/audio.
+
+
+## Anexo V
+Evidencia de referencia: artefacto 16703254817 de CI 49179817738. 617 palabras, 628 claves educativas registradas y dibujadas, cero grupos SVG idénticos según comparación literal; esto no descarta dibujos similares o ambiguos. Revisión directa de nueve hojas y mosaico de las 32 portadas 390x844; se detectan fallos de significado y exceso de geometría. Redibujos prioritarios de 34 claves en OrganicCardArt, detalles en desarrollo. Captura actividad sirenas muestra unión cintura-cola y captura inicio baile muestra zapatilla elevada. No prueba de barra nativa. Pendiente inspección postcambio y segunda pasada; no fusionar sin validación y autorización.
+
+
+### Anexo V. Segunda pasada
+Fallo 49180769569 localizado en regex de prueba, corregido y validado por 49181063950 (8f489eca). Artefacto 16703512911 permite inspección de 34 redibujos renderizados; informe: 628 claves educativas, cero ausentes y cero grupos SVG idénticos, sin afirmar equivalencia semántica. Se identificaron manos poligonales y acciones poco claras, y se redibujaron 16 claves, total 50 en fase 3. Se añade cobertura de palabras homónimas y decisiones de cuentos. Pendiente CI y revisión posterior de los 16, motivos/recompensas y Android real; no alterar escenarios aprobados ni habilitar nube.
+
+
+## Anexo W
+Artefacto 16704775343 de CI 49181506337: 628 claves educativas, cero ausentes y cero grupos SVG idénticos; inspección de 16 acciones finales y capturas de actividades de 32 mundos. Pez decorativo de sirenas no se incluye literalmente en las actividades, sí otras variantes; decisión de conservar arte aprobado. Inicio auditoría auditiva: límite anterior de 12 podía eliminar locuciones en secuencia larga, clips ABC usados para textos de mayúscula/minúscula y dibujo. Correcciones de cola, cancelación, velocidad y tipo de contenido. 3467 pendientes únicos en CSV Muse; no se ha realizado escucha acústica. Pendiente CI y comprobación física.
+
+
+### Anexo W. Segunda pasada
+Primera tanda auditiva validada por CI 49182933948. Hallazgos adicionales: coincidencia por texto entre sílaba y palabra; voz inglesa disponible antes que española; narración extensa limitada a 12 s; errores TTS no informados al adulto. Correcciones y pruebas registradas; falta CI exacta y prueba audible en dispositivo. No habilitar nube ni fusionar sin autorización.
+
+
+## Anexo X
+Se detectan entradas fantasma por cierre de selector sin consumir historial; callbacks de partidas antiguas sin guardia; promesas de guardado ok:false tratadas como éxito; cola de IndexedDB que retrasa escritura local y reasigna marcas temporales; respaldo CSS morado antes del montaje. Correcciones y pruebas registradas. Evidencia: CI 49183276136 fase 4, 49183907104 protección de sesiones, 49183979636 router inicial. Resto de CI pendiente; Android real no probado. Mantener alcance de publicación, sin más funcionalidad ni nube.
+
+
+## Anexo Y
+Evidencia CI 49184361244: fase 5 automatizada exitosa. Solicitud del propietario: respaldo manual de absolutamente todo el progreso y configuración. Inspección de tipos y exportador confirma serialización de base completa. Restauración anterior podía anunciar éxito prematuro/reemplazar sin confirmación. Se corrige, se incorporan pruebas de igualdad de todos los campos persistidos con dos perfiles y restauración desde navegador. CI exacta pendiente. Límites de historial detallado existentes y exclusión de cachés/partida en curso se documentan; no prometer datos que no se hayan almacenado.

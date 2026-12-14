@@ -44,6 +44,8 @@ import {
   AdventureLevel,
   ALL_AREAS,
   didMasterLevel,
+  isCompletionBasedArea,
+  getReadingPrerequisite,
   getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
@@ -59,6 +61,7 @@ import {
   evaluateLevelContentEvidence,
   getAdaptiveReviewItems,
   inferItemCategory,
+  masteryEvidenceId,
   recordAttemptOnItem,
   recordAttemptOnSkill,
   resolveEffectiveDifficulty,
@@ -295,6 +298,9 @@ export function App() {
   const [sessionOutcomes, setSessionOutcomes] = useState<RoundOutcome[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
   const sessionKeyRef = useRef<number>(1);
+  const finishedSessionRef=useRef<number|null>(null);
+  const acceptedRoundRef=useRef(0);
+  const saveRequestRef=useRef(0);
   const hasActiveProgressRef = useRef<boolean>(false);
   const dbRef = useRef(db);
   dbRef.current = db;
@@ -370,6 +376,7 @@ export function App() {
 
     loadDatabase().then((loadedDb) => {
       if (!mounted) return;
+      dbRef.current=loadedDb;
       setDb(loadedDb);
       const prof =
         loadedDb.profiles.find((p) => p.id === loadedDb.activeProfileId) ?? loadedDb.profiles[0];
@@ -409,12 +416,14 @@ export function App() {
   }, [activeProfile.audio.musicVolume, activeWorldId, router.view.kind, sessionResult, previewWorldId]);
 
   const persistDb = useCallback((nextDb: LeaDatabase) => {
-    const stamped: LeaDatabase = { ...nextDb, updatedAt: Date.now() };
+    const request=++saveRequestRef.current;
+    const stamped: LeaDatabase = { ...nextDb, updatedAt: Math.max(Date.now(),(dbRef.current.updatedAt??0)+1) };
     dbRef.current = stamped;
     setDb(stamped);
     saveDatabase(stamped)
-      .then(() => setSaveError(null))
+      .then(result => {if(request===saveRequestRef.current)setSaveError(result.ok?null:result.error??'No se pudo guardar el progreso.');})
       .catch((err) => {
+        if(request!==saveRequestRef.current)return;
         setSaveError(
           err instanceof Error
             ? err.message
@@ -494,6 +503,8 @@ export function App() {
       hasActiveProgressRef.current = false;
       sessionStartRef.current = Date.now();
       sessionKeyRef.current += 1;
+      finishedSessionRef.current=null;
+      acceptedRoundRef.current=0;
       router.navigate({
         kind: 'play',
         area: meta.area,
@@ -514,6 +525,8 @@ export function App() {
 
   const launchLevel = useCallback(
     (level: AdventureLevel, returnToLevelId?: string) => {
+      const prerequisite=getReadingPrerequisite(level,activeProfile);
+      if(prerequisite){launchPlayMeta({...buildPlayMetaFromLevel(prerequisite),returnToLevelId:level.id});return;}
       const meta = {...buildPlayMetaFromLevel(level),returnToLevelId};
       if (meta.gameFamily === 'story' && meta.storyId) {
         const story = INTERACTIVE_STORIES.find((s) => s.id === meta.storyId);
@@ -525,11 +538,11 @@ export function App() {
       }
       launchPlayMeta(meta, true);
     },
-    [launchPlayMeta, activeProfile.worldRotation],
+    [launchPlayMeta, activeProfile],
   );
 
   const launchAdaptiveReview = useCallback(() => {
-    const reviewItems = getAdaptiveReviewItems(activeProfile);
+    const reviewItems = getAdaptiveReviewItems(activeProfile).filter(item=>['mono','abc','silabas','sumas','restas','numeros'].includes(item.area));
     if (reviewItems.length === 0) {
       launchLevel(recommendedLevel,recommendedPlan.returnToLevelId);
       return;
@@ -624,14 +637,23 @@ export function App() {
     [router],
   );
 
+  const renderedSessionKey=router.view.kind==='play'?router.view.sessionKey:-1;
+  const canAcceptGameEvent=useCallback(()=>{
+    const current=router.getCurrentView();
+    return current.kind==='play'&&current.sessionKey===renderedSessionKey&&sessionKeyRef.current===renderedSessionKey&&finishedSessionRef.current!==renderedSessionKey;
+  },[router.getCurrentView,renderedSessionKey]);
+
   const finishSession = useCallback(
     (meta: ActivePlayMeta, stars: 1 | 2 | 3, autonomousAccuracy: number, totalItems: number, practiceExampleIds: string[] = []) => {
+      if(!canAcceptGameEvent())return;
+      finishedSessionRef.current=renderedSessionKey;
       const now = Date.now();
       const durationSec = Math.max(5, Math.round((now - sessionStartRef.current) / 1000));
       const worldUsed = activeWorldId;
       hasActiveProgressRef.current = false;
 
-      const mastered = didMasterLevel(autonomousAccuracy);
+      const boardCompleted=isCompletionBasedArea(meta.area)&&totalItems>0;
+      const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const pickedReward = pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []);
@@ -642,8 +664,9 @@ export function App() {
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
 
         let contentEvidenceReady = true;
-        if (meta.levelParams?.targetItemIds && meta.levelParams.targetItemIds.length > 0) {
-          const ev = evaluateLevelContentEvidence(meta.levelParams.targetItemIds, p.itemMastery ?? {});
+        if (meta.levelParams?.targetItemIds?.length && ['mono','numeros','sumas','restas','abc','silabas','escritura'].includes(meta.area)) {
+          const ids=meta.levelParams.targetItemIds.map(id=>meta.area==='escritura'&&id.startsWith('num_')?'trace_'+id:id);
+          const ev = evaluateLevelContentEvidence(ids, p.itemMastery ?? {}, meta.area);
           contentEvidenceReady = ev.ready;
         }
 
@@ -672,7 +695,7 @@ export function App() {
 
         const prevCompleted = p.completedLevels ?? [];
         const nextCompletedLevels =
-          meta.levelId && mastered && (meta.area !== 'mono' || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
+          meta.levelId && mastered && (!['mono','numeros','sumas','restas','abc','silabas'].includes(meta.area) || contentEvidenceReady) && !prevCompleted.includes(meta.levelId)
             ? [...prevCompleted, meta.levelId]
             : prevCompleted;
 
@@ -802,7 +825,7 @@ export function App() {
         newWearableIds:WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id),
       });
     },
-    [activeProfile, activeWorldId, updateActiveProfile],
+    [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
   );
 
   const handleAttemptLog = useCallback(
@@ -815,6 +838,7 @@ export function App() {
       confusedWith?: string,
       assisted?: boolean,
     ) => {
+      if(!canAcceptGameEvent())return;
       hasActiveProgressRef.current = true;
       const now = Date.now();
       const effectiveFirstTry = correct && firstTry && !assisted;
@@ -830,9 +854,16 @@ export function App() {
           timestamp: now,
         });
 
+        // Number tracing must not teach the recognition engine that a numeral has been identified.
+        const evidenceId=masteryEvidenceId(area,itemId);
+        const legacy=p.itemMastery?.[itemId];
+        const previousItem=p.itemMastery?.[evidenceId]??(legacy?.area===area?{...legacy,itemId:evidenceId,category:inferItemCategory(area,evidenceId)}:undefined);
+        const conflicting=p.itemMastery?.[evidenceId];
+        const oldId=conflicting&&conflicting.area!==area?masteryEvidenceId(conflicting.area,evidenceId):evidenceId;
+        const preservedTrace=conflicting&&oldId!==evidenceId&&!p.itemMastery?.[oldId]?{[oldId]:{...conflicting,itemId:oldId,category:inferItemCategory(conflicting.area,oldId)}}:{};
         const currentItem =
-          p.itemMastery?.[itemId] ??
-          createInitialItemMastery(itemId, inferItemCategory(area, itemId), area, skillId, now);
+          (previousItem?.area===area?previousItem:undefined) ??
+          createInitialItemMastery(evidenceId, inferItemCategory(area, evidenceId), area, skillId, now);
         const updatedItem = recordAttemptOnItem(currentItem, {
           correct,
           firstTry: effectiveFirstTry,
@@ -860,18 +891,19 @@ export function App() {
         return {
           ...p,
           skills: { ...p.skills, [skillId]: updatedSkill },
-          itemMastery: { ...(p.itemMastery ?? {}), [itemId]: updatedItem },
+          itemMastery: { ...(p.itemMastery ?? {}), ...preservedTrace, [evidenceId]: updatedItem },
           recentAttempts: nextAttempts,
           updatedAt: now,
         };
       });
     },
-    [updateActiveProfile],
+    [updateActiveProfile,canAcceptGameEvent],
   );
 
   const handleRoundComplete = useCallback(
     (outcome: RoundOutcome) => {
-      if (router.view.kind !== 'play' || !activePlayMeta) return;
+      if (!canAcceptGameEvent() || !activePlayMeta || round<=acceptedRoundRef.current) return;
+      acceptedRoundRef.current=round;
       hasActiveProgressRef.current = true;
       const nextOutcomes = [...sessionOutcomes, outcome];
       setSessionOutcomes(nextOutcomes);
@@ -891,7 +923,7 @@ export function App() {
         setRound((r) => r + 1);
       }
     },
-    [activePlayMeta, activeProfile.sessionLength, finishSession, round, router.view.kind, sessionOutcomes],
+    [activePlayMeta, activeProfile.sessionLength, finishSession, round, canAcceptGameEvent, sessionOutcomes],
   );
 
   const totalRoundsForBar =
@@ -910,6 +942,7 @@ export function App() {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
       Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
+      (Boolean(activePlayMeta.levelId)&&(['numeros','abc','sumas','restas'].includes(activePlayMeta.area))) ||
       (activePlayMeta.gameFamily==='logic' && activePlayMeta.levelId!=='logica_lv_15') ||
       activePlayMeta.literacyKind === 'abcExplore' ||
       activePlayMeta.gameFamily === 'memory' ||
@@ -921,8 +954,9 @@ export function App() {
       difficulty: currentDifficulty,
       hasAllowedFamilies: Boolean(activePlayMeta.levelParams?.allowedFamilies?.length),
       numericMax:numericParams?.numberRange?.[1],
+      concreteMathOnly: !activePlayMeta.levelParams?.mathMax && (activePlayMeta.primaryMechanic==='sumVisual'||activePlayMeta.primaryMechanic==='subVisual') && !Array.from({length:5},(_,i)=>i+1).every(n=>{const m=activeProfile.itemMastery?.[`count_${n}`];return !!m&&m.recentMastery>=70&&m.firstTryCorrect>=2;}),
     });
-  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1]]);
+  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1],activeProfile.itemMastery]);
 
   const activeRoundPlan = roundPlans[Math.max(0, Math.min(round - 1, roundPlans.length - 1))];
 
@@ -987,13 +1021,22 @@ export function App() {
               db.activeProfileId === profileId ? remaining[0].id : db.activeProfileId;
             persistDb({ ...db, activeProfileId: nextActive, profiles: remaining });
           }}
-          onImportDatabase={(importedDb) => {
-            persistDb(importedDb);
+          onImportDatabase={async(importedDb) => {
+            const request=++saveRequestRef.current;
+            const restored={...importedDb,updatedAt:Math.max(Date.now(),(dbRef.current.updatedAt??0)+1,importedDb.updatedAt??0)};
+            const result=await saveDatabase(restored);
+            if(!result.ok){if(request===saveRequestRef.current)setSaveError(result.error??'No se pudo guardar el respaldo.');return result;}
+            dbRef.current=restored;
+            setDb(restored);
+            setSaveError(null);
+            setPreviewWorldId(null);
+            audioEngine.stopAll();
             const prof =
               importedDb.profiles.find((p) => p.id === importedDb.activeProfileId) ??
               importedDb.profiles[0];
             const pick = selectNextWorld(prof.worldRotation);
             setActiveWorldId(pick.nextWorldId);
+            return result;
           }}
           onReopenOnboarding={() => router.navigate({ kind: 'onboarding' })}
           onClose={() => { manualWorldSettingsRef.current=true; const current=dbRef.current.profiles.find(p=>p.id===dbRef.current.activeProfileId) ?? activeProfile; setPreviewWorldId(null); setActiveWorldId(selectNextWorld(current.worldRotation).nextWorldId); handleGoBack(true); }}
@@ -1492,13 +1535,13 @@ export function App() {
       {showWorldPreview && router.view.kind === 'home' && (
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
-            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => setShowWorldPreview(false)} aria-label="Cerrar">×</button></header>
+            <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => {setShowWorldPreview(false);router.closeOverlay();}} aria-label="Cerrar">×</button></header>
             <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
             <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false); }}>Volver a rotación automática</button>
+            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
             <div className="lea-preview-list">
               {Object.values(WORLDS).map((item) => (
-                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false); }}>
+                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
                   <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
                   <strong>{item.name}</strong>
                   {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
@@ -2093,8 +2136,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={numericParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2126,8 +2169,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2154,8 +2197,8 @@ export function App() {
                 hintSignal={hintSignal}
                 itemMastery={activeProfile.itemMastery}
                 levelParams={activePlayMeta.levelParams}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2180,8 +2223,8 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 memoryPairsOverride={activePlayMeta.memoryPairsOverride}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
@@ -2207,8 +2250,8 @@ export function App() {
                 worldId={activeWorldId}
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
@@ -2235,8 +2278,8 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 logicKindOverride={activeRoundPlan?.logicKind ?? activePlayMeta.logicKindOverride}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
                 onRoundComplete={handleRoundComplete}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
@@ -2258,9 +2301,9 @@ export function App() {
                 learningAids={getLearningAids(activeProfile,activePlayMeta.area)}
                 hintSignal={hintSignal}
                 storyId={activePlayMeta.storyId}
-                onPromptChange={setPromptText}
-                onCompanionMood={setCompanionMood}
-                onWorldChange={(wId) => setActiveWorldId(wId)}
+                onPromptChange={(text)=>{if(canAcceptGameEvent())setPromptText(text);}}
+                onCompanionMood={(mood)=>{if(canAcceptGameEvent())setCompanionMood(mood);}}
+                onWorldChange={(wId) => {if(canAcceptGameEvent())setActiveWorldId(wId);}}
                 onAttemptLog={(ok, itemId, firstTry, confused, assisted) =>
                   handleAttemptLog(
                     activePlayMeta.area,
@@ -2363,7 +2406,7 @@ export function App() {
             audioEngine.stopAll();
             router.navigate({ kind: 'parent' });
           }}
-          onCancel={() => setShowAdultGate(false)}
+          onCancel={() => {setShowAdultGate(false);router.closeOverlay();}}
         />
       )}
 

@@ -890,7 +890,7 @@
 .lea-live-dressing .lea-dressing-mirror{max-width:112px;padding:3px}.lea-live-dressing .lea-dressing-preview{gap:8px}.lea-live-dressing .lea-dressing-mirror svg{max-height:100px}
 .lea-live-room{padding:4px}.lea-live-room .lea-room-preview{max-width:320px;margin:auto}.lea-live-room svg{display:block;max-height:35dvh}
 @media(max-height:540px){.lea-live-room svg{max-height:26dvh}.lea-live-dressing .lea-dressing-mirror svg{max-height:68px}}
-html{background:var(--lea-system-color,#75549f)}
+html{background:var(--lea-system-color,#000000)}
 .lea-system-inset{position:fixed;bottom:0;left:0;right:0;height:env(safe-area-inset-bottom,0px);background:var(--lea-system-color);pointer-events:none;z-index:90}
 
 /* Allow sticky editors to use the document scrollport instead of a hidden overflow ancestor. */

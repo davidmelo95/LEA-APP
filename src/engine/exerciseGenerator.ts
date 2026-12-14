@@ -93,11 +93,11 @@ export function generateCountRound(
   const itemKind=ctx?.numberItemKind??'count';
   // Free recognition progresses through contiguous evidence, not global difficulty alone.
   let frontier=0;
-  if(itemKind==='num' && !ctx?.levelParams?.targetItemIds?.length){
-    while(frontier<requestedMax){const m=ctx?.itemMastery?.[`num_${frontier+1}`];if(!m||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
+  if(!ctx?.levelParams?.targetItemIds?.length){
+    while(frontier<requestedMax){const m=ctx?.itemMastery?.[`${itemKind}_${frontier+1}`];if(!m||m.area!=='numeros'||m.recentMastery<70||m.firstTryCorrect<2)break;frontier++;}
   }
-  const max=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(5,frontier+3)):requestedMax;
-  const min=itemKind==='num'&&!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
+  const max=!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMax,Math.max(itemKind==='count'?3:5,frontier+(itemKind==='count'?2:3)),itemKind==='count'?10:100):requestedMax;
+  const min=!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
   for (let n = min; n <= max; n++) candidates.push(n);
 
   const selection = selectAdaptiveItem(
@@ -107,7 +107,7 @@ export function generateCountRound(
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
   const target = selection.chosen;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
 
   const distractors: number[] = [];
   for (const conf of selection.confusedDistractorIds) {
@@ -179,7 +179,17 @@ export function generateMathOpRound(
     4: 15,
     5: 20,
   };
-  const maxTotal = ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
+  // Free practice advances from concrete small sums/rests only after evidence.
+  const requestedTotal=ctx?.levelParams?.mathMax ?? maxSumByLevel[difficulty];
+  let learned=0;
+  if(!ctx?.levelParams?.mathMax){
+    for(let n=2;n<=requestedTotal;n++){
+      const pairs=Array.from({length:n-1},(_,i)=>op==='add'?`${op}_${i+1}_${n-i-1}`:`${op}_${n}_${i+1}`);
+      if(!pairs.every(id=>{const m=ctx?.itemMastery?.[id];return !!m&&m.recentMastery>=70&&m.firstTryCorrect>=2;}))break;
+      learned=n;
+    }
+  }
+  const maxTotal=ctx?.levelParams?.mathMax??Math.min(requestedTotal,Math.max(5,learned+2));
   const minTotal = Math.min(maxTotal,Math.max(2,ctx?.levelParams?.mathMin??2));
 
   const pairs: [number, number][] = [];
@@ -191,14 +201,14 @@ export function generateMathOpRound(
     }
   } else {
     for (let x = minTotal; x <= maxTotal; x++) {
-      for (let y = 1; y < x; y++) {
+      for (let y = 1; y <= x; y++) {
         pairs.push([x, y]);
       }
     }
   }
 
   let pool = pairs;
-  if (op === 'add' && difficulty <= 3 && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.2) {
+  if (op === 'add' && difficulty <= 3 && !ctx?.levelParams?.targetItemIds?.length && (!ctx?.itemMastery || Object.keys(ctx.itemMastery).length === 0) && rng() < 0.2) {
     const allRecorded: [number, number][] = [
       [1, 1], [1, 2], [2, 2], [2, 3], [1, 4], [3, 3], [4, 3], [3, 4], [2, 5], [5, 3], [4, 5], [5, 5],
     ];
@@ -215,7 +225,7 @@ export function generateMathOpRound(
 
   const [a, b] = selection.chosen;
   const answer = op === 'add' ? a + b : a - b;
-  const optionCount = difficulty <= 2 ? 3 : 4;
+  const optionCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
   const distractorPool: number[] = [];
   for (let n = Math.max(0, answer - 4); n <= maxTotal; n++) {
     if (n !== answer) distractorPool.push(n);
@@ -307,7 +317,7 @@ export function generateAdaptiveSyllableRound(
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
   );
-  const optCount = difficulty <= 2 ? 3 : 4;
+  const optCount = difficulty === 1 ? 2 : difficulty <= 3 ? 3 : 4;
   const options = generateSyllableChoices(
     selection.chosen,
     pool,
@@ -378,7 +388,8 @@ export function generateAlphabetRound(
         ? [...VOWELS, ...ALPHABET.filter((a) => ['M', 'P', 'S', 'L'].includes(a.letter))]
         : ALPHABET.filter((a) => a.tier <= difficulty);
   }
-  const activePool = pool.length >= optionCount ? pool : ALPHABET;
+  // A narrow curricular scope must remain narrow, even when there are fewer choices than requested.
+  const activePool = pool.length ? pool : ALPHABET;
 
   const selection = selectAdaptiveItem(
     activePool,
@@ -390,7 +401,7 @@ export function generateAlphabetRound(
 
   const distractors: AlphabetEntry[] = [];
   for (const cid of selection.confusedDistractorIds) {
-    const match = ALPHABET.find((a) => a.key === cid && a.key !== target.key);
+    const match = activePool.find((a) => a.key === cid && a.key !== target.key);
     if (match && !distractors.some((d) => d.key === match.key)) {
       distractors.push(match);
     }
@@ -416,7 +427,8 @@ export function generatePhonologicalRound(
   ctx?: AdaptiveGenContext,
 ): PhonologicalEntry {
   const kind = ctx?.levelParams?.phonologicalKind;
-  let pool = PHONOLOGICAL_EXERCISES.filter((e) => (!kind || e.kind === kind) && e.tier <= Math.max(2, difficulty));
+  const targets=new Set(ctx?.levelParams?.targetItemIds??[]);
+  let pool = PHONOLOGICAL_EXERCISES.filter((e) => (!kind || e.kind === kind) && (e.tier <= Math.max(2, difficulty)||targets.has(e.id)));
   if (pool.length === 0) {
     pool = kind ? PHONOLOGICAL_EXERCISES.filter((e) => e.kind === kind) : PHONOLOGICAL_EXERCISES;
   }
@@ -618,7 +630,6 @@ export function generateMemoryDeck(
           kind: 'text',
           label: a.letter,
           spokenText: `${a.letter} mayúscula`,
-          clipFile: a.clipAbc,
           visualKey: `upper:${a.letter}`,
         },
         {
@@ -627,7 +638,6 @@ export function generateMemoryDeck(
           kind: 'text',
           label: a.lower,
           spokenText: `${a.letter} minúscula`,
-          clipFile: a.clipAbc,
           visualKey: `lower:${a.lower}`,
         },
       );
@@ -653,7 +663,6 @@ export function generateMemoryDeck(
           label: a.word,
           artKey: a.artKey,
           spokenText: a.word,
-          clipFile: a.clipAbc,
           visualKey: `art:${a.artKey}`,
         },
       );

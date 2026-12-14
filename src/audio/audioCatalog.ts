@@ -344,7 +344,13 @@ export const CLIP_BY_NORMALIZED_TEXT: ReadonlyMap<string,string> = (() => {
 /** Prefer the correct category when a word is also an isolated syllable (e.g. "la"). */
 export function findRecordedText(text:string,category?:AudioCatalogEntry['category']):string|undefined {
  const key=normalizeClipText(text);
- if(category){const matches=typedRecorded.get(category+'|'+key);if(matches?.size===1)return [...matches][0];}
+ if(category){
+  const matches=typedRecorded.get(category+'|'+key);
+  if(matches?.size===1)return [...matches][0];
+  // A letter name, isolated syllable, or word is not interchangeable just because its spelling matches.
+  if(['letras','silabas','palabras','numeros'].includes(category))return undefined;
+  if(matches&&matches.size>1)return undefined;
+ }
  return CLIP_BY_EXACT_SPOKEN_TEXT.get(text)??CLIP_BY_NORMALIZED_TEXT.get(key);
 }
 const typedRecorded=new Map<string,Set<string>>();

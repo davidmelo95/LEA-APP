@@ -768,3 +768,35 @@ Barra Android: la capa CSS anterior era negra pero manifest.theme_color seguía 
 
 ## Anexo S. Ajustes de prueba física del 13 de diciembre de 2026
 Por solicitud de David: sustituir únicamente Aventura Ninja Infantil por Estadio de Fútbol, conservar su ID interno y los de tesoros; añadir zapatilla central baja y reloj de medianoche al salón, reforzar océano tropical con cerdito visible y flores rosas cayendo, sirena pelirroja de cola verde y conchas moradas y más vida arriba, flechas horizontales en el bosque de la arquera. No rediseñar otros mundos. Tipografía suave según captura aprobada, audio sólo icono accesible, separación de tarjetas de fonología, objetos de conteo con fondo individual discreto. Atrás debe regresar por jerarquía interna; trazos aproximados y borrado automático de intentos erróneos; práctica libre de números basada en dominio individual progresivo. Barra inferior Android negra sin perder color superior por mundo cuando sea posible. La barra nativa depende del navegador/SO y requiere prueba física. Google/Firebase continúa en pausa.
+
+
+## Anexo T. Cierre de publicación local
+David confirma que no habrá progreso en nube por ahora. Priorizar errores funcionales, gráficos, audibles y aprendizaje preescolar antes de publicar. Corregir unión cintura-cola de la sirena, subir zapatilla; no rediseñar otros mundos. Evitar entradas artificiales de historial después de Atrás. En Android priorizar tema del sistema negro, incluso si el navegador aplica ese color a ambas barras; los escenarios conservan sus colores. No garantizar comportamiento nativo. Para práctica inicial: dos alternativas en ejercicios de sílabas/números/operaciones; aritmética libre hasta cinco y ampliación por evidencia de dominio; no cambiar construir palabras a frases dentro de la sesión; preservar práctica explícita, currículo, IDs, datos y locuciones. Fuentes orientadoras: https://ies.ed.gov/ncee/wwc/PracticeGuide/30 y https://ies.ed.gov/ncee/wwc/PracticeGuide/18; criterios concretos de umbral son decisiones de implementación, no afirmaciones normativas de esas guías.
+
+
+## Anexo U. Fase 2: auditoría pedagógica de cierre
+Mantener progreso local, los 165 niveles, IDs y recompensas. En los 90 niveles de abecedario, sílabas, palabras/frases, números, sumas y restas, completar un nivel nuevo exige evidencia de cada objetivo listado: al menos dos aciertos autónomos de primer intento y dominio reciente >=70%, además de >=70% de precisión autónoma en la sesión. Son umbrales de diseño de LEA, no normas universales. No retirar niveles obtenidos anteriormente. No confundir trazar una cifra con reconocerla ni escuchar/ordenar una frase con leerla autónomamente. Lectura autónoma habla la pregunta, no la oración; el botón de lectura completa permanece como apoyo. La práctica libre conserva acceso, y la ruta guiada de palabras debe revisar prerrequisitos aun si se abre desde el mapa. Conteo libre inicia 1–3, reconocimiento 1–5, operaciones hasta cinco; avanzar por dominio, no por edad o dificultad global solamente. Priorizar el objetivo exacto en la sesión guiada. Fuentes orientadoras: https://ies.ed.gov/ncee/wwc/PracticeGuide/18 y https://ies.ed.gov/ncee/WWC/PracticeGuide/21 (adaptación al español de principios de alfabetización y matemáticas tempranas).
+
+
+### Anexo U. Cierre de regresiones y juegos auxiliares
+Los objetivos explícitos de conciencia fonológica prevalecen sobre el límite de dificultad sin mezclar subtipos. Completar un memorama o rompecabezas habilita la siguiente etapa: descubrir cartas ocultas no es evidencia autónoma de alfabetización. Mostrar «Completado» en el mapa, conservar métricas y estrellas de desempeño separadas. Cuentos narrados evalúan comprensión oral, no fluidez autónoma; una ruta sin pregunta no obtiene aprobación automática. Las frases de cuentos tienen prerrequisitos de lectura igual que palabras/frases. No mezclar registros de actividades con IDs coincidentes.
+
+
+## Anexo V. Fase 3 de cierre: auditoría gráfica
+Conservar escenarios, IDs, progreso y catálogo. Corregir primero imágenes con significado equivocado o poco reconocible, después coherencia visual de vocabulario temprano; usar contornos suaves, formas orgánicas y contraste suficiente. No confundir SVG presente con ilustración pedagógicamente válida. No regenerar todo ni alterar escenarios aprobados sin necesidad.
+
+
+### Anexo V. Segunda pasada gráfica
+Las acciones deben representar un gesto y su objeto/contexto, no sólo una flecha ni una mano poligonal. Auditar todas las claves de ilustración usadas, aunque dos palabras compartan texto, incluidas opciones de decisiones narrativas. Mantener el vocabulario, las rutas, los escenarios y los identificadores aprobados.
+
+
+### Anexo W. Respaldo de voz
+La selección de grabaciones respeta el tipo de contenido para letras, palabras, sílabas y números. Si el dispositivo tarda en cargar sus voces españolas, reintentar sin elegir una voz inglesa. No cortar narraciones largas con el mismo límite de tiempo de clips cortos; comunicar fallos de respaldo al adulto.
+
+
+## Anexo X. Estabilidad para publicación
+El historial de pantallas no debe acumular entradas de selectores cerrados. Volver a Inicio recupera la entrada raíz de la navegación actual. Salir de un juego no debe permitir que una devolución tardía registre otra ronda, sesión o recompensa. Cada partida y cada ronda se completan como máximo una vez. Guardado local inmediato con la misma marca temporal en IndexedDB y localStorage, sin nube. Los fallos de guardado deben comunicarse al adulto. Área web y color de tema solicitados negros desde el arranque en Android; la barra nativa depende del sistema.
+
+
+## Anexo Y. Respaldo manual integral (decisión del propietario)
+El respaldo manual contiene la base completa de todos los perfiles y perfil activo, aprendizaje y evidencias por elemento, sesiones e intentos conservados, niveles, estrellas históricas y saldo gastado, logros, tesoros, vestidor, casita, mascotas, compras, objetivos, retos avanzados, preferencias de mundos y rotación, ajustes de voz, accesibilidad y ayudas/dificultad por materia. No es un resumen. Restauración requiere confirmación explícita de reemplazo de todos los datos y éxito de almacenamiento antes de anunciarlo. Los archivos MP3 descargados, caché de aplicación y estado de partida en curso no son parte del JSON; se descargan o generan de nuevo. No incorpora sincronización en nube.

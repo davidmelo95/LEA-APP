@@ -173,3 +173,39 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S
 Implementación incremental en rama lea-ajustes-prueba-android, no fusionada. Conservación de ID ninja y slots de tesoros, cambios limitados a mundos solicitados, interfaz y mecanismos enumerados en la especificación. Se añadieron regresiones de motivos y de reconocimiento inicial. Sin evidencia de compilación, CI o revisión física en esta sesión; no declarar cumplimiento integral. La PWA no garantiza el control independiente de las barras nativas de Android.
+
+
+## Anexo T
+Primera ronda de cambios de cierre, no fusionada. Pruebas nuevas de navegación consecutiva, fallo de cola de audio, aritmética libre inicial y objetivos de sesión. Revisión estática de cinco dibujos y dos escenarios; informe de formas idénticas añadido. Sin pruebas ejecutadas localmente, sin aprobación de todo el banco gráfico/audio y sin verificación física Android. El tema de sistema negro puede afectar la barra superior. No declarar lista la publicación.
+
+
+## Anexo U
+Fase 1 de PR #9 validada por CI 49178035038 del SHA c794ea64. La implementación de fase 2 añade controles y tests de objetivos para 90 niveles centrales y estructura 165; no afirmar que los tests nuevos han pasado hasta confirmar CI exacta. Auditoría de escritura, cuentos y juegos auxiliares no concluida; los umbrales son heurísticas de LEA, requieren prueba con usuarios y no certifican eficacia pedagógica.
+
+
+### Anexo U. Evidencia de regresión
+La prueba de objetivos de 90 niveles pasó tras corregir el filtro fonológico (CI 49179486762, SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6). Se añadió cobertura de juegos auxiliares y cuentos después de ese SHA. No considerar validadas las nuevas pruebas ni la eficacia pedagógica real hasta disponer de evidencia correspondiente. Sin cambios de nube.
+
+
+## Anexo V
+CI 49179817738 exitosa en 9fed5eb4. Inspección visual de las nueve hojas de contacto originales y 32 portadas móviles. 34 redibujos, conservando identificadores; las pruebas de SVG no certifican reconocimiento por niños. Pendiente CI y revisión visual de los redibujos, otras imágenes, actividades y recompensas; sin verificación física de Android. No declarar completa la fase visual.
+
+
+### Anexo V. Segunda pasada
+CI 49181063950 valida 34 redibujos y prueba corregida en 8f489eca. Inspección visual de hoja renderizada de 34 claves. La segunda pasada añade 16 acciones y amplía el alcance de auditoría sin cambiar vocabulario, niveles, IDs ni mundos. CI exacta e inspección de redibujos adicionales pendientes; sin validación física.
+
+
+## Anexo W
+Fase visual CI 49181506337 exitosa y comprobación de los 50 redibujos en hojas renderizadas y 32 capturas de actividad. No afirmar validación estética universal ni verificación física. Inicio fase auditiva con cambios en programación de voz y pruebas; 3467 locuciones pendientes de grabación, respaldo español del dispositivo; 1260 MP3 preservados. CI de cambios de audio pendiente. Ninguna grabación se declara escuchada o fonéticamente certificada.
+
+
+### Anexo W. Segunda pasada
+CI 49182933948 válida para primera tanda de audio. Se incorporan mejoras de respaldo y pruebas de categoría/voz tardía después de ese SHA. Falta CI exacta y verificación audible/física. No se alteran grabaciones originales.
+
+
+## Anexo X
+CI 49183276136 válida para fase 4. CI 49183907104 y 49183979636 válidas para primeras correcciones de estabilidad. Cambios adicionales de almacenamiento y pruebas de navegador pendientes de CI exacta. No se altera catálogo, niveles, mundos ni 1260 MP3; no se declara verificado Android real. Los errores de guardado se comunican al adulto. No se habilita nube ni se fusiona main.
+
+
+## Anexo Y
+CI 49184361244 exitosa de estabilidad. Exportación integral de base verificada por código; nueva confirmación de reemplazo y persistencia antes de éxito. Pruebas de ida y vuelta y navegador incorporadas, pendientes de CI. Historial conservado (80 sesiones/120 intentos recientes), acumulados y configuración íntegros; cachés y partida en curso no incluidos. Sin prueba física ni fusión.

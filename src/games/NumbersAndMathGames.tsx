@@ -354,7 +354,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   };
 
   const handleRemoveTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
-    if (locked || removedIndices.includes(idx) || removedIndices.length >= roundData.b) return;
+    if (locked || flyingIdx!==null || removedIndices.includes(idx) || removedIndices.length >= roundData.b) return;
     setFlyingIdx(idx);
     audioEngine.playSfx('bubblePop');
     emitEffectFromEvent(e, 'pop', world.particleType, { label: '-1' });
@@ -380,6 +380,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   const handleAnswer = (val: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (locked) return;
+    // On concrete subtraction, do not score before the child has actually removed the requested quantity.
+    if(kind==='subtraction'&&!isStarMath&&roundData.a<=12&&removedIndices.length<roundData.b){setFeedbackText('Primero quita los objetos que indica la resta.');return;}
     const wasFirstTry = errors === 0;
     const wasAssisted = assisted || scaffolding.showHint || (learningAids.visual==='guided'&&['findNumber','bubbles','stars'].includes(kind));
 
@@ -576,7 +578,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   /* ---- 4. EXACT APPROVED ADDITION & SUBTRACTION STAGE ---- */
   const isSub = kind === 'subtraction';
-  const showObjectHelp = !isStarMath && roundData.a <= 10 && roundData.b <= 10;
+  const showObjectHelp = !isStarMath && roundData.a <= 12 && roundData.b <= 12;
   const totalShown = isSub ? roundData.a : roundData.a + roundData.b;
   const objSize = fitObjects(totalShown, !isSub);
 

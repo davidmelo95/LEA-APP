@@ -286,3 +286,12 @@ test('32 worlds have unique extended musical arrangements', async()=>{
 });
 
  test('recorded audio resolves numbers, original clips and reports the real missing prompts',async()=>{const {findRecordedText,supplementalClipFile}=await import('../audio/audioCatalog');const {numberClip}=await import('../data/curriculum');const {buildStarRewardAnnouncement}=await import('../audio/audioEngine');const {getWorldRewards}=await import('../data/rewardsCatalog');assert.equal(numberClip(100),'num_100.mp3');assert.equal(findRecordedText('¡Hola! Elige un juego para aprender y divertirte.'),'hello.mp3');assert.equal(audioEngine.resolveRecordedClip({text:'veintidós',contentType:'number'}),'num_22.mp3');assert.equal(supplementalClipFile('¡Ganaste tres estrellas!'),supplementalClipFile('ganaste tres estrellas'));const items=buildStarRewardAnnouncement(3,getWorldRewards('hadas')[0],true).items;assert.equal(items[2].text,'¡Conseguiste una nueva flor encantada!');assert.ok(buildFullAudioCatalog().some(e=>e.spokenText===items[2].text));});
+
+test('Respaldo español distingue el nombre de letra de la palabra y evita locuciones incorrectas en memorama',()=>{
+ assert.equal(audioEngine.normalizeSpanishForSpeech('Y','letter'),'ye');
+ assert.equal(audioEngine.normalizeSpanishForSpeech('Y','word'),'y');
+ assert.equal(audioEngine.normalizeSpanishForSpeech('M minúscula','letter'),'eme minúscula');
+ assert.equal(audioEngine.normalizeSpanishForSpeech('M de Mono','letter'),'eme de Mono');
+ for(const card of generateMemoryDeck('mayus_minus',4,['perla'],()=>.5))assert.equal(card.clipFile,undefined,card.uid);
+ for(const card of generateMemoryDeck('letra_dibujo',4,['perla'],()=>.5).filter(c=>c.kind==='letterArt'))assert.equal(card.clipFile,undefined,card.uid);
+});

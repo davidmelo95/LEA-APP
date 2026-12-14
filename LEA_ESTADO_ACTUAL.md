@@ -91,3 +91,39 @@ PR #7, rama lea-correcciones-movil, desde main 40d009e0fc19bfcace2e178e21e3c54f5
 
 ## Anexo S: revisión posterior a PR #7
 Cambios de prueba física en rama lea-ajustes-prueba-android; no fusionados. Fútbol sustituye tema ninja conservando IDs; ajustes puntuales de baile, océano, sirenas y arquera, audio, tipografía, fonología, conteo, trazos, navegación y progresión libre de números. Ver especificación Anexo S y desarrollo. La barra nativa inferior sigue pendiente de prueba física; no modificar otros mundos. Validación CI de esta rama pendiente de comprobar, nube en pausa.
+
+
+## Anexo T: primera ronda de cierre
+PR #8 fusionado (dfa4c07); CI 49174291517 exitosa. Rama lea-cierre-publicacion: ajustes de navegación real, tema negro Android, sirena y zapatilla, cinco dibujos de actividades, auditoría de SVG duplicados, robustez de voz y mejoras iniciales de aritmética y lectura. Nube explícitamente fuera de la publicación actual. La revisión física del propietario encontró persistencia de Atrás y barra morada en S; no declarar solucionados hasta repetir prueba. CI de T y revisión semántica/auditiva completa pendientes.
+
+
+## Anexo U: fase 2
+PR #9 fase 1 validada por CI 49178035038 (SHA c794ea64). Fase 2 implementada parcialmente: evidencia autónoma por objetivo en 90 niveles, conteo inicial, alcance ABC, lectura independiente, trazos separados de reconocimiento, resta concreta y pruebas de auditoría de los 165 niveles. Pendiente CI del SHA final y revisión de resultados, ajustes según fallos, cobertura de comprensión en cuentos y de habilidades auxiliares, escucha e ilustraciones y Android real. No fusionado; nube excluida.
+
+
+### Anexo U. Segunda validación y ampliación
+Fallo inicial en abc_lv_5 corregido; CI 49179486762 exitosa para SHA c32bb40e2fd5fa5342b324a543a611a0287aeac6. La prueba de objetivos de 90 niveles centrales pasó. Cambios posteriores en juegos auxiliares, cuentos y separación de registros requieren CI de su propio SHA; PR #9 sigue abierto. Sin nube ni fusión.
+
+
+## Anexo V. Fase 3 iniciada
+Fase 2 validada en CI 49179817738, SHA 9fed5eb4. Artefacto visual descargado e inspeccionado: nueve hojas con 628 claves y 32 portadas móviles. Redibujadas 34 ilustraciones de uso educativo, preservando catálogo, mundos, progreso. Pendiente CI del SHA actualizado y revisión visual posterior; otros dibujos requieren segunda pasada. PR #9 abierto, sin nube ni fusión.
+
+
+### Anexo V. Segunda pasada
+CI 49181063950 exitosa en 8f489eca, corrección de la prueba gráfica y validación de los 34 redibujos. Los 34 se inspeccionaron en hoja renderizada del artefacto 16703512911. Se incorporaron 16 acciones adicionales (50 redibujos en fase 3) y mayor cobertura de auditoría. Pendiente CI exacta y revisión gráfica de la última ampliación. Sin nube ni fusión.
+
+
+## Anexo W
+Fase 3: CI exitosa 49181506337 del SHA e76e098f; 50 redibujos inspeccionados en dos pasadas, 32 capturas de actividad revisadas y 628 claves sin arte ausente. Se cierra alcance gráfico de publicación con limitaciones de estilo y sin prueba física. Fase 4 iniciada: correcciones de cola y asignación de locuciones, pruebas adicionales, CI de nueva revisión pendiente. CSV 3467 locuciones pendientes de Muse; respaldo TTS español, no inglés. No fusionado ni nube.
+
+
+### Anexo W. Segunda pasada
+Primera revisión auditiva validada (CI 49182933948). Segunda revisión de selección de clips, reintentos de TTS español y límites de narración guardada en rama de cierre; CI exacta pendiente. Sin nube ni fusión.
+
+
+## Anexo X
+Fase 4 CI 49183276136 exitosa; escucha física pendiente. Fase 5 iniciada: protección de sesión/guardado (CI 49183907104) y primera corrección de historial de diálogos/Inicio (CI 49183979636) validadas. Guardado inmediato, respaldo negro de arranque y nuevas pruebas de regresión guardados; CI exacta posterior pendiente. PR #9 sin fusionar.
+
+
+## Anexo Y
+Fase 5 supera CI 49184361244 (949e60c5). Respaldo manual integral confirmado por inspección de Profile/LeaDatabase y exportador; mejoras de confirmación, validación de archivo y guardado verificable implementadas, nuevas pruebas de ciclo multiperfil y navegador pendientes de CI. Sin nube, sin fusión. Pendiente prueba física y autorización de publicación.

@@ -398,3 +398,126 @@ test('PWA ICONS: smiling-book-only SVGs (no lea. text) and all 5 PNG assets pres
   }
 });
 
+
+ test('Un fallo al reproducir una locución no bloquea la cola siguiente',async()=>{const spoken:string[]=[];const q=new SpeechQueueController(async item=>{if(item.text==='fallo')throw new Error('clip');spoken.push(item.text);});await q.playPrioritySequence([{text:'fallo'},{text:'siguiente'}]);assert.deepEqual(spoken,['siguiente']);});
+
+test('Locuciones largas y conteo rápido conservan el orden y todos los elementos',async()=>{
+ const spoken:string[]=[];const rates:(number|undefined)[]=[];
+ const q=new SpeechQueueController(async(item,_token,rate)=>{spoken.push(item.text);rates.push(rate);});
+ const items=Array.from({length:35},(_,i)=>({text:String(i+1),...(i===5?{rateOverride:.8}:{})}));
+ await q.playPrioritySequence(items,1);
+ assert.deepEqual(spoken,items.map(i=>i.text));assert.equal(rates[5],.8);
+ spoken.length=0;
+ await Promise.all(Array.from({length:100},(_,i)=>q.enqueue({text:String(i+1)})));
+ assert.deepEqual(spoken,Array.from({length:100},(_,i)=>String(i+1)));
+});
+
+test('El respaldo reintenta las voces después de un catálogo vacío o exclusivamente inglés',async()=>{
+ const {audioEngine,selectStrictSpanishVoice}=await import('../audio/audioEngine');
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window');
+ let voices=[{name:'English',lang:'en-US'}];
+ const listeners=new Set<()=>void>();
+ const fakeWindow={setTimeout,clearTimeout,speechSynthesis:{
+  getVoices:()=>voices,
+  addEventListener:(_name:string,fn:()=>void)=>listeners.add(fn),
+  removeEventListener:(_name:string,fn:()=>void)=>listeners.delete(fn),
+ }};
+ Object.defineProperty(globalThis,'window',{configurable:true,value:fakeWindow});
+ try{
+  const first=await audioEngine.waitForVoices(5);
+  assert.equal(selectStrictSpanishVoice(first,'femenina-natural'),null);
+  assert.equal(listeners.size,0);
+  const retry=audioEngine.waitForVoices(100);
+  voices=[...voices,{name:'Español mexicano',lang:'es-MX'}];
+  for(const listener of [...listeners])listener();
+  const found=await retry;
+  assert.equal(selectStrictSpanishVoice(found,'femenina-natural')?.lang,'es-MX');
+  assert.equal(listeners.size,0);
+ }finally{
+  if(old)Object.defineProperty(globalThis,'window',old);
+  else Reflect.deleteProperty(globalThis,'window');
+ }
+});
+test('Una palabra no toma prestada una grabación aislada de otra categoría',async()=>{
+ const {findRecordedText}=await import('../audio/audioCatalog');
+ assert.equal(findRecordedText('la','silabas'),'sil_la.mp3');
+ assert.notEqual(findRecordedText('la','palabras'),'sil_la.mp3');
+ assert.equal(findRecordedText('veintidós','numeros'),'num_22.mp3');
+ assert.equal(findRecordedText('M de Mono','letras'),'abc_m.mp3');
+});
+
+test('Guardado local inmediato, orden temporal y fallo explícito si el almacenamiento está bloqueado',async()=>{
+ const {saveDatabase,loadDatabase,STORAGE_KEY}=await import('../storage/storage');
+ const oldLocal=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ const oldIdb=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ const items=new Map<string,string>();
+ let blocked=false;
+ const mockStorage={
+  getItem:(key:string)=>{if(blocked)throw new Error('blocked');return items.get(key)??null;},
+  setItem:(key:string,value:string)=>{if(blocked)throw new Error('blocked');items.set(key,value);}
+ };
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:mockStorage});
+ Object.defineProperty(globalThis,'indexedDB',{configurable:true,value:undefined});
+ try{
+  const db=createInitialDatabase(null);
+  const first={...db,profiles:db.profiles.map(p=>({...p,totalStarsEarned:3}))};
+  const second={...db,profiles:db.profiles.map(p=>({...p,totalStarsEarned:8}))};
+  const p1=saveDatabase(first);
+  const storedFirst=JSON.parse(items.get(STORAGE_KEY)!);
+  const p2=saveDatabase(second);
+  const storedSecond=JSON.parse(items.get(STORAGE_KEY)!);
+  assert.equal(storedSecond.profiles[0].totalStarsEarned,8);
+  assert.ok(storedSecond.updatedAt>storedFirst.updatedAt);
+  assert.equal((await p1).ok,true);
+  assert.equal((await p2).ok,true);
+  assert.equal((await loadDatabase()).profiles[0].totalStarsEarned,8);
+  blocked=true;
+  const failure=await saveDatabase(second);
+  assert.equal(failure.ok,false);assert.ok(failure.error);
+  assert.ok((await loadDatabase()).profiles.length>0);
+ }finally{
+  if(oldLocal)Object.defineProperty(globalThis,'localStorage',oldLocal);else Reflect.deleteProperty(globalThis,'localStorage');
+  if(oldIdb)Object.defineProperty(globalThis,'indexedDB',oldIdb);else Reflect.deleteProperty(globalThis,'indexedDB');
+ }
+});
+
+test('Respaldo completo conserva todos los perfiles y configuraciones en un ciclo exportar-restaurar',async()=>{
+ const {normalizeProfile,serializeBackupJson,DB_VERSION}=await import('../storage/storage');
+ const {createInitialItemMastery,createInitialSkillProgress,recordAttemptOnItem}=await import('./adaptive');
+ const {SHOP_WEARABLES,SHOP_FURNITURE,WARDROBE,normalizeRewardProgress}=await import('../data/motivation');
+ const {getWorldRewards}=await import('../data/rewardsCatalog');
+ const now=1700000000000;
+ const db=createInitialDatabase(null);
+ const p=createDefaultProfile({id:'backup_a',name:'Perfil A',age:5,onboardingCompleted:true});
+ p.priorityAreas=['mono','numeros'];
+ p.fixedMechanicMode=true;p.parentUnlockAllLevels=true;
+ p.difficultyMode='intermedio';p.areaDifficulty={mono:'facil',numeros:'avanzado'};
+ p.sessionLength=8;p.learningAids={...p.learningAids,mono:{audio:'guided',visual:'onDemand'},numeros:{audio:'independent',visual:'minimal'}};
+ p.audio={voiceId:'masculina',voiceVolume:.57,musicVolume:.19,sfxVolume:.33,speechRate:.83};
+ p.accessibility={reducedMotion:true,vibrationEnabled:false,showCompanion:false,quietAmbient:true};
+ p.worldRotation={...p.worldRotation,preference:'todas',autoRotate:false,fixedWorldId:'sirenas',favorites:['sirenas','oceano'],excluded:['robots'],customSelected:['sirenas','oceano','baile'],history:['baile','sirenas']};
+ p.totalStarsEarned=52;p.areaStars={mono:3};p.levelStars={mono_lv_1:3};p.completedLevels=['mono_lv_1'];p.practicedLevels=['mono_lv_1','mono_lv_2'];p.levelBestAccuracy={mono_lv_1:95};
+ p.advancedMathSuccesses={sumas_20:4};p.collectibles.sirenas=2;p.unlockedRewardIds=getWorldRewards('sirenas').slice(0,2).map(r=>r.id);
+ const attempt={id:'backup_attempt',timestamp:now,area:'mono' as const,skillId:'read_syllables',itemId:'syl_ma',correct:true,firstTry:true,assisted:false,responseMs:1500};
+ p.recentAttempts=[attempt];p.itemMastery={syl_ma:recordAttemptOnItem(createInitialItemMastery('syl_ma','syllable','mono','read_syllables',now),attempt)};
+ p.skills={read_syllables:{...createInitialSkillProgress('read_syllables','mono',now),attempts:1,correct:1,firstTryCorrect:1,recentAutonomous:[true],sessionsCompleted:1}};
+ p.sessions=[{id:'backup_session',timestamp:now,area:'mono',gameType:'monoComplete',monoMode:{type:'single',value:'ma'},levelId:'mono_lv_1',worldId:'sirenas',stars:3,autonomousAccuracy:95,totalItems:8,durationSec:74,practiceExampleIds:['mano'],assessment:true}];
+ const wearable=SHOP_WEARABLES[0],furniture=SHOP_FURNITURE[0];
+ const goal=WARDROBE.find(a=>a.rule.kind==='stars'&&a.rule.n>52);
+ p.rewardProgress={sessionsByArea:{mono:9},storyIds:[INTERACTIVE_STORIES[0].id],earnedIds:[wearable.id,furniture.id],wardrobe:{[wearable.slot]:{id:wearable.id,color:2}},room:{[furniture.slot]:furniture.id},customWardrobe:true,spentStars:6,goalId:goal?.id};
+ p.rewardProgress=normalizeRewardProgress(p);
+ const b=createDefaultProfile({id:'backup_b',name:'Perfil B',age:7,onboardingCompleted:true});b.audio.voiceVolume=.45;
+ const source={...db,activeProfileId:b.id,profiles:[normalizeProfile(p),normalizeProfile(b)],legacyBackup:{old_stars:3},updatedAt:now};
+ const json=serializeBackupJson(source);
+ assert.deepEqual(JSON.parse(json),JSON.parse(JSON.stringify(source)));
+ const restored=parseBackupJson(json);assert.ok(restored.ok);
+ if(restored.ok){
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.data)),JSON.parse(JSON.stringify(source)));
+  assert.equal(restored.data.profiles[0].rewardProgress?.spentStars,6);
+  assert.equal(restored.data.profiles[0].rewardProgress?.wardrobe[wearable.slot]?.color,2);
+  assert.equal(restored.data.profiles[0].rewardProgress?.room[furniture.slot],furniture.id);
+  assert.equal(restored.data.profiles[0].advancedMathSuccesses?.sumas_20,4);
+ }
+ assert.equal(parseBackupJson(JSON.stringify({...source,version:DB_VERSION+1})).ok,false);
+ assert.equal(parseBackupJson(JSON.stringify({...source,profiles:[p,p]})).ok,false);
+});

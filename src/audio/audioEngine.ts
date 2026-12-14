@@ -75,12 +75,14 @@ export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechConte
   const trimmed = raw.trim();
   if (!trimmed) return '';
 
-  if (contentType === 'letter' || (/^[A-ZÑ]$/.test(trimmed) && trimmed.length === 1)) {
+  // Only interpret isolated uppercase characters as letter names in untyped text.
+  // A standalone Y in a word or sentence is the conjunction, pronounced i.
+  if (contentType === 'letter' || (!contentType && /^[A-ZÑ]$/.test(trimmed))) {
     const lower = trimmed.toLowerCase();
-    return SPANISH_LETTER_NAMES[lower] ?? lower;
+    return SPANISH_LETTER_NAMES[lower] ?? trimmed.replace(/^([A-ZÑ])(?=\s|,)/, (_,l:string)=>SPANISH_LETTER_NAMES[l.toLowerCase()]??l);
   }
 
-  if (contentType === 'syllable' || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
+  if (contentType === 'syllable' || (contentType === 'word' && /^[A-ZÁÉÍÓÚÑ]$/.test(trimmed)) || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
     return trimmed.toLowerCase();
   }
 
@@ -102,7 +104,7 @@ export function selectStrictSpanishVoice(
   voices: Pick<SpeechSynthesisVoice, 'name' | 'lang'>[],
   voiceId: VoiceId,
 ): Pick<SpeechSynthesisVoice, 'name' | 'lang'> | null {
-  const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
+  const spanishVoices = voices.filter((v) => /^es(?:[-_]|$)/i.test(v.lang));
   if (spanishVoices.length === 0) return null;
 
   const pack = VOICE_PACKS[normalizeVoiceId(voiceId)];
@@ -212,16 +214,16 @@ export class SpeechQueueController {
   public playPrioritySequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
     this.stopAll();
     if (items.length === 0) return Promise.resolve();
-    const promises = items.map((item) => this.enqueue(item, rateOverride));
+    const promises = items.map((item) => this.enqueue(item, rateOverride, true));
     return Promise.all(promises).then(() => undefined);
   }
 
-  public enqueue(item: SpeechItem, rateOverride?: number): Promise<void> {
+  public enqueue(item: SpeechItem, rateOverride?: number, preserveSequence = false): Promise<void> {
     return new Promise<void>((resolve) => {
       // Cap queued short clips to prevent unbounded backlog on frantic rapid taps
-      if (this.queue.length >= 12) {
-        const dropped = this.queue.shift();
-        dropped?.resolve();
+      if (!preserveSequence && this.queue.length >= 128) {
+        resolve();
+        return;
       }
       this.queue.push({ item, rateOverride, resolve });
       if (!this.processing) {
@@ -242,11 +244,14 @@ export class SpeechQueueController {
           await this.playSingle(
             next.item,
             currentToken,
-            next.rateOverride ?? next.item.rateOverride,
+            next.item.rateOverride ?? next.rateOverride,
             (fn) => {
-              this.cancelCurrent = fn;
+              if(currentToken===this.token)this.cancelCurrent = fn;
+              else fn();
             },
           );
+        } catch {
+          // A failed clip must not stall subsequent speech or leave rejected promises.
         } finally {
           this.cancelCurrent = null;
           next.resolve();
@@ -275,7 +280,6 @@ class LeaAudioEngine {
   public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
-  private voicesLoaded = false;
   private autoplayBlocked = false;
   public wasAutoplayBlocked() { return this.autoplayBlocked; }
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
@@ -370,11 +374,7 @@ class LeaAudioEngine {
   public async waitForVoices(timeoutMs = 1100): Promise<SpeechSynthesisVoice[]> {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
     const existing = window.speechSynthesis.getVoices();
-    if (existing.length > 0) {
-      this.voicesLoaded = true;
-      return existing;
-    }
-    if (this.voicesLoaded) return existing;
+    if (existing.some(v=>/^es(?:[-_]|$)/i.test(v.lang))) return existing;
     if (this.voiceLoadPromise) return this.voiceLoadPromise;
 
     this.voiceLoadPromise = new Promise<SpeechSynthesisVoice[]>((resolve) => {
@@ -382,15 +382,16 @@ class LeaAudioEngine {
       const finish = () => {
         if (settled) return;
         settled = true;
-        this.voicesLoaded = true;
+        window.clearTimeout(timer);
         window.speechSynthesis.removeEventListener?.('voiceschanged', onChange);
+        this.voiceLoadPromise = null;
         resolve(window.speechSynthesis.getVoices());
       };
       const onChange = () => {
-        if (window.speechSynthesis.getVoices().length > 0) finish();
+        if (window.speechSynthesis.getVoices().some(v=>/^es(?:[-_]|$)/i.test(v.lang))) finish();
       };
+      const timer=window.setTimeout(finish, timeoutMs);
       window.speechSynthesis.addEventListener?.('voiceschanged', onChange);
-      window.setTimeout(finish, timeoutMs);
     });
 
     return this.voiceLoadPromise;
@@ -474,7 +475,8 @@ class LeaAudioEngine {
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
-      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, CLIP_SAFETY_TIMEOUT_MS);
+      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(item.text.length*110/audio.playbackRate)+4000));
+      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, timeout);
 
       const finish = (ok: boolean) => {
         if (settled) return;
@@ -504,6 +506,7 @@ class LeaAudioEngine {
         finish(true);
       });
 
+      if(token!==this.controller.getToken()||settled)return;
       const playPromise = audio.play();
       if (playPromise) {
         playPromise.then(() => { this.autoplayBlocked = false; }).catch((err: unknown) => {
@@ -513,9 +516,9 @@ class LeaAudioEngine {
             return;
           }
           const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
-          if (name === 'AbortError' || name === 'NotAllowedError') {
-            if (name === 'NotAllowedError') this.autoplayBlocked = true;
-            finish(true);
+          if (name === 'NotAllowedError') {
+            this.autoplayBlocked = true;
+            finish(false); // Try Spanish TTS rather than silently treating blocked playback as success.
             return;
           }
           finish(false);
@@ -539,9 +542,13 @@ class LeaAudioEngine {
     if (
       !normalized ||
       token !== this.controller.getToken() ||
-      typeof window === 'undefined' ||
-      !('speechSynthesis' in window)
+      typeof window === 'undefined'
     ) {
+      return;
+    }
+    if(!('speechSynthesis' in window)){
+      this.setNotice({hasSpanishTtsVoice:false,message:'Este navegador no admite voz de respaldo. Algunas instrucciones nuevas no se podrán escuchar; usa un navegador compatible con voz en español.'});
+      this.logMissing(text,'navegador sin síntesis de voz');
       return;
     }
 
@@ -577,7 +584,16 @@ class LeaAudioEngine {
       utter.rate = Math.max(0.7, Math.min(1.2, baseRate + pack.ttsRateOffset));
       utter.pitch = pack.ttsPitch;
 
-      const timer = window.setTimeout(() => { window.speechSynthesis.cancel(); done(); }, CLIP_SAFETY_TIMEOUT_MS);
+      // Longer Spanish stories must not be truncated by the short-clip watchdog.
+      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(normalized.length*110/utter.rate)+4000));
+      const timer = window.setTimeout(() => {
+        done();
+        window.speechSynthesis.cancel();
+        if(token===this.controller.getToken()){
+          this.logMissing(text,'tiempo agotado en síntesis española');
+          this.setNotice({hasSpanishTtsVoice:true,message:'Una locución tardó demasiado. Toca Escuchar para repetirla.'});
+        }
+      }, timeout);
 
       const done = () => {
         if (settled) return;
@@ -588,8 +604,14 @@ class LeaAudioEngine {
         resolve();
       };
 
-      utter.onend = done;
-      utter.onerror = done;
+      utter.onend = () => {this.setNotice({hasSpanishTtsVoice:true,message:null});done();};
+      utter.onerror = (event) => {
+        if(token===this.controller.getToken()&&!['canceled','interrupted'].includes(event.error)){
+          this.logMissing(text,'fallo de síntesis española: '+event.error);
+          this.setNotice({hasSpanishTtsVoice:true,message:'La voz española del dispositivo no pudo reproducir una locución. Revisa la voz instalada y vuelve a tocar Escuchar.'});
+        }
+        done();
+      };
 
       registerCancel(() => {
         try {
@@ -601,7 +623,8 @@ class LeaAudioEngine {
       });
 
       try {
-        window.speechSynthesis.speak(utter);
+        if(token===this.controller.getToken())window.speechSynthesis.speak(utter);
+        else done();
       } catch {
         done();
       }

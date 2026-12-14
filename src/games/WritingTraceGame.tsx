@@ -72,6 +72,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const [completed, setCompleted] = useState(false);
   const [assisted, setAssisted] = useState(false);
   const [guideGlow, setGuideGlow] = useState(false);
+  const writingEvidence=(id:string)=>itemMastery?.[id.startsWith('num_')?'trace_'+id:id]??(itemMastery?.[id]?.area==='escritura'?itemMastery[id]:undefined);
   const [demoDot, setDemoDot] = useState<{ x: number; y: number } | null>(null);
 
 
@@ -94,11 +95,11 @@ export const WritingTraceGame: React.FC<Props> = ({
     const unused = activePool.filter((t) => !usedIds.has(t.id));
     const candidates = unused.length > 0 ? unused : activePool;
     const sorted = [...candidates].sort((a, b) => {
-      const mA = itemMastery?.[a.id]?.mastery ?? 45;
-      const mB = itemMastery?.[b.id]?.mastery ?? 45;
-      return mA - mB || (itemMastery?.[a.id]?.lastPracticedAt??0)-(itemMastery?.[b.id]?.lastPracticedAt??0);
+      const mA = writingEvidence(a.id)?.mastery ?? 45;
+      const mB = writingEvidence(b.id)?.mastery ?? 45;
+      return mA - mB || (writingEvidence(a.id)?.lastPracticedAt??0)-(writingEvidence(b.id)?.lastPracticedAt??0);
     });
-    const weakest=sorted.filter(t=>(itemMastery?.[t.id]?.mastery??45)===(itemMastery?.[sorted[0].id]?.mastery??45));
+    const weakest=sorted.filter(t=>(writingEvidence(t.id)?.mastery??45)===(writingEvidence(sorted[0].id)?.mastery??45));
     trace = weakest[Math.floor(Math.random()*weakest.length)]??sorted[0];
     roundTraceRef.current.set(roundNumber, trace);
   }
@@ -366,6 +367,8 @@ export const WritingTraceGame: React.FC<Props> = ({
       setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100)));
       redrawCanvas();
       const misses=++failedGesturesRef.current;
+      // A rejected gesture is not an autonomous first-attempt success.
+      setAssisted(true);
       if(visualHint(learningAids,misses)){setAssisted(true);setGuideGlow(true);window.setTimeout(()=>setGuideGlow(false),2600);}
       if(extraAudio(learningAids,misses)){setAssisted(true);void audioEngine.playSequence([{text:'Observa el inicio del trazo y sigue el modelo despacio.'}]);}
     }

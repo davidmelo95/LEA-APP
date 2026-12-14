@@ -38,6 +38,82 @@ try{
   await page.goBack();await page.getByRole('heading',{name:'Explorar mundos'}).waitFor({state:'hidden'});
   await page.getByTestId('home-screen').waitFor();
  });
+ await check('Atrás consecutivo desde Abecedario no crea entradas artificiales',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  const before=await page.evaluate(()=>history.length);
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.length),before);
+ });
+
+ await check('Cerrar selectores con sus botones no deja pantallas fantasma en el historial',async()=>{
+  await home();
+  for(let i=0;i<3;i++){
+   await page.getByRole('button',{name:'Elegir mundos'}).click();
+   await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
+   await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+   await page.waitForFunction(()=>history.state?.depth===1&&!history.state?.overlay);
+   await page.getByTestId('open-parent-gate').click();
+   await page.getByRole('dialog',{name:'Acceso para padres y madres'}).waitFor();
+   await page.getByRole('button',{name:'Volver al juego',exact:true}).click();
+   await page.waitForFunction(()=>history.state?.depth===1&&!history.state?.overlay);
+  }
+  await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.state?.depth),1);
+ });
+ await check('Inicio vuelve a la entrada raíz y no duplica el camino',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();
+  await click(/Abecedario/);await click(/Explorar las 27 letras/);
+  await page.locator('[data-game-stage="abcExplore"]').waitFor();
+  await page.getByTestId('hud-back').click();
+  await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('nav').getByRole('button',{name:'Inicio',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#home'&&history.state?.depth===1);
+  await page.locator('[data-home-category="reading"]').click();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+  assert.equal(await page.evaluate(()=>history.state?.depth),1);
+ });
+
+ await check('Atrás en actividad con progreso: permanecer y salir sin premios tardíos',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
+  const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
+  await stage.locator('[data-answer-option="ma"]').first().click();
+  await page.goBack();
+  await page.getByTestId('exit-confirm-modal').waitFor();
+  await page.waitForFunction(()=>history.state?.leaView?.kind==='play');
+  await page.getByTestId('exit-stay-btn').click();
+  await page.getByTestId('active-gameplay-stage').waitFor();
+  await page.getByTestId('hud-back').click();
+  await page.getByTestId('exit-confirm-modal').waitFor();
+  await page.getByTestId('exit-confirm-btn').click();
+  await page.locator('[data-family-progress="M"]').waitFor();
+  await page.waitForTimeout(850);
+  assert.equal(await page.getByTestId('session-result-card').count(),0);
+  assert.equal(await page.getByTestId('active-gameplay-stage').count(),0);
+  await page.goBack();await page.getByRole('button',{name:/Monosílabos/}).first().waitFor();
+  await page.goBack();await page.getByTestId('home-screen').waitFor();
+ });
+ await check('Android simulado: color solicitado negro durante cambios de mundo',async()=>{
+  const android=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 16; moto edge 60 neo) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36'});
+  try{
+   for(const world of ['sirenas','baile','ninja']){
+    await android.goto(base+'/?autostart=1&world='+world);
+    await android.getByTestId('home-screen').waitFor();
+    await android.waitForFunction(()=>document.querySelector('meta[name="theme-color"]')?.content==='#000000');
+    assert.equal(await android.locator('.lea-system-inset').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+    assert.equal(await android.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)');
+   }
+  }finally{await android.close();}
+ });
  await check('Manifiesto PWA: barra nativa solicitada en negro',async()=>{
   await home();const href=await page.locator('link[rel="manifest"]').getAttribute('href');
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
@@ -337,6 +413,56 @@ try{
   await home();await page.locator('[data-home-category="math"]').click();await click(/^Sumas/);
   await click(/Hasta 100/);await page.getByTestId('magical-star-stage').waitFor();
   await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
+ });
+
+ await check('Respaldo manual: exportar todos los perfiles, cancelar, restaurar y recuperar tras recargar',async()=>{
+  const backupPage=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  try{
+   const openBackup=async()=>{
+    await backupPage.goto(base+'/?autostart=1&world=sirenas');
+    await backupPage.getByTestId('home-screen').waitFor();
+    await backupPage.waitForFunction(()=>!!localStorage.getItem('lea_app_db_v2'));
+    await backupPage.getByTestId('open-parent-gate').click();
+    const gate=backupPage.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+    const numbers=(await gate.locator('label[for="adult-math-input"]').innerText()).match(/\d+/g).map(Number);
+    await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+    await backupPage.locator('[data-parent-tab="respaldo"]').click();
+   };
+   const getDB=()=>backupPage.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));
+   await openBackup();
+   const original=await getDB();
+   const sample=structuredClone(original);
+   const child=sample.profiles[0];child.name='Prueba de respaldo';child.audio.voiceVolume=.42;
+   child.totalStarsEarned=42;child.worldRotation.favorites=['sirenas','oceano'];
+   child.learningAids={...child.learningAids,mono:{audio:'guided',visual:'minimal'}};
+   const second=structuredClone(child);second.id='profile_backup_second';second.name='Segundo perfil';second.audio.voiceVolume=.62;
+   sample.profiles.push(second);sample.activeProfileId=second.id;
+   const file={name:'lea-test-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sample))};
+   await backupPage.locator('input[type=file]').setInputFiles(file);
+   await backupPage.getByTestId('backup-confirm').waitFor();
+   await backupPage.getByTestId('backup-restore-cancel').click();
+   assert.deepEqual(await getDB(),original,'cancelar no cambia los datos');
+   await backupPage.locator('input[type=file]').setInputFiles(file);
+   await backupPage.getByTestId('backup-restore-confirm').click();
+   await backupPage.getByText('Respaldo completo restaurado y guardado correctamente.',{exact:true}).waitFor();
+   await openBackup();
+   const restored=await getDB();
+   assert.equal(restored.activeProfileId,second.id);
+   assert.equal(restored.profiles.length,2);
+   assert.equal(restored.profiles[0].audio.voiceVolume,.42);
+   assert.equal(restored.profiles[1].audio.voiceVolume,.62);
+   assert.equal(restored.profiles[0].totalStarsEarned,42);
+   assert.deepEqual(restored.profiles[0].worldRotation.favorites,['sirenas','oceano']);
+   assert.deepEqual(restored.profiles[0].learningAids.mono,{audio:'guided',visual:'minimal'});
+   const downloadEvent=backupPage.waitForEvent('download');
+   await backupPage.getByRole('button',{name:'Exportar respaldo',exact:true}).click();
+   const download=await downloadEvent;
+   const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+   assert.deepEqual(exported.profiles.map(p=>p.id),restored.profiles.map(p=>p.id));
+   assert.equal(exported.activeProfileId,restored.activeProfileId);
+   assert.equal(exported.profiles[1].audio.voiceVolume,.62);
+   await backupPage.screenshot({path:'ui-audit/respaldo-integral.png'});
+  }finally{await backupPage.close();}
  });
 }finally{
  await browser.close();

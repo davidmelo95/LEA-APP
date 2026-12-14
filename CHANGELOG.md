@@ -77,3 +77,53 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - Fútbol en lugar de ninja, mejoras puntuales de baile real, océano, sirenas y arquera; conserva IDs históricos.
 - Audio sin texto, tipografía más suave, separación fonológica, objetos de conteo delimitados, trazos tolerantes y borrado de gestos rechazados, historial interno y progresión numérica libre por evidencia.
 - Pendiente validar CI y Android, incluida barra inferior nativa; no fusionado.
+
+
+## 13 de diciembre de 2026: Anexo T
+- Primera ronda de cierre: historial real sin reinsertar entradas al regresar, tema Android negro, sirena y zapatilla, cinco dibujos, diagnóstico de arte idéntico, recuperación de fallo de audio, progresión de aritmética libre y objetivos de lectura.
+- Nube excluida de publicación. CI, auditoría visual/auditiva integral y prueba física pendientes.
+
+
+## 13 de diciembre de 2026: Anexo U
+- Fase 2 de cierre: avance por evidencia de objetivos de 90 niveles centrales, conteo inicial gradual, alcance de ABC, lectura independiente separada de escucha, escritura de cifras separada de reconocimiento y corrección de resta concreta.
+- Pruebas de alcance de objetivos y estructura 165 niveles. CI fase 2 pendiente; fase 1 validada. Sin nube ni fusión.
+
+
+### 13 de diciembre de 2026: Anexo U, corrección y ampliación
+- Objetivo de contar sílabas de tomate vuelve a ser alcanzable; CI 49179486762 exitosa en c32bb40e.
+- Tableros completados habilitan continuación, sin confundir exploración de memoria con lectura/cálculo. Cuentos sin preguntas no se aprueban por defecto. Separación de registros, prerrequisitos de frases y pruebas de actividades auxiliares.
+- Validación de la revisión posterior pendiente; no fusionado.
+
+
+## 13 de diciembre de 2026: Anexo V
+- Fase 2 supera CI 49179817738; inicio de fase 3 con inspección de hojas de contacto y 32 portadas.
+- 34 ilustraciones educativas redibujadas, incluida raíz de jengibre, sirena completa, animales, objetos cotidianos e iconos de cuentos/rompecabezas. IDs preservados; CI y revisión visual posterior pendientes.
+
+
+### 13 de diciembre de 2026: segunda pasada Anexo V
+- Corrige expresión regular del test SVG; CI 49181063950 exitosa para 34 redibujos, inspeccionados en hoja real.
+- 16 acciones redibujadas con contexto y gestos, 50 claves redibujadas acumuladas en fase 3.
+- Amplía auditoría a todas las claves de vocabulario, palabras decodificables y decisiones narrativas. Validación de la revisión posterior pendiente.
+
+
+## Anexo W. Cierre visual e inicio de fase auditiva
+- CI 49181506337 exitosa para 50 redibujos; inspección de las 16 acciones y 32 actividades.
+- Cola de voz conserva secuencias largas y conteo rápido, velocidad por elemento, protección de cancelación y respaldo español ante bloqueo.
+- Se corrigen asignaciones de locuciones de letras, mayúsculas/minúsculas e imágenes de memorama. Pruebas nuevas; validación de revisión de audio pendiente. MP3 originales conservados.
+
+
+### Anexo W. Segunda pasada
+- Primera tanda auditiva pasa CI 49182933948.
+- Respaldo español reintenta voces tardías, no mezcla categorías de clips, informa errores y permite narraciones largas. Nuevas pruebas; validación exacta pendiente.
+
+
+## Anexo X. Estabilidad
+- Cierra validación automatizada de fase 4: CI 49183276136.
+- Protege registros y recompensas de callbacks tardíos/duplicados, informa fallos de guardado y mejora historial de selectores e Inicio (CI parciales 49183907104, 49183979636).
+- Guarda localStorage inmediatamente, replica IndexedDB en orden y elimina color morado de respaldo al arrancar. Nuevas pruebas de regresión; CI exacta y Android real pendientes.
+
+
+## Anexo Y. Respaldo manual integral
+- CI 49184361244 exitosa de estabilidad.
+- Respaldo de todos los perfiles y datos persistidos, confirmación previa al reemplazo, rechazo de perfiles duplicados y versiones futuras, éxito sólo tras guardado verificado.
+- Nuevas pruebas de ciclo multiperfil y navegador. CI exacta pendiente; sin nube ni fusión.

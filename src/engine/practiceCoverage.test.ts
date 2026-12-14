@@ -109,3 +109,9 @@ test('Rangos de números y operaciones conservan el objetivo, sin distractores m
 });
 
  test('Reconocimiento libre no salta a decenas sin evidencia de los primeros números',()=>{for(const seed of [.01,.2,.5,.9,.99]){const r=generateCountRound(5,['perla'],()=>seed,{levelParams:{numberRange:[1,100],targetItemIds:[]},numberItemKind:'num',itemMastery:{}});assert.ok(r.target>=1&&r.target<=5);assert.ok(r.options.every(n=>n<=5));}});
+
+ test('Aritmética libre de un perfil nuevo inicia con cantidades hasta cinco incluso si la dificultad general es alta',()=>{for(const op of ['add','sub'] as const)for(const seed of [.01,.2,.5,.9,.99]){const r=generateMathOpRound(op,5,['perla'],()=>seed,{itemMastery:{}});assert.ok((op==='add'?r.a+r.b:r.a)<=5);assert.ok(r.options.every(n=>n>=0&&n<=5));}});
+
+ test('Los primeros ejercicios concretos no cambian a cálculo simbólico y construir palabras no cambia a frases',()=>{assert.ok(planSessionRoundMechanics('sumas','sumVisual',6,{concreteMathOnly:true,difficulty:4}).every(r=>r.mechanic==='sumVisual'));assert.ok(planSessionRoundMechanics('silabas','buildWord',6,{difficulty:4}).every(r=>r.mechanic==='buildWord'));});
+
+ test('Conteo libre comienza por cantidades 1 a 3, aun con dificultad alta',()=>{for(const seed of [.01,.2,.5,.9,.99]){const r=generateCountRound(5,['perla'],()=>seed,{numberItemKind:'count',itemMastery:{}});assert.ok(r.target>=1&&r.target<=3);}});

@@ -1,4 +1,4 @@
-import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked, getReadingPrerequisite } from '../data/levels';
+import { AdventureLevel, getLevelById, getLevelsForArea, isLevelUnlocked, getReadingPrerequisite, isCompletionBasedArea } from '../data/levels';
 import { AreaId, ConcreteDifficulty, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface SessionRoundPlan {
@@ -72,6 +72,7 @@ export function planSessionRoundMechanics(
     difficulty?: ConcreteDifficulty;
     hasAllowedFamilies?: boolean;
     numericMax?: number;
+    concreteMathOnly?: boolean;
   },
 ): SessionRoundPlan[] {
   const fixed = Boolean(options?.fixedMechanicMode);
@@ -128,11 +129,7 @@ export function planSessionRoundMechanics(
       cycle = ['abcFind', 'abcBubbles', 'abcPicture', 'abcFind', 'abcCase', 'abcFind'];
     }
   } else if (area === 'silabas') {
-    if (primaryMechanic === 'buildWord' && diff >= 2 && !options?.hasAllowedFamilies) {
-      cycle = ['buildWord', 'buildWord', 'buildWord', 'phraseRead', 'buildWord', 'buildWord'];
-    } else {
-      cycle = [primaryMechanic];
-    }
+    cycle = [primaryMechanic];
   } else if (area === 'logica') {
     const logicPool: LogicKind[] =
       diff <= 1
@@ -153,6 +150,7 @@ export function planSessionRoundMechanics(
     });
   }
 
+  if(options?.concreteMathOnly&&(area==='sumas'||area==='restas'))cycle=[area==='sumas'?'sumVisual':'subVisual'];
   if(area==='numeros'&&(options?.numericMax??0)>10){cycle=cycle.filter(m=>m!=='count');if(!cycle.length)cycle=['findNum','bubblesNum','stars'];}
   return Array.from({ length: totalRounds }, (_, i) => {
     const mech = cycle[i % cycle.length];
@@ -194,11 +192,11 @@ export function getPostSessionContinuation(
   profile: Profile,
   outcome: { autonomousAccuracy: number; stars: 1 | 2 | 3 },
 ): PostSessionAction {
-  const mastered = outcome.autonomousAccuracy >= 70;
+  const mastered = outcome.autonomousAccuracy >= 70 || (isCompletionBasedArea(context.area)&&Boolean(context.levelId&&profile.completedLevels?.includes(context.levelId)));
 
   // Return to the original reading objective as soon as the necessary syllables are ready.
   const returnGoal=context.returnToLevelId?getLevelById(context.returnToLevelId):undefined;
-  if(returnGoal?.area==='silabas'&&isLevelUnlocked(returnGoal,profile.completedLevels??[],profile)){
+  if(returnGoal&&(returnGoal.area==='silabas'||returnGoal.mechanic==='phraseRead')&&isLevelUnlocked(returnGoal,profile.completedLevels??[],profile)){
     const prerequisite=getReadingPrerequisite(returnGoal,profile);
     const level=prerequisite??returnGoal;
     return {kind:'next_level',label:prerequisite?'Antes de avanzar: '+level.title:'Ahora: '+level.title,
@@ -230,7 +228,7 @@ export function getPostSessionContinuation(
       if (!mastered || !nextInArea || !(profile.completedLevels ?? []).includes(current.id) || !isLevelUnlocked(nextInArea, profile.completedLevels ?? [], profile)) {
         // Gentle reinforcement with alternate mechanic or same level with visual help
         const alts = NEXT_MECHANIC_BY_AREA[current.area] ?? [current.mechanic];
-        const altMechanic = ['mono','numeros','sumas','restas'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
+        const altMechanic = ['mono'].includes(current.area) && !profile.fixedMechanicMode ? alts.find((m) => m !== current.mechanic) ?? current.mechanic : current.mechanic;
         return {
           kind: 'reinforce_alt',
           label: `Reforzar: ${MECHANIC_LABELS[altMechanic] ?? current.title}`,

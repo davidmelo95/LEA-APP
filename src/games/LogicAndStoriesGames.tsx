@@ -1004,9 +1004,9 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
               if (isLast) {
                 const { questionsTotal, firstTryCorrect } = storyStatsRef.current;
                 const accuracy =
-                  questionsTotal > 0 ? Math.round((firstTryCorrect / questionsTotal) * 100) : 70;
+                  questionsTotal > 0 ? Math.round((firstTryCorrect / questionsTotal) * 100) : 0;
                 const stars: 1 | 2 | 3 = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : 1;
-                onStoryComplete(stars, accuracy, Math.max(1, questionsTotal));
+                onStoryComplete(stars, accuracy, questionsTotal);
               } else {
                 setPageIdx((i) => i + 1);
               }

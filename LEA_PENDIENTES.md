@@ -100,3 +100,65 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [ ] Validar borrado de trazo incorrecto, tolerancia y progresión numérica con perfil nuevo y existente.
 - [ ] Barra nativa inferior morada reportada pese al manifiesto negro: comprobar PWA instalada y actualización de WebAPK sin borrar datos; comprobar barra superior.
 - [ ] Fusionar sólo tras validación y autorización de David. Nube en pausa.
+
+
+## Anexo T: salida local sin nube
+- [ ] CI del SHA final: lint, test, build, Chromium; prueba real de dos retornos consecutivos en Android desde Abecedario, juego protegido, overlays y color del sistema.
+- [ ] Inspeccionar hojas de contacto de todas las imágenes educativas, grupos idénticos, geometría y reconocimiento semántico; redibujar las restantes que fallen. Cinco dibujos revisados por código no equivalen a auditoría visual integral.
+- [ ] Escucha de ambos bancos Muse y TTS de locuciones pendientes; corregir semántica/pronunciación sin regenerar los 1260 originales.
+- [ ] Comprobar progresión guiada y libre, evidencia autónoma, cero, conteo, decodificación y casos de ayuda. Conservar los 165 niveles y datos históricos.
+- [ ] Validación física y autorización antes de fusionar. Progreso local; nube fuera del alcance de esta publicación.
+
+
+## Anexo U
+- [ ] Ejecutar CI de fase 2 y revisar alcance de cada objetivo de los 90 niveles centrales, además de estructura de los 165. Corregir fallos antes de fusionar.
+- [ ] Comprobar físicamente que dos aciertos autónomos por objetivo son razonables con sesiones de seis rondas, recuperación de errores, perfiles antiguos y ayudas configurables. No penalizar ni revocar niveles históricos; niveles con metas muestreadas no prueban dominio de todo el intervalo.
+- [ ] Completar revisión de cuentos, escritura, lógica, memorama y rompecabezas; comprobar rutas alternativas, separar escuchar de leer y alcance de símbolos, conteo, comparación y operaciones.
+- [ ] Fase 3 arte, fase 4 escucha completa, fase 5 estabilidad Android y datos. Nube fuera del alcance.
+
+
+### Anexo U. Regresiones
+- [x] Identificar y corregir objetivo fonológico inaccesible en abc_lv_5; CI 49179486762 exitosa de c32bb40e.
+- [ ] Confirmar CI de ampliación: tableros, lógica, cuentos, etiquetas de finalización, trazos y separación de evidencia histórica. Prueba con un perfil nuevo y uno existente; evaluar ritmo y ayudas sin exigir caligrafía perfecta. No borrar niveles ni recompensas.
+- [ ] Fases de auditoría visual/auditiva y Android real pendientes.
+
+
+## Anexo V
+- [x] Validación de fase 2 (49179817738, 9fed5eb4).
+- [x] Inspeccionar nueve hojas originales de vocabulario y mosaicos de 32 portadas.
+- [ ] Validar los 34 redibujos con CI y nuevas capturas a tamaño de tarjeta. Revisar especialmente guitarra, manos y animales.
+- [ ] Segunda pasada: claridad de acciones (apaga, aplica, amasa, pide, tira), términos abstractos, figuras de personas, objetos especializados y coherencia de estilos restantes. Revisar motivos de actividades y recompensas y distintas resoluciones. Evitar alterar escenarios ya aprobados.
+- [ ] Fases 4 y 5: escucha de locuciones, navegación/Android físico y rendimiento. Nube fuera del alcance.
+
+
+### Anexo V. Segunda pasada
+- [x] Corregir fallo de expresión regular de test e inspeccionar hoja de 34 redibujos; CI 49181063950 exitosa en 8f489eca.
+- [x] Redibujar 16 acciones prioritarias y ampliar alcance de claves de auditoría (código guardado).
+- [ ] Verificar CI exacta y hoja de las 16 acciones; comprobar nuevas claves, motivos de actividades y recompensas. Ajustar sólo deficiencias relevantes para publicación.
+- [ ] Auditoría de voz y prueba Android física; conservar progreso local. No fusionar sin autorización.
+
+
+## Anexo W
+- [x] Validar 50 redibujos, revisar 16 acciones y 32 capturas de actividad (CI 49181506337, artefacto 16704775343).
+- [ ] Validar revisión de cola de voz, pronunciación contextual y tarjetas de memorama. Auditar escuchando las locuciones originales y respaldo TTS español en dispositivo real; 3467 archivos pendientes según CSV, no se exige grabarlos todos para publicar si el respaldo funciona.
+- [ ] Verificar Android físico, navegación, barra inferior y persistencia de progreso. No fusionar sin autorización.
+
+
+### Anexo W. Segunda pasada
+- [x] Primera revisión de audio, CI 49182933948 exitosa.
+- [ ] Validar segunda revisión de categorías, carga tardía de voz, avisos y temporización. Comprobar grabaciones y respaldo TTS de forma audible en Android real antes de publicación definitiva.
+- [ ] Estabilidad: regresar desde submenús, salida protegida, barra inferior y persistencia.
+
+
+## Anexo X
+- [x] CI de segunda auditoría auditiva: 49183276136.
+- [x] Implementar protección de callbacks de juego y sesiones duplicadas (49183907104), historial de diálogos (49183979636).
+- [ ] Confirmar CI de guardado local inmediato, regresiones de historial, salida protegida y Android simulado; revisar resultados de prueba y corregir fallos.
+- [ ] Probar Android instalado con botón/gesto Atrás, barra inferior nativa, pausa/reanudación, lectura/voz, cierre/reapertura y recuperación de datos. No exigir nube ni eliminar progreso. Preparar publicación tras validación y autorización de David.
+
+
+## Anexo Y
+- [x] CI completa de estabilidad 49184361244.
+- [x] Revisar y mejorar respaldo manual integral de aprendizaje, ajustes, premios y perfiles.
+- [ ] Confirmar CI de prueba de ida y vuelta completa y restauración en navegador. Revisar recuperación en otro Android real sin perder datos; conservar respaldo anterior antes de restaurar.
+- [ ] Cierre de publicación: prueba física de navegación, voz y barra nativa, autorización de David y fusión del SHA exacto validado. Nube fuera de alcance.

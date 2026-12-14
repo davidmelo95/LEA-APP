@@ -62,7 +62,7 @@ export interface LeaRouterOptions {
 
 /**
  * History-API-backed router for LEA 2.0 so Android physical/gesture Back button and browser Back
- * NEVER abruptly exit the app, always stop stale audio cleanly, and protect active game sessions.
+ * returns through real screen history, stops stale audio, and protects active game sessions where the host permits.
  */
 export function useLeaRouter({
   initialView,
@@ -82,10 +82,13 @@ export function useLeaRouter({
   const onConfirmRef = useRef(onRequestExitConfirm);
   onConfirmRef.current = onRequestExitConfirm;
 
-  const syncHistoryGuard = useCallback((nextView: ViewState, mode: 'push' | 'replace' = 'push') => {
+  const overlayArmedRef=useRef(false);
+  const closingOverlayRef=useRef(false);
+  const returningHomeRef=useRef(false);
+  const syncHistoryGuard = useCallback((nextView: ViewState, mode: 'push' | 'replace' = 'push', overlay=false) => {
     if (typeof window === 'undefined' || !window.history) return;
     const hash = encodeViewHash(nextView);
-    const state = { leaView: nextView, depth: stackRef.current.length };
+    const state = { leaView: nextView, depth: stackRef.current.length, overlay };
     try {
       if (mode === 'replace') {
         window.history.replaceState(state, '', hash);
@@ -97,11 +100,9 @@ export function useLeaRouter({
     }
   }, []);
 
-  // Seed initial history entry on mount so Back never exits immediately
+  // Keep real screen entries. Do not insert artificial entries on mount: Chromium can skip them.
   useEffect(() => {
-    // Keep a same-document sentinel behind the active entry, including on first launch.
     syncHistoryGuard(initialView, 'replace');
-    syncHistoryGuard(initialView, 'push');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -114,8 +115,10 @@ export function useLeaRouter({
         syncHistoryGuard(nextView, 'replace');
       } else {
         stackRef.current = [...stackRef.current.slice(-24), nextView];
-        syncHistoryGuard(nextView, 'push');
+        // A dialog that opens a new screen consumes its existing history entry.
+        syncHistoryGuard(nextView, overlayArmedRef.current?'replace':'push');
       }
+      overlayArmedRef.current=false;
       viewRef.current = nextView;
       setView(nextView);
     },
@@ -138,6 +141,10 @@ export function useLeaRouter({
     return { kind: 'home' };
   }, []);
 
+  // Read synchronously: delayed game callbacks must see the current route, not a previous render.
+  const getCurrentView=useCallback(()=>viewRef.current,[]);
+  const pendingInternalBack=useRef(false);
+  const restoringProtectedEntry=useRef(false);
   const goBack = useCallback(
     (force = false) => {
       if(!force&&dismissRef.current?.())return;
@@ -149,9 +156,11 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
+      if(pendingInternalBack.current)return;
+      if(stackRef.current.length>1 && typeof window!=='undefined' && window.history.state?.leaView){pendingInternalBack.current=true;window.history.back();return;}
       const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
       stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
-      syncHistoryGuard(target, 'push');
+      syncHistoryGuard(target, 'replace');
       viewRef.current = target;
       setView(target);
     },
@@ -168,10 +177,15 @@ export function useLeaRouter({
         return;
       }
       audioEngine.stopAll();
+      const depth=stackRef.current.length+(overlayArmedRef.current?1:0);
       stackRef.current = [target];
-      syncHistoryGuard(target, 'push');
+      overlayArmedRef.current=false;
       viewRef.current = target;
       setView(target);
+      if(depth>1&&typeof window!=='undefined'&&window.history.state?.leaView){
+        returningHomeRef.current=true;
+        window.history.go(1-depth);
+      }else syncHistoryGuard(target,'replace');
     },
     [syncHistoryGuard],
   );
@@ -180,23 +194,25 @@ export function useLeaRouter({
     if (typeof window === 'undefined') return;
     const onPopState = () => {
       const current = viewRef.current;
-      if(dismissRef.current?.()){syncHistoryGuard(current,'push');return;}
-      if (current.kind === 'home' || current.kind === 'onboarding') {
-        // Keep user inside the PWA at Home instead of closing the app accidentally
-        syncHistoryGuard(current, 'push');
-        return;
-      }
+      if(returningHomeRef.current){returningHomeRef.current=false;syncHistoryGuard({kind:'home'},'replace');return;}
+      if(closingOverlayRef.current){closingOverlayRef.current=false;overlayArmedRef.current=false;syncHistoryGuard(current,'replace');return;}
+      if(overlayArmedRef.current){overlayArmedRef.current=false;dismissRef.current?.();syncHistoryGuard(current,'replace');return;}
+      if(restoringProtectedEntry.current){restoringProtectedEntry.current=false;return;}
+      const internal=pendingInternalBack.current;pendingInternalBack.current=false;
+      if(!internal&&dismissRef.current?.()){syncHistoryGuard(current,'replace');return;}
+      if (current.kind === 'home' || current.kind === 'onboarding') return;
       const target = computeBackTarget(current);
-      if (current.kind === 'play' && shouldConfirmRef.current()) {
-        // Re-push current state so browser stays on game while modal asks confirmation
-        syncHistoryGuard(current, 'push');
+      if (!internal && current.kind === 'play' && shouldConfirmRef.current()) {
+        // Restore the existing entry instead of pushing after browser Back (Chromium skips those entries).
+        restoringProtectedEntry.current=true;
+        window.history.forward();
         onConfirmRef.current(target);
         return;
       }
       audioEngine.stopAll();
       const index=stackRef.current.slice(0,-1).map(v=>JSON.stringify(v)).lastIndexOf(JSON.stringify(target));
       stackRef.current=index>=0?stackRef.current.slice(0,index+1):[target];
-      syncHistoryGuard(target,'push');
+      syncHistoryGuard(target,'replace');
       viewRef.current = target;
       setView(target);
     };
@@ -207,14 +223,28 @@ export function useLeaRouter({
 
   // Called directly from a tap before opening an overlay, so the browser has
   // a same-document history entry with user activation behind it.
-  const armOverlay=useCallback(()=>syncHistoryGuard(viewRef.current,'push'),[syncHistoryGuard]);
+  const armOverlay=useCallback(()=>{
+    if(overlayArmedRef.current)return;
+    overlayArmedRef.current=true;
+    syncHistoryGuard(viewRef.current,'push',true);
+  },[syncHistoryGuard]);
+  const closeOverlay=useCallback(()=>{
+    if(!overlayArmedRef.current)return;
+    overlayArmedRef.current=false;
+    if(typeof window!=='undefined'&&window.history.state?.overlay){
+      closingOverlayRef.current=true;
+      window.history.back();
+    }else syncHistoryGuard(viewRef.current,'replace');
+  },[syncHistoryGuard]);
   const canGoBack = view.kind !== 'home' && view.kind !== 'onboarding';
 
   return {
     view,
+    getCurrentView,
     setViewDirectly: setView,
     navigate,
     armOverlay,
+    closeOverlay,
     goBack,
     goHome,
     canGoBack,
