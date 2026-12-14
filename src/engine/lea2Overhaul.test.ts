@@ -445,3 +445,38 @@ test('Una palabra no toma prestada una grabación aislada de otra categoría',as
  assert.equal(findRecordedText('veintidós','numeros'),'num_22.mp3');
  assert.equal(findRecordedText('M de Mono','letras'),'abc_m.mp3');
 });
+
+test('Guardado local inmediato, orden temporal y fallo explícito si el almacenamiento está bloqueado',async()=>{
+ const {saveDatabase,loadDatabase,STORAGE_KEY}=await import('../storage/storage');
+ const oldLocal=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ const oldIdb=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ const items=new Map<string,string>();
+ let blocked=false;
+ const mockStorage={
+  getItem:(key:string)=>{if(blocked)throw new Error('blocked');return items.get(key)??null;},
+  setItem:(key:string,value:string)=>{if(blocked)throw new Error('blocked');items.set(key,value);}
+ };
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:mockStorage});
+ Object.defineProperty(globalThis,'indexedDB',{configurable:true,value:undefined});
+ try{
+  const db=createInitialDatabase(null);
+  const first={...db,profiles:db.profiles.map(p=>({...p,totalStarsEarned:3}))};
+  const second={...db,profiles:db.profiles.map(p=>({...p,totalStarsEarned:8}))};
+  const p1=saveDatabase(first);
+  const storedFirst=JSON.parse(items.get(STORAGE_KEY)!);
+  const p2=saveDatabase(second);
+  const storedSecond=JSON.parse(items.get(STORAGE_KEY)!);
+  assert.equal(storedSecond.profiles[0].totalStarsEarned,8);
+  assert.ok(storedSecond.updatedAt>storedFirst.updatedAt);
+  assert.equal((await p1).ok,true);
+  assert.equal((await p2).ok,true);
+  assert.equal((await loadDatabase()).profiles[0].totalStarsEarned,8);
+  blocked=true;
+  const failure=await saveDatabase(second);
+  assert.equal(failure.ok,false);assert.ok(failure.error);
+  assert.ok((await loadDatabase()).profiles.length>0);
+ }finally{
+  if(oldLocal)Object.defineProperty(globalThis,'localStorage',oldLocal);else Reflect.deleteProperty(globalThis,'localStorage');
+  if(oldIdb)Object.defineProperty(globalThis,'indexedDB',oldIdb);else Reflect.deleteProperty(globalThis,'indexedDB');
+ }
+});
