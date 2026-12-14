@@ -1019,3 +1019,30 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-scenery-flutter {animation:lea-scenery-flutter 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .lea-scenery-swim,.lea-scenery-flutter,.lea-scenery-float {will-change:transform}
 [data-landscape-animated]:nth-child(2n) .lea-scenery-swim,[data-landscape-animated]:nth-child(2n) .lea-scenery-flutter {animation-delay:-4s}
+
+/* Organic storybook scenes: movement is applied to the actual artwork groups.
+   All classes share the existing lea-scenery-* reduced-motion contract. */
+@keyframes lea-organic-swing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes lea-organic-cloud{from{transform:translateX(-14px)}to{transform:translateX(28px)}}
+@keyframes lea-organic-wing{from{transform:scaleX(.42) rotate(3deg)}to{transform:scaleX(1) rotate(-2deg)}}
+@keyframes lea-organic-glow{from{opacity:.25}to{opacity:1}}
+@keyframes lea-organic-drift{from{transform:translate(-8px,9px)}to{transform:translate(19px,-18px)}}
+@keyframes lea-organic-fairy-green{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(44px,-32px) rotate(4deg)}55%{transform:translate(88px,7px) rotate(-2deg)}80%{transform:translate(24px,30px) rotate(3deg)}}
+@keyframes lea-organic-fairy-blue{0%,100%{transform:translate(0,0)}30%{transform:translate(-68px,-25px) rotate(-4deg)}65%{transform:translate(-24px,33px) rotate(3deg)}}
+@keyframes lea-organic-petal{0%{transform:translate(0,-30px);opacity:0}15%{opacity:.9}85%{opacity:.8}100%{transform:translate(50px,490px) rotate(12deg);opacity:0}}
+@keyframes lea-organic-stem{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes lea-organic-water{to{stroke-dashoffset:-38}}
+.lea-scenery-organic-swing{animation:lea-organic-swing 5s ease-in-out infinite alternate}
+.lea-scenery-organic-cloud{animation:lea-organic-cloud 32s ease-in-out infinite alternate}
+.lea-scenery-organic-wingL,.lea-scenery-organic-wingR{transform-box:fill-box;animation:lea-organic-wing .65s ease-in-out infinite alternate}
+.lea-scenery-organic-wingL{transform-origin:right center}
+.lea-scenery-organic-wingR{transform-origin:left center}
+.lea-scenery-organic-glimmer{animation:lea-organic-glow 2.2s ease-in-out infinite alternate}
+.lea-scenery-organic-drift{animation:lea-organic-drift 7s ease-in-out infinite alternate}
+.lea-scenery-organic-fairy-green{animation:lea-organic-fairy-green 14s ease-in-out infinite}
+.lea-scenery-organic-fairy-blue{animation:lea-organic-fairy-blue 17s ease-in-out infinite}
+.lea-scenery-organic-petal{animation:lea-organic-petal 13s linear infinite}
+.lea-scenery-organic-stem{transform-box:fill-box;transform-origin:center bottom;animation:lea-organic-stem 4.5s ease-in-out infinite alternate}
+.lea-scenery-organic-water{animation:lea-organic-water 2.2s linear infinite}
+.lea-reduced-motion [data-organic-scene] [class*="lea-scenery-organic-"],.lea-paused [data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-organic-scene] [class*="lea-scenery-organic-"]{animation:none!important}}
