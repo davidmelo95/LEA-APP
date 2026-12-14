@@ -82,7 +82,7 @@ export function normalizeSpanishForSpeech(raw: string, contentType?: SpeechConte
     return SPANISH_LETTER_NAMES[lower] ?? trimmed.replace(/^([A-ZÑ])(?=\s|,)/, (_,l:string)=>SPANISH_LETTER_NAMES[l.toLowerCase()]??l);
   }
 
-  if (contentType === 'syllable' || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
+  if (contentType === 'syllable' || (contentType === 'word' && /^[A-ZÁÉÍÓÚÑ]$/.test(trimmed)) || /^[A-ZÁÉÍÓÚÑ]{2,4}$/.test(trimmed)) {
     return trimmed.toLowerCase();
   }
 
