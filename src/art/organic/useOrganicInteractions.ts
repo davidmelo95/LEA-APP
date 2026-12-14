@@ -63,10 +63,11 @@ export function useOrganicInteractions(ref: RefObject<SVGSVGElement|null>, art: 
       if (!node || timers.has(node)) return;
       const kind=node.dataset.organicTouch || '';
       node.dataset.organicActive='true';
+      if (kind==='storybook-candle') node.dataset.candleOut = node.dataset.candleOut==='true' ? 'false' : 'true';
       const reduced=!!stage.closest('.lea-reduced-motion,.lea-paused') || matchMedia('(prefers-reduced-motion: reduce)').matches;
       let burst: SVGGElement|undefined;
       const matrix=svg.getScreenCTM();
-      if (matrix && !reduced) {
+      if (matrix && !reduced && kind!=='storybook-candle') {
         const origin=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
         burst=document.createElementNS(SVG_NS,'g');
         burst.setAttribute('data-organic-burst',kind);
