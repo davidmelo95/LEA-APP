@@ -283,6 +283,9 @@ export function createInitialDatabase(legacyRaw?: string | null): LeaDatabase {
   };
 }
 
+/** Full database snapshot, not a summary or selected-profile export. */
+export function serializeBackupJson(db:LeaDatabase):string{return JSON.stringify(db,null,2);}
+
 /**
  * Validates and parses an imported JSON backup safely (supports v2, v3 & v4 schemas).
  */
@@ -292,7 +295,7 @@ export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | 
     if (!parsed || typeof parsed !== 'object') {
       return { ok: false, error: 'El archivo no contiene un formato JSON válido.' };
     }
-    if (typeof parsed.version !== 'number' || parsed.version > DB_VERSION + 1) {
+    if (typeof parsed.version !== 'number' || !Number.isInteger(parsed.version) || parsed.version > DB_VERSION) {
       return { ok: false, error: 'La versión del respaldo no es compatible.' };
     }
     if (!Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
@@ -303,6 +306,7 @@ export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | 
         return { ok: false, error: 'Uno de los perfiles del respaldo está incompleto.' };
       }
     }
+    if(new Set(parsed.profiles.map(p=>p.id)).size!==parsed.profiles.length){return {ok:false,error:'El respaldo contiene perfiles duplicados.'};}
     const normalizedProfiles = (parsed.profiles as Profile[]).map(normalizeProfile);
     const activeId = normalizedProfiles.some((p) => p.id === parsed.activeProfileId)
       ? (parsed.activeProfileId as string)
@@ -311,6 +315,7 @@ export function parseBackupJson(raw: string): { ok: true; data: LeaDatabase } | 
     return {
       ok: true,
       data: {
+        ...parsed,
         version: DB_VERSION,
         activeProfileId: activeId,
         profiles: normalizedProfiles,
