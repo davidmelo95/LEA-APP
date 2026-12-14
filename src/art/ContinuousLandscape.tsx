@@ -82,7 +82,7 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
     <path d={`M0 504Q${w*.22} 456 ${w*.45} 510T${w} 482V690H0Z`} fill={d.ground} stroke="#f9ebcf" strokeWidth="7"/>
     <Tree x={w*.045} y={574} s={1.65} palm/><Tree x={w*.94} y={539} s={1.6} palm/><Tree x={w*.79} y={298} s={.57} palm/>
     {kind==='champion'&&<g transform={`translate(${w*.22} 546)`}><path d="M-115 10H115L86 40H-86Z" fill="#bea17d"/><rect x="-94" y="-26" width="188" height="37" rx="9" fill="#f8e5b6"/><path d="M-55-26V-50H55V-26Z" fill="#d2b286"/><path d="M-70 10H70" stroke="#e7cb96" strokeWidth="4"/></g>}
-    {kind==='ocean'&&<><path d={`M${w*.86} 432q25 -35 44 0q-22-13-44 0`} fill="#fff6e5" opacity=".8"/>{[.07,.31,.73,.92].map((f,i)=><g key={i} className="lea-scenery-breathe" transform={`translate(${w*f} ${75+i%2*54})`}><Blossom x={0} y={0} s={.45} c="#eec0ce"/></g>)}</>}
+    {kind==='ocean'&&<><path d={`M${w*.86} 432q25 -35 44 0q-22-13-44 0`} fill="#fff6e5" opacity=".8"/>{[.07,.31,.73,.92].map((f,i)=><g key={i} transform={`translate(${w*f} ${75+i%2*54})`}><g className="lea-scenery-breathe"><Blossom x={0} y={0} s={.45} c="#eec0ce"/></g></g>)}</>}
     <GroundFlowers w={w} water/>
   </>}
   {city&&<>
@@ -135,7 +135,7 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
 }
 
 export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:WorldTheme;aspect:number;reducedMotion?:boolean}){
- const w=Math.max(690,690*aspect),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id);
+ const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
   {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={illustrated?'illustration':'vector'} data-panorama-width={w}>
    {illustrated?<image href={`./world-landscape/${world.id}.webp`} width={w} height="690" preserveAspectRatio="xMidYMid slice" data-landscape-image={world.id}/>:<VectorLandscape world={world} width={w}/>}
