@@ -764,7 +764,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   useEffect(() => {
     if (!selectedStory) {
       onPromptChange('Elige un cuento mágico para escuchar, leer y vivir la aventura.');
-      audioEngine.setLastPrompt([{ text: 'Elige un cuento para leer y escuchar juntos.' }]);
+      audioEngine.setLastPrompt([{ text: '¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3' }]);
     } else {
       const page = selectedStory.pages[pageIdx];
       onWorldChange?.(selectedStory.worldId);
