@@ -1209,3 +1209,11 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 [data-organic-touch="chameleon"][data-organic-active="true"] .lea-organic-chameleon-body{animation:lea-organic-chameleon-greet 1.2s ease-in-out;filter:drop-shadow(0 0 3px #e8f4bb)}
 [data-organic-touch="tower-butterfly"][data-organic-active="true"] .lea-scenery-organic-tower-butterfly{animation:lea-organic-ocean-hop 1.2s ease-in-out;animation-delay:0s!important}
 @media(prefers-reduced-motion:reduce){.lea-organic-tower-window-light{transition:none}}
+
+/* Storybook block: brief natural responses, slow ambient motion. */
+@keyframes lea-organic-storybook-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+@keyframes lea-organic-storybook-twinkle{0%,100%{opacity:.77;transform:scale(.98)}50%{opacity:.95;transform:scale(1.035)}}
+.lea-scenery-organic-storybook-idle{animation:lea-organic-storybook-idle 6s ease-in-out infinite}
+.lea-scenery-organic-storybook-twinkle{animation:lea-organic-storybook-twinkle 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-organic-storybook-react{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-active="true"] .lea-organic-storybook-react{animation:lea-organic-ocean-hop 1.15s ease-in-out}
