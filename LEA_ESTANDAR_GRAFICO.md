@@ -62,3 +62,9 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 
 ## Bloque 1 (mundos 6–10)
 - Guerrera y Dragón, Bosque Encantado, Salón de Baile Real, Biblioteca Mágica y Reino de los Sueños. Composiciones SVG propias, con personajes originales, escenarios exteriores e interiores, objetos integrados y reacciones. Baile Real conserva zapatilla de cristal abajo al centro y reloj a las doce. No modifica interfaz ni catálogo. Pendiente validación y revisión visual.
+
+## Revisión del mundo oriental (guerreraDragon)
+- Referencia aprobada: paisaje primaveral rosa, crema y beige con luna/sol crema, nubes curvas, cerezos floridos, faroles de papel con flores, pabellón y puente oriental, dragón serpentino pequeño y saltamontes azul de cuento. NO incluir guerrera ni otros personajes humanos en el escenario.
+- Adaptación manual vectorial horizontal 1000 × 562, sin recortar ni estirar la referencia vertical. Colinas continuas, ramas, flores, pétalos, piedras, sombras de contacto y vegetación en varios planos. Los dos personajes se conservan en el lateral derecho, lejos del área central de aprendizaje.
+- 12 pétalos de caída suave (30–42 s); faroles colgantes con balanceo mínimo; cerezos, nubes, dragón y antenas animadas con CSS y movimiento reducido. 10 objetos táctiles, con salto del saltamontes y saludo del dragón. El nombre e ID histórico del mundo, menús y progreso no cambian.
+- La imagen aprobada es referencia artística; no se ha incorporado como fondo raster ni se afirma que el SVG sea una reproducción idéntica. Requiere aprobación visual del resultado.
