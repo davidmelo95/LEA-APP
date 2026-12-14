@@ -1357,3 +1357,32 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 [data-organic-active="true"] .lea-organic-block-flier{animation-duration:.65s}
 @media(prefers-reduced-motion:reduce){[class*="lea-organic-block-"]{animation:none!important}}
 .lea-paused [class*="lea-organic-block-"],.lea-reduced-motion [class*="lea-organic-block-"]{animation:none!important}
+
+/* Tercer bloque de aventuras: contacto con superficies y movimiento local. */
+@keyframes lea-third-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,1.025)}}
+@keyframes lea-third-bubble{0%{transform:translateY(25px);opacity:0}15%,80%{opacity:.58}100%{transform:translateY(-65px);opacity:0}}
+@keyframes lea-third-fish{0%,100%{transform:translateX(0)}50%{transform:translateX(8px) rotate(2deg)}}
+@keyframes lea-third-propeller{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes lea-third-door{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.58)}}
+@keyframes lea-third-hook{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes lea-third-excavator{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes lea-third-ball{0%,100%{transform:translate(0,0) rotate(0)}45%{transform:translate(13px,-18px) rotate(30deg)}}
+@keyframes lea-third-potion{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-8px);opacity:.95}}
+.lea-organic-third-breathe{animation:lea-third-breathe 5.8s ease-in-out infinite;transform-origin:0px 14px}
+.lea-scenery-organic-third-bubble{animation:lea-third-bubble 13s linear infinite}
+.lea-organic-third-fish{animation:lea-third-fish 8s ease-in-out infinite}
+.lea-organic-third-propeller{animation:lea-third-propeller 1.8s ease-in-out infinite;transform-origin:-112px 0px}
+.lea-organic-third-door{transform-origin:-53px 0px}
+.lea-organic-third-excavator{transform-origin:-36px -38px}
+.lea-organic-third-ball{transform-origin:0px -31px}
+.lea-organic-third-potion{animation:lea-third-potion 6s ease-in-out infinite}
+[data-organic-active="true"] .lea-organic-third-breathe{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-door{animation:lea-third-door 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-hook{animation:lea-third-hook 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-excavator{animation:lea-third-excavator 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-ball{animation:lea-third-ball 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-potion{animation-duration:1.2s}
+[data-organic-active="true"] .lea-organic-third-propeller{animation-duration:.4s}
+[data-organic-active="true"] .lea-organic-third-fish{animation-duration:1.2s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-third-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-third-"],.lea-reduced-motion [class*="lea-organic-third-"]{animation:none!important}
