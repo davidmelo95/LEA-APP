@@ -1184,3 +1184,28 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-scenery-organic-rooster-head{animation:lea-organic-rooster-head 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:left bottom}
 .lea-organic-ocean-rooster-body{transform-box:fill-box;transform-origin:center bottom}
 [data-organic-touch="ocean-rooster"][data-organic-active="true"] .lea-organic-ocean-rooster-body{animation:lea-organic-ocean-hop 1.15s ease-in-out;filter:drop-shadow(0 0 4px #fff3d5)}
+
+/* Enchanted tower: calm fireflies, lanterns and a chameleon on its branch. */
+@keyframes lea-organic-tower-lantern{0%,100%{transform:translate(0,5px) rotate(-2deg)}50%{transform:translate(6px,-12px) rotate(2deg)}}
+@keyframes lea-organic-tower-firefly{0%,100%{transform:translate(-3px,3px);opacity:.48}50%{transform:translate(5px,-6px);opacity:1}}
+@keyframes lea-organic-chameleon-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes lea-organic-chameleon-tail{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes lea-organic-chameleon-eye{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes lea-organic-tower-butterfly{0%,100%{transform:translate(-4px,2px) rotate(-3deg)}50%{transform:translate(10px,-8px) rotate(5deg)}}
+@keyframes lea-organic-lantern-bright{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px);filter:drop-shadow(0 0 7px #fff1b6)}}
+@keyframes lea-organic-tower-firefly-bright{0%,100%{transform:scale(1);opacity:.8}45%{transform:scale(1.5);opacity:1;filter:drop-shadow(0 0 8px #fff4b7)}}
+@keyframes lea-organic-chameleon-greet{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(4px) rotate(-5deg)}70%{transform:translateX(-2px) rotate(3deg)}}
+.lea-scenery-organic-tower-lantern{animation:lea-organic-tower-lantern 9s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-tower-firefly{animation:lea-organic-tower-firefly 5.6s ease-in-out infinite}
+.lea-scenery-organic-chameleon{animation:lea-organic-chameleon-idle 5s ease-in-out infinite}
+.lea-scenery-organic-chameleon-tail{animation:lea-organic-chameleon-tail 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right bottom}
+.lea-scenery-organic-chameleon-eye{animation:lea-organic-chameleon-eye 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-tower-butterfly{animation:lea-organic-tower-butterfly 8s ease-in-out infinite}
+.lea-organic-tower-lantern-body,.lea-organic-chameleon-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="tower-window"][data-organic-active="true"] .lea-organic-tower-window-light{opacity:1}
+.lea-organic-tower-window-light{transition:opacity .18s ease}
+[data-organic-touch="tower-lantern"][data-organic-active="true"] .lea-organic-tower-lantern-body{animation:lea-organic-lantern-bright 1.2s ease-in-out}
+[data-organic-touch="tower-firefly"][data-organic-active="true"] .lea-scenery-organic-tower-firefly{animation:lea-organic-tower-firefly-bright 1.2s ease-in-out;animation-delay:0s!important}
+[data-organic-touch="chameleon"][data-organic-active="true"] .lea-organic-chameleon-body{animation:lea-organic-chameleon-greet 1.2s ease-in-out;filter:drop-shadow(0 0 3px #e8f4bb)}
+[data-organic-touch="tower-butterfly"][data-organic-active="true"] .lea-scenery-organic-tower-butterfly{animation:lea-organic-ocean-hop 1.2s ease-in-out;animation-delay:0s!important}
+@media(prefers-reduced-motion:reduce){.lea-organic-tower-window-light{transition:none}}
