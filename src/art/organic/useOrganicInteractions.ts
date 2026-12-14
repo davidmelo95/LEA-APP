@@ -8,7 +8,7 @@ const COLORS: Record<string,string> = {
   mermaid:'#c3e8d3', fish:'#e0f6f4', turtle:'#d9ebc7', coral:'#edc2d6',
   clam:'#fff1d9', starfish:'#f8cfb1', lobster:'#f2c5b6',
   'winter-pine':'#f3f9ff','snowman':'#e8d9f6','winter-princess':'#d8e8ff',
-  'ice-crystal':'#d0efff','winter-rabbit':'#f5e5ee','ice-palace':'#fff0d7', 'reef-palace':'#fff1bd',
+  'ice-crystal':'#d0efff','winter-moose':'#f5e5ee','ice-palace':'#fff0d7', 'reef-palace':'#fff1bd',
 };
 const BLOCKED = 'button,a,input,select,textarea,label,nav,header,footer,[role="button"],[role="dialog"],[role="menu"],[contenteditable="true"],[data-game-stage],[data-testid="active-gameplay-stage"]';
 
