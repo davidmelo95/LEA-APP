@@ -247,3 +247,29 @@ test('Detalles solicitados de bosque y sueños: cabaña, manzanas, aves, castill
  assert.equal((dream.match(/data-dream-rose="falling"/g)||[]).length,10);
  assert.equal((dream.match(/class="lea-scenery-organic-bird-flight"/g)||[]).length,3);
 });
+
+test('Mil Estrellas y Arquera: dos escenas orgánicas fieles a sus motivos',()=>{
+ const stars=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.milEstrellas,isPortrait:false,aspect:16/9}));
+ assert.match(stars,/data-organic-scene="milEstrellas"/);
+ assert.match(stars,/data-desert-palace="domes"/);
+ assert.match(stars,/data-desert-carpet="woven"/);
+ assert.match(stars,/data-desert-lamp="gold"/);
+ assert.equal((stars.match(/data-organic-touch="desert-lantern"/g)||[]).length,4);
+ const archer=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.arquera,isPortrait:false,aspect:16/9}));
+ assert.match(archer,/data-organic-scene="arquera"/);
+ assert.match(archer,/data-archer-cottage="woodland"/);
+ assert.match(archer,/data-archer-target="true"/);
+ assert.equal((archer.match(/data-archer-arrow="horizontal"/g)||[]).length,2);
+ assert.match(archer,/data-organic-touch="archer-deer"/);
+ for(const scene of [stars,archer]){
+  assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+  assert.ok(!scene.includes('href="#art-'));
+  const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+ }
+});
+test('Biblioteca: reloj montado y objetos sobre mesas sin cápsula',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.biblioteca,isPortrait:false,aspect:16/9}));
+ for(const marker of ['data-library-clock-panel','data-library-tea-table','data-library-side-table'])assert.ok(scene.includes(marker));
+ assert.equal((scene.match(/data-organic-touch="storybook-book"/g)||[]).length,1);
+});
