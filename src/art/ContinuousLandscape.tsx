@@ -5,14 +5,13 @@ import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = [] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
 export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]|OrganicWorldId>,Design>={
- arquera:{scene:'archer',sky:['#c0e4e9','#f0edcf'],far:'#adc8b4',mid:'#9ebf94',ground:'#c4d8a5',props:[['casitaArquera',.82,351,160],['diana',.17,423,108],['cervatillo',.80,580,99,'breathe'],['arco',.11,621,75],['flecha',.23,648,72],['manzana',.09,650,34]]},
  deseos:{scene:'pond',sky:['#bac6de','#f7d8b7'],far:'#99b5ac',mid:'#a3c5a6',ground:'#c0d4ac',props:[['ranaVerde',.16,596,90,'breathe'],['nenufarRosa',.29,510,79,'bob'],['nenufar',.67,561,82,'bob'],['nenufarRosa',.85,460,64,'bob'],['luciernaga',.12,218,29,'twinkle'],['luciernaga',.86,245,24,'twinkle']]},
  reinoDragones:{scene:'island',sky:['#c8b9e8','#f5d5b8'],far:'#9dbfa6',mid:'#8bd6d7',ground:'#f0cfaa',props:[]},
  heroes:{scene:'spidercity',sky:['#c5bfdc','#f6d5c2'],far:'#b8b9ce',mid:'#a0b0cc',ground:'#c4cbd1',props:[['planeador',.20,151,116,'float'],['arana',.90,270,64,'sway'],['auto',.18,558,114],['telarana',.08,310,74],['escudo',.84,603,69]]},
