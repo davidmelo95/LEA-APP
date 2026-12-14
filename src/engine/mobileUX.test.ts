@@ -129,7 +129,22 @@ test('Reino de las Sirenas: escenario orgánico completo y ocho tipos de reaccio
  assert.equal((scene.match(/data-organic-touch=/g)||[]).length,20);
  assert.match(scene,/data-mermaid-fin="complete"/);
  assert.match(scene,/data-palace-material="shells-and-starfish"/);
+ assert.match(scene,/data-palace-reference="scallop-bridge"/);
  assert.equal((scene.match(/data-landscape-animated="lobster"/g)||[]).length,1);
  for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace','lobster']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.hielo,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="hielo"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-ice-palace="crystal"/);
+ assert.match(scene,/data-snowman-hat="none"/);
+ assert.match(scene,/data-snowman-nose="carrot"/);
+ assert.equal((scene.match(/data-landscape-animated="snowflake"/g)||[]).length,28);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
+ for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-rabbit']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
