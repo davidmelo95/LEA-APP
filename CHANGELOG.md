@@ -121,3 +121,9 @@ Añadir arriba fecha/bloque, petición/decisión, alcance, archivos o PR/SHA, pr
 - Cierra validación automatizada de fase 4: CI 49183276136.
 - Protege registros y recompensas de callbacks tardíos/duplicados, informa fallos de guardado y mejora historial de selectores e Inicio (CI parciales 49183907104, 49183979636).
 - Guarda localStorage inmediatamente, replica IndexedDB en orden y elimina color morado de respaldo al arrancar. Nuevas pruebas de regresión; CI exacta y Android real pendientes.
+
+
+## Anexo Y. Respaldo manual integral
+- CI 49184361244 exitosa de estabilidad.
+- Respaldo de todos los perfiles y datos persistidos, confirmación previa al reemplazo, rechazo de perfiles duplicados y versiones futuras, éxito sólo tras guardado verificado.
+- Nuevas pruebas de ciclo multiperfil y navegador. CI exacta pendiente; sin nube ni fusión.
