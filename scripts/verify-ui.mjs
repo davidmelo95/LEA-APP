@@ -312,6 +312,25 @@ try{
     const valid=await art.evaluate(svg=>[...svg.querySelectorAll('[href]')].every(n=>svg.contains(document.getElementById(n.getAttribute('href').slice(1)))));
     assert.ok(valid,id);
     assert.ok(await art.locator('[data-organic-touch]').count()>=4,id);
+    if(id==='guerreraDragon'){
+     assert.equal(await art.locator('[data-organic-touch="storybook-warrior"]').count(),0);
+     assert.equal(await art.locator('[data-spring-cherry]').count(),2);
+     assert.equal(await art.locator('[data-spring-petal="falling"]').count(),12);
+     const spring=await art.evaluate(svg=>{
+      const actors=['spring-cricket','spring-dragon'].map(kind=>{
+       const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();
+       return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,sx:Math.hypot(m.a,m.b),sy:Math.hypot(m.c,m.d)};
+      });
+      const petals=[...svg.querySelectorAll('[data-spring-petal]')].map(n=>parseFloat(getComputedStyle(n.firstElementChild).animationDuration));
+      return {actors,petals};
+     });
+     for(const a of spring.actors){
+      assert.ok(a.left>=0&&a.right<=width&&a.top>=0&&a.bottom<=height,JSON.stringify(a));
+      assert.ok(Math.abs(a.sx-a.sy)<.001,JSON.stringify(a));
+      assert.ok(a.left>width*.58,JSON.stringify(a));
+     }
+     assert.ok(spring.petals.every(t=>t>=30&&t<=42));
+    }
     await page.screenshot({path:'ui-audit/bloque1-'+id+'-'+width+'x'+height+'.png'});
    }
    const art=page.locator('[data-organic-scene="'+id+'"]');
