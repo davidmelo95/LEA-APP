@@ -480,3 +480,44 @@ test('Guardado local inmediato, orden temporal y fallo explícito si el almacena
   if(oldIdb)Object.defineProperty(globalThis,'indexedDB',oldIdb);else Reflect.deleteProperty(globalThis,'indexedDB');
  }
 });
+
+test('Respaldo completo conserva todos los perfiles y configuraciones en un ciclo exportar-restaurar',async()=>{
+ const {normalizeProfile,serializeBackupJson,DB_VERSION}=await import('../storage/storage');
+ const {createInitialItemMastery,createInitialSkillProgress,recordAttemptOnItem}=await import('./adaptive');
+ const {SHOP_WEARABLES,SHOP_FURNITURE,WARDROBE,normalizeRewardProgress}=await import('../data/motivation');
+ const {getWorldRewards}=await import('../data/rewardsCatalog');
+ const now=1700000000000;
+ const db=createInitialDatabase(null);
+ const p=createDefaultProfile({id:'backup_a',name:'Perfil A',age:5,onboardingCompleted:true});
+ p.priorityAreas=['mono','numeros'];
+ p.fixedMechanicMode=true;p.parentUnlockAllLevels=true;
+ p.difficultyMode='intermedio';p.areaDifficulty={mono:'facil',numeros:'avanzado'};
+ p.sessionLength=8;p.learningAids={...p.learningAids,mono:{audio:'guided',visual:'onDemand'},numeros:{audio:'independent',visual:'minimal'}};
+ p.audio={voiceId:'masculina',voiceVolume:.57,musicVolume:.19,sfxVolume:.33,speechRate:.83};
+ p.accessibility={reducedMotion:true,vibrationEnabled:false,showCompanion:false,quietAmbient:true};
+ p.worldRotation={...p.worldRotation,preference:'todas',autoRotate:false,fixedWorldId:'sirenas',favorites:['sirenas','oceano'],excluded:['robots'],customSelected:['sirenas','oceano','baile'],history:['baile','sirenas']};
+ p.totalStarsEarned=52;p.areaStars={mono:3};p.levelStars={mono_lv_1:3};p.completedLevels=['mono_lv_1'];p.practicedLevels=['mono_lv_1','mono_lv_2'];p.levelBestAccuracy={mono_lv_1:95};
+ p.advancedMathSuccesses={sumas_20:4};p.collectibles.sirenas=2;p.unlockedRewardIds=getWorldRewards('sirenas').slice(0,2).map(r=>r.id);
+ const attempt={id:'backup_attempt',timestamp:now,area:'mono' as const,skillId:'read_syllables',itemId:'syl_ma',correct:true,firstTry:true,assisted:false,responseMs:1500};
+ p.recentAttempts=[attempt];p.itemMastery={syl_ma:recordAttemptOnItem(createInitialItemMastery('syl_ma','syllable','mono','read_syllables',now),attempt)};
+ p.skills={read_syllables:{...createInitialSkillProgress('read_syllables','mono',now),attempts:1,correct:1,firstTryCorrect:1,recentAutonomous:[true],sessionsCompleted:1}};
+ p.sessions=[{id:'backup_session',timestamp:now,area:'mono',gameType:'monoComplete',monoMode:{type:'single',value:'ma'},levelId:'mono_lv_1',worldId:'sirenas',stars:3,autonomousAccuracy:95,totalItems:8,durationSec:74,practiceExampleIds:['mano'],assessment:true}];
+ const wearable=SHOP_WEARABLES[0],furniture=SHOP_FURNITURE[0];
+ const goal=WARDROBE.find(a=>a.rule.kind==='stars'&&a.rule.target>52);
+ p.rewardProgress={sessionsByArea:{mono:9},storyIds:[INTERACTIVE_STORIES[0].id],earnedIds:[wearable.id,furniture.id],wardrobe:{[wearable.slot]:{id:wearable.id,color:2}},room:{[furniture.slot]:furniture.id},customWardrobe:true,spentStars:6,goalId:goal?.id};
+ p.rewardProgress=normalizeRewardProgress(p);
+ const b=createDefaultProfile({id:'backup_b',name:'Perfil B',age:7,onboardingCompleted:true});b.audio.voiceVolume=.45;
+ const source={...db,activeProfileId:b.id,profiles:[normalizeProfile(p),normalizeProfile(b)],legacyBackup:{old_stars:3},updatedAt:now};
+ const json=serializeBackupJson(source);
+ assert.deepEqual(JSON.parse(json),JSON.parse(JSON.stringify(source)));
+ const restored=parseBackupJson(json);assert.ok(restored.ok);
+ if(restored.ok){
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.data)),JSON.parse(JSON.stringify(source)));
+  assert.equal(restored.data.profiles[0].rewardProgress?.spentStars,6);
+  assert.equal(restored.data.profiles[0].rewardProgress?.wardrobe[wearable.slot]?.color,2);
+  assert.equal(restored.data.profiles[0].rewardProgress?.room[furniture.slot],furniture.id);
+  assert.equal(restored.data.profiles[0].advancedMathSuccesses?.sumas_20,4);
+ }
+ assert.equal(parseBackupJson(JSON.stringify({...source,version:DB_VERSION+1})).ok,false);
+ assert.equal(parseBackupJson(JSON.stringify({...source,profiles:[p,p]})).ok,false);
+});
