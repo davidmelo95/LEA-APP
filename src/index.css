@@ -961,3 +961,14 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-trace-actions button{flex:1 1 100px;min-width:0;justify-content:center;padding-inline:8px;white-space:normal;line-height:1.15}
 @media(orientation:landscape) and (max-height:480px){.lea-trace-wide{grid-template-columns:minmax(0,1fr) minmax(182px,36%)}.lea-trace-dock{gap:4px;padding:6px;justify-content:space-between}.lea-trace-ink-row{gap:3px}.lea-trace-ink{width:30px;height:30px}.lea-trace-actions button{min-height:36px;font-size:11px;flex-basis:74px;padding-inline:4px}.lea-trace-ink-row>span{font-size:12px;padding:3px 8px}}
 @media(orientation:landscape){.lea-revised-scene>svg[data-world-panorama]{opacity:1}.lea-theme-actor{max-width:14vh}}
+
+/* Landscape-only experience. Keep the React tree mounted when rotating. */
+.lea-landscape-app { min-height: 100dvh; }
+.lea-rotate-screen { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: linear-gradient(155deg,#e6e2f4,#e4f2df 70%,#f8e9cb); color: #463356; overflow: auto; }
+.lea-rotate-screen h1 { font-size: clamp(24px,7vw,36px); font-weight: 800; margin: 0; }
+.lea-rotate-screen p { font-size: 17px; margin: 0; max-width: 320px; }
+.lea-rotate-screen button { background: #75549f; color: white; padding: 13px 24px; border: 0; border-radius: 18px; font-size: 17px; font-weight: 750; min-height: 48px; }
+.lea-rotate-icon { transform-origin: 90px 65px; animation: lea-turn-device 3.8s ease-in-out infinite; }
+@keyframes lea-turn-device { 0%,20% { transform: rotate(0deg); } 60%,85% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
+@media (orientation: portrait) { .lea-landscape-app { visibility: hidden; pointer-events: none; } html, body { overflow: hidden; } }
+@media (prefers-reduced-motion: reduce) { .lea-rotate-icon { animation: none; transform: rotate(90deg); } }
