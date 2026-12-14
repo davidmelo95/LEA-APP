@@ -141,10 +141,15 @@ test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones
  assert.match(scene,/data-landscape-medium="organic-svg"/);
  assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
  assert.match(scene,/data-ice-palace="crystal"/);
+ assert.match(scene,/data-palace-scale="1.28"/);
+ assert.equal((scene.match(/data-snowflake-visible="true"/g)||[]).length,28);
+ assert.match(scene,/data-organic-touch="winter-princess" data-safe-side="left"/);
+ assert.match(scene,/data-organic-touch="winter-moose" data-safe-side="right"/);
+ assert.doesNotMatch(scene,/winter-rabbit/);
  assert.match(scene,/data-snowman-hat="none"/);
  assert.match(scene,/data-snowman-nose="carrot"/);
  assert.equal((scene.match(/data-landscape-animated="snowflake"/g)||[]).length,28);
  assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
- for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-rabbit']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
