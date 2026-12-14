@@ -1,0 +1,70 @@
+name: Importar catalogo Muse solicitado
+on:
+  push:
+    branches: [muse-audios-import]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Descargar artefacto exacto y reconstruir lotes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/davidmelo95/LEA-APP/actions/artifacts/16705868066/zip > /tmp/lea-muse-source.zip
+          python3 - <<'PY'
+          import csv, hashlib, io, json, zipfile
+          from pathlib import Path
+          folder = Path('Muse Audios')
+          folder.mkdir(exist_ok=True)
+          source = zipfile.ZipFile('/tmp/lea-muse-source.zip')
+          checks = {'LEA-audios-pendientes-Muse.json':'052af25ae9114a11ee8416242aefdc9822e17c47c29141823098d3e2deb1fdb2','LEA-audios-pendientes-Muse.csv':'e9f6f00b6ff8513161124975476a5a7b71d3a32279b33e7d7c289b1e3ef43768'}
+          for name, digest in checks.items():
+              data = source.read(name)
+              assert hashlib.sha256(data).hexdigest() == digest, name
+              (folder / name).write_bytes(data)
+          records = json.loads((folder / 'LEA-audios-pendientes-Muse.json').read_text(encoding='utf-8'))
+          assert len(records) == len({r['fileName'] for r in records}) == 3467
+          with zipfile.ZipFile(folder / 'LEA-Muse-lotes.zip', 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              def add(name, data):
+                  info = zipfile.ZipInfo(name, (2026,12,14,0,33,36))
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  info.create_system = 3
+                  z.writestr(info, data, compresslevel=6)
+              for name in checks:
+                  add(name, (folder / name).read_bytes())
+              for start in range(0, len(records), 150):
+                  batch = records[start:start+150]
+                  label = 'lotes/lote-%02d' % (start//150+1)
+                  add(label+'.json', json.dumps(batch, ensure_ascii=False, indent=2).encode())
+                  out = io.StringIO(newline='')
+                  writer = csv.writer(out)
+                  writer.writerow(['archivo','categoria','texto'])
+                  writer.writerows((r['fileName'],r['category'],r['text']) for r in batch)
+                  add(label+'.csv', out.getvalue().encode())
+              add('LEEME.txt', ('Catálogo exacto CI 49185174848, SHA a08e5acf4b5563cc95120d0c8c6551c253cd5403.\n3467 locuciones únicas por voz. 24 lotes de hasta 150 filas.\nUsar JSON o CSV, no ambos: son equivalentes.\nGenerar cada lote en femenina-natural y masculina con los mismos nombres de archivo.\nNo reemplazar los MP3 originales.\n').encode())
+          zpath = folder / 'LEA-Muse-lotes.zip'
+          with zipfile.ZipFile(zpath) as z:
+              assert z.testzip() is None and len(z.namelist()) == 51
+          for f in sorted(folder.iterdir()):
+              print(f.name, f.stat().st_size, hashlib.sha256(f.read_bytes()).hexdigest())
+          PY
+      - name: Guardar unicamente los tres archivos en main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "Muse Audios/LEA-audios-pendientes-Muse.json" "Muse Audios/LEA-audios-pendientes-Muse.csv" "Muse Audios/LEA-Muse-lotes.zip"
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: agrega catálogo completo y lotes de audios para Muse"
+          git push origin HEAD:main
+          git rev-parse HEAD
