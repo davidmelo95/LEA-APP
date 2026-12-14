@@ -168,3 +168,7 @@ Fallo 49180769569 localizado en regex de prueba, corregido y validado por 491810
 
 ## Anexo W
 Artefacto 16704775343 de CI 49181506337: 628 claves educativas, cero ausentes y cero grupos SVG idénticos; inspección de 16 acciones finales y capturas de actividades de 32 mundos. Pez decorativo de sirenas no se incluye literalmente en las actividades, sí otras variantes; decisión de conservar arte aprobado. Inicio auditoría auditiva: límite anterior de 12 podía eliminar locuciones en secuencia larga, clips ABC usados para textos de mayúscula/minúscula y dibujo. Correcciones de cola, cancelación, velocidad y tipo de contenido. 3467 pendientes únicos en CSV Muse; no se ha realizado escucha acústica. Pendiente CI y comprobación física.
+
+
+### Anexo W. Segunda pasada
+Primera tanda auditiva validada por CI 49182933948. Hallazgos adicionales: coincidencia por texto entre sílaba y palabra; voz inglesa disponible antes que española; narración extensa limitada a 12 s; errores TTS no informados al adulto. Correcciones y pruebas registradas; falta CI exacta y prueba audible en dispositivo. No habilitar nube ni fusionar sin autorización.
