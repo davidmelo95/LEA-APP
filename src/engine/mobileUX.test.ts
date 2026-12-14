@@ -71,7 +71,7 @@ test('32 fondos horizontales únicos, sin máscara de paneles y con arte local v
   }
  }
  assert.equal(scenes.size,32);
- for(const d of Object.values(CONTINUOUS_DESIGNS))for(const prop of d.props)assert.ok(hasWorldObjectArt(prop[0]),prop[0]);
+ for(const d of Object.values(CONTINUOUS_DESIGNS) as {props:readonly (readonly [Parameters<typeof hasWorldObjectArt>[0],...unknown[]])[]}[])for(const prop of d.props)assert.ok(hasWorldObjectArt(prop[0]),prop[0]);
 });
 test('Hielo sin pingüino en actividades o premios; muñeco con zanahoria, isla sin criatura y menos motivos en móvil',()=>{
  assert.ok(WORLDS.hielo.objects.includes('munecoNieve'));assert.ok(!WORLDS.hielo.objects.includes('pinguino'));
@@ -328,6 +328,29 @@ test('Tercer bloque de aventuras: cinco paisajes SVG y motivos históricos',()=>
    for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
    const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
    if(id==='ninja')assert.equal((scene.match(/data-soccer-goal="true"/g)||[]).length,2);
+  }
+ }
+});
+
+test('Los 32 mundos tienen SVG orgánico; cinco últimos conservan sus motivos',()=>{
+ assert.equal(ORGANIC_WORLD_IDS.length,32);
+ assert.equal(new Set(ORGANIC_WORLD_IDS).size,32);
+ assert.equal(Object.keys(CONTINUOUS_DESIGNS).length,0);
+ const expected={
+  deseos:['pond-bridge','pond-frog','pond-lotus-pink','pond-lotus-green','pond-firefly'],
+  reinoDragones:['island-hut','island-boat','island-surf','island-ukulele','island-coconut','island-shell','island-starfish','island-bouquet'],
+  legendarios:['legendary-headquarters','legendary-hero-blue','legendary-hero-green','legendary-car','legendary-shield'],
+  caballeros:['knight-castle','knight-dragon','knight-character','knight-horse','knight-shield'],
+  criaturas:['creature-unicorn','creature-dragon','creature-fairy','creature-egg','creature-butterfly','creature-flower']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+   if(id==='reinoDragones'){assert.equal((scene.match(/data-island-prop=/g)||[]).length,7);assert.doesNotMatch(scene,/amigoIsla/);}
   }
  }
 });
