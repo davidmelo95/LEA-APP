@@ -1284,3 +1284,22 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @media(prefers-reduced-motion:reduce){.lea-scenery-organic-rosefall{opacity:0}.lea-organic-candle-fire{transition:none}.lea-organic-gong-disc,.lea-organic-storybook-react{animation:none!important}}
 .lea-reduced-motion .lea-organic-gong-disc,.lea-reduced-motion .lea-organic-storybook-react,.lea-paused .lea-organic-gong-disc,.lea-paused .lea-organic-storybook-react{animation:none!important}
 .lea-reduced-motion .lea-scenery-organic-rosefall,.lea-paused .lea-scenery-organic-rosefall{opacity:0}
+
+/* Mil Estrellas: luces cálidas y movimientos suaves, arquitectura inmóvil. */
+@keyframes lea-organic-desert-lantern{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.lea-scenery-organic-desert-lantern{animation:lea-organic-desert-lantern 10s ease-in-out infinite;transform-origin:0px -68px}
+@keyframes lea-organic-desert-smoke{0%,100%{opacity:.32;transform:translate(0,3px)}50%{opacity:.62;transform:translate(2px,-5px)}}
+.lea-scenery-organic-desert-smoke{animation:lea-organic-desert-smoke 8s ease-in-out infinite}
+@keyframes lea-organic-desert-shooting{0%,100%{transform:translate(0,0);opacity:.72}50%{transform:translate(18px,-5px);opacity:.9}}
+.lea-scenery-organic-desert-shooting{animation:lea-organic-desert-shooting 15s ease-in-out infinite}
+[data-organic-touch="desert-magic-lamp"][data-organic-active="true"] .lea-scenery-organic-desert-smoke{animation-duration:1.7s;filter:drop-shadow(0 0 2px #f2ddb5)}
+[data-organic-touch="desert-palace"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="desert-carpet"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="archer-cottage"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="desert-magic-lamp"][data-organic-active="true"] .lea-organic-storybook-react{animation:none;filter:drop-shadow(0 0 2px #f4d9b4)}
+[data-organic-touch="archer-target"][data-organic-active="true"] .lea-organic-storybook-react{animation:none}
+@keyframes lea-organic-archer-target-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}}
+.lea-organic-archer-target-face{transform-origin:0px -54px}
+[data-organic-touch="archer-target"][data-organic-active="true"] .lea-organic-archer-target-face{animation:lea-organic-archer-target-shake .75s ease-in-out}
+@keyframes lea-organic-porcelain-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.lea-organic-teapot-body{transform-origin:0px 8px}
+[data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-organic-teapot-body{animation:lea-organic-porcelain-tilt 1.2s ease-in-out}
+@media(prefers-reduced-motion:reduce){.lea-organic-archer-target-face,.lea-organic-teapot-body{animation:none!important}}
+.lea-paused .lea-organic-archer-target-face,.lea-paused .lea-organic-teapot-body,.lea-reduced-motion .lea-organic-archer-target-face,.lea-reduced-motion .lea-organic-teapot-body{animation:none!important}
