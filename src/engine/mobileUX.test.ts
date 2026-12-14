@@ -171,9 +171,13 @@ test('Aventura del Océano: velero crema, cerdito manchado, flores desde el ciel
  assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
  assert.match(scene,/data-ocean-boat="brown-cream"/);
  assert.match(scene,/data-ocean-pig="white-black"/);
+ assert.match(scene,/data-pig-style="continuous-organic"/);
+ assert.match(scene,/data-ocean-rooster="yellow-blue-red"/);
+ assert.equal((scene.match(/data-tropical-plant="subtle"/g)||[]).length,6);
+ assert.equal((scene.match(/data-landscape-animated="ocean-swell"/g)||[]).length,2);
  assert.match(scene,/data-ocean-sail="cream"/);
- assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,32);
- assert.equal((scene.match(/data-organic-touch=/g)||[]).length,13);
- for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,12);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
+ for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
