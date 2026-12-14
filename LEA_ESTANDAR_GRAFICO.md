@@ -46,5 +46,7 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 
 ## Piloto 4: Aventura del Océano
 - Paisaje SVG continuo 1000×562 con playa cálida, mar turquesa pastel, islas lejanas, palmeras en dunas, nubes, sol y oleaje. Protagonistas laterales: cerdito blanco de manchas oscuras a la izquierda y velero de madera café con vela crema a la derecha. Conchas, estrellas de mar, vegetación y aves.
-- 32 flores rosas pequeñas caen desde arriba hasta abajo, repartidas en todo el ancho mediante anclajes proporcionales que no deforman sus formas. Movimiento de vela, olas, palmeras, cola y orejas del cerdito.
-- 13 objetivos táctiles, seis tipos de reacción: velero, cerdito, palmeras, conchas, estrellas y flores de la arena. No hay cambios de menús, tamaños, actividades, catálogo ni progreso. La interfaz conserva prioridad.
+- 12 flores rosas pequeñas caen desde arriba hasta abajo, repartidas en todo el ancho mediante anclajes proporcionales que no deforman sus formas. Movimiento de vela, olas, palmeras, cola y orejas del cerdito.
+- 14 objetivos táctiles, siete tipos de reacción: velero, cerdito, palmeras, conchas, estrellas, flores de la arena y gallo. No hay cambios de menús, tamaños, actividades, catálogo ni progreso. La interfaz conserva prioridad.
+
+- Revisión Océano: lluvia floral reducida de 32 a 12, caída de 30–42 segundos y oscilación discreta; cerdito redibujado con contorno continuo y manchas integradas al pelaje, gallo amarillo, azul y rojo pastel animado, dos frentes de oleaje con espuma degradada y seis grupos pequeños de hojas tropicales. Mantener centro y menú intactos.
