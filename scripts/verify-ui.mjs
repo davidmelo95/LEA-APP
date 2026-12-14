@@ -303,6 +303,36 @@ try{
   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Bloque 1: cinco composiciones de cuento, sin modificar los menús',async()=>{
+  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos']){
+   for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+    await page.setViewportSize({width,height});await home(id);
+    const art=page.locator('[data-organic-scene="'+id+'"]');await art.waitFor({state:'attached'});
+    assert.equal(await page.locator('[data-landscape-image="'+id+'"]').count(),0);
+    const valid=await art.evaluate(svg=>[...svg.querySelectorAll('[href]')].every(n=>svg.contains(document.getElementById(n.getAttribute('href').slice(1)))));
+    assert.ok(valid,id);
+    assert.ok(await art.locator('[data-organic-touch]').count()>=4,id);
+    await page.screenshot({path:'ui-audit/bloque1-'+id+'-'+width+'x'+height+'.png'});
+   }
+   const art=page.locator('[data-organic-scene="'+id+'"]');
+   const fired=await art.evaluate(svg=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   });
+   assert.ok(fired,id+' sin respuesta');
+   await page.emulateMedia({reducedMotion:'reduce'});
+   try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
