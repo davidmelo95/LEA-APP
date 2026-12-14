@@ -214,6 +214,7 @@ test('Primavera oriental: cerezos, saltamontes azul y dragón original sin guerr
  assert.match(scene,/data-spring-cricket="blue"/);
  assert.match(scene,/data-spring-dragon="original"/);
  assert.match(scene,/data-spring-landmark="pavilion"/);
+ assert.match(scene,/data-organic-touch="spring-gong"/);
  assert.equal((scene.match(/data-spring-cherry=/g)||[]).length,2);
  assert.equal((scene.match(/data-organic-touch="spring-lantern"/g)||[]).length,2);
  assert.equal((scene.match(/data-spring-petal="falling"/g)||[]).length,12);
@@ -222,14 +223,27 @@ test('Primavera oriental: cerezos, saltamontes azul y dragón original sin guerr
 
 test('Los cuatro mundos de cuento recuperan su identidad original',()=>{
  const expected={
-  bosque:['storybook-apple','storybook-rabbit','storybook-deer','storybook-target','storybook-arrow'],
+  bosque:['storybook-apple','storybook-rabbit','storybook-deer','storybook-squirrel'],
   baile:['storybook-clock','storybook-slipper','storybook-chandelier'],
-  biblioteca:['storybook-chair','storybook-tea','storybook-book'],
-  suenos:['storybook-sleeping-rabbit','storybook-bridge','storybook-lotus','storybook-star']
+  biblioteca:['storybook-chair','storybook-tea','storybook-book','storybook-candle','storybook-library-clock'],
+  suenos:['storybook-sleeping-rabbit','storybook-bridge','storybook-lotus','storybook-star','storybook-rabbit']
  } as const;
  for(const id of Object.keys(expected) as (keyof typeof expected)[]){
   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect:16/9}));
   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
   assert.doesNotMatch(scene,/data-organic-touch="storybook-ball-princess"|data-organic-touch="storybook-sleeping-fox"|data-organic-touch="storybook-dream-castle"/);
  }
+});
+
+test('Detalles solicitados de bosque y sueños: cabaña, manzanas, aves, castillo y rosas',()=>{
+ const forest=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.bosque,isPortrait:false,aspect:16/9}));
+ assert.match(forest,/data-forest-cottage="true"/);
+ assert.doesNotMatch(forest,/data-organic-touch="storybook-(target|arrow)"/);
+ assert.equal((forest.match(/data-organic-touch="storybook-squirrel"/g)||[]).length,2);
+ assert.ok((forest.match(/data-organic-touch="storybook-apple"/g)||[]).length>=4);
+ assert.equal((forest.match(/class="lea-scenery-organic-bird-flight"/g)||[]).length,3);
+ const dream=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.suenos,isPortrait:false,aspect:16/9}));
+ assert.match(dream,/data-dream-castle="pastel"/);
+ assert.equal((dream.match(/data-dream-rose="falling"/g)||[]).length,10);
+ assert.equal((dream.match(/class="lea-scenery-organic-bird-flight"/g)||[]).length,3);
 });
