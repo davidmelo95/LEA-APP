@@ -792,3 +792,7 @@ Las acciones deben representar un gesto y su objeto/contexto, no sólo una flech
 
 ### Anexo W. Respaldo de voz
 La selección de grabaciones respeta el tipo de contenido para letras, palabras, sílabas y números. Si el dispositivo tarda en cargar sus voces españolas, reintentar sin elegir una voz inglesa. No cortar narraciones largas con el mismo límite de tiempo de clips cortos; comunicar fallos de respaldo al adulto.
+
+
+## Anexo X. Estabilidad para publicación
+El historial de pantallas no debe acumular entradas de selectores cerrados. Volver a Inicio recupera la entrada raíz de la navegación actual. Salir de un juego no debe permitir que una devolución tardía registre otra ronda, sesión o recompensa. Cada partida y cada ronda se completan como máximo una vez. Guardado local inmediato con la misma marca temporal en IndexedDB y localStorage, sin nube. Los fallos de guardado deben comunicarse al adulto. Área web y color de tema solicitados negros desde el arranque en Android; la barra nativa depende del sistema.
