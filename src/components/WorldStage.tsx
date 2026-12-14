@@ -73,12 +73,12 @@ export const WorldStage: React.FC<Props> = ({
       style={cssVars}
     >
       {/* Living Original Vector World Scenery (all 32 worlds, 6+ animated actors each) */}
-      <WorldScenes32
+      {!fit.isPortrait && <WorldScenes32
         world={world}
-        isPortrait={fit.isPortrait}
+        isPortrait={false}
         aspect={fit.width / Math.max(1,fit.height)}
         reducedMotion={reducedMotion || quietAmbient}
-      />
+      />}
 
       {/* Foreground Game / Navigation Content */}
       <div
