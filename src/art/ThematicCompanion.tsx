@@ -53,7 +53,6 @@ function getWorldCostume(worldId: WorldId): CostumeVariant {
     case 'biblioteca':
     case 'suenos':
     case 'milEstrellas':
-    case 'reinoDragones':
     case 'caballeros':
       return 'royal';
     case 'heroes':
@@ -68,6 +67,7 @@ function getWorldCostume(worldId: WorldId): CostumeVariant {
       return 'space';
     case 'dinosaurios':
     case 'oceano':
+    case 'reinoDragones':
     case 'plataformas':
       return 'explorer';
     case 'velocidad':

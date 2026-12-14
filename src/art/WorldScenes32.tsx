@@ -1,5 +1,6 @@
 import { WorldObjectArt } from './WorldObjectArt';
 import { RevisedWorldScene } from './RevisedWorldScenes';
+import { PanoramicWorldCanvas } from './WorldPanoramas';
 import { REVISED_MOTIFS } from '../data/worldMotifs';
 import React from 'react';
 import { WorldId, WorldTheme } from '../types/lea';
@@ -8,6 +9,7 @@ import { WorldTerrain, WorldEnvironmentDetails, usesCustomTerrain } from './Worl
 interface Props {
   world: WorldTheme;
   isPortrait?: boolean;
+  aspect?: number;
   reducedMotion?: boolean;
 }
 
@@ -973,79 +975,25 @@ function renderWorldLandmarkAndActors(id: WorldId): React.ReactNode {
  * Follows the exact composition of LEA_diseno_aprobado.html in portrait (`0 0 390 690`)
  * and expands harmoniously on wider viewports so landmarks stay well-framed on all 12 resolutions.
  */
-export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, reducedMotion = false }) => {
-  if(REVISED_MOTIFS[world.id])return <RevisedWorldScene world={world} reducedMotion={reducedMotion}/>;
-  const { sky, hills } = world.palette;
-  const dedicatedScene = world.id === 'hielo' || world.id === 'baile';
+export const WorldScenes32: React.FC<Props> = ({ world, isPortrait = true, aspect=16/9, reducedMotion = false }) => {
+  if(REVISED_MOTIFS[world.id])return <RevisedWorldScene world={world} reducedMotion={reducedMotion} isPortrait={isPortrait} aspect={aspect}/>;
+  const {sky,hills}=world.palette;
+  const dedicatedScene=world.id==='hielo'||world.id==='baile';
   const customTerrain=usesCustomTerrain(world);
-
-  return (
-    <div
-      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion ? 'lea-reduced-motion' : ''}`}
-      data-scene-world={world.id}
-      aria-hidden="true"
-    >
-      <svg
-        viewBox={isPortrait ? '0 0 390 690' : '0 0 780 690'}
-        preserveAspectRatio="xMidYMid slice"
-        className="block h-full w-full"
-      >
-        {/* Dedicated compositions own their ground plane; no generic hills behind interiors. */}
-        {dedicatedScene && <rect width={isPortrait ? 390 : 780} height="690" fill={world.id === 'hielo' ? '#dcebf7' : '#f4e6ee'} />}
-        {customTerrain && <WorldTerrain world={world} width={isPortrait?390:780}/>}
-        {!dedicatedScene && !customTerrain && <>
-        {/* Layer 1: Soft pastel sky + gentle sun/moon glow */}
-        <rect width={isPortrait ? 390 : 780} height="690" fill={sky} />
-        <circle
-          cx={isPortrait ? 300 : 620}
-          cy="136"
-          r="52"
-          fill="#fff5d1"
-          opacity="0.62"
-        />
-
-        {/* Layer 2: Three organic undulating pastel hills */}
-        {isPortrait ? (
-          <>
-            <path d="M0 260Q86 185 195 260T390 217V690H0Z" fill={hills[0]} />
-            <path d="M0 416Q88 336 202 410T390 375V690H0Z" fill={hills[1]} />
-            <path d="M0 550Q91 480 196 548T390 509V690H0Z" fill={hills[2]} />
-          </>
-        ) : (
-          <>
-            <path d="M0 260 Q175 180 390 258 T780 220 V690 H0 Z" fill={hills[0]} />
-            <path d="M0 418 Q185 338 395 408 T780 378 V690 H0 Z" fill={hills[1]} />
-            <path d="M0 552 Q190 482 390 546 T780 510 V690 H0 Z" fill={hills[2]} />
-          </>
-        )}
-
-        </>}
-        {/* Layer 3: world-specific landmark and animated actors */}
-        <g transform={isPortrait ? undefined : dedicatedScene ? 'scale(2 1)' : 'translate(195 0)'}>
-          {renderWorldLandmarkAndActors(world.id)}
-          <WorldEnvironmentDetails world={world}/>
-          {/* Subtle ambient sparkles on every world */}
-          {!dedicatedScene && <SparkleGroup />}
-        </g>
-
-        {/* Landscape side balance: extra gentle clouds & actors on wide screens */}
-        {!isPortrait && !dedicatedScene && !customTerrain && (
-          <g>
-            <CloudActor x={98} y={118} scale={0.86} opacity={0.62} />
-            <CloudActor x={684} y={144} scale={0.8} opacity={0.58} delay="-4.5s" />
-            {(world.id === 'hielo' || world.id === 'ninja') && (
-              <>
-                <g transform="translate(0 0)">
-                  <ContinuousSnowfall count={8} width={220} />
-                </g>
-                <g transform="translate(560 0)">
-                  <ContinuousSnowfall count={8} width={220} />
-                </g>
-              </>
-            )}
-          </g>
-        )}
-      </svg>
-    </div>
-  );
+  // This is the original approved portrait composition, in its original coordinates.
+  const portraitArt=<>
+    {dedicatedScene&&<rect width="390" height="690" fill={world.id==='hielo'?'#dcebf7':'#f4e6ee'}/>}
+    {customTerrain&&<WorldTerrain world={world} width={390}/>}
+    {!dedicatedScene&&!customTerrain&&<>
+      <rect width="390" height="690" fill={sky}/>
+      <circle cx="300" cy="136" r="52" fill="#fff5d1" opacity=".62"/>
+      <path d="M0 260Q86 185 195 260T390 217V690H0Z" fill={hills[0]}/>
+      <path d="M0 416Q88 336 202 410T390 375V690H0Z" fill={hills[1]}/>
+      <path d="M0 550Q91 480 196 548T390 509V690H0Z" fill={hills[2]}/>
+    </>}
+    <g>{renderWorldLandmarkAndActors(world.id)}<WorldEnvironmentDetails world={world}/>{!dedicatedScene&&<SparkleGroup/>}</g>
+  </>;
+  return <div className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} data-scene-world={world.id} aria-hidden="true">
+    {isPortrait?<svg viewBox="0 0 390 690" preserveAspectRatio="xMidYMid slice" className="block h-full w-full">{portraitArt}</svg>:<PanoramicWorldCanvas world={world} aspect={aspect}>{portraitArt}</PanoramicWorldCanvas>}
+  </div>;
 };

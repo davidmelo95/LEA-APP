@@ -7,15 +7,15 @@ import {ORGANIC_ART_KEYS} from '../art/OrganicCardArt';
 import {RENDERED_ILLUSTRATION_KEYS} from '../art/EduIllustration';
 import {eduMarkup} from '../art/visualAudit';
 
-test('Regresión visual: archivos de escenarios fijados a la revisión solicitada; arte no editado conserva referencia anterior al Anexo Q',()=>{
+test('Regresión visual: fija la revisión panorámica solicitada y conserva la referencia de arte no modificado',()=>{
  const snapshots={
-  "src/art/RevisedWorldScenes.tsx": "3091934d0d2741bbd6aedfaab51fed656ac218ed",
-  "src/art/WorldMotifArt.tsx": "4727aa53cfb36ed4e4edc02d56d85b8f2f2d4fe1",
+  "src/art/RevisedWorldScenes.tsx": "2f6d63568cd2e32cfe6e92ed28f0b23945516603",
+  "src/art/WorldMotifArt.tsx": "a6f8bbc9a30b14cc53e781494c82eabd742dce7d",
   "src/art/WorldObjectArt.tsx": "4aeebcf6c96a3259be9cbbd04c062ff997a8b671",
-  "src/data/worldMotifs.ts": "1f9bab1944d2edc040227ba570d341cfcadc8d92",
-  "src/data/worlds.ts": "265a5aa8372a56cbef0189ebb5667f12861e4c1f",
-  "src/data/rewardsCatalog.ts": "2932046971d58bebc5388c1fa8c8a1d462b3d9f3",
-  "src/art/WorldScenes32.tsx": "6e18b968ab5730182b4f3e12675b94afdb3d97b0"
+  "src/data/worldMotifs.ts": "8e4d67a50aeab38a2ec80c6e6aa90dd6abccf136",
+  "src/data/worlds.ts": "c6f798e6d3d40c8597cf62552bed761b032565a5",
+  "src/data/rewardsCatalog.ts": "203eb91f781d0ff4ac36abf191eb0c72bd68c434",
+  "src/art/WorldScenes32.tsx": "e17fbd8469df420fc15d528f6f7c69c2385b01ed"
 };
  for(const [file,expected] of Object.entries(snapshots)){
   const buffer=readFileSync(file);

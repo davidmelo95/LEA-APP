@@ -76,6 +76,7 @@ export const WorldStage: React.FC<Props> = ({
       <WorldScenes32
         world={world}
         isPortrait={fit.isPortrait}
+        aspect={fit.width / Math.max(1,fit.height)}
         reducedMotion={reducedMotion || quietAmbient}
       />
 
@@ -83,7 +84,7 @@ export const WorldStage: React.FC<Props> = ({
       <div
         className={`relative z-10 mx-auto flex w-full flex-col ${
           gameplayMode
-            ? 'max-w-3xl min-h-0 flex-1 overflow-hidden px-3 py-2.5 sm:px-6 sm:py-4'
+            ? 'lea-gameplay-content min-h-0 min-w-0 flex-1 overflow-hidden px-3 py-2.5 sm:px-6 sm:py-4'
             : 'max-w-5xl min-h-dvh px-3.5 pb-6 pt-3 sm:px-6 sm:pt-5'
         }`}
       >

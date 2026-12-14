@@ -413,19 +413,15 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   return (
     <div
-      className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden p-1.5 sm:p-3 ${
-        fit.useTwoColumn
-          ? 'flex-row items-stretch justify-between gap-3'
-          : 'flex-col items-center justify-between gap-2'
-      }`}
+      className={`lea-open-stage lea-trace-layout min-h-0 min-w-0 flex-1 ${fit.useTwoColumn?'lea-trace-wide':'lea-trace-portrait'}`}
       data-game-stage="escritura"
       data-trace-id={trace.id}
       data-trace-progress={progressPct}
       data-trace-strokes={JSON.stringify(trace.strokes)}
     >
       {/* Crisp Paper Slate floating directly inside the Living World */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center">
-        <div className="relative max-h-full max-w-full aspect-[6/5]" style={{width:Math.min(540,fit.useTwoColumn ? fit.width*.52 : fit.width-48,Math.max(140,(fit.height-(fit.useTwoColumn?125:290))*1.2))}}>
+      <div className="lea-trace-slot" data-trace-canvas-slot="true">
+        <div className="lea-trace-paper">
           <canvas
             ref={canvasRef}
             width={360}
@@ -449,15 +445,13 @@ export const WritingTraceGame: React.FC<Props> = ({
 
       {/* Floating Controls Dock */}
       <div
-        className={`lea-dock-tray flex shrink-0 flex-col justify-between gap-2 rounded-3xl p-2.5 sm:p-3.5 ${
-          fit.useTwoColumn ? 'w-[38%] max-w-[240px]' : 'w-full max-w-xl'
-        }`}
+        className="lea-dock-tray lea-trace-dock" data-trace-dock="true"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="lea-trace-ink-row">
           <span className="rounded-xl bg-sky-100 px-3 py-1 text-base font-black text-sky-900">
             {trace.label}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="lea-trace-ink-colors">
             {INK_COLORS.map((c) => (
               <button
                 key={c}
@@ -468,7 +462,7 @@ export const WritingTraceGame: React.FC<Props> = ({
                 }}
                 aria-label={`Color de trazo ${c}`}
                 style={{ backgroundColor: c }}
-                className={`h-9 w-9 rounded-full border-3 border-white shadow transition-transform sm:h-10 sm:w-10 ${
+                className={`lea-trace-ink rounded-full border-3 border-white shadow transition-transform ${
                   inkColor === c ? 'scale-115 ring-3 ring-amber-400' : ''
                 }`}
               />
@@ -486,7 +480,7 @@ export const WritingTraceGame: React.FC<Props> = ({
           <span className="text-xs font-black text-slate-700">{progressPct}%</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="lea-trace-actions">
           <button
             type="button"
             disabled={!canRequestVisual(learningAids)}

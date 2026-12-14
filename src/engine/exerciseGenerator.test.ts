@@ -244,11 +244,9 @@ test('generateMemoryDeck creates exact pairs and generateLogicRound produces val
 
   const objs: WorldObjectKind[] = ['manzana', 'florMagica', 'mariposa', 'bellota', 'hongoBosque'];
   const cmp = generateLogicRound(2, objs, 'compare');
-  assert.notEqual(cmp.leftGroup?.count, cmp.rightGroup?.count);
-  assert.equal(
-    cmp.correctSide,
-    (cmp.leftGroup?.count ?? 0) > (cmp.rightGroup?.count ?? 0) ? 'left' : 'right',
-  );
+  const groups = [cmp.leftGroup!, cmp.middleGroup!, cmp.rightGroup!];
+  assert.equal(new Set(groups.map(g=>g.count)).size,3);
+  assert.equal(cmp.correctSide,(['left','middle','right'] as const)[groups.findIndex(g=>g.count===Math.max(...groups.map(h=>h.count)))]);
 
   const pat = generateLogicRound(2, objs, 'pattern');
   assert.ok(pat.patternOptions?.includes(pat.correctObject!));
@@ -328,4 +326,15 @@ test('La reproducción nunca invoca la síntesis de voz del sistema',async()=>{
   assert.equal(calls,0);
   assert.ok(engine.getMissingSpeech().some(e=>e.text==='Locución de prueba inexistente ZZXXQQ'));
  }finally{if(old)Object.defineProperty(globalThis,'window',old);else Reflect.deleteProperty(globalThis,'window');}
+});
+
+
+test('minimo tres opciones de respuesta desde dificultad inicial',()=>{
+ const rng=makeSeededRng(931);
+ for(let i=0;i<50;i++){
+  const syl=generateAdaptiveSyllableRound(1,{type:'family',value:'M'},rng,{});
+  assert.ok(syl.options.length>=3);
+  const cmp=generateLogicRound(1,SAMPLE_OBJECTS,'compare');
+  assert.equal(new Set([cmp.leftGroup?.count,cmp.middleGroup?.count,cmp.rightGroup?.count]).size,3);
+ }
 });
