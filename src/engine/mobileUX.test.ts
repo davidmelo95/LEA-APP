@@ -219,3 +219,17 @@ test('Primavera oriental: cerezos, saltamontes azul y dragón original sin guerr
  assert.equal((scene.match(/data-spring-petal="falling"/g)||[]).length,12);
  assert.doesNotMatch(scene,/data-organic-touch="storybook-warrior"|data-organic-touch="storybook-dragon"|<(?:img|image|script)\b/);
 });
+
+test('Los cuatro mundos de cuento recuperan su identidad original',()=>{
+ const expected={
+  bosque:['storybook-apple','storybook-rabbit','storybook-deer','storybook-target','storybook-arrow'],
+  baile:['storybook-clock','storybook-slipper','storybook-chandelier'],
+  biblioteca:['storybook-chair','storybook-tea','storybook-book'],
+  suenos:['storybook-sleeping-rabbit','storybook-bridge','storybook-lotus','storybook-star']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect:16/9}));
+  for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+  assert.doesNotMatch(scene,/data-organic-touch="storybook-ball-princess"|data-organic-touch="storybook-sleeping-fox"|data-organic-touch="storybook-dream-castle"/);
+ }
+});
