@@ -1100,3 +1100,16 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-organic-clam-lid{transform-box:fill-box;transform-origin:center bottom}
 .lea-organic-clam-glow,.lea-organic-reef-light{transition:opacity .18s ease}
 @media(prefers-reduced-motion:reduce){.lea-organic-clam-glow,.lea-organic-reef-light{transition:none}}
+
+/* Lobster follows the sand, with separate organic walking and claw motion. */
+@keyframes lea-organic-lobster-walk{0%,100%{transform:translateX(-12px)}50%{transform:translateX(16px)}}
+@keyframes lea-organic-lobster-legs{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes lea-organic-lobster-claw{from{transform:rotate(-4deg)}to{transform:rotate(8deg)}}
+@keyframes lea-organic-lobster-greet{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-7deg)}70%{transform:translateY(-3px) rotate(7deg)}}
+.lea-scenery-organic-lobster-walk{animation:lea-organic-lobster-walk 13s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-lobster-legs{animation:lea-organic-lobster-legs .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-lobster-clawL,.lea-scenery-organic-lobster-clawR{animation:lea-organic-lobster-claw 2.1s ease-in-out infinite alternate;transform-box:fill-box}
+.lea-scenery-organic-lobster-clawL{transform-origin:right bottom}
+.lea-scenery-organic-lobster-clawR{transform-origin:left bottom;animation-direction:alternate-reverse}
+[data-organic-touch="lobster"][data-organic-active="true"] .lea-scenery-organic-lobster-walk{animation:lea-organic-lobster-greet 1.15s ease-in-out;filter:drop-shadow(0 0 4px #ffe4cc)}
+[data-organic-touch="lobster"][data-organic-active="true"] :is(.lea-scenery-organic-lobster-clawL,.lea-scenery-organic-lobster-clawR){animation-duration:.3s}
