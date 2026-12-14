@@ -7,6 +7,8 @@ import { ICE_PALACE_ART } from './IcePalaceArt';
 import { OCEAN_ADVENTURE_ART } from './OceanAdventureArt';
 import { ENCHANTED_TOWER_ART } from './EnchantedTowerArt';
 
+import { WARRIOR_DRAGON_ART, ENCHANTED_FOREST_ART, ROYAL_BALLROOM_ART, MAGIC_LIBRARY_ART, DREAM_KINGDOM_ART } from './StorybookBlockArt';
+
 type SceneDefinition = { art: string; width: number; height: number };
 /** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
 const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
@@ -15,8 +17,13 @@ const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
   hielo: { art: ICE_PALACE_ART, width: 1000, height: 562 },
   oceano: { art: OCEAN_ADVENTURE_ART, width: 1000, height: 562 },
   luciernagas: { art: ENCHANTED_TOWER_ART, width: 1000, height: 562 },
+  guerreraDragon: { art: WARRIOR_DRAGON_ART, width: 1000, height: 562 },
+  bosque: { art: ENCHANTED_FOREST_ART, width: 1000, height: 562 },
+  baile: { art: ROYAL_BALLROOM_ART, width: 1000, height: 562 },
+  biblioteca: { art: MAGIC_LIBRARY_ART, width: 1000, height: 562 },
+  suenos: { art: DREAM_KINGDOM_ART, width: 1000, height: 562 },
 };
-export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas'] as const;
+export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos'] as const;
 export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
 
 /** Preserve the full height; widen or narrow only the continuous terrain.
