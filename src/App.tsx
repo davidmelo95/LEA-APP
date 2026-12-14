@@ -1380,7 +1380,7 @@ export function App() {
           </h2>
         </div>
 
-        <div className="flex flex-1 flex-col gap-3">
+        <div className="lea-category-menu-grid grid flex-1 gap-3 content-start">
           {current.items.map((item) => (
             <button
               key={item.id}
@@ -1453,9 +1453,9 @@ export function App() {
           </header>
 
           {/* Main Home Body: exact vertical order on mobile, balanced 2-column showcase on desktop */}
-          <main className="my-auto flex flex-col lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-4">
+          <main className="lea-home-landscape my-auto grid items-center">
             {/* Left/Top Column: Animated Thematic Mascot + Greeting Bubble + Continuar jugando */}
-            <div className="flex flex-col lg:col-span-5">
+            <div className="lea-home-welcome flex min-w-0 flex-col">
               <div className="my-1.5 text-center sm:my-3">
                 {activeProfile.accessibility.showCompanion && (
                   <ThematicCompanion
@@ -1506,7 +1506,7 @@ export function App() {
             </div>
 
             {/* Right/Bottom Column: "¿Qué quieres aprender?" + 4 Pastel Category Tiles */}
-            <div className="flex flex-col lg:col-span-7">
+            <div className="lea-home-learning flex min-w-0 flex-col">
               <h2 className="lea-section-title mt-4 mb-2.5 lg:mt-0">¿Qué quieres aprender?</h2>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5" data-testid="home-category-grid">
