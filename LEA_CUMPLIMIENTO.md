@@ -193,3 +193,7 @@ CI 49179817738 exitosa en 9fed5eb4. Inspección visual de las nueve hojas de con
 
 ### Anexo V. Segunda pasada
 CI 49181063950 valida 34 redibujos y prueba corregida en 8f489eca. Inspección visual de hoja renderizada de 34 claves. La segunda pasada añade 16 acciones y amplía el alcance de auditoría sin cambiar vocabulario, niveles, IDs ni mundos. CI exacta e inspección de redibujos adicionales pendientes; sin validación física.
+
+
+## Anexo W
+Fase visual CI 49181506337 exitosa y comprobación de los 50 redibujos en hojas renderizadas y 32 capturas de actividad. No afirmar validación estética universal ni verificación física. Inicio fase auditiva con cambios en programación de voz y pruebas; 3467 locuciones pendientes de grabación, respaldo español del dispositivo; 1260 MP3 preservados. CI de cambios de audio pendiente. Ninguna grabación se declara escuchada o fonéticamente certificada.
