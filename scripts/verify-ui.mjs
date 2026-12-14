@@ -17,6 +17,18 @@ const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});c
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
+ await check('Pilotos: movimiento real independiente y preferencia de movimiento reducido',async()=>{
+  for(const world of ['hadas','sirenas','hielo']){
+   await page.setViewportSize({width:844,height:390});await home(world);
+   const actors=page.locator('[data-landscape-animated] [class*="lea-scenery-"],[data-landscape-animated].lea-landscape-fall,[data-landscape-animated].lea-landscape-bubble');
+   await actors.first().waitFor({state:'attached'});
+   const states=await actors.evaluateAll(nodes=>nodes.map(n=>({name:getComputedStyle(n).animationName,state:getComputedStyle(n).animationPlayState,duration:getComputedStyle(n).animationDuration})));
+   assert.ok(states.some(s=>s.name!=='none'&&s.state==='running'&&parseFloat(s.duration)>0),world+JSON.stringify(states));
+   await page.emulateMedia({reducedMotion:'reduce'});
+   try{assert.ok(await actors.evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')),world);}
+   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  }
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
