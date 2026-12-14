@@ -2,15 +2,16 @@ import React,{useId} from 'react';
 import type {WorldTheme,WorldId,WorldObjectKind} from '../types/lea';
 import {WorldObjectArt} from './WorldObjectArt';
 import {TropicalIslandScene} from './TropicalIslandScene';
+import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['hadas','sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = ['sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
-export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]>,Design>={
+export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]|OrganicWorldId>,Design>={
  oceano:{scene:'ocean',sky:['#b5dcea','#eaf0d8'],far:'#9dbdad',mid:'#83c4ce',ground:'#f0d5af',props:[['barcoVela',.27,410,124,'bob'],['cerditoManchas',.16,605,105,'breathe'],['estrellaMar',.79,620,54],['concha',.89,655,48],['florTropical',.08,655,58]]},
  arquera:{scene:'archer',sky:['#c0e4e9','#f0edcf'],far:'#adc8b4',mid:'#9ebf94',ground:'#c4d8a5',props:[['casitaArquera',.82,351,160],['diana',.17,423,108],['cervatillo',.80,580,99,'breathe'],['arco',.11,621,75],['flecha',.23,648,72],['manzana',.09,650,34]]},
  deseos:{scene:'pond',sky:['#bac6de','#f7d8b7'],far:'#99b5ac',mid:'#a3c5a6',ground:'#c0d4ac',props:[['ranaVerde',.16,596,90,'breathe'],['nenufarRosa',.29,510,79,'bob'],['nenufar',.67,561,82,'bob'],['nenufarRosa',.85,460,64,'bob'],['luciernaga',.12,218,29,'twinkle'],['luciernaga',.86,245,24,'twinkle']]},
@@ -136,7 +137,6 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
 
 // A small, independent layer of moving atmospheric details, not a second backdrop.
 const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
- hadas:[['mariposa',.13,260,42,'flutter'],['luciernaga',.85,215,28,'twinkle'],['luciernaga',.10,420,23,'twinkle']],
  sirenas:[['pezRayado',.13,200,57,'swim'],['pezGlobo',.86,340,48,'swim'],['pez',.78,155,35,'swim']],
  hielo:[['copo',.12,180,34,'twinkle'],['copo',.85,325,28,'twinkle'],['copo',.23,90,21,'twinkle']],
  guerreraDragon:[['luciernaga',.14,180,23,'twinkle'],['luciernaga',.88,350,25,'twinkle'],['mariposa',.80,150,36,'float']],
@@ -164,12 +164,14 @@ function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
 }
 
 export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:WorldTheme;aspect:number;reducedMotion?:boolean}){
- const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id);
+ const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id),organic=(ORGANIC_WORLD_IDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
   {illustrated&&<img key={world.id} src={`./world-landscape/${world.id}.webp`} alt="" draggable={false} data-landscape-image={world.id} className="absolute inset-0 block h-full w-full object-cover" style={{imageRendering:'auto',objectPosition:'center',filter:'none',opacity:1}}/>}
-  {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={illustrated?'illustration':'vector'} data-panorama-width={w}>
-   {!illustrated&&<VectorLandscape world={world} width={w}/> }
-   <LandscapeAtmosphere world={world} w={w}/>
+  {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={organic?'organic-svg':illustrated?'illustration':'vector'} data-panorama-width={w}>
+   {organic?<OrganicScene worldId={world.id as OrganicWorldId} width={w} height={690}/>:<>
+     {!illustrated&&<VectorLandscape world={world} width={w}/>}
+     <LandscapeAtmosphere world={world} w={w}/>
+   </>}
   </svg>}
  </div>
 }
