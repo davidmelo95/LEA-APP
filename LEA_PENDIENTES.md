@@ -142,3 +142,9 @@ PR #4 fusionado: renovación de mundos, Dino, atuendos, vistas móviles, panel p
 - [x] Validar 50 redibujos, revisar 16 acciones y 32 capturas de actividad (CI 49181506337, artefacto 16704775343).
 - [ ] Validar revisión de cola de voz, pronunciación contextual y tarjetas de memorama. Auditar escuchando las locuciones originales y respaldo TTS español en dispositivo real; 3467 archivos pendientes según CSV, no se exige grabarlos todos para publicar si el respaldo funciona.
 - [ ] Verificar Android físico, navegación, barra inferior y persistencia de progreso. No fusionar sin autorización.
+
+
+### Anexo W. Segunda pasada
+- [x] Primera revisión de audio, CI 49182933948 exitosa.
+- [ ] Validar segunda revisión de categorías, carga tardía de voz, avisos y temporización. Comprobar grabaciones y respaldo TTS de forma audible en Android real antes de publicación definitiva.
+- [ ] Estabilidad: regresar desde submenús, salida protegida, barra inferior y persistencia.
