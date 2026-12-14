@@ -190,8 +190,9 @@ test('Bosque de la Torre Encantada: torre visible, camaleón y luces cálidas',(
  assert.match(scene,/data-chameleon-color="green"/);
  assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
  assert.equal((scene.match(/data-landscape-animated="tower-lantern"/g)||[]).length,8);
- assert.equal((scene.match(/data-landscape-animated="tower-firefly"/g)||[]).length,16);
- assert.equal((scene.match(/data-organic-touch=/g)||[]).length,34);
+ assert.equal((scene.match(/data-landscape-animated="tower-firefly"/g)||[]).length,40);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,58);
+ assert.equal((scene.match(/data-firefly-glow="warm"/g)||[]).length,40);
  for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
