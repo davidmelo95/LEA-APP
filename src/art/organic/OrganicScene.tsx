@@ -9,6 +9,9 @@ import { ENCHANTED_TOWER_ART } from './EnchantedTowerArt';
 
 import { WARRIOR_DRAGON_ART, ENCHANTED_FOREST_ART, ROYAL_BALLROOM_ART, MAGIC_LIBRARY_ART, DREAM_KINGDOM_ART } from './StorybookBlockArt';
 
+import { THOUSAND_STARS_ART } from './ThousandStarsArt';
+import { ARCHER_FOREST_ART } from './ArcherForestArt';
+
 type SceneDefinition = { art: string; width: number; height: number };
 /** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
 const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
@@ -22,8 +25,10 @@ const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
   baile: { art: ROYAL_BALLROOM_ART, width: 1000, height: 562 },
   biblioteca: { art: MAGIC_LIBRARY_ART, width: 1000, height: 562 },
   suenos: { art: DREAM_KINGDOM_ART, width: 1000, height: 562 },
+  milEstrellas: { art: THOUSAND_STARS_ART, width: 1000, height: 562 },
+  arquera: { art: ARCHER_FOREST_ART, width: 1000, height: 562 },
 };
-export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos'] as const;
+export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas','guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera'] as const;
 export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
 
 /** Preserve the full height; widen or narrow only the continuous terrain.
