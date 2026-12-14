@@ -207,3 +207,15 @@ test('Bloque de cuento: cinco escenas SVG originales, referencias aisladas y rea
   if(id==='baile'){assert.match(scene,/data-organic-touch="storybook-slipper"/);assert.match(scene,/data-organic-touch="storybook-clock"/);}
  }
 });
+
+test('Primavera oriental: cerezos, saltamontes azul y dragón original sin guerrera',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.guerreraDragon,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="guerreraDragon"/);
+ assert.match(scene,/data-spring-cricket="blue"/);
+ assert.match(scene,/data-spring-dragon="original"/);
+ assert.match(scene,/data-spring-landmark="pavilion"/);
+ assert.equal((scene.match(/data-spring-cherry=/g)||[]).length,2);
+ assert.equal((scene.match(/data-organic-touch="spring-lantern"/g)||[]).length,2);
+ assert.equal((scene.match(/data-spring-petal="falling"/g)||[]).length,12);
+ assert.doesNotMatch(scene,/data-organic-touch="storybook-warrior"|data-organic-touch="storybook-dragon"|<(?:img|image|script)\b/);
+});
