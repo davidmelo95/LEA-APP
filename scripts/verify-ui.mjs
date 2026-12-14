@@ -114,11 +114,16 @@ try{
    assert.ok(Math.abs(geometry.x-geometry.y)<.001);
    assert.ok(geometry.left>=0&&geometry.right<=width&&geometry.top>=0&&geometry.bottom<=height,JSON.stringify(geometry));
    assert.equal(await art.locator('[data-mermaid-tail="green"]').count(),1);
+   assert.equal(await art.locator('[data-palace-material="shells-and-starfish"]').count(),1);
+   const fin=await art.locator('[data-mermaid-fin="complete"]').evaluate(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};});
+   assert.ok(fin.left>=0&&fin.right<=width&&fin.top>=0&&fin.bottom<=height,JSON.stringify(fin));
+   const lobster=await art.locator('[data-organic-touch="lobster"]').evaluate(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};});
+   assert.ok(lobster.left>=0&&lobster.right<=width&&lobster.top>=0&&lobster.bottom<=height,JSON.stringify(lobster));
    await page.screenshot({path:'ui-audit/reino-sirenas-'+width+'x'+height+'.png'});
   }
   await page.setViewportSize({width:1920,height:1080});await home('sirenas');
   const art=page.locator('[data-organic-scene="sirenas"]');
-  for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace']){
+  for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace','lobster']){
    const fired=await art.evaluate((svg,kind)=>{
     const stage=svg.closest('[data-world-id]');
     for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
