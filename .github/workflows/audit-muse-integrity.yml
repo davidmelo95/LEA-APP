@@ -1,0 +1,49 @@
+name: Auditoria de integridad Muse (solo lectura)
+on:
+  push:
+    branches: [audit-muse-integridad]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener arboles exactos sin escribir en main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api 'repos/davidmelo95/LEA-APP/git/trees/68ecd3daabb73b7aec7e2db8fcc507920bbf8598?recursive=1' > /tmp/base-tree.json
+          gh api 'repos/davidmelo95/LEA-APP/git/trees/8eb0ffb0e65c62fe0d30219a28165ecef898ccdb?recursive=1' > /tmp/current-tree.json
+          gh api 'repos/davidmelo95/LEA-APP/contents/Muse%20Audios/LEA-audios-pendientes-Muse.json?ref=68ecd3daabb73b7aec7e2db8fcc507920bbf8598' --jq .content | base64 -d > /tmp/catalog.json
+      - name: Comparacion exhaustiva de blobs y tamanos
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, collections
+          from pathlib import Path
+          a=json.load(open('/tmp/base-tree.json'))
+          b=json.load(open('/tmp/current-tree.json'))
+          assert not a.get('truncated') and not b.get('truncated'), 'Arbol incompleto'
+          old={e['path']:e for e in a['tree'] if e['type']!='tree'}
+          new={e['path']:e for e in b['tree'] if e['type']!='tree'}
+          added=sorted(new.keys()-old.keys())
+          deleted=sorted(old.keys()-new.keys())
+          changed=sorted(k for k in old.keys()&new.keys() if (old[k]['sha'],old[k]['mode'],old[k]['type'])!=(new[k]['sha'],new[k]['mode'],new[k]['type']))
+          same=sorted(old.keys()&new.keys()-set(changed))
+          catalog=json.load(open('/tmp/catalog.json'))
+          names={r['fileName'] for r in catalog}
+          expected={f'public/audio/{voice}/{name}' for voice in ['femenina-natural','masculina'] for name in names}
+          print('AUDIT_TREE',json.dumps({'old_files':len(old),'new_files':len(new),'unchanged':len(same),'added':len(added),'deleted':deleted,'changed':changed,'unexpected_additions':sorted(set(added)-expected),'missing_new':sorted(expected-set(added)),'expected_new':len(expected),'matched_new':len(expected&set(added))},ensure_ascii=False))
+          for voice in ['femenina-natural','masculina']:
+              prefix='public/audio/'+voice+'/'
+              original={k:v for k,v in old.items() if k.startswith(prefix) and k.endswith('.mp3')}
+              actual={k:v for k,v in new.items() if k.startswith(prefix) and k.endswith('.mp3')}
+              incoming={k:v for k,v in actual.items() if k not in original}
+              buckets=collections.defaultdict(list)
+              for k,v in actual.items(): buckets[v['sha']].append(k)
+              dupe=[v for v in buckets.values() if len(v)>1]
+              print('AUDIT_VOICE',json.dumps({'voice':voice,'original':len(original),'original_unchanged':sum(k in new and new[k]['sha']==v['sha'] for k,v in original.items()),'actual':len(actual),'new':len(incoming),'new_bytes':sum(v.get('size',0) for v in incoming.values()),'min_new_size':min((v.get('size',0) for v in incoming.values()),default=0),'zero_size':[k for k,v in actual.items() if not v.get('size',0)],'suspicious_small':[k for k,v in incoming.items() if v.get('size',0)<512],'identical_blob_groups':len(dupe),'identical_blob_examples':dupe[:5]},ensure_ascii=False))
+          same_pair=[n for n in names if (f'public/audio/femenina-natural/{n}' in new and f'public/audio/masculina/{n}' in new and new[f'public/audio/femenina-natural/{n}']['sha']==new[f'public/audio/masculina/{n}']['sha'])]
+          print('AUDIT_PAIR',json.dumps({'identical_across_voices_count':len(same_pair),'examples':same_pair[:20]},ensure_ascii=False))
+          PY
