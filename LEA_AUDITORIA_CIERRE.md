@@ -164,3 +164,7 @@ Evidencia de referencia: artefacto 16703254817 de CI 49179817738. 617 palabras, 
 
 ### Anexo V. Segunda pasada
 Fallo 49180769569 localizado en regex de prueba, corregido y validado por 49181063950 (8f489eca). Artefacto 16703512911 permite inspección de 34 redibujos renderizados; informe: 628 claves educativas, cero ausentes y cero grupos SVG idénticos, sin afirmar equivalencia semántica. Se identificaron manos poligonales y acciones poco claras, y se redibujaron 16 claves, total 50 en fase 3. Se añade cobertura de palabras homónimas y decisiones de cuentos. Pendiente CI y revisión posterior de los 16, motivos/recompensas y Android real; no alterar escenarios aprobados ni habilitar nube.
+
+
+## Anexo W
+Artefacto 16704775343 de CI 49181506337: 628 claves educativas, cero ausentes y cero grupos SVG idénticos; inspección de 16 acciones finales y capturas de actividades de 32 mundos. Pez decorativo de sirenas no se incluye literalmente en las actividades, sí otras variantes; decisión de conservar arte aprobado. Inicio auditoría auditiva: límite anterior de 12 podía eliminar locuciones en secuencia larga, clips ABC usados para textos de mayúscula/minúscula y dibujo. Correcciones de cola, cancelación, velocidad y tipo de contenido. 3467 pendientes únicos en CSV Muse; no se ha realizado escucha acústica. Pendiente CI y comprobación física.
