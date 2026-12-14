@@ -290,7 +290,7 @@ class LeaAudioEngine {
   private missingSpeech = new Map<string,{text:string;reason:string;count:number}>();
   public getMissingSpeech(){return [...this.missingSpeech.values()].sort((a,b)=>b.count-a.count);}
   private logMissing(text:string,reason:string){const key=normalizeClipText(text);if(!key)return;const old=this.missingSpeech.get(key);if(this.missingSpeech.size<1500||old)this.missingSpeech.set(key,{text,reason,count:(old?.count??0)+1});}
-  public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
+  public exportMissingSpeech(){const pending=buildFullAudioCatalog().filter(e=>e.status==='pendiente').map(e=>({fileName:e.fileName,text:e.spokenText,category:e.category}));const known=new Set(pending.map(e=>normalizeClipText(e.text)));return [...pending,...this.getMissingSpeech().filter(e=>e.reason==='sin grabación disponible'&&!known.has(normalizeClipText(e.text))).map(e=>({fileName:supplementalClipFile(e.text),text:e.text,category:'detectado_en_uso',reason:e.reason,count:e.count}))];}
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
   private autoplayBlocked = false;
@@ -607,32 +607,31 @@ class LeaAudioEngine {
     let failed = 0;
     let quotaExceeded = false;
 
-    for (let i = 0; i < files.length; i++) {
+    // Bounded batches keep memory usage low while avoiding 4,097 serial network round trips.
+    for (let i = 0; i < files.length; i += 4) {
       if (this.downloadAbortFlag || signal?.aborted) {
         return { cached, total: files.length, failed, quotaExceeded, aborted: true };
       }
-      const file = files[i];
-      const url = `${VOICE_PACKS[normalized].basePath}/${file}`;
-      try {
-        const existing = await cache.match(url);
-        if (!existing || !/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')) {
-          const response=await fetch(url,{cache:'reload',signal});
-          if(response.status!==200||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un audio MP3 válido');
-          await cache.put(url,response);
+      const batch=files.slice(i,i+4);
+      await Promise.all(batch.map(async file=>{
+        if(signal?.aborted||this.downloadAbortFlag||quotaExceeded)return;
+        const url=new URL(VOICE_PACKS[normalized].basePath+'/'+file,document.baseURI).href;
+        try{
+          const existing=await cache.match(url);
+          if(!existing||existing.status!==200||!/^(audio\/|application\/octet-stream)/i.test(existing.headers.get('content-type')??'')){
+            const response=await fetch(url,{cache:'reload',signal});
+            if(response.status!==200||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')??''))throw Error('El recurso no es un MP3 válido');
+            await cache.put(url,response);
+          }
+          cached++;
+        }catch(err:unknown){
+          if(signal?.aborted||this.downloadAbortFlag)return;
+          failed++;
+          if(err&&typeof err==='object'&&'name' in err&&err.name==='QuotaExceededError')quotaExceeded=true;
         }
-        cached++;
-      } catch (err: unknown) {
-        failed++;
-        const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
-        if (name === 'QuotaExceededError') {
-          quotaExceeded = true;
-          onProgress?.(cached, files.length);
-          return { cached, total: files.length, failed, quotaExceeded: true, aborted: false };
-        }
-      }
-      if (i % 5 === 0 || i === files.length - 1) {
-        onProgress?.(cached, files.length);
-      }
+      }));
+      onProgress?.(cached,files.length);
+      if(quotaExceeded||signal?.aborted||this.downloadAbortFlag)return {cached,total:files.length,failed,quotaExceeded,aborted:Boolean(signal?.aborted||this.downloadAbortFlag)};
     }
     return { cached, total: files.length, failed, quotaExceeded, aborted: false };
   }
