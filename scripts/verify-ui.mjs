@@ -29,6 +29,28 @@ try{
    finally{await page.emulateMedia({reducedMotion:'no-preference'});}
   }
  });
+ await check('Bosque de las Hadas: escena completa, referencias y personajes sin deformación',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('hadas');
+   const art=page.locator('[data-organic-scene="hadas"]');await art.waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-landscape-image="hadas"]').count(),0);
+   const geometry=await art.evaluate(svg=>{
+    const frame=svg.getScreenCTM(),refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const fairies=[...svg.querySelectorAll('[data-landscape-animated^="fairy-"]')].map(n=>{
+     const r=n.getBoundingClientRect(),m=n.getScreenCTM();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scaleX:Math.hypot(m.a,m.b),scaleY:Math.hypot(m.c,m.d)};
+    });
+    return {ratio:svg.viewBox.baseVal.width/svg.viewBox.baseVal.height,scaleX:Math.hypot(frame.a,frame.b),scaleY:Math.hypot(frame.c,frame.d),refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),fairies};
+   });
+   assert.ok(geometry.refs,'Referencias SVG rotas');
+   assert.ok(Math.abs(geometry.ratio-width/height)<.02);
+   assert.ok(Math.abs(geometry.scaleX-geometry.scaleY)<.001);
+   assert.equal(geometry.fairies.length,2);
+   for(const fairy of geometry.fairies){assert.ok(Math.abs(fairy.scaleX-fairy.scaleY)<.001);assert.ok(fairy.left>=0&&fairy.right<=width&&fairy.top>=0&&fairy.bottom<=height,JSON.stringify(fairy));}
+   assert.equal(await art.locator('[data-landscape-animated="firefly"]').count(),16);
+   await page.screenshot({path:'ui-audit/bosque-hadas-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
