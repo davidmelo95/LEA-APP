@@ -1064,3 +1064,39 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-reduced-motion [data-organic-active] *,.lea-paused [data-organic-active] * {animation:none!important}
 .lea-paused [data-organic-burst],.lea-reduced-motion [data-organic-burst]{display:none}
 @media(prefers-reduced-motion:reduce){[data-organic-active] *{animation:none!important}[data-organic-burst]{display:none}.lea-organic-house-light{transition:none}}
+
+/* Reino de las Sirenas: organic motion groups remain nested in local SVG coordinates. */
+@keyframes lea-organic-caustic {0%,100%{opacity:.22;transform:translateX(-10px)}50%{opacity:.37;transform:translateX(12px)}}
+@keyframes lea-organic-mermaid-swim {0%,100%{transform:translate(0,0) rotate(-2deg)}40%{transform:translate(-33px,-21px) rotate(3deg)}75%{transform:translate(8px,16px) rotate(-2deg)}}
+@keyframes lea-organic-tail {0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}
+@keyframes lea-organic-hair {0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes lea-organic-fish-swim {0%,100%{transform:translate(-9px,0)}35%{transform:translate(35px,-12px)}70%{transform:translate(14px,12px)}}
+@keyframes lea-organic-fish-tail {from{transform:scaleX(.72)}to{transform:scaleX(1)}}
+@keyframes lea-organic-seaweed {from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes lea-organic-bubble-rise {0%{transform:translate(0,48px);opacity:0}15%{opacity:.85}85%{opacity:.7}100%{transform:translate(16px,-100px);opacity:0}}
+@keyframes lea-organic-turtle-swim {0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-24px) rotate(-5deg)}}
+@keyframes lea-organic-flipper {from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+@keyframes lea-organic-sea-greet {0%,100%{transform:rotate(0) translateY(0)}40%{transform:rotate(-12deg) translateY(-16px)}70%{transform:rotate(8deg) translateY(-6px)}}
+@keyframes lea-organic-fish-dash {0%,100%{transform:translate(0,0)}40%{transform:translate(26px,-9px) scale(1.06)}70%{transform:translate(-12px,5px)}}
+@keyframes lea-organic-clam-open {0%,100%{transform:translateY(0) scaleY(1)}40%,70%{transform:translateY(-16px) scaleY(.7)}}
+@keyframes lea-organic-seastar-hop {0%,100%{transform:rotate(0)}50%{transform:translateY(-10px) rotate(17deg) scale(1.13)}}
+.lea-scenery-organic-caustic{animation:lea-organic-caustic 13s ease-in-out infinite}
+.lea-scenery-organic-mermaid-swim{animation:lea-organic-mermaid-swim 15s ease-in-out infinite}
+.lea-scenery-organic-tail{animation:lea-organic-tail 2.8s ease-in-out infinite}
+.lea-scenery-organic-hair{animation:lea-organic-hair 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:25% 25%}
+.lea-scenery-organic-fish-swim{animation:lea-organic-fish-swim 9s ease-in-out infinite}
+.lea-scenery-organic-fish-tail{animation:lea-organic-fish-tail .65s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right center}
+.lea-scenery-organic-seaweed{animation:lea-organic-seaweed 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-bubble-rise{animation:lea-organic-bubble-rise 9s linear infinite}
+.lea-scenery-organic-turtle-swim{animation:lea-organic-turtle-swim 17s ease-in-out infinite}
+.lea-scenery-organic-flipper{animation:lea-organic-flipper 2.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+.lea-organic-mermaid-body,.lea-organic-turtle-body,.lea-organic-seastar{transform-box:fill-box;transform-origin:center}
+[data-organic-touch="mermaid"][data-organic-active="true"] .lea-organic-mermaid-body,[data-organic-touch="turtle"][data-organic-active="true"] .lea-organic-turtle-body{animation:lea-organic-sea-greet 1.15s ease-in-out;filter:drop-shadow(0 0 5px #e4f4d8)}
+[data-organic-touch="fish"][data-organic-active="true"] .lea-scenery-organic-fish-swim{animation:lea-organic-fish-dash 1.1s ease-in-out;filter:drop-shadow(0 0 4px #f5f7e6)}
+[data-organic-touch="coral"][data-organic-active="true"] .lea-scenery-organic-seaweed{animation:lea-organic-flower-hop 1.1s ease-in-out;filter:drop-shadow(0 0 5px #f9dbe3)}
+[data-organic-touch="clam"][data-organic-active="true"] .lea-organic-clam-lid{animation:lea-organic-clam-open 1.2s ease-in-out}
+[data-organic-touch="clam"][data-organic-active="true"] .lea-organic-clam-glow,[data-organic-touch="reef-palace"][data-organic-active="true"] .lea-organic-reef-light{opacity:1}
+[data-organic-touch="starfish"][data-organic-active="true"] .lea-organic-seastar{animation:lea-organic-seastar-hop 1.1s ease-in-out;filter:drop-shadow(0 0 4px #fff1d5)}
+.lea-organic-clam-lid{transform-box:fill-box;transform-origin:center bottom}
+.lea-organic-clam-glow,.lea-organic-reef-light{transition:opacity .18s ease}
+@media(prefers-reduced-motion:reduce){.lea-organic-clam-glow,.lea-organic-reef-light{transition:none}}
