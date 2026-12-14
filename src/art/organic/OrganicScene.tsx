@@ -5,6 +5,7 @@ import { FAIRY_FOREST_ART } from './FairyForestArt';
 import { MERMAID_KINGDOM_ART } from './MermaidKingdomArt';
 import { ICE_PALACE_ART } from './IcePalaceArt';
 import { OCEAN_ADVENTURE_ART } from './OceanAdventureArt';
+import { ENCHANTED_TOWER_ART } from './EnchantedTowerArt';
 
 type SceneDefinition = { art: string; width: number; height: number };
 /** Only local, reviewed artwork may enter this registry. No remote or user-provided markup. */
@@ -13,8 +14,9 @@ const ORGANIC_SCENES: Partial<Record<WorldId, SceneDefinition>> = {
   sirenas: { art: MERMAID_KINGDOM_ART, width: 1000, height: 562 },
   hielo: { art: ICE_PALACE_ART, width: 1000, height: 562 },
   oceano: { art: OCEAN_ADVENTURE_ART, width: 1000, height: 562 },
+  luciernagas: { art: ENCHANTED_TOWER_ART, width: 1000, height: 562 },
 };
-export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano'] as const;
+export const ORGANIC_WORLD_IDS = ['hadas','sirenas','hielo','oceano','luciernagas'] as const;
 export type OrganicWorldId = typeof ORGANIC_WORLD_IDS[number];
 
 /** Preserve the full height; widen or narrow only the continuous terrain.
