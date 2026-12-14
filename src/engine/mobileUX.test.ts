@@ -142,11 +142,11 @@ test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones
  assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
  assert.match(scene,/data-ice-palace="crystal"/);
  assert.match(scene,/data-palace-scale="1.28"/);
- assert.equal((scene.match(/data-snowflake-visible="true"/g)||[]).length,28);
+ assert.equal((scene.match(/data-snowflake-visible="true"/g)||[]).length,20);
  assert.match(scene,/data-organic-touch="winter-princess" data-safe-side="left"/);
  assert.match(scene,/data-organic-touch="winter-moose" data-safe-side="right"/);
  assert.match(scene,/data-organic-touch="snowman" data-safe-side="right"/);
- assert.equal((scene.match(/data-snow-origin="sky"/g)||[]).length,28);
+ assert.equal((scene.match(/data-snow-origin="sky"/g)||[]).length,20);
  for(const aspect of [4/3,16/9,20/9]){
   const f=organicFrame({width:1000,height:562},aspect*690,690);
   const [left,,w]=f.viewBox.split(" ").map(Number);
@@ -158,7 +158,7 @@ test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones
  assert.doesNotMatch(scene,/winter-rabbit/);
  assert.match(scene,/data-snowman-hat="none"/);
  assert.match(scene,/data-snowman-nose="carrot"/);
- assert.equal((scene.match(/data-landscape-animated="snowflake"/g)||[]).length,28);
+ assert.equal((scene.match(/data-landscape-animated="snowflake"/g)||[]).length,20);
  assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
  for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
@@ -173,11 +173,25 @@ test('Aventura del Océano: velero crema, cerdito manchado, flores desde el ciel
  assert.match(scene,/data-ocean-pig="white-black"/);
  assert.match(scene,/data-pig-style="continuous-organic"/);
  assert.match(scene,/data-ocean-rooster="yellow-blue-red"/);
+ assert.equal((scene.match(/data-animal-style="storybook"/g)||[]).length,2);
  assert.equal((scene.match(/data-tropical-plant="subtle"/g)||[]).length,6);
  assert.equal((scene.match(/data-landscape-animated="ocean-swell"/g)||[]).length,2);
  assert.match(scene,/data-ocean-sail="cream"/);
- assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,12);
+ assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,16);
  assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
  for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Bosque de la Torre Encantada: torre visible, camaleón y luces cálidas',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.luciernagas,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="luciernagas"/);
+ assert.match(scene,/data-tower-landmark="enchanted"/);
+ assert.match(scene,/data-chameleon-color="green"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.equal((scene.match(/data-landscape-animated="tower-lantern"/g)||[]).length,8);
+ assert.equal((scene.match(/data-landscape-animated="tower-firefly"/g)||[]).length,16);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,34);
+ for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
