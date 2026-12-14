@@ -38,15 +38,20 @@ Validación: TypeScript, pruebas automatizadas, producción, navegador y revisi�
 - Referencia visual aportada por David: cuatro torres crema con techos lavanda escalonados y estrellas doradas, concha rosa monumental, fachada de conchas con puerta morada y puente arqueado lavanda. Reconstrucción manual en SVG, no reproducción raster.
 
 ## Piloto 3: Palacio de Hielo
-- Composición continua 1000×562 con montañas nevadas, bosque de pinos, lago helado, palacio de cristal, sol invernal y nieve animada (28 copos). Tonos azul glaciar, lavanda y crema.
+- Composición continua 1000×562 con montañas nevadas, bosque de pinos, lago helado, palacio de cristal, sol invernal y nieve animada (20 copos). Tonos azul glaciar, lavanda y crema.
 - Muñeco de nieve con nariz de zanahoria y sin sombrero, princesa de invierno original, alce, cristales y pinos integrados en el suelo.
 - 14 objetivos táctiles, seis reacciones: puerta iluminada, pinos que se sacuden, muñeco, princesa, cristales y alce. Reutiliza el motor y sus protecciones para actividad y movimiento reducido.
 
-- Revisión Hielo: palacio aumentado 28% lineal; 28 copos de seis brazos descienden desde fuera del borde superior hasta el inferior, distribuidos en todo el ancho sin deformación. Princesa a la izquierda, muñeco y alce a la derecha con separación horizontal. Regla general: adaptar el paisaje a los menús existentes, nunca cambiar su posición, tamaño o distribución para acomodar una ilustración. Mantener protagonistas separados y priorizar los laterales; en pantallas estrechas puede existir oclusión parcial por controles, que mantienen prioridad.
+- Revisión Hielo: palacio aumentado 28% lineal; 20 copos de seis brazos descienden desde fuera del borde superior hasta el inferior, distribuidos en todo el ancho sin deformación. Princesa a la izquierda, muñeco y alce a la derecha con separación horizontal. Regla general: adaptar el paisaje a los menús existentes, nunca cambiar su posición, tamaño o distribución para acomodar una ilustración. Mantener protagonistas separados y priorizar los laterales; en pantallas estrechas puede existir oclusión parcial por controles, que mantienen prioridad.
 
 ## Piloto 4: Aventura del Océano
 - Paisaje SVG continuo 1000×562 con playa cálida, mar turquesa pastel, islas lejanas, palmeras en dunas, nubes, sol y oleaje. Protagonistas laterales: cerdito blanco de manchas oscuras a la izquierda y velero de madera café con vela crema a la derecha. Conchas, estrellas de mar, vegetación y aves.
-- 12 flores rosas pequeñas caen desde arriba hasta abajo, repartidas en todo el ancho mediante anclajes proporcionales que no deforman sus formas. Movimiento de vela, olas, palmeras, cola y orejas del cerdito.
+- 16 flores rosas pequeñas caen desde arriba hasta abajo, repartidas en todo el ancho mediante anclajes proporcionales que no deforman sus formas. Movimiento de vela, olas, palmeras, cola y orejas del cerdito.
 - 14 objetivos táctiles, siete tipos de reacción: velero, cerdito, palmeras, conchas, estrellas, flores de la arena y gallo. No hay cambios de menús, tamaños, actividades, catálogo ni progreso. La interfaz conserva prioridad.
 
 - Revisión Océano: lluvia floral reducida de 32 a 12, caída de 30–42 segundos y oscilación discreta; cerdito redibujado con contorno continuo y manchas integradas al pelaje, gallo amarillo, azul y rojo pastel animado, dos frentes de oleaje con espuma degradada y seis grupos pequeños de hojas tropicales. Mantener centro y menú intactos.
+
+- Segunda revisión Océano: referencia de animales proporcionada por David (96×87): reconstrucción manual con cabeza grande, orejas rosas, cuerpo pequeño, manchas orgánicas y gallo esbelto de cuento; 16 flores con descenso lento de 30–42 s. Hielo: 20 copos, descenso de 20–28 s.
+
+## Piloto 5: Bosque de la Torre Encantada
+- ID histórico luciernagas y nombre de catálogo conservados. Paisaje de atardecer pastel con torre alta de piedra crema y tejado lavanda a la derecha, enredadera, ventana cálida, bosque, sendero, flores y arbustos. Camaleón verde sobre rama a la izquierda; 8 faroles amarillos flotantes y 16 luciérnagas luminosas. 34 objetivos táctiles, seis reacciones: ventana, camaleón, faroles, luciérnagas, mariposas y flores. Menús, actividades y progreso intactos.
