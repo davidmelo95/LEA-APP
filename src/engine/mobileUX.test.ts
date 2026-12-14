@@ -196,3 +196,14 @@ test('Bosque de la Torre Encantada: torre visible, camaleón y luces cálidas',(
  for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
  assert.ok(!scene.includes('href="#art-'));
 });
+
+test('Bloque de cuento: cinco escenas SVG originales, referencias aisladas y reacciones',()=>{
+ for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos'] as const){
+  const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect:16/9}));
+  assert.ok(scene.includes('data-organic-scene="'+id+'"'));
+  assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+  assert.ok((scene.match(/data-organic-touch=/g)||[]).length>=4);
+  assert.ok(!scene.includes('href="#art-'));
+  if(id==='baile'){assert.match(scene,/data-organic-touch="storybook-slipper"/);assert.match(scene,/data-organic-touch="storybook-clock"/);}
+ }
+});
