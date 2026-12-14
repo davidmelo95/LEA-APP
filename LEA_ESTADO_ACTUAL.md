@@ -119,3 +119,7 @@ Fase 3: CI exitosa 49181506337 del SHA e76e098f; 50 redibujos inspeccionados en 
 
 ### Anexo W. Segunda pasada
 Primera revisión auditiva validada (CI 49182933948). Segunda revisión de selección de clips, reintentos de TTS español y límites de narración guardada en rama de cierre; CI exacta pendiente. Sin nube ni fusión.
+
+
+## Anexo X
+Fase 4 CI 49183276136 exitosa; escucha física pendiente. Fase 5 iniciada: protección de sesión/guardado (CI 49183907104) y primera corrección de historial de diálogos/Inicio (CI 49183979636) validadas. Guardado inmediato, respaldo negro de arranque y nuevas pruebas de regresión guardados; CI exacta posterior pendiente. PR #9 sin fusionar.
