@@ -1187,13 +1187,13 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 
 /* Enchanted tower: calm fireflies, lanterns and a chameleon on its branch. */
 @keyframes lea-organic-tower-lantern{0%,100%{transform:translateY(7px)}50%{transform:translateY(-9px)}}
-@keyframes lea-organic-tower-firefly{0%,100%{transform:translate(-3px,3px);opacity:.68}50%{transform:translate(4px,-5px);opacity:1}}
+@keyframes lea-organic-tower-firefly{0%,100%{transform:translate(-3px,3px);opacity:.60}50%{transform:translate(4px,-5px);opacity:.84}}
 @keyframes lea-organic-chameleon-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes lea-organic-chameleon-tail{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes lea-organic-chameleon-eye{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
 @keyframes lea-organic-tower-butterfly{0%,100%{transform:translate(-4px,2px) rotate(-3deg)}50%{transform:translate(10px,-8px) rotate(5deg)}}
 @keyframes lea-organic-lantern-bright{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px);filter:drop-shadow(0 0 7px #fff1b6)}}
-@keyframes lea-organic-tower-firefly-bright{0%,100%{transform:scale(1);opacity:.8}45%{transform:scale(1.5);opacity:1;filter:drop-shadow(0 0 8px #fff4b7)}}
+@keyframes lea-organic-tower-firefly-bright{0%,100%{transform:scale(1);opacity:.8}45%{transform:scale(1.18);opacity:.92;filter:drop-shadow(0 0 2px #f5dfa2)}}
 @keyframes lea-organic-chameleon-greet{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(4px) rotate(-5deg)}70%{transform:translateX(-2px) rotate(3deg)}}
 .lea-scenery-organic-tower-lantern{animation:lea-organic-tower-lantern 18s ease-in-out infinite;transform-origin:0px 0px}
 .lea-scenery-organic-tower-firefly{animation:lea-organic-tower-firefly var(--lea-firefly-duration,8s) ease-in-out infinite}
