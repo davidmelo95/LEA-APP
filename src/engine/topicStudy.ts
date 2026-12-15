@@ -77,7 +77,7 @@ for(const area of ['sumas','restas'] as const)for(const max of [3,5,10,15,20]){
  const steps=[step('visual',add?'Junta los objetos':'Quita los objetos',area,add?'sumVisual':'subVisual',d,params),step('stars','Calcula y elige',area,add?'sumStars':'subStars',d,params)];
  topics.push({id:area+':'+max,group:area,title:(add?'Sumas que dan ':'Restas desde ')+max,sample:add?'1 + '+(max-1):max+' − 1',art:area,steps});
 }
-for(const w of DECODABLE_WORDS){
+for(const w of DECODABLE_WORDS.filter(w=>!w.requiredFamilies.length||getWordsForFamilies(w.requiredFamilies).some(candidate=>candidate.id===w.id))){
  const params={allowedFamilies:w.requiredFamilies,targetItemIds:[w.id],strictStudyTargets:true,wordMaxTier:w.tier};
  const steps=[step('word','Construye la palabra','silabas','buildWord',w.tier,params)];
  const label=w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
@@ -123,7 +123,7 @@ export function stepEvidence(s:StudyStep,p:Profile){
  return !s.evidence||evaluateLevelContentEvidence(s.level.params.targetItemIds.map(id=>masteryEvidenceId(s.level.area,id)),p.itemMastery??{},s.level.area).ready;
 }
 export function getTopicStatus(topic:StudyTopic,p:Profile){
- const progress=p.topicStudy?.[topic.id],done=topic.steps.filter(s=>{const record=progress?.steps?.[s.id];return !!record&&record.accuracy>=85&&stepEvidence(s,p)}).length;
+ const progress=p.topicStudy?.[topic.id],done=topic.steps.filter(s=>{const record=progress?.steps?.[s.id];return !!record&&record.accuracy>=85&&(s.evidence||record.sessions>=2)&&stepEvidence(s,p)}).length;
  return {sessions:progress?.sessions??0,done,total:topic.steps.length,ready:done===topic.steps.length};
 }
 export function nextStudyStep(topic:StudyTopic,p:Profile):StudyStep{
@@ -131,7 +131,7 @@ export function nextStudyStep(topic:StudyTopic,p:Profile):StudyStep{
  // Rotate through weak steps rather than trapping the child in the same failed exercise.
  const start=(topic.steps.findIndex(s=>s.id===progress?.lastStep)+1)%topic.steps.length;
  const ordered=topic.steps.map((_,i)=>topic.steps[(start+i)%topic.steps.length]);
- return ordered.find(s=>(progress?.steps?.[s.id]?.accuracy??0)<85||!stepEvidence(s,p))??ordered[0];
+ return ordered.find(s=>(progress?.steps?.[s.id]?.accuracy??0)<85||(!s.evidence&&(progress?.steps?.[s.id]?.sessions??0)<2)||!stepEvidence(s,p))??ordered[0];
 }
 export function recordTopicSession(previous:TopicStudyProgress|undefined,stepId:string,accuracy:number,now:number):TopicStudyProgress{
  return {sessions:(previous?.sessions??0)+1,lastStep:stepId,updatedAt:now,steps:{...previous?.steps,[stepId]:{sessions:(previous?.steps?.[stepId]?.sessions??0)+1,accuracy,updatedAt:now}}};
