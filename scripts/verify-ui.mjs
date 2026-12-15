@@ -696,6 +696,19 @@ try{
   await page.screenshot({path:'ui-audit/casita-movil.png'});
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Colección: proporciones estables al ampliar el ancho',async()=>{
+  const measure=async(width,height)=>{await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
+   const doors=await page.locator('[data-album-tab]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}}));
+   assert.ok(doors.every(b=>b.ratio>=1.3&&b.ratio<=2.1),JSON.stringify(doors));
+   await page.locator('[data-album-tab="vestidor"]').click();
+   const tiles=await page.locator('.lea-wardrobe-items>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height}}));
+   assert.ok(tiles.length>1&&tiles.every(b=>b.width<=114&&b.height>=b.width*.85),JSON.stringify(tiles));
+   return {doors,tiles};
+  };
+  const standard=await measure(1280,800),wide=await measure(1920,800);
+  assert.ok(Math.abs(standard.tiles[0].width-wide.tiles[0].width)<=2,'No estirar prendas al aumentar ancho');
+  await measure(640,360);await page.setViewportSize({width:844,height:390});await home();
+ });
  await check('Colección: seis salas sin desbordamiento y navegación en varios tamaños',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
    await home();await page.setViewportSize({width,height});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
