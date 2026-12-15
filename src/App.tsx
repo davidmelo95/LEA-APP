@@ -687,13 +687,16 @@ export function App() {
           contentEvidenceReady = ev.ready;
         }
 
-        const updatedSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
+        const sessionSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
           currentSkill,
           autonomousAccuracy,
           now,
           contentEvidenceReady,
         ).updated;
 
+        // A narrow study topic contributes real mastery and session evidence, but cannot
+        // on its own promote/demote the entire broad skill difficulty.
+        const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
         const nextCollectibles = {
           ...p.collectibles,
           [worldUsed]: (p.collectibles[worldUsed] || 0) + 1,
@@ -751,7 +754,7 @@ export function App() {
             practiceExampleIds:practiceExampleIds.length?Array.from(new Set(practiceExampleIds)).slice(0,40):undefined,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
             returnToLevelId:meta.returnToLevelId,
-            mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
+            mathChallenge:!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -770,7 +773,7 @@ export function App() {
         );
 
         const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
-        if(meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
+        if(!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
         const nextProfile: Profile = {
           ...p,
           advancedMathSuccesses,
@@ -2000,7 +2003,7 @@ export function App() {
       {isPlayingScreen && activePlayMeta && (
         <div
           className="mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col overflow-hidden md:max-w-2xl"
-          data-testid="active-gameplay-stage"
+          data-testid="active-gameplay-stage" data-study-topic={activePlayMeta.studyTopicId} data-study-step={activePlayMeta.studyStepId}
         >
           <ChildTopBar
             title={world.name}
