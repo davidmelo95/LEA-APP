@@ -48,6 +48,8 @@ export interface LevelParams {
   storyId?: string;
   /** Target item IDs tracked for content evidence before mastery */
   targetItemIds: string[];
+  /** Only themed practice restricts targets exactly; adventure behavior is unchanged. */
+  strictStudyTargets?:boolean;
 }
 
 export interface AdventureLevel {

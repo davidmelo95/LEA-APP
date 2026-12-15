@@ -3,7 +3,7 @@ import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
 import { Lightbulb, RotateCcw } from 'lucide-react';
-import { ListenSpeakerIcon, BottomNavIcon } from '../art/CategoryIcons';
+import { ListenSpeakerIcon } from '../art/CategoryIcons';
 import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { buildStarRewardAnnouncement } from '../audio/audioEngine';
@@ -67,7 +67,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
         className="lea-iconbtn text-2xl font-bold leading-none"
       >
         ‹
-      </button>{showHomeBtn&&<button type="button" data-testid="hud-home" aria-label="Ir a Inicio" className="lea-iconbtn" onClick={onHome}><BottomNavIcon kind="home"/></button>}</div>
+      </button>{showHomeBtn&&<button type="button" data-testid="hud-home" aria-label="Ir a Inicio" className="lea-iconbtn lea-activity-home" onClick={onHome}><svg viewBox="0 0 40 40" width="31" height="31" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="3" fill="#8d7a8c" opacity=".15"/><path d="M8 18L20 8 32 18V33Q20 36 8 33Z" fill="#f1d9b5" stroke="#bda18b" strokeWidth="1.5"/><path d="M4 18L18 5Q20 3 22 5L36 18Q37 20 34 22L20 10 6 22Q3 20 4 18Z" fill="#c4a5d0" stroke="#aa8db7" strokeWidth="1.5" strokeLinejoin="round"/><path d="M16 34V24Q20 19 24 24V34Z" fill="#a7c6ae" stroke="#91ae9a" strokeWidth="1.3"/><circle cx="22" cy="28" r="1" fill="#e9c98e"/><rect x="10.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><rect x="24.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><path d="M18 7L6 18" stroke="#e8d5ed" strokeWidth="2" strokeLinecap="round"/></svg></button>}</div>
 
       <div className="min-w-0 flex-1 text-center">
         <strong

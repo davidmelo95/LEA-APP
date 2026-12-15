@@ -19,6 +19,8 @@ import { ADVANCED_MATH_RANGES, advancedMathStatus } from './engine/advancedMath'
 import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
+import { StudyHub,StudyBookIcon } from './components/StudyHub';
+import {STUDY_GROUPS,getStudyTopic,nextStudyStep,recordTopicSession,getTopicStatus,type StudyTopic} from './engine/topicStudy';
 import { ActivityCard } from './components/ActivityCard';
 import { WorldStage } from './components/WorldStage';
 import {
@@ -96,6 +98,8 @@ import {
 } from './types/lea';
 
 interface ActivePlayMeta {
+  studyTopicId?:string;
+  studyStepId?:string;
   area: AreaId;
   skillId: string;
   title: string;
@@ -333,7 +337,7 @@ export function App() {
   }, [activeProfile]);
 
   const lastSession=activeProfile.sessions?.[activeProfile.sessions.length-1];
-  const lastMonoMode=lastSession?.area==='mono'&&!lastSession.levelId?lastSession.monoMode:undefined;
+  const lastMonoMode=lastSession?.area==='mono'&&!lastSession.levelId&&!lastSession.studyTopicId?lastSession.monoMode:undefined;
   const resumeMono=lastMonoMode && (lastMonoMode.type==='family'&&Boolean(SYLLABLE_FAMILIES[lastMonoMode.value??'']) || lastMonoMode.type==='single'&&Object.values(SYLLABLE_FAMILIES).some(f=>f.some(s=>s.syllable===lastMonoMode.value)));
   const recommendedPlan=useMemo(()=>getGuidedRecommendation(activeProfile),[activeProfile]);
   const recommendedLevel=recommendedPlan.level;
@@ -530,6 +534,12 @@ export function App() {
     [rotateWorld, router, previewWorldId],
   );
 
+  const launchStudyTopic = (topic:StudyTopic) => {
+    const step=nextStudyStep(topic,activeProfile);
+    const meta=buildPlayMetaFromLevel(step.level);
+    launchPlayMeta({...meta,levelId:undefined,title:topic.title+' · '+step.label,studyTopicId:topic.id,studyStepId:step.id});
+  };
+
   const launchLevel = useCallback(
     (level: AdventureLevel, returnToLevelId?: string) => {
       const prerequisite=getReadingPrerequisite(level,activeProfile);
@@ -677,13 +687,16 @@ export function App() {
           contentEvidenceReady = ev.ready;
         }
 
-        const updatedSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
+        const sessionSkill = meta.levelParams?.phraseCompose ? currentSkill : applySessionOutcomeToSkill(
           currentSkill,
           autonomousAccuracy,
           now,
           contentEvidenceReady,
         ).updated;
 
+        // A narrow study topic contributes real mastery and session evidence, but cannot
+        // on its own promote/demote the entire broad skill difficulty.
+        const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
         const nextCollectibles = {
           ...p.collectibles,
           [worldUsed]: (p.collectibles[worldUsed] || 0) + 1,
@@ -734,12 +747,14 @@ export function App() {
             id: `sess_${now}`,
             timestamp: now,
             area: meta.area,
+            studyTopicId:meta.studyTopicId,
+            studyStepId:meta.studyStepId,
             gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.primaryMechanic,
             assessment:!meta.levelParams?.phraseCompose,
             practiceExampleIds:practiceExampleIds.length?Array.from(new Set(practiceExampleIds)).slice(0,40):undefined,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
             returnToLevelId:meta.returnToLevelId,
-            mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
+            mathChallenge:!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,
             levelId: meta.levelId,
             worldId: worldUsed,
             stars,
@@ -758,10 +773,11 @@ export function App() {
         );
 
         const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
-        if(meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
+        if(!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
         const nextProfile: Profile = {
           ...p,
           advancedMathSuccesses,
+          topicStudy:meta.studyTopicId&&meta.studyStepId?{...p.topicStudy,[meta.studyTopicId]:recordTopicSession(p.topicStudy?.[meta.studyTopicId],meta.studyStepId,boardCompleted?100:autonomousAccuracy,now)}:p.topicStudy,
           skills: { ...p.skills, [meta.skillId]: updatedSkill },
           areaStars: nextAreaStars,
           completedLevels: nextCompletedLevels,
@@ -948,7 +964,7 @@ export function App() {
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
-      Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
+      Boolean(activePlayMeta.studyTopicId) || Boolean(activeProfile.fixedMechanicMode) || (activePlayMeta.levelParams?.mathMax??0)>20 ||
       (Boolean(activePlayMeta.levelId)&&(['numeros','abc','sumas','restas'].includes(activePlayMeta.area))) ||
       (activePlayMeta.gameFamily==='logic' && activePlayMeta.levelId!=='logica_lv_15') ||
       activePlayMeta.literacyKind === 'abcExplore' ||
@@ -1497,6 +1513,7 @@ export function App() {
                   ›
                 </span>
               </button>
+              <button type="button" className="lea-study-entry" data-testid="open-study-hub" onClick={()=>router.navigate({kind:'study'})}><StudyBookIcon size={34}/><span><b>Estudiar por temas</b><small>Elige lo que quieres aprender</small></span><span aria-hidden="true">›</span></button>
             </div>
 
             {/* Right/Bottom Column: "¿Qué quieres aprender?" + 4 Pastel Category Tiles */}
@@ -1548,6 +1565,7 @@ export function App() {
 
       {/* ==================== 4 CATEGORY SUBMENUS ==================== */}
       {router.view.kind === 'categoryMenu' && renderCategorySubmenu(router.view.category)}
+      {router.view.kind==='study'&&<div className="lea-study-screen lea-nav-content mx-auto flex w-full flex-1 flex-col"><ChildTopBar title={STUDY_GROUPS.find(g=>g.id===(router.view.kind==='study'?router.view.group:undefined))?.title??'Estudiar por temas'} worldId={activeWorldId} onBack={()=>handleGoBack()} onHome={()=>handleGoHome()} onReplayAudio={()=>void audioEngine.playSequence([{text:'Elige un tema para practicar.'}])}/><StudyHub key={router.view.group??'root'} profile={activeProfile} group={router.view.group} onGroup={group=>router.navigate({kind:'study',group})} onStart={launchStudyTopic}/></div>}
 
       {/* ==================== ADVENTURE MAP ==================== */}
       {router.view.kind === 'map' && (
@@ -1985,7 +2003,7 @@ export function App() {
       {isPlayingScreen && activePlayMeta && (
         <div
           className="mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col overflow-hidden md:max-w-2xl"
-          data-testid="active-gameplay-stage"
+          data-testid="active-gameplay-stage" data-study-topic={activePlayMeta.studyTopicId} data-study-step={activePlayMeta.studyStepId}
         >
           <ChildTopBar
             title={world.name}
@@ -2242,8 +2260,10 @@ export function App() {
           showCompanion={activeProfile.accessibility.showCompanion}
           subtitle={sessionResult.subtitle}
           reducedMotion={activeProfile.accessibility.reducedMotion}
-          nextLevelTitle={sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
+          nextLevelTitle={sessionResult.lastMeta.studyTopicId&&getStudyTopic(sessionResult.lastMeta.studyTopicId)?(getTopicStatus(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).ready?'Repasar · ':'Seguir · ')+nextStudyStep(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).label:sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
           onNextLevel={() => {
+            const topic=getStudyTopic(sessionResult.lastMeta.studyTopicId);
+            if(topic){launchStudyTopic(topic);return;}
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
               launchLevel(nextAction.level,nextAction.returnToLevelId);
