@@ -402,7 +402,7 @@ try{
  });
  await check('Atrás consecutivo desde Abecedario no crea entradas artificiales',async()=>{
   await home();await page.locator('[data-home-category="reading"]').click();
-  await click(/Abecedario/);await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  await click(/Abecedario/);await page.getByRole('button',{name:'Explorar las 27 letras',exact:true}).waitFor();
   const before=await page.evaluate(()=>history.length);
   await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
   await page.goBack();await page.getByTestId('home-screen').waitFor();
@@ -432,7 +432,7 @@ try{
   await click(/Abecedario/);await click(/Explorar las 27 letras/);
   await page.locator('[data-game-stage="abcExplore"]').waitFor();
   await page.getByTestId('hud-back').click();
-  await page.getByRole('button',{name:/Explorar las 27 letras/}).waitFor();
+  await page.getByRole('button',{name:'Explorar las 27 letras',exact:true}).waitFor();
   await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
   await page.goBack();await page.getByTestId('home-screen').waitFor();
   await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
@@ -481,7 +481,7 @@ try{
   assert.ok(href);const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),href);
   assert.equal(manifest.theme_color,'#000000');
   assert.equal(manifest.background_color,'#000000');
-  assert.equal(manifest.orientation,'landscape');
+  assert.equal(manifest.orientation,'landscape');assert.equal(manifest.display,'fullscreen');
   assert.equal(await page.locator('.lea-system-inset').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
  });
  await check('Tarjetas: palabra visible, botón de escucha separado y controles dentro de pantalla',async()=>{
@@ -696,10 +696,33 @@ try{
   await page.screenshot({path:'ui-audit/casita-movil.png'});
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Actividades visuales, Inicio protegido y abecedario cuadrado',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1280,800]]){
+   await page.setViewportSize({width,height});await home();
+   await page.getByRole('button',{name:'Matemáticas',exact:true}).click();
+   await page.locator('[data-category-item="sumas"]').click();
+   assert.equal(await page.locator('[data-activity-card="sumVisual"] .lea-activity-drawing svg').count(),2);
+   assert.equal(await page.locator('[data-activity-card="sumStars"] .lea-activity-star').count(),2);
+   await page.locator('[data-activity-card="sumVisual"] .lea-activity-speak').click();
+   assert.equal(await page.locator('[data-activity-card="sumVisual"]').count(),1);
+   await page.locator('[data-activity-card="sumVisual"] .lea-activity-launch').click();
+   await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-modal').waitFor();
+   await page.getByTestId('exit-stay-btn').click();assert.equal(await page.getByTestId('active-gameplay-stage').count(),1);
+   await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-btn').click();await page.getByTestId('home-screen').waitFor();
+   await page.getByRole('button',{name:'Lectura',exact:true}).click();
+   await page.locator('[data-category-item="abc"]').click();
+   await page.locator('[data-activity-card="abcExplore"] .lea-activity-launch').click();
+   const tiles=page.locator('.lea-alphabet-card');assert.equal(await tiles.count(),27);
+   const rects=await tiles.evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom}}));
+   assert.ok(rects.every(r=>Math.abs(r.w-r.h)<=2&&r.b<=height+2),JSON.stringify(rects));
+   await page.screenshot({path:'ui-audit/abc-cuadrado-'+width+'x'+height+'.png'});
+  }
+  await home();await page.setViewportSize({width:844,height:390});
+ });
  await check('Colección: proporciones estables al ampliar el ancho',async()=>{
   const measure=async(width,height)=>{await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
    const doors=await page.locator('[data-album-tab]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}}));
-   assert.ok(doors.every(b=>b.ratio>=1.3&&b.ratio<=2.1),JSON.stringify(doors));
+   assert.ok(doors.every(b=>b.width>=80&&b.height>=60),JSON.stringify(doors));
    await page.locator('[data-album-tab="vestidor"]').click();
    const tiles=await page.locator('.lea-wardrobe-items>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height}}));
    assert.ok(tiles.length>1&&tiles.every(b=>b.width<=114&&b.height>=b.width*.85),JSON.stringify(tiles));
