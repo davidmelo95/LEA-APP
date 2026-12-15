@@ -91,3 +91,10 @@ Se conservaron las paletas y motivos de las composiciones vectoriales previas. M
 
 ## Bloque final: mundos 28–32
 Lago de los Deseos: agua, puente, rana verde, nenúfares, mariposa y luciérnagas pequeñas. Isla de los Amigos Estelares: volcán lejano, arco iris, cabañas, palmeras, mar, velero, tabla, ukelele, coco, concha, estrella y ramo tropical; sin criatura azul ni personajes licenciados. Héroes Legendarios: ciudad, sede, héroes voladores originales, automóvil, escudo y bandera. Castillo de Caballeros: castillo de piedra, sendero, caballero, caballo, dragón y blasón. Aventura de Criaturas Mágicas: pradera, arco iris, castillo, unicornio, dragón, hada, mariposa y huevo. 33 objetivos táctiles. Registro 32/32 en horizontal. Se conserva el mecanismo anterior de retrato para compatibilidad y la aplicación mantiene su orientación horizontal. No se modifican IDs, datos pedagógicos, menús ni progreso. Pendiente la validación completa y la aprobación visual.
+
+## Rediseño de la colección infantil
+- Menú de seis puertas ilustradas originales: Tesoros, Vestidor, Mascotas, Casita, Trofeos y Estampitas. Cada sala es una ruta real con historial; Regresar vuelve al menú, no a Inicio.
+- Vestidor con dormitorio, espejo, mascota central, seis botones de categorías con dibujos y editor lateral. Todos los artículos de la categoría y los 32 conjuntos se muestran sin paginación; se conserva la lógica de compra, desbloqueo, selección y color.
+- Casita ampliada, ocho categorías ilustradas, vista previa persistente y todas las decoraciones de la categoría. Trofeos en vitrina continua; estampitas en libro de dos páginas con índice de 16 colecciones.
+- Diseño fluido en horizontal con objetivos táctiles amplios, cuadrículas adaptables y desplazamiento vertical. Se mantiene la orientación horizontal y el estándar pastel. Pruebas de navegación, persistencia y geometría en 640×360, 844×390, 1024×768, 1280×800 y 1920×1080. No cambia el almacenamiento, premios, actividades o escenarios.
+- El rediseño corresponde a Colección; una revisión integral de todos los juegos y otros menús requerirá una auditoría de interfaz adicional.
