@@ -699,7 +699,7 @@ try{
  await check('Actividades visuales, Inicio protegido y abecedario cuadrado',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
-   await page.getByRole('button',{name:'Matemáticas',exact:true}).click();
+   await page.locator('[data-home-category="math"]').click();
    await page.locator('[data-category-item="sumas"]').click();
    assert.equal(await page.locator('[data-activity-card="sumVisual"] .lea-activity-drawing svg').count(),2);
    assert.equal(await page.locator('[data-activity-card="sumStars"] .lea-activity-star').count(),2);
@@ -709,7 +709,7 @@ try{
    await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-modal').waitFor();
    await page.getByTestId('exit-stay-btn').click();assert.equal(await page.getByTestId('active-gameplay-stage').count(),1);
    await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-btn').click();await page.getByTestId('home-screen').waitFor();
-   await page.getByRole('button',{name:'Lectura',exact:true}).click();
+   await page.locator('[data-home-category="reading"]').click();
    await page.locator('[data-category-item="abc"]').click();
    await page.locator('[data-activity-card="abcExplore"] .lea-activity-launch').click();
    const tiles=page.locator('.lea-alphabet-card');assert.equal(await tiles.count(),27);
