@@ -1597,3 +1597,15 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-book-stamps .lea-sticker{aspect-ratio:auto;min-height:clamp(64px,17dvh,155px)}
 @media(max-height:480px) and (min-width:520px){.lea-collection-door{min-height:clamp(70px,22dvh,105px)}.lea-collection-door-art{width:clamp(48px,14dvh,72px)}}
 @media(max-width:519px){.lea-collection-editor,.lea-house-editor{grid-template-columns:1fr}.lea-collection-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.lea-activity-scene{height:100%;width:100%;max-width:190px}
+.lea-scene-pair{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;min-width:0}
+.lea-scene-pair>svg,.lea-scene-frame{min-width:0;flex:1 1 0;max-height:100%;height:100%}
+.lea-scene-pair svg{max-width:100%;object-fit:contain}
+.lea-shadow-example{filter:brightness(0) opacity(.55)}
+.lea-scene-frame{display:flex;position:relative;align-items:center;justify-content:center;border:2px solid #fff9ed;border-radius:10px;background:#fff9ed9c}
+.lea-scene-frame svg{width:100%;height:100%;min-width:0}
+.lea-scene-difference{position:absolute;top:0;right:3px;color:#b86d9b;font-size:clamp(15px,4dvh,32px)}
+.lea-hidden-example{display:flex;align-items:center;overflow:hidden;flex:2;min-width:0;height:100%;background:#e2edd9;border-radius:12px}
+.lea-hidden-example svg{width:42%;height:90%;margin-right:-10%;flex:none}
+.lea-crossed-example::after{content:'';position:absolute;height:4px;width:95%;border-radius:4px;background:#bb7683;transform:rotate(-45deg)}
