@@ -553,6 +553,8 @@ export interface RewardProgress {
   customWardrobe?: boolean;
   spentStars?: number;
   room: Partial<Record<RoomSlot,string>>;
+  /** Room-space coordinates in the 360 × 300 illustration, independent of viewport. */
+  roomPositions?: Partial<Record<RoomSlot,{x:number;y:number}>>;
   goalId?: string;
 }
 

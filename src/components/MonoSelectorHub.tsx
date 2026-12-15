@@ -7,6 +7,7 @@ import {
 } from '../data/curriculum';
 import { getSyllableExamples } from '../engine/syllablePractice';
 import type { ItemMastery } from '../types/lea';
+import { EduIllustration } from '../art/EduIllustration';
 import { audioEngine } from '../audio/audioEngine';
 
 export interface MonoLaunchSelection {
@@ -44,7 +45,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
   return (
     <div className="space-y-5 pb-8">
       {/* Mode selector (Listen / Bubbles / Complete) */}
-      <div className="lea-card flex flex-wrap items-center justify-center gap-2.5 p-3">
+      <div className="lea-mono-mode-grid">
         {(
           [
             { id: 'monoListen', label: 'Escucha y elige' },
@@ -60,13 +61,14 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
               audioEngine.playSequence([{ text: m.label }]);
               setMechanic(m.id);
             }}
-            className={`lea-btn-tactile min-h-12 rounded-2xl px-4 py-2 text-base font-bold ${
+            aria-pressed={mechanic===m.id}
+            className={`lea-mono-mode lea-btn-tactile rounded-2xl text-base font-bold ${
               mechanic === m.id
-                ? 'bg-violet-600 text-white'
-                : 'bg-violet-50 text-violet-900'
+                ? 'bg-[#e3d5ee] text-[#574366]'
+                : 'bg-[#fff9ee] text-[#574366]'
             }`}
           >
-            {m.label}
+            <span className="lea-mono-mode-picture" aria-hidden="true">{m.id==='monoListen'?<><Volume2 size={30}/><b>ma</b></>:m.id==='monoBubbles'?<><i>ma</i><i>pa</i></>:<><EduIllustration artKey="pato" size={56}/><b>__ to</b></>}</span>{m.label}
           </button>
         ))}
       </div>
@@ -78,7 +80,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
           audioEngine.playSfx('sparkle');
           onStart({ type: 'random', mechanic });
         }}
-        className="lea-btn-tactile flex w-full items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 p-5 text-left text-white shadow-lg sm:p-6"
+        className="lea-btn-tactile flex w-full items-center justify-between gap-4 rounded-3xl bg-[#d6c2e7] p-5 text-left text-[#59456c] shadow-lg sm:p-6"
       >
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20">
@@ -86,7 +88,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
           </div>
           <div>
             <div className="text-2xl font-bold sm:text-3xl">¡De todo un poco!</div>
-            <div className="text-sm font-semibold text-white/90 sm:text-base">
+            <div className="text-sm font-semibold text-[#59456c] sm:text-base">
               Mezcla de sílabas con dificultad adaptativa
             </div>
           </div>

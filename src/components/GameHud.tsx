@@ -3,7 +3,7 @@ import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
 import { Lightbulb, RotateCcw } from 'lucide-react';
-import { ListenSpeakerIcon } from '../art/CategoryIcons';
+import { ListenSpeakerIcon, BottomNavIcon } from '../art/CategoryIcons';
 import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { buildStarRewardAnnouncement } from '../audio/audioEngine';
@@ -28,6 +28,7 @@ interface TopBarProps {
   onReplayAudio?: () => void;
   onHint?: () => void;
   showHintBtn?: boolean;
+  showHomeBtn?: boolean;
   rightSlot?: React.ReactNode;
   compact?: boolean;
 }
@@ -44,6 +45,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
   onReplayAudio,
   onHint,
   showHintBtn = false,
+  showHomeBtn = false,
   rightSlot,
   compact = false,
 }) => {
@@ -57,7 +59,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
       className={`flex shrink-0 items-center justify-between gap-2 ${isTight ? 'mb-1.5' : 'mb-2.5'}`}
       data-hud-topbar="true"
     >
-      <button
+      <div className="flex shrink-0 items-center gap-1.5"><button
         type="button"
         onClick={handleBackClick}
         aria-label="Regresar"
@@ -65,7 +67,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
         className="lea-iconbtn text-2xl font-bold leading-none"
       >
         ‹
-      </button>
+      </button>{showHomeBtn&&<button type="button" data-testid="hud-home" aria-label="Ir a Inicio" className="lea-iconbtn" onClick={onHome}><BottomNavIcon kind="home"/></button>}</div>
 
       <div className="min-w-0 flex-1 text-center">
         <strong
@@ -367,7 +369,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
         <div className="w-28"><ThematicCompanion worldId={worldId} companionId={companionId} outfitId={outfitId} accessory={accessoryId} wardrobe={wardrobe} personalized={personalized} mood="curious" decorative /></div>
         <h2 className="text-xl font-extrabold">¿Quieres salir del juego?</h2>
         <p className="text-sm font-semibold text-[#595665]">
-          Ya casi terminas esta aventura. ¿Seguimos jugando o salimos?
+          ¿Seguimos jugando o regresamos?
         </p>
         <div className="mt-1 flex w-full gap-2.5">
           <button
@@ -377,7 +379,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
             className="min-h-12 flex-1 rounded-2xl text-base font-extrabold text-white transition-transform active:scale-95"
             style={{ backgroundColor: 'var(--lea-accent)' }}
           >
-            Seguir jugando
+            <span aria-hidden="true">▶ </span>Seguir jugando
           </button>
           <button
             type="button"
@@ -385,7 +387,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
             onClick={onConfirmExit}
             className="min-h-12 flex-1 rounded-2xl bg-[#efeaf5] text-base font-extrabold text-[#463356] transition-transform active:scale-95"
           >
-            Salir
+            <span aria-hidden="true">↩ </span>Salir
           </button>
         </div>
       </div>

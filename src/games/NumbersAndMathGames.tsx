@@ -434,7 +434,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   const renderChoicesGrid = (choices: number[]) => (
     <div
-      className={`grid w-full shrink-0 gap-2.5 ${
+      className={`lea-math-answers grid w-full shrink-0 gap-2.5 ${
         choices.length === 4 ? 'grid-cols-4' : choices.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
       }`}
     >
@@ -471,7 +471,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   const fitObjects = (count: number, split = false) => {
     const n = Math.max(1, count);
     const width = Math.min(fit.width - (split ? 76 : 56), 640);
-    const height = Math.max(50, fit.height - (split ? 290 : 220));
+    const height = Math.max(48, fit.height - (split ? (fit.isUltraCompactHeight?205:260) : 195));
     const limit = getDynamicObjectSize(fit, n);
     let best = 1;
     for (let cols = 1; cols <= Math.min(n, 15); cols++) {
@@ -479,7 +479,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       const gap = 8;
       best = Math.max(best, Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - 24 - gap * (rows - 1)) / rows)));
     }
-    return Math.max(16, Math.min(limit, best));
+    return Math.max(16, Math.min(limit, best - 8));
   };
 
   /* ---- 1. COUNTING ON ORGANIC WORLD ISLAND ---- */
@@ -505,7 +505,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                   type="button"
                   onClick={(e) => handleCountTap(idx, e)}
                   aria-label={markCounted&&isCounted?'Objeto contado':'Contar objeto'}
-                  className={`lea-obj-btn ${markCounted&&isCounted ? 'lea-obj-hit' : ''}`}
+                  className={`lea-obj-btn lea-math-sticker ${markCounted&&isCounted ? 'lea-obj-hit' : ''}`}
                   style={{ animationDelay: `${-(idx % 3)}s` }}
                 >
                   <WorldObjectArt kind={roundData.objKind} size={objSize} />
@@ -535,7 +535,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
           {showVisualDots ? (
             <div className="lea-island w-full flex-wrap justify-center gap-2 px-5">
               {Array.from({ length: roundData.target }, (_, idx) => (
-                <span key={idx} className="inline-block animate-lea-bob" style={{ animationDelay: `${-(idx % 3)}s` }}>
+                <span key={idx} className="lea-math-sticker inline-block animate-lea-bob" style={{ animationDelay: `${-(idx % 3)}s` }}>
                   <WorldObjectArt kind={roundData.objKind} size={visualObjSize} />
                 </span>
               ))}
@@ -597,10 +597,10 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       </div>
 
       {/* Center Interactive Islands Stage */}
-      <div className="lea-count-field gap-2 py-2">
+      <div className="lea-count-field lea-math-operation gap-2 py-2">
         {showObjectHelp && !isSub && (
           <>
-            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: Math.max(1, roundData.a) }}>
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${Math.max(1,roundData.a)* (objSize+12)}px` }}>
               {Array.from({ length: roundData.a }, (_, i) => {
                 const hit = gatheredIndices.includes(i);
                 return (
@@ -609,7 +609,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                     type="button"
                     onClick={(e) => handleGatherTap(i, e)}
                     aria-label={`Contar objeto ${i + 1}`}
-                    className={`lea-obj-btn ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
+                    className={`lea-obj-btn lea-math-sticker ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
                     style={{ animationDelay: `${-(i % 3)}s` }}
                   >
                     <WorldObjectArt kind={roundData.objKind} size={objSize} />
@@ -622,7 +622,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               +
             </div>
 
-            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: Math.max(1, roundData.b) }}>
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${Math.max(1,roundData.b)* (objSize+12)}px` }}>
               {Array.from({ length: roundData.b }, (_, i) => {
                 const globalIdx = roundData.a + i;
                 const hit = gatheredIndices.includes(globalIdx);
@@ -632,7 +632,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                     type="button"
                     onClick={(e) => handleGatherTap(globalIdx, e)}
                     aria-label={`Contar objeto ${globalIdx + 1}`}
-                    className={`lea-obj-btn ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
+                    className={`lea-obj-btn lea-math-sticker ${markCounted&&hit ? 'lea-obj-hit' : ''}`}
                     style={{ animationDelay: `${-((i + 1) % 3)}s` }}
                   >
                     <WorldObjectArt kind={roundData.objKind} size={objSize} />
@@ -655,7 +655,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
                   disabled={removed}
                   onClick={(e) => handleRemoveTap(idx, e)}
                   aria-label={removed ? 'Objeto quitado' : `Quitar objeto ${idx + 1}`}
-                  className={`lea-obj-btn ${flying ? 'animate-lea-fly-away' : removed ? 'scale-75 opacity-25' : ''}`}
+                  className={`lea-obj-btn lea-math-sticker ${flying ? 'animate-lea-fly-away' : removed ? 'scale-75 opacity-25' : ''}`}
                   style={{ animationDelay: `${-(idx % 3)}s` }}
                 >
                   <WorldObjectArt kind={roundData.objKind} size={objSize} />

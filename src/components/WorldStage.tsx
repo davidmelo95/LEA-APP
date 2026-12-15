@@ -66,7 +66,7 @@ export const WorldStage: React.FC<Props> = ({
   return (
     <div
       className={`relative w-full transition-colors duration-500 ${
-        gameplayMode ? 'lea-gameplay-lock flex flex-col' : 'min-h-dvh overflow-x-hidden'
+        gameplayMode ? 'lea-gameplay-lock flex flex-col' : 'min-h-dvh overflow-x-clip'
       } ${reducedMotion ? 'lea-reduced-motion' : ''} ${tabHidden ? 'lea-paused' : ''}`}
       data-world-id={world.id}
       data-ambient-interactions={!gameplayMode && !quietAmbient && !tabHidden ? "true" : "false"}

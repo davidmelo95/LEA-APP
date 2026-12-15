@@ -1,8 +1,8 @@
-import { DEFAULT_AIDS,canRequestVisual,canRequestAid,visualHint,extraAudio } from '../engine/learningAids';
+import { DEFAULT_AIDS,canRequestVisual,canRequestAid } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Eraser, Eye, SkipForward } from 'lucide-react';
-import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advanceTraceCheckpoint } from '../data/strokes';
+import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advancePracticeSegment, tracePracticePages, TracePoint } from '../data/strokes';
 import { LevelParams } from '../data/levels';
 import { WORLDS } from '../data/worlds';
 import { pickMotivationalPhrase } from '../data/phrases';
@@ -37,6 +37,7 @@ const INK_COLORS = ['#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c'];
 
 interface DrawnSegment {
   color: string;
+  page: number;
   points: { nx: number; ny: number }[];
 }
 
@@ -58,24 +59,22 @@ export const WritingTraceGame: React.FC<Props> = ({
   const fit = useViewportFit();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef(Date.now());
-  const isDrawingRef = useRef(false);
-  const traceCursorRef = useRef({ stroke: 0, point: 0 });
-  const completionRef = useRef(false);
-  const failedGesturesRef=useRef(0);
-  const gestureStartRef=useRef('');
-  const drawnSegmentsRef = useRef<DrawnSegment[]>([]);
-  const roundTraceRef = useRef<Map<number, TraceGuide>>(new Map());
-  const lastSparkleAtRef = useRef(0);
-
-  const [inkColor, setInkColor] = useState(INK_COLORS[0]);
-  const [progressPct, setProgressPct] = useState(0);
-  const [completed, setCompleted] = useState(false);
-  const [assisted, setAssisted] = useState(false);
-  const [guideGlow, setGuideGlow] = useState(false);
+  const pointerRef=useRef<number|null>(null);
+  const traceCursorRef=useRef({page:0,stroke:0,point:0});
+  const completionRef=useRef(false);
+  const drawnSegmentsRef=useRef<DrawnSegment[]>([]);
+  const roundTraceRef=useRef<Map<number,TraceGuide>>(new Map());
+  const lastPoint=useRef<TracePoint|null>(null);
+  const advanceTimer=useRef<number|null>(null);
+  const demoTimer=useRef<number|null>(null);
+  const assistedRef=useRef(false);
+  const [inkColor,setInkColor]=useState(INK_COLORS[0]);
+  const [progressPct,setProgressPct]=useState(0);
+  const [completed,setCompleted]=useState(false);
+  const [pageIndex,setPageIndex]=useState(0);
+  const [demoDot,setDemoDot]=useState<TracePoint|null>(null);
+  const [feedback,setFeedback]=useState('');
   const writingEvidence=(id:string)=>itemMastery?.[id.startsWith('num_')?'trace_'+id:id]??(itemMastery?.[id]?.area==='escritura'?itemMastery[id]:undefined);
-  const [demoDot, setDemoDot] = useState<{ x: number; y: number } | null>(null);
-
-
 
   let trace = roundTraceRef.current.get(roundNumber);
   if (!trace) {
@@ -104,312 +103,163 @@ export const WritingTraceGame: React.FC<Props> = ({
     roundTraceRef.current.set(roundNumber, trace);
   }
 
-  const checkpoints = trace.strokes.map(s => sampleTraceStroke(s));
-  const totalCheckpoints = checkpoints.reduce((n,s)=>n+s.length,0);
-
-  // Progressive guide styling by difficulty (wide glowing -> medium dashed -> thin dotted -> faint copy)
-  const guideWidth=guideGlow||learningAids.visual==='guided'?20:learningAids.visual==='minimal'?5:difficulty<=2?15:9;
-  const guideOpacity=guideGlow||learningAids.visual==='guided'?0.95:learningAids.visual==='minimal'?0.25:0.55;
-
-  const redrawCanvas = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Friendly notebook lines
-    ctx.save();
-    ctx.strokeStyle = '#dbeafe';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
-    [0.24, 0.5, 0.78].forEach((ratio) => {
-      ctx.beginPath();
-      ctx.moveTo(14, canvas.height * ratio);
-      ctx.lineTo(canvas.width - 14, canvas.height * ratio);
-      ctx.stroke();
+  const pages=useMemo(()=>tracePracticePages(trace!),[trace]);
+  const checkpoints=useMemo(()=>pages.map(p=>p.strokes.map(s=>sampleTraceStroke(s,3))),[pages]);
+  const total=checkpoints.flat().reduce((n,s)=>n+s.length,0);
+  const currentPage=pages[Math.min(pageIndex,pages.length-1)];
+  const stopDemo=()=>{if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null;setDemoDot(null)};
+  const redrawCanvas=useCallback(()=>{
+    const canvas=canvasRef.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
+    // Render in the original logical coordinate space, but allocate physical
+    // pixels from the actual display size. Never stretch a 360 × 300 bitmap.
+    const bounds=canvas.getBoundingClientRect();
+    if(bounds.width<=0||bounds.height<=0)return;
+    const dpr=Math.max(1,window.devicePixelRatio||1);
+    const pixelWidth=Math.max(1,Math.round(bounds.width*dpr));
+    const pixelHeight=Math.max(1,Math.round(bounds.height*dpr));
+    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+    const W=360,H=300,cursor=traceCursorRef.current,page=pages[cursor.page]??pages[pages.length-1];
+    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    ctx.clearRect(0,0,W,H);
+    const path=(points:TracePoint[])=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*W/100,p.y*H/100):ctx.moveTo(p.x*W/100,p.y*H/100));};
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    if(!['trazos','figuras'].includes(trace!.category)){
+      ctx.strokeStyle='#e1e6ec';ctx.lineWidth=1.8;ctx.setLineDash([5,7]);
+      for(const y of [.18,.5,.84]){ctx.beginPath();ctx.moveTo(15,H*y);ctx.lineTo(W-15,H*y);ctx.stroke()}
+      ctx.setLineDash([]);
+    }
+    page.strokes.forEach((s,i)=>{
+      path(s);ctx.lineWidth=i===cursor.stroke?25:17;
+      ctx.strokeStyle=i===cursor.stroke?'#d4e8f3':i<cursor.stroke?'#c6e3d1':'#e5e1e7';ctx.stroke();
+      if(i===cursor.stroke){path(s);ctx.lineWidth=2;ctx.setLineDash([2,8]);ctx.strokeStyle='#6d9fb8';ctx.stroke();ctx.setLineDash([])}
     });
+    for(const seg of drawnSegmentsRef.current){
+      if(seg.page!==cursor.page||!seg.points.length)continue;
+      ctx.strokeStyle=seg.color;ctx.lineWidth=11;ctx.beginPath();
+      seg.points.forEach((p,i)=>i?ctx.lineTo(p.nx*W,p.ny*H):ctx.moveTo(p.nx*W,p.ny*H));
+      if(seg.points.length===1){const p=seg.points[0];ctx.lineTo(p.nx*W+.4,p.ny*H+.4)}
+      ctx.stroke();
+    }
+    const pts=checkpoints[cursor.page]?.[cursor.stroke];
+    if(pts&&cursor.point<pts.length){
+      // Only the next location is marked. It moves with the child's progress.
+      const p=pts[cursor.point],next=pts[Math.min(pts.length-1,cursor.point+4)],x=p.x*W/100,y=p.y*H/100;
+      if(cursor.point===0&&pts.length>4){
+        const dx=(next.x-p.x)*W/100,dy=(next.y-p.y)*H/100,angle=Math.atan2(dy,dx);
+        ctx.save();ctx.translate(x+Math.cos(angle)*27,y+Math.sin(angle)*27);ctx.rotate(angle);
+        ctx.fillStyle='#477e9b';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
+      }
+      ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fillStyle='#fffdf4';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#77b79a';ctx.fill();
+      ctx.beginPath();ctx.arc(x-2,y-2,2.7,0,Math.PI*2);ctx.fillStyle='#eaf8e8';ctx.fill();
+    }
     ctx.restore();
+  },[pages,checkpoints,trace]);
 
-    // Guide paths with progressive scaffolding
-    trace!.strokes.forEach((stroke, sIdx) => {
-      ctx.save();
-      ctx.globalAlpha = guideOpacity;
-      ctx.strokeStyle = guideGlow ? '#f59e0b' : '#93c5fd';
-      ctx.lineWidth = guideWidth;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.setLineDash(difficulty >= 3 ? [6, 12] : [12, 12]);
-      ctx.beginPath();
-      stroke.forEach((pt, i) => {
-        const px = (pt.x / 100) * canvas.width;
-        const py = (pt.y / 100) * canvas.height;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      // Orientation arrow
-      if (stroke.length >= 2 && (guideGlow||learningAids.visual==='guided')) {
-        const x0 = stroke[0].x / 100;
-        const y0 = stroke[0].y / 100;
-        const x1 = stroke[1].x / 100;
-        const y1 = stroke[1].y / 100;
-        const mx = ((x0 + x1) / 2) * canvas.width;
-        const my = ((y0 + y1) / 2) * canvas.height;
-        const angle = Math.atan2((y1 - y0) * canvas.height, (x1 - x0) * canvas.width);
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(angle);
-        ctx.fillStyle = '#0284c7';
-        ctx.beginPath();
-        ctx.moveTo(8, 0);
-        ctx.lineTo(-5, -6);
-        ctx.lineTo(-5, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Only show the active stroke's marker; overlapping starts cannot conceal number 1.
-      if (sIdx !== traceCursorRef.current.stroke||learningAids.visual==='minimal') return;
-      const sx = stroke[0].x / 100;
-      const sy = stroke[0].y / 100;
-      ctx.save();
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath();
-      ctx.arc(sx * canvas.width, sy * canvas.height, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#432c14';
-      ctx.font = 'bold 18px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(sIdx + 1), sx * canvas.width, sy * canvas.height + 1);
-      ctx.restore();
-    });
-
-    // Re-render saved user ink strokes so resizing/redraws NEVER erase the child's work (§23)
-    for (const seg of drawnSegmentsRef.current) {
-      if (seg.points.length === 0) continue;
-      ctx.save();
-      ctx.strokeStyle = seg.color;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      seg.points.forEach((pt, idx) => {
-        const px = pt.nx * canvas.width;
-        const py = pt.ny * canvas.height;
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      if (seg.points.length === 1) {
-        const pt = seg.points[0];
-        ctx.lineTo(pt.nx * canvas.width + 0.5, pt.ny * canvas.height + 0.5);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-  }, [trace, guideGlow, guideOpacity, guideWidth, difficulty,learningAids.visual]);
-
-  useEffect(() => {
-    startTimeRef.current = Date.now();
-    isDrawingRef.current = false;
-    traceCursorRef.current = { stroke: 0, point: 0 };
-    failedGesturesRef.current=0;
-    completionRef.current = false;
-    drawnSegmentsRef.current = [];
-    setProgressPct(0);
-    setCompleted(false);
-    setAssisted(false);
-    setGuideGlow(false);
-    setDemoDot(null);
+  useEffect(()=>{
+    startTimeRef.current=Date.now();pointerRef.current=null;lastPoint.current=null;traceCursorRef.current={page:0,stroke:0,point:0};
+    completionRef.current=false;assistedRef.current=false;drawnSegmentsRef.current=[];
+    setPageIndex(0);setProgressPct(0);setCompleted(false);setFeedback('');stopDemo();
     onCompanionMood('idle');
-    onPromptChange(learningAids.visual==='minimal'?`Traza ${trace!.label} siguiendo el modelo.`:`Traza ${trace!.label} siguiendo el camino azul desde el número 1.`);
-    const items = [
-      ...(learningAids.visual==='minimal'?[]:[{clipFile:'inst_writing.mp3',text:'Sigue el camino azul con tu dedo empezando en el número uno.'}]),
-      { clipFile: trace!.clipFile, text: trace!.spokenText },
-    ];
-    audioEngine.setLastPrompt(items);
-    void audioEngine.playSequence(items);
-    redrawCanvas();
+    onPromptChange(pages.length>1?`Escribe ${trace!.label}, letra por letra.`:'Sigue el camino desde el punto verde.');
+    const items=[{text:trace!.spokenText+'. Toca el punto verde y sigue el camino.'}];
+    audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);redrawCanvas();
+    return ()=>{if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trace.id, roundNumber]);
-
-  useEffect(() => {
+  },[trace.id,roundNumber]);
+  useEffect(()=>{
+    const canvas=canvasRef.current;if(!canvas)return;
     redrawCanvas();
-  }, [redrawCanvas, fit.width, fit.height]);
-
-  useEffect(() => {
-    if (hintSignal > 0 && canRequestAid(learningAids)) {
-      setAssisted(true);
-      if(canRequestVisual(learningAids))setGuideGlow(true);
-      onCompanionMood('encourage');
-      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: learningAids.visual==='minimal'?trace!.spokenText:`Empieza en el círculo amarillo número uno para trazar ${trace!.label}.` }]);
-      window.setTimeout(() => setGuideGlow(false), 2600);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hintSignal]);
-
-  // Animated demonstration dot following the exact stroke path
-  const playStrokeDemo = () => {
-    if(!canRequestVisual(learningAids))return;
-    setAssisted(true);
-    audioEngine.playSfx('sparkle');
-    const pts = trace!.strokes.flat();
-    if (pts.length === 0) return;
-    let idx = 0;
-    setDemoDot({ x: pts[0].x, y: pts[0].y });
-    const interval = window.setInterval(() => {
-      idx++;
-      if (idx >= pts.length) {
-        window.clearInterval(interval);
-        setDemoDot(null);
-        return;
-      }
-      setDemoDot({ x: pts[idx].x, y: pts[idx].y });
-    }, 240);
-  };
-
-  const getPointerPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current!;
-    const rect = canvas.getBoundingClientRect();
-    return {
-      nx: (e.clientX - rect.left) / rect.width,
-      ny: (e.clientY - rect.top) / rect.height,
-      clientX: e.clientX,
-      clientY: e.clientY,
+    const observer=new ResizeObserver(()=>redrawCanvas());
+    observer.observe(canvas);
+    window.addEventListener('resize',redrawCanvas);
+    // Browser zoom or moving between screens can change DPR without layout changes.
+    let resolution:MediaQueryList|null=null;
+    const onResolutionChange=()=>{redrawCanvas();watchResolution()};
+    const watchResolution=()=>{
+      resolution?.removeEventListener('change',onResolutionChange);
+      resolution=window.matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+      resolution.addEventListener('change',onResolutionChange);
     };
-  };
+    watchResolution();
+    return ()=>{observer.disconnect();window.removeEventListener('resize',redrawCanvas);resolution?.removeEventListener('change',onResolutionChange)};
+  },[redrawCanvas]);
 
-  const checkProgress = (nx: number, ny: number, clientX: number, clientY: number) => {
-    const cursor = traceCursorRef.current;
-    const points = checkpoints[cursor.stroke];
-    if (!points || cursor.point >= points.length) return;
-    const before = cursor.point;
-    cursor.point = advanceTraceCheckpoint(points, cursor.point, {x:nx*100,y:ny*100}, difficulty <= 2 ? 16 : 14);
-    if(cursor.point !== before && Date.now() - lastSparkleAtRef.current > 180) {
-      lastSparkleAtRef.current = Date.now();
-      emitEffect({ x: clientX, y: clientY, style: 'trail', worldParticle: world.particleType, color: inkColor });
+  const playStrokeDemo=()=>{
+    if(completionRef.current||pointerRef.current!==null||!canRequestVisual(learningAids))return;
+    stopDemo();assistedRef.current=true;
+    const cursor=traceCursorRef.current,pts=checkpoints[cursor.page]?.[cursor.stroke];if(!pts?.length)return;
+    let idx=Math.min(cursor.point,pts.length-1);setDemoDot(pts[idx]);
+    demoTimer.current=window.setInterval(()=>{idx++;if(idx>=pts.length){stopDemo();return}setDemoDot(pts[idx])},65);
+  };
+  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids)){assistedRef.current=true;playStrokeDemo();if(learningAids.audio!=='independent')void audioEngine.playSequence([{text:'Toca el punto verde. Sigue el camino.'}])}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[hintSignal]);
+
+  const updateProgress=()=>{
+    const c=traceCursorRef.current;
+    const hit=checkpoints.slice(0,c.page).flat().reduce((n,s)=>n+s.length,0)+(checkpoints[c.page]?.slice(0,c.stroke).reduce((n,s)=>n+s.length,0)??0)+c.point;
+    setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,total)*100)));
+  };
+  const finishTrace=(manual:boolean,x=0,y=0)=>{
+    if(completionRef.current)return;
+    completionRef.current=true;setCompleted(true);stopDemo();
+    if(!manual){setProgressPct(100);setFeedback('¡Muy bien!');onCompanionMood('celebrate');audioEngine.playSfx('traceDone');emitEffect({x,y,style:'celebrate',worldParticle:world.particleType,label:'★'});}
+    else{onCompanionMood('encourage');audioEngine.playSfx('sparkle')}
+    const helped=manual||assistedRef.current||learningAids.visual==='guided';
+    onAttemptLog(!manual,trace!.id,!helped,undefined,helped);
+    const praise=pickMotivationalPhrase('acierto',true);
+    // The round must never depend on an MP3 or speech synthesis finishing.
+    advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs:Date.now()-startTimeRef.current})},manual?450:1000);
+    void audioEngine.playSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]);
+  };
+  const position=(e:React.PointerEvent<HTMLCanvasElement>):TracePoint=>{
+    const b=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};
+  };
+  const accept=(p:TracePoint)=>{
+    const c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts||c.point>=pts.length)return;
+    const prev=lastPoint.current??p;
+    c.point=advancePracticeSegment(pts,c.point,prev,p,difficulty<=2?12:10);
+    lastPoint.current=p;updateProgress();
+  };
+  const handlePointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+    if(completionRef.current||pointerRef.current!==null||e.button!==0)return;
+    const p=position(e),c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts?.length)return;
+    const goal=pts[Math.min(c.point,pts.length-1)];
+    // Resume from the next green point or slightly behind it, not from the beginning.
+    if(Math.hypot(p.x-goal.x,p.y-goal.y)>16){setFeedback('Toca el punto verde');return;}
+    e.preventDefault();stopDemo();setFeedback('');pointerRef.current=e.pointerId;
+    try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+    lastPoint.current=p;drawnSegmentsRef.current.push({color:inkColor,page:c.page,points:[{nx:p.x/100,ny:p.y/100}]});
+    accept(p);redrawCanvas();
+  };
+  const handlePointerMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+    if(pointerRef.current!==e.pointerId||completionRef.current)return;
+    const p=position(e),seg=drawnSegmentsRef.current[drawnSegmentsRef.current.length-1];
+    accept(p);seg?.points.push({nx:p.x/100,ny:p.y/100});redrawCanvas();
+  };
+  const endGesture=(e:React.PointerEvent<HTMLCanvasElement>,cancel=false)=>{
+    if(pointerRef.current!==e.pointerId)return;
+    if(!cancel)accept(position(e));pointerRef.current=null;lastPoint.current=null;
+    const c=traceCursorRef.current,strokes=checkpoints[c.page];
+    if(c.point>=strokes[c.stroke].length){
+      c.stroke++;c.point=0;audioEngine.playSfx('pop');
+      if(c.stroke>=strokes.length){
+        if(c.page+1>=pages.length){redrawCanvas();finishTrace(false,e.clientX,e.clientY);return;}
+        c.page++;c.stroke=0;setPageIndex(c.page);setFeedback('¡Siguiente letra!');
+      }
     }
-    const hit = checkpoints.slice(0,cursor.stroke).reduce((n,s)=>n+s.length,0)+cursor.point;
-    setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100)));
+    // Lifting a stylus, leaving the path, or a cancelled touch keeps earned progress.
+    updateProgress();redrawCanvas();
   };
-
-  const finishTrace = (clientX: number, clientY: number) => {
-    if (completionRef.current || completed) return;
-    completionRef.current = true;
-    setProgressPct(100);
-      setCompleted(true);
-      onCompanionMood('celebrate');
-      audioEngine.playSfx('traceDone');
-      emitEffect({ x: clientX, y: clientY, style: 'celebrate', worldParticle: world.particleType, label: `★ ${trace!.label}` });
-      const wasAssisted=assisted||learningAids.visual==='guided';
-      onAttemptLog(true, trace!.id, !wasAssisted, undefined, wasAssisted);
-      const praise = pickMotivationalPhrase('acierto', true);
-      void audioEngine.playSequence([{ clipFile: praise.clipFile, text: praise.text }]).then(() => {
-        window.setTimeout(() => {
-          onRoundComplete({
-            itemId: trace!.id,
-            firstTry: !wasAssisted,
-            assisted:wasAssisted,
-            responseMs: Date.now() - startTimeRef.current,
-          });
-        }, 420);
-      });
+  const handleClear=()=>{
+    if(completionRef.current)return;stopDemo();pointerRef.current=null;lastPoint.current=null;
+    const c=traceCursorRef.current;c.stroke=0;c.point=0;
+    drawnSegmentsRef.current=drawnSegmentsRef.current.filter(s=>s.page!==c.page);
+    assistedRef.current=true;setFeedback('');updateProgress();audioEngine.playSfx('pop');redrawCanvas();
   };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (completed || completionRef.current || isDrawingRef.current) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
-    isDrawingRef.current = true;
-    gestureStartRef.current=traceCursorRef.current.stroke+':'+traceCursorRef.current.point;
-    const { nx, ny, clientX, clientY } = getPointerPos(e);
-    drawnSegmentsRef.current.push({ color: inkColor, points: [{ nx, ny }] });
-    redrawCanvas();
-    checkProgress(nx, ny, clientX, clientY);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current || completed) return;
-    const { nx, ny, clientX, clientY } = getPointerPos(e);
-    const current = drawnSegmentsRef.current[drawnSegmentsRef.current.length - 1];
-    if (current) {
-      const prev = current.points[current.points.length-1];
-      const steps = Math.max(1,Math.ceil(Math.hypot(nx-prev.nx,ny-prev.ny)*100/2));
-      for(let i=1;i<=steps;i++) checkProgress(prev.nx+(nx-prev.nx)*i/steps,prev.ny+(ny-prev.ny)*i/steps,clientX,clientY);
-      current.points.push({ nx, ny });
-    }
-    redrawCanvas();
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current) return;
-    isDrawingRef.current = false;
-    const cursor = traceCursorRef.current;
-    const strokePoints = checkpoints[cursor.stroke];
-    const endpoint = strokePoints?.[strokePoints.length-1];
-    const {nx,ny} = getPointerPos(e);
-    if (endpoint && cursor.point >= strokePoints.length && Math.hypot(nx*100-endpoint.x,ny*100-endpoint.y) <= 14) {
-      cursor.stroke++; cursor.point = 0;
-      if (cursor.stroke === checkpoints.length) finishTrace(e.clientX,e.clientY);
-      else redrawCanvas();
-      failedGesturesRef.current=0;
-    }else if(cursor.point >= (strokePoints?.length??Infinity) || gestureStartRef.current===cursor.stroke+':'+cursor.point || !strokePoints?.some(p=>Math.hypot(nx*100-p.x,ny*100-p.y)<=16)) {
-      // Revert only the rejected gesture, retaining completed strokes and earlier ink.
-      drawnSegmentsRef.current.pop();
-      const [stroke,point]=gestureStartRef.current.split(':').map(Number);
-      traceCursorRef.current={stroke,point};
-      const hit=checkpoints.slice(0,stroke).reduce((n,s)=>n+s.length,0)+point;
-      setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100)));
-      redrawCanvas();
-      const misses=++failedGesturesRef.current;
-      // A rejected gesture is not an autonomous first-attempt success.
-      setAssisted(true);
-      if(visualHint(learningAids,misses)){setAssisted(true);setGuideGlow(true);window.setTimeout(()=>setGuideGlow(false),2600);}
-      if(extraAudio(learningAids,misses)){setAssisted(true);void audioEngine.playSequence([{text:trace!.spokenText}]);}
-    }
-  };
-
-  const handleClear = () => {
-    if (completionRef.current) return;
-    traceCursorRef.current = { stroke: 0, point: 0 };
-    completionRef.current = false;
-    drawnSegmentsRef.current = [];
-    setProgressPct(0);
-    setCompleted(false);
-    isDrawingRef.current = false;
-    audioEngine.playSfx('pop');
-    redrawCanvas();
-  };
-
-  /**
-   * Honest manual advance (§23): celebrates effort warmly for the child,
-   * but NEVER fakes autonomous mastery (always logs `firstTry: false, assisted: true`).
-   */
-  const handleManualPracticeNext = () => {
-    if (completed || completionRef.current) return;
-    completionRef.current = true;
-    setCompleted(true);
-    onCompanionMood('encourage');
-    audioEngine.playSfx('sparkle');
-    onAttemptLog(false, trace!.id, false, undefined, true);
-    void audioEngine
-      .playSequence([{ text: '¡Buen intento! Vamos al siguiente trazo para seguir practicando.' }])
-      .then(() => {
-        window.setTimeout(() => {
-          onRoundComplete({
-            itemId: trace!.id,
-            firstTry: false,
-            assisted: true,
-            responseMs: Date.now() - startTimeRef.current,
-          });
-        }, 320);
-      });
-  };
+  const handleManualPracticeNext=()=>finishTrace(true);
 
   return (
     <div
@@ -417,7 +267,9 @@ export const WritingTraceGame: React.FC<Props> = ({
       data-game-stage="escritura"
       data-trace-id={trace.id}
       data-trace-progress={progressPct}
-      data-trace-strokes={JSON.stringify(trace.strokes)}
+      data-trace-strokes={JSON.stringify(currentPage.strokes)}
+      data-trace-page={pageIndex}
+      data-trace-pages={pages.length}
     >
       {/* Crisp Paper Slate floating directly inside the Living World */}
       <div className="lea-trace-slot" data-trace-canvas-slot="true">
@@ -428,14 +280,15 @@ export const WritingTraceGame: React.FC<Props> = ({
             height={300}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={() => { if(!isDrawingRef.current)return; isDrawingRef.current=false; drawnSegmentsRef.current.pop(); const [stroke,point]=gestureStartRef.current.split(':').map(Number); traceCursorRef.current={stroke,point}; const hit=checkpoints.slice(0,stroke).reduce((n,s)=>n+s.length,0)+point; setProgressPct(Math.min(99,Math.floor(hit/Math.max(1,totalCheckpoints)*100))); redrawCanvas(); }}
-            className="h-full w-full touch-none rounded-3xl border-4 border-white bg-[#fffdf7] shadow-[0_14px_30px_rgba(15,23,42,0.18)]"
+            onPointerUp={e=>endGesture(e)}
+            onPointerCancel={e=>endGesture(e,true)}
+            onLostPointerCapture={e=>endGesture(e,true)}
+            className="h-full w-full touch-none rounded-3xl bg-[#fffdf7] shadow-[0_8px_24px_rgba(80,60,90,0.14)]"
             aria-label={`Área de dibujo para trazar ${trace.label}`}
           />
           {demoDot && (
             <span
-              className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400 ring-4 ring-white shadow-lg transition-all duration-200"
+              className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#78afcb] ring-4 ring-white shadow-md transition-all duration-75"
               style={{ left: `${demoDot.x}%`, top: `${demoDot.y}%` }}
               aria-hidden="true"
             />
@@ -447,10 +300,9 @@ export const WritingTraceGame: React.FC<Props> = ({
       <div
         className="lea-dock-tray lea-trace-dock" data-trace-dock="true"
       >
+        <div className="lea-trace-model" aria-label={trace.label}>{pages.map((p,i)=><span key={i} data-state={i<pageIndex?"done":i===pageIndex?"active":"next"}>{p.label}</span>)}</div>
+        <div className="lea-trace-instruction"><span className="lea-trace-start-dot"/><strong>{feedback||"Sigue el camino"}</strong></div>
         <div className="lea-trace-ink-row">
-          <span className="rounded-xl bg-sky-100 px-3 py-1 text-base font-black text-sky-900">
-            {trace.label}
-          </span>
           <div className="lea-trace-ink-colors">
             {INK_COLORS.map((c) => (
               <button
@@ -477,7 +329,7 @@ export const WritingTraceGame: React.FC<Props> = ({
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <span className="text-xs font-black text-slate-700">{progressPct}%</span>
+          <span className="text-xs font-black text-slate-700">{pages.length>1?`${pageIndex+1}/${pages.length}`:`${progressPct}%`}</span>
         </div>
 
         <div className="lea-trace-actions">
@@ -488,7 +340,7 @@ export const WritingTraceGame: React.FC<Props> = ({
             className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-sky-100 px-3 text-xs sm:text-sm font-black text-sky-900"
           >
             <Eye className="h-4 w-4" />
-            Ver guía
+            Mira cómo
           </button>
           <button
             type="button"
@@ -502,10 +354,10 @@ export const WritingTraceGame: React.FC<Props> = ({
             type="button"
             data-answer-option="trace_done"
             onClick={handleManualPracticeNext}
-            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 text-xs sm:text-sm font-black text-amber-950"
+            className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-[#e6d8ee] px-3.5 text-xs sm:text-sm font-black text-[#63516f]"
           >
             <SkipForward className="h-4 w-4" />
-            Otro trazo
+            Siguiente
           </button>
         </div>
       </div>

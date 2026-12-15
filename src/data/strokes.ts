@@ -512,3 +512,33 @@ export function advanceTraceCheckpoint(points: TracePoint[], index: number, fing
   if(Math.hypot(points[index].x-finger.x,points[index].y-finger.y)>tolerance) return index;
   return index+1;
 }
+
+/** One enlarged character at a time, using the same source stroke order and IDs. */
+export function tracePracticePages(guide:TraceGuide):{label:string;strokes:TracePoint[][]}[]{
+  if(guide.category!=='palabras'&&guide.category!=='silabas')return [{label:guide.label,strokes:guide.strokes}];
+  const chars=Array.from(guide.label),count=chars.length;
+  if(count<2)return [{label:guide.label,strokes:guide.strokes}];
+  const slot=(88-4*(count-1))/count;
+  const pages=chars.map(label=>({label,strokes:[] as TracePoint[][]}));
+  for(const stroke of guide.strokes){
+    if(!stroke.length)continue;
+    const mean=stroke.reduce((sum,p)=>sum+p.x,0)/stroke.length;
+    const i=Math.max(0,Math.min(count-1,Math.floor((mean-6+2)/(slot+4))));
+    pages[i].strokes.push(stroke.map(p=>({x:Math.max(5,Math.min(95,(p.x-6-i*(slot+4))*100/slot)),y:Math.max(5,Math.min(95,(p.y-12)*100/76))})));
+  }
+  return pages.every(p=>p.strokes.length)?pages:[{label:guide.label,strokes:guide.strokes}];
+}
+/** Progress is monotonic across lifts, short pauses, and pointer cancellation.
+ *  Checkpoints are sequential; a single tap cannot finish a long path.
+ *  A tighter final tolerance prevents a nearby crossing from finishing a loop. */
+export function advancePracticeSegment(points:TracePoint[],index:number,from:TracePoint,to:TracePoint,tolerance=10):number{
+  if(index>=points.length)return index;
+  const steps=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)/1.25));
+  let next=index;
+  for(let i=0;i<=steps&&next<points.length;i++){
+    const p={x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps};
+    const goal=points[next],radius=next===points.length-1?Math.min(7,tolerance):tolerance;
+    if(Math.hypot(goal.x-p.x,goal.y-p.y)<=radius)next++;
+  }
+  return next;
+}
