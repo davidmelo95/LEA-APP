@@ -100,6 +100,264 @@ try{
   await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   assert.equal(await page.locator('[data-world-id][data-gameplay-mode="true"]').getAttribute('data-ambient-interactions'),'false');
  });
+ await check('Sirenas: composición continua, proporciones y reacciones submarinas',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('sirenas');
+   const art=page.locator('[data-organic-scene="sirenas"]');await art.waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-landscape-image="sirenas"]').count(),0);
+   const geometry=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const actor=svg.querySelector('[data-organic-touch="mermaid"]'),b=actor.getBoundingClientRect(),m=actor.getScreenCTM();
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};
+   });
+   assert.ok(geometry.refs,'Referencia SVG inválida');
+   assert.ok(Math.abs(geometry.x-geometry.y)<.001);
+   assert.ok(geometry.left>=0&&geometry.right<=width&&geometry.top>=0&&geometry.bottom<=height,JSON.stringify(geometry));
+   assert.equal(await art.locator('[data-mermaid-tail="green"]').count(),1);
+   assert.equal(await art.locator('[data-palace-material="shells-and-starfish"]').count(),1);
+   assert.equal(await art.locator('[data-palace-reference="scallop-bridge"]').count(),1);
+   const fin=await art.locator('[data-mermaid-fin="complete"]').evaluate(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};});
+   assert.ok(fin.left>=0&&fin.right<=width&&fin.top>=0&&fin.bottom<=height,JSON.stringify(fin));
+   const lobster=await art.locator('[data-organic-touch="lobster"]').evaluate(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};});
+   assert.ok(lobster.left>=0&&lobster.right<=width&&lobster.top>=0&&lobster.bottom<=height,JSON.stringify(lobster));
+   await page.screenshot({path:'ui-audit/reino-sirenas-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('sirenas');
+  const art=page.locator('[data-organic-scene="sirenas"]');
+  for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace','lobster']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Palacio de Hielo: paisaje vectorial, muñeco y seis reacciones',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('hielo');
+   const art=page.locator('[data-organic-scene="hielo"]');await art.waitFor({state:'attached'});
+   assert.equal(await page.locator('[data-landscape-image="hielo"]').count(),0);
+   assert.equal(await art.locator('[data-ice-palace="crystal"]').count(),1);
+   assert.equal(await art.locator('[data-snowman-hat="none"]').count(),1);
+   assert.equal(await art.locator('[data-snowman-nose="carrot"]').count(),1);
+   assert.equal(await art.locator('[data-landscape-animated="snowflake"]').count(),20);
+   assert.equal(await art.locator('[data-snowflake-visible="true"]').count(),20);
+   assert.equal(await art.locator('[data-palace-scale="1.28"]').count(),1);
+   const geometry=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors:['snowman','winter-princess','winter-moose','ice-palace'].map(kind=>{const node=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=node.getBoundingClientRect(),m=node.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};})};
+   });
+   assert.ok(geometry.refs,'Referencia SVG inválida');
+   for(const b of geometry.actors){
+    assert.ok(Math.abs(b.x-b.y)<.001,JSON.stringify(b));
+    assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));
+   }
+   const princess=geometry.actors.find(b=>b.kind==='winter-princess'),snowman=geometry.actors.find(b=>b.kind==='snowman'),moose=geometry.actors.find(b=>b.kind==='winter-moose');
+   assert.ok(princess.right<width*.25&&snowman.left>width*.55&&snowman.right+width*.015<moose.left,JSON.stringify({width,height,princess,snowman,moose}));
+   const snowfall=await art.evaluate(svg=>{
+    const nodes=[...svg.querySelectorAll('[data-snow-origin="sky"]')];
+    const matrix=svg.getScreenCTM(),left=svg.viewBox.baseVal.x;
+    const positions=nodes.map(n=>n.getScreenCTM().e).sort((a,b)=>a-b);
+    const animation=nodes[0].firstElementChild.getAnimations()[0];
+    const frames=animation?.effect?.getKeyframes()||[];
+    return {count:nodes.length,positions,left:matrix.a*left+matrix.e,first:frames[0]?.transform,last:frames.at(-1)?.transform};
+   });
+   assert.equal(snowfall.count,20);
+   assert.ok(snowfall.positions[0]<width*.04&&snowfall.positions.at(-1)>width*.96,JSON.stringify(snowfall));
+   assert.ok(await art.locator('[data-snow-origin="sky"]>g').evaluateAll(ns=>ns.every(n=>parseFloat(getComputedStyle(n).animationDuration)>=20)));
+   assert.match(snowfall.first||'',/-28px/);assert.match(snowfall.last||'',/590px/);
+   const layout=()=>page.evaluate(()=>['[data-testid="home-screen"]','.lea-home-landscape','.lea-bottom-nav'].map(selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.maxWidth,s.columnGap,s.gridTemplateColumns];}));
+   const iceLayout=await layout();await home('hadas');assert.deepEqual(await layout(),iceLayout,'Hielo debe conservar el mismo diseño de menú');
+   await home('hielo');
+   const nav=await page.locator('nav').boundingBox(),left=await page.locator('.lea-home-welcome').boundingBox(),right=await page.locator('.lea-home-learning').boundingBox();
+   assert.ok(nav&&left&&right&&left.x+left.width<=right.x+1&&Math.max(left.y+left.height,right.y+right.height)<=nav.y+2,'El paisaje no debe modificar el menú');
+   await page.screenshot({path:'ui-audit/palacio-hielo-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('hielo');
+  const art=page.locator('[data-organic-scene="hielo"]');
+  for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Aventura del Océano: paisaje continuo, actores y flores de cielo a suelo',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('oceano');
+   const art=page.locator('[data-organic-scene="oceano"]');await art.waitFor({state:'attached'});
+   assert.equal(await art.locator('[data-ocean-boat="brown-cream"]').count(),1);
+   assert.equal(await art.locator('[data-ocean-pig="white-black"]').count(),1);
+   assert.equal(await art.locator('[data-ocean-rooster="yellow-blue-red"]').count(),1);
+   const durations=await art.locator('[data-flower-origin="sky"]>g').evaluateAll(ns=>ns.map(n=>parseFloat(getComputedStyle(n).animationDuration)));
+   assert.ok(durations.every(d=>d>=30));
+   const geometry=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const flowers=[...svg.querySelectorAll('[data-flower-origin="sky"]')];
+    const positions=flowers.map(n=>n.getScreenCTM().e).sort((a,b)=>a-b);
+    const frames=flowers[0].firstElementChild.getAnimations()[0]?.effect?.getKeyframes()||[];
+    const actors=['ocean-pig','ocean-boat','ocean-rooster'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors,count:flowers.length,positions,first:frames[0]?.transform,last:frames.at(-1)?.transform};
+   });
+   assert.ok(geometry.refs);assert.equal(geometry.count,16);
+   assert.ok(geometry.positions[0]<width*.05&&geometry.positions.at(-1)>width*.95,JSON.stringify(geometry.positions));
+   assert.match(geometry.first||'',/-30px/);assert.match(geometry.last||'',/590px/);
+   for(const b of geometry.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
+   assert.ok(geometry.actors[0].right<width*.3&&geometry.actors[1].left>width*.6);
+   const layout=()=>page.evaluate(()=>['[data-testid="home-screen"]','.lea-home-landscape','.lea-bottom-nav'].map(selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.maxWidth,s.columnGap,s.gridTemplateColumns];}));
+   const oceanLayout=await layout();await home('hadas');assert.deepEqual(await layout(),oceanLayout);
+   await home('oceano');await page.screenshot({path:'ui-audit/aventura-oceano-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('oceano');
+  const art=page.locator('[data-organic-scene="oceano"]');
+  for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Torre Encantada: paisaje vectorial, camaleón y seis reacciones',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await page.setViewportSize({width,height});await home('luciernagas');
+   const art=page.locator('[data-organic-scene="luciernagas"]');await art.waitFor({state:'attached'});
+   assert.equal(await art.locator('[data-tower-landmark="enchanted"]').count(),1);
+   assert.equal(await art.locator('[data-chameleon-color="green"]').count(),1);
+   assert.equal(await art.locator('[data-landscape-animated="tower-lantern"]').count(),8);
+   assert.equal(await art.locator('[data-landscape-animated="tower-firefly"]').count(),40);
+   const lights=await art.evaluate(svg=>{
+    const flies=[...svg.querySelectorAll('[data-firefly-glow="warm"]')].map(n=>({x:n.getScreenCTM().e,y:n.getScreenCTM().f}));
+    const lamps=[...svg.querySelectorAll('[data-organic-touch="tower-lantern"]')].map(n=>({scale:Math.hypot(n.transform.baseVal.getItem(1).matrix.a,n.transform.baseVal.getItem(1).matrix.b),duration:parseFloat(getComputedStyle(n.firstElementChild).animationDuration)}));
+    return {flies,lamps};
+   });
+   assert.ok(lights.lamps.every(n=>n.scale<=.6&&n.duration>=18));
+   assert.ok(lights.flies.some(n=>n.x<width*.1)&&lights.flies.some(n=>n.x>width*.9)&&lights.flies.some(n=>n.x>width*.4&&n.x<width*.6));
+   assert.ok(lights.flies.some(n=>n.y<height*.2)&&lights.flies.some(n=>n.y>height*.85));
+   const geo=await art.evaluate(svg=>{
+    const refs=[...svg.querySelectorAll('[href]')].map(n=>n.getAttribute('href'));
+    const actors=['chameleon','tower-window'].map(kind=>{const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,x:Math.hypot(m.a,m.b),y:Math.hypot(m.c,m.d)};});
+    return {refs:refs.every(ref=>ref.startsWith('#')&&svg.contains(document.getElementById(ref.slice(1)))),actors};
+   });
+   assert.ok(geo.refs);
+   for(const b of geo.actors){assert.ok(Math.abs(b.x-b.y)<.001);assert.ok(b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height,JSON.stringify(b));}
+   assert.ok(geo.actors[0].right<width*.35&&geo.actors[1].left>width*.65);
+   await page.screenshot({path:'ui-audit/torre-encantada-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1920,height:1080});await home('luciernagas');
+  const art=page.locator('[data-organic-scene="luciernagas"]');
+  for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower']){
+   const fired=await art.evaluate((svg,kind)=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch="'+kind+'"]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   },kind);
+   assert.ok(fired,'No reacciona '+kind);
+   await page.waitForFunction(k=>!document.querySelector('[data-organic-touch="'+k+'"][data-organic-active]'),kind);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+  finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  await page.setViewportSize({width:844,height:390});
+ });
+ await check('Bloques de cuento y aventura: veintisiete composiciones sin modificar los menús',async()=>{
+  for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos','milEstrellas','arquera','heroes','trueno','estrellasGuardianes','detectives','robots','velocidad','plataformas','campeones','espacio','dinosaurios','juguetes','monstruos','submarinos','construccion','ninja','deseos','reinoDragones','legendarios','caballeros','criaturas']){
+   for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+    await page.setViewportSize({width,height});await home(id);
+    const art=page.locator('[data-organic-scene="'+id+'"]');await art.waitFor({state:'attached'});
+    assert.equal(await page.locator('[data-landscape-image="'+id+'"]').count(),0);
+    const valid=await art.evaluate(svg=>[...svg.querySelectorAll('[href]')].every(n=>svg.contains(document.getElementById(n.getAttribute('href').slice(1)))));
+    assert.ok(valid,id);
+    assert.ok(await art.locator('[data-organic-touch]').count()>=4,id);
+    if(id==='guerreraDragon'){
+     assert.equal(await art.locator('[data-organic-touch="storybook-warrior"]').count(),0);
+     assert.equal(await art.locator('[data-spring-cherry]').count(),2);
+     assert.equal(await art.locator('[data-spring-petal="falling"]').count(),12);
+     const spring=await art.evaluate(svg=>{
+      const actors=['spring-cricket','spring-dragon','spring-gong'].map(kind=>{
+       const n=svg.querySelector('[data-organic-touch="'+kind+'"]'),b=n.getBoundingClientRect(),m=n.getScreenCTM();
+       return {kind,left:b.left,right:b.right,top:b.top,bottom:b.bottom,sx:Math.hypot(m.a,m.b),sy:Math.hypot(m.c,m.d)};
+      });
+      const petals=[...svg.querySelectorAll('[data-spring-petal]')].map(n=>parseFloat(getComputedStyle(n.firstElementChild).animationDuration));
+      return {actors,petals};
+     });
+     for(const a of spring.actors){
+      assert.ok(a.left>=0&&a.right<=width&&a.top>=0&&a.bottom<=height,JSON.stringify(a));
+      assert.ok(Math.abs(a.sx-a.sy)<.001,JSON.stringify(a));
+      assert.ok(a.kind==='spring-cricket'?a.left>width*.58:a.right<width*.42,JSON.stringify(a));
+     }
+     assert.ok(spring.petals.every(t=>t>=30&&t<=42));
+    }
+    if(id==='milEstrellas'){assert.equal(await art.locator('[data-desert-palace="domes"]').count(),1);assert.equal(await art.locator('[data-desert-lamp="gold"]').count(),1);}
+    if(id==='arquera'){assert.equal(await art.locator('[data-archer-arrow="horizontal"]').count(),2);assert.equal(await art.locator('[data-archer-target="true"]').count(),1);}
+    if(id==='biblioteca'){assert.equal(await art.locator('[data-library-tea-table]').count(),1);assert.equal(await art.locator('[data-organic-touch="storybook-book"]').count(),1);}
+    const markers={heroes:'hero-spider',trueno:'thunder-hammer',estrellasGuardianes:'guardian-rocket',detectives:'detective-clock',robots:'robot-console',velocidad:'racing-car-red',plataformas:'platform-star',campeones:'champion-cup',espacio:'space-rocket',dinosaurios:'dino-triceratops',juguetes:'toy-train',monstruos:'monster-mint',submarinos:'submarine-yellow',construccion:'build-crane',ninja:'soccer-ball',deseos:'pond-frog',reinoDragones:'island-hut',legendarios:'legendary-headquarters',caballeros:'knight-castle',criaturas:'creature-unicorn'};
+    if(id==='ninja')assert.equal(await art.locator('[data-soccer-goal="true"]').count(),2);
+    if(markers[id])assert.equal(await art.locator('[data-organic-touch="'+markers[id]+'"]').count(),1);
+    await page.screenshot({path:'ui-audit/bloque1-'+id+'-'+width+'x'+height+'.png'});
+   }
+   const art=page.locator('[data-organic-scene="'+id+'"]');
+   const fired=await art.evaluate(svg=>{
+    const stage=svg.closest('[data-world-id]');
+    for(const actor of svg.querySelectorAll('[data-organic-touch]')){
+     const moving=actor.querySelector('[class^="lea-scenery-organic-"]')||actor;
+     const b=moving.getBoundingClientRect();
+     if(b.width<=0||b.height<=0)continue;
+     stage.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+     if(actor.dataset.organicActive==='true')return true;
+    }
+    return false;
+   });
+   assert.ok(fired,id+' sin respuesta');
+   await page.emulateMedia({reducedMotion:'reduce'});
+   try{assert.ok(await art.locator('[class*="lea-scenery-organic-"]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).animationName==='none')));}
+   finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+  }
+  await page.setViewportSize({width:844,height:390});
+ });
  await check('Inicio horizontal: dos columnas, botones y navegación sin superposición',async()=>{
   for(const [width,height] of [[640,360],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await home();
@@ -353,20 +611,30 @@ try{
  });
  await check('Tesoros: colecciones, mascotas, vestidor y persistencia',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
-  await page.getByTestId('treasures-redesign').waitFor();
+  await page.getByTestId('collection-menu').waitFor();
+  assert.equal(await page.locator('[data-album-tab]').count(),6);
+  assert.equal(await page.locator('[data-reward-card]').count(),0);
+  await page.locator('[data-album-tab="tesoros"]').click();
+  assert.equal(await page.locator('[data-album-section="tesoros"]').count(),1);
+  assert.equal(await page.locator('[data-album-tab]').count(),0);
   assert.equal(await page.locator('[data-reward-card]').count(),10);
   await page.getByLabel('Elegir colección de mundo').selectOption('hielo');
   assert.equal(await page.locator('[data-reward-card]').count(),10);
   await page.screenshot({path:'ui-audit/tesoros.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();
   await page.locator('[data-album-tab="mascotas"]').click();
   assert.equal(await page.locator('[data-avatar-option]').count(),4);
   await page.getByRole('button',{name:'Niño',exact:true}).click();
   assert.equal(await page.locator('[data-avatar-option]').count(),4);
   await page.screenshot({path:'ui-audit/mascotas-nino.png'});
   await page.locator('[data-avatar-option="leonLeo"]').click();
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();
   await page.locator('[data-album-tab="vestidor"]').click();
   assert.ok(await page.locator('[data-outfit-option="auto"]').count());
   assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
+  assert.equal(await page.locator('[data-outfit-option]').count(),33);
+  assert.equal(await page.locator('[data-wardrobe-slot] svg').count(),6);
+  assert.equal(await page.locator('[data-wearable-id]').count(),17);
   await page.screenshot({path:'ui-audit/vestidor.png'});
   await home();
   assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
@@ -387,10 +655,10 @@ try{
   await page.screenshot({path:'ui-audit/vestidor-ampliado.png'});
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
-  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);await page.screenshot({path:'ui-audit/casita.png'});
-  await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),6);await page.screenshot({path:'ui-audit/trofeos.png'});
-  await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();await page.screenshot({path:'ui-audit/estampitas.png'});
-  await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot] svg').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
  await check('Vestidor y casita: vista previa visible durante edición móvil',async()=>{
   await home();await page.setViewportSize({width:640,height:360});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
@@ -399,12 +667,28 @@ try{
   const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=360,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
   assert.equal(await page.locator('.lea-live-dressing [data-companion-costume]').getAttribute('data-companion-costume'),'personal');
   await page.screenshot({path:'ui-audit/vestidor-movil.png'});
-  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
   assert.equal(await page.locator('[data-room-slot="lamp"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-furniture-id]').first().scrollIntoViewIfNeeded();
   const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=360,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
   await page.screenshot({path:'ui-audit/casita-movil.png'});
   await page.setViewportSize({width:844,height:390});
+ });
+ await check('Colección: seis salas sin desbordamiento y navegación en varios tamaños',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await home();await page.setViewportSize({width,height});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+   await page.getByTestId('collection-menu').waitFor();assert.equal(await page.locator('[data-album-tab] svg').count(),6);
+   await page.screenshot({path:'ui-audit/coleccion-menu-'+width+'x'+height+'.png'});
+   for(const section of ['tesoros','vestidor','mascotas','casita','logros','estampitas']){
+    await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
+    assert.equal(await page.locator('[data-album-tab]').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desborda '+section+' '+width);
+    if(section==='vestidor'||section==='casita'){const box=await page.locator('.lea-editor-preview').boundingBox();assert.ok(box&&box.width>=160&&box.height>=150,JSON.stringify(box));}
+    await page.screenshot({path:'ui-audit/coleccion-'+section+'-'+width+'x'+height+'.png'});
+    await page.goBack();await page.getByTestId('collection-menu').waitFor();
+   }
+  }
+  await home();await page.setViewportSize({width:844,height:390});
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();

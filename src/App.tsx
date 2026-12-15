@@ -27,7 +27,7 @@ import {
   InstructionBanner,
   SessionResultCard,
 } from './components/GameHud';
-import { RewardsAlbum } from './components/RewardsAlbum';
+import { RewardsAlbum, ALBUM_LABELS } from './components/RewardsAlbum';
 import { MonoLaunchSelection, MonoSelectorHub } from './components/MonoSelectorHub';
 import { AdventureMap } from './components/AdventureMap';
 import { AdultGateModal, ParentPanel } from './components/ParentPanel';
@@ -1583,14 +1583,16 @@ export function App() {
 
       {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
       {router.view.kind === 'album' && (
-        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className={`lea-album-screen mx-auto flex w-full min-w-0 flex-1 flex-col ${router.view.section ? "lea-album-room-screen" : "lea-nav-content"}`}>
           <ChildTopBar
-            title="Mis tesoros"
+            title={router.view.section ? ALBUM_LABELS[router.view.section] : "Mis tesoros"}
             worldId={activeWorldId}
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
           />
           <RewardsAlbum
+            section={router.view.section}
+            onOpenSection={(section)=>router.navigate({kind:"album",section}, {replace:router.view.kind==="album" && !!router.view.section})}
             profile={activeProfile}
             totalStars={totalStars}
             onSelectCompanion={(id: CompanionId) =>
@@ -1604,7 +1606,7 @@ export function App() {
             onSelectOutfit={(id)=>updateActiveProfile(p=>canEquipOutfit(p,id)?{...p,outfitId:id,rewardProgress:{...normalizeRewardProgress(p),customWardrobe:false},updatedAt:Date.now()}:p)}
             onPreviewWorld={(wId: WorldId) => { if(getEligibleWorlds(activeProfile.worldRotation).includes(wId)){setPreviewWorldId(wId);setActiveWorldId(wId);handleGoHome();} }}
           />
-          {renderBottomNav('rewards')}
+          {!router.view.section && renderBottomNav('rewards')}
         </div>
       )}
 

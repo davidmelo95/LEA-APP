@@ -1,39 +1,16 @@
 import React,{useId} from 'react';
 import type {WorldTheme,WorldId,WorldObjectKind} from '../types/lea';
 import {WorldObjectArt} from './WorldObjectArt';
-import {TropicalIslandScene} from './TropicalIslandScene';
 import {OrganicScene, ORGANIC_WORLD_IDS, type OrganicWorldId} from './organic/OrganicScene';
 
 /** Approved raster scenes, composed as single illustrations. No side panels. */
-export const ILLUSTRATED_WORLDS = ['sirenas','hielo','guerreraDragon','bosque','baile','biblioteca','luciernagas','suenos','milEstrellas'] as const;
+export const ILLUSTRATED_WORLDS = [] as const;
 type Scene = 'ocean'|'archer'|'pond'|'island'|'spidercity'|'thunder'|'guardians'|'detective'|'hero'|'racing'|'robot'|'platform'|'champion'|'space'|'toys'|'dinosaur'|'monster'|'submarine'|'construction'|'soccer'|'knight'|'creatures';
 type Prop = [WorldObjectKind,number,number,number,('float'|'breathe'|'sway'|'twinkle'|'bob'|'swim'|'flutter')?];
 type Design = {scene:Scene;sky:[string,string];far:string;mid:string;ground:string;props:Prop[]};
 /** X positions are fractions of the actual landscape; Y/size are world units.
  * Every prop is deliberately placed on a road, shore, branch, shelf or ground. */
 export const CONTINUOUS_DESIGNS:Record<Exclude<WorldId,typeof ILLUSTRATED_WORLDS[number]|OrganicWorldId>,Design>={
- oceano:{scene:'ocean',sky:['#b5dcea','#eaf0d8'],far:'#9dbdad',mid:'#83c4ce',ground:'#f0d5af',props:[['barcoVela',.27,410,124,'bob'],['cerditoManchas',.16,605,105,'breathe'],['estrellaMar',.79,620,54],['concha',.89,655,48],['florTropical',.08,655,58]]},
- arquera:{scene:'archer',sky:['#c0e4e9','#f0edcf'],far:'#adc8b4',mid:'#9ebf94',ground:'#c4d8a5',props:[['casitaArquera',.82,351,160],['diana',.17,423,108],['cervatillo',.80,580,99,'breathe'],['arco',.11,621,75],['flecha',.23,648,72],['manzana',.09,650,34]]},
- deseos:{scene:'pond',sky:['#bac6de','#f7d8b7'],far:'#99b5ac',mid:'#a3c5a6',ground:'#c0d4ac',props:[['ranaVerde',.16,596,90,'breathe'],['nenufarRosa',.29,510,79,'bob'],['nenufar',.67,561,82,'bob'],['nenufarRosa',.85,460,64,'bob'],['luciernaga',.12,218,29,'twinkle'],['luciernaga',.86,245,24,'twinkle']]},
- reinoDragones:{scene:'island',sky:['#c8b9e8','#f5d5b8'],far:'#9dbfa6',mid:'#8bd6d7',ground:'#f0cfaa',props:[]},
- heroes:{scene:'spidercity',sky:['#c5bfdc','#f6d5c2'],far:'#b8b9ce',mid:'#a0b0cc',ground:'#c4cbd1',props:[['planeador',.20,151,116,'float'],['arana',.90,270,64,'sway'],['auto',.18,558,114],['telarana',.08,310,74],['escudo',.84,603,69]]},
- trueno:{scene:'thunder',sky:['#9aabc7','#dedfe5'],far:'#b0bbcc',mid:'#92b0a4',ground:'#c2d3b7',props:[['guerreroNordico',.83,543,133,'breathe'],['martillo',.13,587,94],['cascoNordico',.21,637,63],['escudo',.87,632,75]]},
- estrellasGuardianes:{scene:'guardians',sky:['#7478ac','#b7b7dc'],far:'#998fc0',mid:'#a6bbd5',ground:'#9499c0',props:[['cohete',.18,227,106,'float'],['satelite',.82,165,92,'float'],['estrellaHeroe',.13,525,64],['gemaAzul',.86,627,68]]},
- detectives:{scene:'detective',sky:['#66749e','#9fa9c7'],far:'#8997b8',mid:'#6a819f',ground:'#9faab7',props:[['murcielago',.22,131,80,'float'],['murcielago',.86,171,58,'float'],['auto',.16,581,110],['farol',.87,595,79],['cartaPoker',.14,648,51]]},
- legendarios:{scene:'hero',sky:['#b5d9ec','#f4e1d0'],far:'#bfd0dc',mid:'#98b8c9',ground:'#b4d0c4',props:[['heroeVolador',.18,172,127,'float'],['heroeVolador',.85,229,97,'float'],['auto',.16,551,105],['escudo',.84,625,73]]},
- velocidad:{scene:'racing',sky:['#bfdff0','#f5efd2'],far:'#b5cbb6',mid:'#a2c6a0',ground:'#c3d7af',props:[['auto',.20,500,152],['auto',.83,559,140],['banderaMeta',.14,365,97,'sway'],['medalla',.88,640,64]]},
- robots:{scene:'robot',sky:['#c4d8e3','#e8ece3'],far:'#aabfc9',mid:'#9db5c3',ground:'#becdd3',props:[['armaduraRobot',.16,437,176,'breathe'],['armaduraRobot',.83,454,154,'breathe'],['bateria',.19,630,69],['engraje',.88,632,66],['satelite',.80,159,95]]},
- plataformas:{scene:'platform',sky:['#bfdfed','#e7efd2'],far:'#b7d1ae',mid:'#9ec39a',ground:'#c7ac86',props:[['estrellaPlat',.18,210,74,'twinkle'],['moneda',.74,165,45,'float'],['hongoPlat',.20,525,60],['tuberiaVerde',.87,559,100],['tuberiaVerde',.09,608,94],['florPlat',.77,514,55]]},
- campeones:{scene:'champion',sky:['#c7e5ec','#f4eccb'],far:'#a2c6ba',mid:'#91c5c9',ground:'#e7d4a8',props:[['copaCampeon',.20,529,116],['medalla',.83,536,75],['banderin',.12,346,92,'sway'],['auto',.88,627,80],['estrellaPlat',.76,625,46,'twinkle']]},
- espacio:{scene:'space',sky:['#7b83b6','#b5b7db'],far:'#a29dc9',mid:'#a7b7d9',ground:'#b5afce',props:[['cohete',.18,435,167],['satelite',.81,175,100,'float'],['telescopio',.87,599,116],['estrellaFugaz',.20,134,52,'twinkle']]},
- juguetes:{scene:'toys',sky:['#e6d4cd','#fff0d9'],far:'#d1bba9',mid:'#c6b2a0',ground:'#e3c7a7',props:[['ositoJuguete',.15,459,139],['trenJuguete',.78,561,148],['auto',.21,626,99],['cometaJuguete',.85,168,95,'sway'],['bloque',.88,640,59]]},
- dinosaurios:{scene:'dinosaur',sky:['#c5e3df','#f7ebc7'],far:'#a4b3a8',mid:'#99c1a2',ground:'#bad1a1',props:[['pterosaurio',.25,139,105,'float'],['triceratops',.17,535,145,'breathe'],['estegosaurio',.80,547,139,'breathe'],['dinoBebe',.88,621,90,'breathe'],['huevoDino',.15,642,61],['hojaDino',.92,656,64]]},
- monstruos:{scene:'monster',sky:['#cabce1','#e9dce8'],far:'#b8b0d2',mid:'#a8bfce',ground:'#cbd5da',props:[['monstruoAmigo',.16,511,138,'breathe'],['monstruoAmigo',.84,524,122,'breathe'],['puertaMagica',.19,312,118],['puertaMagica',.79,309,115],['bateria',.87,636,70]]},
- submarinos:{scene:'submarine',sky:['#8fcfdf','#c9eee4'],far:'#a7c9c9',mid:'#8abdbd',ground:'#e2d1b6',props:[['submarino',.20,249,188,'float'],['pezRayado',.75,154,72,'float'],['pezGlobo',.86,318,77,'float'],['cangrejoRojo',.14,611,79,'breathe'],['concha',.88,627,69],['estrellaMar',.77,650,52]]},
- construccion:{scene:'construction',sky:['#c5e2e8','#f9e9c9'],far:'#c2ced0',mid:'#b6c8ba',ground:'#d7c4a6',props:[['gruaObra',.82,289,211],['excavadora',.19,528,156],['camion',.83,568,137],['conoObra',.13,641,55],['cascoObra',.89,642,61]]},
- ninja:{scene:'soccer',sky:['#c5e2ec','#f2eed0'],far:'#abc5c3',mid:'#83b99b',ground:'#a9d2a0',props:[['balonCampeon',.18,571,83],['copaCampeon',.86,606,97],['banderin',.11,369,87,'sway'],['medalla',.78,643,52]]},
- caballeros:{scene:'knight',sky:['#c2dce9','#e8ead2'],far:'#a4bba8',mid:'#97bb9b',ground:'#c5d4ab',props:[['dragonAmigo',.20,154,116,'float'],['caballeroAmigo',.16,545,140,'breathe'],['caballo',.83,566,134,'breathe'],['escudo',.89,635,73]]},
- criaturas:{scene:'creatures',sky:['#e1d5ef','#fbe5d8'],far:'#c0d4d6',mid:'#aed0b0',ground:'#cbdca8',props:[['unicornio',.16,537,129,'breathe'],['dragonAmigo',.85,196,104,'float'],['hadaAzul',.17,201,69,'float'],['huevoMagico',.84,608,81],['florMagica',.11,650,66],['mariposa',.77,135,42,'float']]}
 };
 
 const Shade=({x,y,r=40}:{x:number;y:number;r?:number})=><ellipse cx={x} cy={y} rx={r} ry={r*.18} fill="#516c71" opacity=".14"/>;
@@ -56,7 +33,7 @@ const PropArt=({p,w}:{p:Prop;w:number})=>{const [kind,f,y,size,motion]=p;const x
 const GroundFlowers=({w,water=false}:{w:number;water?:boolean})=><g>{[.04,.095,.21,.76,.89,.96].map((f,i)=><g key={i}><Blossom x={w*f} y={615+(i*23)%60} s={.55+i%3*.15} c={i%2?'#f6dca7':'#e9a8b9'}/><Blossom x={w*f+28} y={648+i%2*22} s={.43} c={water?'#c4b2da':'#f3cfac'}/></g>)}</g>;
 
 function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
- const w=width,c=w/2, d=CONTINUOUS_DESIGNS[world.id as keyof typeof CONTINUOUS_DESIGNS],id=useId().replace(/:/g,'');
+ const w=width,c=w/2, d=(CONTINUOUS_DESIGNS as Partial<Record<WorldId,Design>>)[world.id],id=useId().replace(/:/g,'');
  if(!d)throw Error('Missing landscape: '+world.id);
  const kind=d.scene,night=['detective','guardians','space','thunder','pond'].includes(kind);
  const hill=(y:number,a:number,color:string)=><path d={`M0 ${y}Q${w*.12} ${y-a} ${w*.26} ${y-10}T${w*.52} ${y-18}T${w*.78} ${y-4}T${w} ${y-12}V690H0Z`} fill={color}/>;
@@ -137,13 +114,10 @@ function VectorLandscape({world,width}:{world:WorldTheme;width:number}){
 
 // A small, independent layer of moving atmospheric details, not a second backdrop.
 const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
- sirenas:[['pezRayado',.13,200,57,'swim'],['pezGlobo',.86,340,48,'swim'],['pez',.78,155,35,'swim']],
- hielo:[['copo',.12,180,34,'twinkle'],['copo',.85,325,28,'twinkle'],['copo',.23,90,21,'twinkle']],
  guerreraDragon:[['luciernaga',.14,180,23,'twinkle'],['luciernaga',.88,350,25,'twinkle'],['mariposa',.80,150,36,'float']],
  bosque:[['mariposa',.13,235,40,'float'],['mariposa',.87,320,32,'float']],
  baile:[['estrellaDeseo',.15,180,24,'twinkle'],['estrellaDeseo',.85,225,22,'twinkle']],
  biblioteca:[['estrellaDeseo',.13,220,23,'twinkle'],['estrellaDeseo',.87,350,18,'twinkle']],
- luciernagas:[['lamparaFlotante',.12,200,46,'float'],['lamparaFlotante',.87,150,40,'float'],['luciernaga',.17,410,24,'twinkle'],['luciernaga',.83,295,25,'twinkle']],
  suenos:[['mariposa',.13,245,32,'float'],['estrellaDeseo',.86,180,23,'twinkle']],
  milEstrellas:[['estrellaDeseo',.12,130,22,'twinkle'],['estrellaDeseo',.86,220,26,'twinkle'],['estrellaDeseo',.79,105,18,'twinkle']]
 };
@@ -151,7 +125,7 @@ const ILLUSTRATED_MOTION: Partial<Record<WorldId, Prop[]>> = {
 function LandscapeAtmosphere({world,w}:{world:WorldTheme;w:number}) {
  const underwater=world.id==='sirenas';
  const snowfall=world.id==='hielo';
- const petals=world.id==='oceano'||world.id==='suenos';
+ const petals=false;
  return <g data-landscape-atmosphere={world.id}>
   {(ILLUSTRATED_MOTION[world.id]??[]).map((p,i)=><g key={i} data-landscape-animated={p[0]}><PropArt p={p} w={w}/></g>)}
   {(underwater||snowfall||petals)&&Array.from({length:underwater?10:8},(_,i)=>{
@@ -167,7 +141,7 @@ export function ContinuousLandscape({world,aspect,reducedMotion=false}:{world:Wo
  const w=Math.max(690,690*(Number.isFinite(aspect)&&aspect>0?aspect:16/9)),illustrated=(ILLUSTRATED_WORLDS as readonly string[]).includes(world.id),organic=(ORGANIC_WORLD_IDS as readonly string[]).includes(world.id);
  return <div data-scene-world={world.id} data-continuous-world={world.id} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${reducedMotion?'lea-reduced-motion':''}`} aria-hidden="true">
   {illustrated&&<img key={world.id} src={`./world-landscape/${world.id}.webp`} alt="" draggable={false} data-landscape-image={world.id} className="absolute inset-0 block h-full w-full object-cover" style={{imageRendering:'auto',objectPosition:'center',filter:'none',opacity:1}}/>}
-  {world.id==='reinoDragones'?<TropicalIslandScene aspect={aspect} portrait={false}/>:<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={organic?'organic-svg':illustrated?'illustration':'vector'} data-panorama-width={w}>
+  {<svg viewBox={`0 0 ${w} 690`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full block" data-world-panorama={world.id} data-landscape-medium={organic?'organic-svg':illustrated?'illustration':'vector'} data-panorama-width={w}>
    {organic?<OrganicScene worldId={world.id as OrganicWorldId} width={w} height={690}/>:<>
      {!illustrated&&<VectorLandscape world={world} width={w}/>}
      <LandscapeAtmosphere world={world} w={w}/>

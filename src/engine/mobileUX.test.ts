@@ -71,7 +71,7 @@ test('32 fondos horizontales únicos, sin máscara de paneles y con arte local v
   }
  }
  assert.equal(scenes.size,32);
- for(const d of Object.values(CONTINUOUS_DESIGNS))for(const prop of d.props)assert.ok(hasWorldObjectArt(prop[0]),prop[0]);
+ for(const d of Object.values(CONTINUOUS_DESIGNS) as {props:readonly (readonly [Parameters<typeof hasWorldObjectArt>[0],...unknown[]])[]}[])for(const prop of d.props)assert.ok(hasWorldObjectArt(prop[0]),prop[0]);
 });
 test('Hielo sin pingüino en actividades o premios; muñeco con zanahoria, isla sin criatura y menos motivos en móvil',()=>{
  assert.ok(WORLDS.hielo.objects.includes('munecoNieve'));assert.ok(!WORLDS.hielo.objects.includes('pinguino'));
@@ -113,5 +113,244 @@ test('Marco orgánico adapta bordes sin recortar la altura ni escalar personajes
   assert.equal(f.transform('right'), 'translate('+(-x)+' 0)');
   assert.ok(!f.transform('left-soft').includes('scale'));
   assert.ok(!f.transform('right-soft').includes('scale'));
+ }
+});
+
+test('Reino de las Sirenas: escenario orgánico completo y ocho tipos de reacciones',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.sirenas,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="sirenas"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-mermaid-hair="red"/);
+ assert.match(scene,/data-mermaid-tail="green"/);
+ assert.match(scene,/data-mermaid-top="purple-shells"/);
+ assert.equal((scene.match(/data-landscape-animated="fish"/g)||[]).length,8);
+ assert.equal((scene.match(/data-landscape-animated="bubble"/g)||[]).length,20);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,20);
+ assert.match(scene,/data-mermaid-fin="complete"/);
+ assert.match(scene,/data-palace-material="shells-and-starfish"/);
+ assert.match(scene,/data-palace-reference="scallop-bridge"/);
+ assert.equal((scene.match(/data-landscape-animated="lobster"/g)||[]).length,1);
+ for(const kind of ['mermaid','fish','turtle','coral','clam','starfish','reef-palace','lobster']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Palacio de Hielo: SVG local, nieve, muñeco sin sombrero y seis reacciones',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.hielo,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="hielo"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-ice-palace="crystal"/);
+ assert.match(scene,/data-palace-scale="1.28"/);
+ assert.equal((scene.match(/data-snowflake-visible="true"/g)||[]).length,20);
+ assert.match(scene,/data-organic-touch="winter-princess" data-safe-side="left"/);
+ assert.match(scene,/data-organic-touch="winter-moose" data-safe-side="right"/);
+ assert.match(scene,/data-organic-touch="snowman" data-safe-side="right"/);
+ assert.equal((scene.match(/data-snow-origin="sky"/g)||[]).length,20);
+ for(const aspect of [4/3,16/9,20/9]){
+  const f=organicFrame({width:1000,height:562},aspect*690,690);
+  const [left,,w]=f.viewBox.split(" ").map(Number);
+  for(const x of [18,500,982]){
+   const shift=Number(f.transform("snow-"+x).match(/translate\(([^ ]+)/)?.[1]);
+   assert.ok(Math.abs((x+shift-left)/w-x/1000)<1e-8);
+  }
+ }
+ assert.doesNotMatch(scene,/winter-rabbit/);
+ assert.match(scene,/data-snowman-hat="none"/);
+ assert.match(scene,/data-snowman-nose="carrot"/);
+ assert.equal((scene.match(/data-landscape-animated="snowflake"/g)||[]).length,20);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
+ for(const kind of ['ice-palace','winter-pine','snowman','winter-princess','ice-crystal','winter-moose']) assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Aventura del Océano: velero crema, cerdito manchado, flores desde el cielo y SVG local',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.oceano,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="oceano"/);
+ assert.match(scene,/data-landscape-medium="organic-svg"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.match(scene,/data-ocean-boat="brown-cream"/);
+ assert.match(scene,/data-ocean-pig="white-black"/);
+ assert.match(scene,/data-pig-style="continuous-organic"/);
+ assert.match(scene,/data-ocean-rooster="yellow-blue-red"/);
+ assert.equal((scene.match(/data-animal-style="storybook"/g)||[]).length,2);
+ assert.equal((scene.match(/data-tropical-plant="subtle"/g)||[]).length,6);
+ assert.equal((scene.match(/data-landscape-animated="ocean-swell"/g)||[]).length,2);
+ assert.match(scene,/data-ocean-sail="cream"/);
+ assert.equal((scene.match(/data-flower-origin="sky"/g)||[]).length,16);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,14);
+ for(const kind of ['ocean-pig','ocean-boat','ocean-palm','ocean-shell','ocean-starfish','flower','ocean-rooster'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Bosque de la Torre Encantada: torre visible, camaleón y luces cálidas',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.luciernagas,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="luciernagas"/);
+ assert.match(scene,/data-tower-landmark="enchanted"/);
+ assert.match(scene,/data-chameleon-color="green"/);
+ assert.doesNotMatch(scene,/<(?:img|image)\b|data-landscape-image=|<script\b/);
+ assert.equal((scene.match(/data-landscape-animated="tower-lantern"/g)||[]).length,8);
+ assert.equal((scene.match(/data-landscape-animated="tower-firefly"/g)||[]).length,40);
+ assert.equal((scene.match(/data-organic-touch=/g)||[]).length,58);
+ assert.equal((scene.match(/data-firefly-glow="warm"/g)||[]).length,40);
+ for(const kind of ['tower-window','chameleon','tower-lantern','tower-firefly','tower-butterfly','flower'])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),kind);
+ assert.ok(!scene.includes('href="#art-'));
+});
+
+test('Bloque de cuento: cinco escenas SVG originales, referencias aisladas y reacciones',()=>{
+ for(const id of ['guerreraDragon','bosque','baile','biblioteca','suenos'] as const){
+  const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect:16/9}));
+  assert.ok(scene.includes('data-organic-scene="'+id+'"'));
+  assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+  assert.ok((scene.match(/data-organic-touch=/g)||[]).length>=4);
+  assert.ok(!scene.includes('href="#art-'));
+  if(id==='baile'){assert.match(scene,/data-organic-touch="storybook-slipper"/);assert.match(scene,/data-organic-touch="storybook-clock"/);}
+ }
+});
+
+test('Primavera oriental: cerezos, saltamontes azul y dragón original sin guerrera',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.guerreraDragon,isPortrait:false,aspect:16/9}));
+ assert.match(scene,/data-organic-scene="guerreraDragon"/);
+ assert.match(scene,/data-spring-cricket="blue"/);
+ assert.match(scene,/data-spring-dragon="original"/);
+ assert.match(scene,/data-spring-landmark="pavilion"/);
+ assert.match(scene,/data-organic-touch="spring-gong"/);
+ assert.equal((scene.match(/data-spring-cherry=/g)||[]).length,2);
+ assert.equal((scene.match(/data-organic-touch="spring-lantern"/g)||[]).length,2);
+ assert.equal((scene.match(/data-spring-petal="falling"/g)||[]).length,12);
+ assert.doesNotMatch(scene,/data-organic-touch="storybook-warrior"|data-organic-touch="storybook-dragon"|<(?:img|image|script)\b/);
+});
+
+test('Los cuatro mundos de cuento recuperan su identidad original',()=>{
+ const expected={
+  bosque:['storybook-apple','storybook-rabbit','storybook-deer','storybook-squirrel'],
+  baile:['storybook-clock','storybook-slipper','storybook-chandelier'],
+  biblioteca:['storybook-chair','storybook-tea','storybook-book','storybook-candle','storybook-library-clock'],
+  suenos:['storybook-sleeping-rabbit','storybook-bridge','storybook-lotus','storybook-star','storybook-rabbit']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect:16/9}));
+  for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+  assert.doesNotMatch(scene,/data-organic-touch="storybook-ball-princess"|data-organic-touch="storybook-sleeping-fox"|data-organic-touch="storybook-dream-castle"/);
+ }
+});
+
+test('Detalles solicitados de bosque y sueños: cabaña, manzanas, aves, castillo y rosas',()=>{
+ const forest=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.bosque,isPortrait:false,aspect:16/9}));
+ assert.match(forest,/data-forest-cottage="true"/);
+ assert.doesNotMatch(forest,/data-organic-touch="storybook-(target|arrow)"/);
+ assert.equal((forest.match(/data-organic-touch="storybook-squirrel"/g)||[]).length,2);
+ assert.ok((forest.match(/data-organic-touch="storybook-apple"/g)||[]).length>=4);
+ assert.equal((forest.match(/class="lea-scenery-organic-bird-flight"/g)||[]).length,3);
+ const dream=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.suenos,isPortrait:false,aspect:16/9}));
+ assert.match(dream,/data-dream-castle="pastel"/);
+ assert.equal((dream.match(/data-dream-rose="falling"/g)||[]).length,10);
+ assert.equal((dream.match(/class="lea-scenery-organic-bird-flight"/g)||[]).length,3);
+});
+
+test('Mil Estrellas y Arquera: dos escenas orgánicas fieles a sus motivos',()=>{
+ const stars=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.milEstrellas,isPortrait:false,aspect:16/9}));
+ assert.match(stars,/data-organic-scene="milEstrellas"/);
+ assert.match(stars,/data-desert-palace="domes"/);
+ assert.match(stars,/data-desert-carpet="woven"/);
+ assert.match(stars,/data-desert-lamp="gold"/);
+ assert.equal((stars.match(/data-organic-touch="desert-lantern"/g)||[]).length,4);
+ const archer=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.arquera,isPortrait:false,aspect:16/9}));
+ assert.match(archer,/data-organic-scene="arquera"/);
+ assert.match(archer,/data-archer-cottage="woodland"/);
+ assert.match(archer,/data-archer-target="true"/);
+ assert.equal((archer.match(/data-archer-arrow="horizontal"/g)||[]).length,2);
+ assert.match(archer,/data-organic-touch="archer-deer"/);
+ for(const scene of [stars,archer]){
+  assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+  assert.ok(!scene.includes('href="#art-'));
+  const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+ }
+});
+test('Biblioteca: reloj montado y objetos sobre mesas sin cápsula',()=>{
+ const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS.biblioteca,isPortrait:false,aspect:16/9}));
+ for(const marker of ['data-library-clock-panel','data-library-tea-table','data-library-side-table'])assert.ok(scene.includes(marker));
+ assert.equal((scene.match(/data-organic-touch="storybook-book"/g)||[]).length,1);
+});
+
+test('Cinco mundos de aventura: SVG local, motivos propios y reacciones',()=>{
+ const expected={
+  heroes:['hero-shield','hero-glider','hero-spider','hero-car','hero-lantern','hero-banner'],
+  trueno:['thunder-hall','thunder-lightning','thunder-hammer','thunder-helmet','thunder-shield'],
+  estrellasGuardianes:['guardian-observatory','guardian-rocket','guardian-satellite','guardian-crystal','guardian-star'],
+  detectives:['detective-clock','detective-magnifier','detective-car','detective-lamp','detective-bat','detective-clue'],
+  robots:['robot-blue','robot-gold','robot-battery','robot-gear','robot-console']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+  }
+ }
+});
+
+test('Segundo bloque de aventuras: cinco paisajes locales y sus motivos',()=>{
+ const expected={
+  velocidad:['racing-car-red','racing-car-blue','racing-signal','racing-flag','racing-medal'],
+  plataformas:['platform-star','platform-coin','platform-pipe','platform-mushroom','platform-flower'],
+  campeones:['champion-cup','champion-banner','champion-medal','champion-car','champion-shell'],
+  espacio:['space-rocket','space-satellite','space-telescope','space-shooting-star','space-crystal'],
+  dinosaurios:['dino-flier','dino-triceratops','dino-stegosaurus','dino-baby','dino-egg','dino-fern']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+  }
+ }
+});
+
+test('Tercer bloque de aventuras: cinco paisajes SVG y motivos históricos',()=>{
+ const expected={
+  juguetes:['toy-bear','toy-train','toy-kite','toy-car','toy-blocks','toy-ball'],
+  monstruos:['monster-mint','monster-lilac','monster-door-mint','monster-door-lilac','monster-battery','monster-potion'],
+  submarinos:['submarine-yellow','submarine-striped-fish','submarine-puffer','submarine-crab','submarine-shell','submarine-starfish'],
+  construccion:['build-crane','build-excavator','build-truck','build-cone','build-helmet','build-bricks'],
+  ninja:['soccer-ball','soccer-flag','soccer-cup','soccer-medal']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+   if(id==='ninja')assert.equal((scene.match(/data-soccer-goal="true"/g)||[]).length,2);
+  }
+ }
+});
+
+test('Los 32 mundos tienen SVG orgánico; cinco últimos conservan sus motivos',()=>{
+ assert.equal(ORGANIC_WORLD_IDS.length,32);
+ assert.equal(new Set(ORGANIC_WORLD_IDS).size,32);
+ assert.equal(Object.keys(CONTINUOUS_DESIGNS).length,0);
+ const expected={
+  deseos:['pond-bridge','pond-frog','pond-lotus-pink','pond-lotus-green','pond-firefly'],
+  reinoDragones:['island-hut','island-boat','island-surf','island-ukulele','island-coconut','island-shell','island-starfish','island-bouquet'],
+  legendarios:['legendary-headquarters','legendary-hero-blue','legendary-hero-green','legendary-car','legendary-shield'],
+  caballeros:['knight-castle','knight-dragon','knight-character','knight-horse','knight-shield'],
+  criaturas:['creature-unicorn','creature-dragon','creature-fairy','creature-egg','creature-butterfly','creature-flower']
+ } as const;
+ for(const id of Object.keys(expected) as (keyof typeof expected)[]){
+  for(const aspect of [4/3,16/9,844/390]){
+   const scene=renderToStaticMarkup(React.createElement(WorldScenes32,{world:WORLDS[id],isPortrait:false,aspect}));
+   assert.ok(scene.includes('data-organic-scene="'+id+'"'),id);
+   assert.doesNotMatch(scene,/<(?:img|image|script)\b/);
+   for(const kind of expected[id])assert.ok(scene.includes('data-organic-touch="'+kind+'"'),id+': '+kind);
+   const ids=[...scene.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+   if(id==='reinoDragones'){assert.equal((scene.match(/data-island-prop=/g)||[]).length,7);assert.doesNotMatch(scene,/amigoIsla/);}
+  }
  }
 });

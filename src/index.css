@@ -1064,3 +1064,420 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-reduced-motion [data-organic-active] *,.lea-paused [data-organic-active] * {animation:none!important}
 .lea-paused [data-organic-burst],.lea-reduced-motion [data-organic-burst]{display:none}
 @media(prefers-reduced-motion:reduce){[data-organic-active] *{animation:none!important}[data-organic-burst]{display:none}.lea-organic-house-light{transition:none}}
+
+/* Reino de las Sirenas: organic motion groups remain nested in local SVG coordinates. */
+@keyframes lea-organic-caustic {0%,100%{opacity:.22;transform:translateX(-10px)}50%{opacity:.37;transform:translateX(12px)}}
+@keyframes lea-organic-mermaid-swim {0%,100%{transform:translate(0,0) rotate(-2deg)}40%{transform:translate(-33px,-21px) rotate(3deg)}75%{transform:translate(8px,16px) rotate(-2deg)}}
+@keyframes lea-organic-tail {0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}
+@keyframes lea-organic-hair {0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes lea-organic-fish-swim {0%,100%{transform:translate(-9px,0)}35%{transform:translate(35px,-12px)}70%{transform:translate(14px,12px)}}
+@keyframes lea-organic-fish-tail {from{transform:scaleX(.72)}to{transform:scaleX(1)}}
+@keyframes lea-organic-seaweed {from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes lea-organic-bubble-rise {0%{transform:translate(0,48px);opacity:0}15%{opacity:.85}85%{opacity:.7}100%{transform:translate(16px,-100px);opacity:0}}
+@keyframes lea-organic-turtle-swim {0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-24px) rotate(-5deg)}}
+@keyframes lea-organic-flipper {from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+@keyframes lea-organic-sea-greet {0%,100%{transform:rotate(0) translateY(0)}40%{transform:rotate(-12deg) translateY(-16px)}70%{transform:rotate(8deg) translateY(-6px)}}
+@keyframes lea-organic-fish-dash {0%,100%{transform:translate(0,0)}40%{transform:translate(26px,-9px) scale(1.06)}70%{transform:translate(-12px,5px)}}
+@keyframes lea-organic-clam-open {0%,100%{transform:translateY(0) scaleY(1)}40%,70%{transform:translateY(-16px) scaleY(.7)}}
+@keyframes lea-organic-seastar-hop {0%,100%{transform:rotate(0)}50%{transform:translateY(-10px) rotate(17deg) scale(1.13)}}
+.lea-scenery-organic-caustic{animation:lea-organic-caustic 13s ease-in-out infinite}
+.lea-scenery-organic-mermaid-swim{animation:lea-organic-mermaid-swim 15s ease-in-out infinite}
+.lea-scenery-organic-tail{animation:lea-organic-tail 2.8s ease-in-out infinite}
+.lea-scenery-organic-hair{animation:lea-organic-hair 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:25% 25%}
+.lea-scenery-organic-fish-swim{animation:lea-organic-fish-swim 9s ease-in-out infinite}
+.lea-scenery-organic-fish-tail{animation:lea-organic-fish-tail .65s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right center}
+.lea-scenery-organic-seaweed{animation:lea-organic-seaweed 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-bubble-rise{animation:lea-organic-bubble-rise 9s linear infinite}
+.lea-scenery-organic-turtle-swim{animation:lea-organic-turtle-swim 17s ease-in-out infinite}
+.lea-scenery-organic-flipper{animation:lea-organic-flipper 2.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+.lea-organic-mermaid-body,.lea-organic-turtle-body,.lea-organic-seastar{transform-box:fill-box;transform-origin:center}
+[data-organic-touch="mermaid"][data-organic-active="true"] .lea-organic-mermaid-body,[data-organic-touch="turtle"][data-organic-active="true"] .lea-organic-turtle-body{animation:lea-organic-sea-greet 1.15s ease-in-out;filter:drop-shadow(0 0 5px #e4f4d8)}
+[data-organic-touch="fish"][data-organic-active="true"] .lea-scenery-organic-fish-swim{animation:lea-organic-fish-dash 1.1s ease-in-out;filter:drop-shadow(0 0 4px #f5f7e6)}
+[data-organic-touch="coral"][data-organic-active="true"] .lea-scenery-organic-seaweed{animation:lea-organic-flower-hop 1.1s ease-in-out;filter:drop-shadow(0 0 5px #f9dbe3)}
+[data-organic-touch="clam"][data-organic-active="true"] .lea-organic-clam-lid{animation:lea-organic-clam-open 1.2s ease-in-out}
+[data-organic-touch="clam"][data-organic-active="true"] .lea-organic-clam-glow,[data-organic-touch="reef-palace"][data-organic-active="true"] .lea-organic-reef-light{opacity:1}
+[data-organic-touch="starfish"][data-organic-active="true"] .lea-organic-seastar{animation:lea-organic-seastar-hop 1.1s ease-in-out;filter:drop-shadow(0 0 4px #fff1d5)}
+.lea-organic-clam-lid{transform-box:fill-box;transform-origin:center bottom}
+.lea-organic-clam-glow,.lea-organic-reef-light{transition:opacity .18s ease}
+@media(prefers-reduced-motion:reduce){.lea-organic-clam-glow,.lea-organic-reef-light{transition:none}}
+
+/* Lobster follows the sand, with separate organic walking and claw motion. */
+@keyframes lea-organic-lobster-walk{0%,100%{transform:translateX(-12px)}50%{transform:translateX(16px)}}
+@keyframes lea-organic-lobster-legs{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes lea-organic-lobster-claw{from{transform:rotate(-4deg)}to{transform:rotate(8deg)}}
+@keyframes lea-organic-lobster-greet{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-7deg)}70%{transform:translateY(-3px) rotate(7deg)}}
+.lea-scenery-organic-lobster-walk{animation:lea-organic-lobster-walk 13s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-lobster-legs{animation:lea-organic-lobster-legs .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-lobster-clawL,.lea-scenery-organic-lobster-clawR{animation:lea-organic-lobster-claw 2.1s ease-in-out infinite alternate;transform-box:fill-box}
+.lea-scenery-organic-lobster-clawL{transform-origin:right bottom}
+.lea-scenery-organic-lobster-clawR{transform-origin:left bottom;animation-direction:alternate-reverse}
+[data-organic-touch="lobster"][data-organic-active="true"] .lea-scenery-organic-lobster-walk{animation:lea-organic-lobster-greet 1.15s ease-in-out;filter:drop-shadow(0 0 4px #ffe4cc)}
+[data-organic-touch="lobster"][data-organic-active="true"] :is(.lea-scenery-organic-lobster-clawL,.lea-scenery-organic-lobster-clawR){animation-duration:.3s}
+
+/* Ice palace: slow winter movement, without a raster layer or foreground overlay. */
+@keyframes lea-organic-winter-snow{0%{transform:translate(0,-28px);opacity:.95}25%{transform:translate(7px,126px);opacity:.95}50%{transform:translate(-5px,280px);opacity:.95}75%{transform:translate(6px,434px);opacity:.95}100%{transform:translate(0,590px);opacity:.95}}
+@keyframes lea-organic-winter-pine{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes lea-organic-snowman-idle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.6deg)}}
+@keyframes lea-organic-winter-cape{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes lea-organic-winter-princess{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes lea-organic-winter-moose{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes lea-organic-moose-head{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes lea-organic-ice-crystal{0%,100%{opacity:.9}50%{opacity:1}}
+@keyframes lea-organic-winter-greet{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-6deg)}70%{transform:translateY(-3px) rotate(6deg)}}
+@keyframes lea-organic-snow-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes lea-organic-crystal-flash{0%,100%{transform:scale(1)}45%{transform:scale(1.12);filter:drop-shadow(0 0 8px #f7fdff)}}
+.lea-scenery-organic-winter-snow{transform:translateY(var(--lea-snow-rest,0px));animation:lea-organic-winter-snow 16s linear infinite;filter:drop-shadow(0 1px 1px #8ba6c6)}
+.lea-scenery-organic-winter-pine{animation:lea-organic-winter-pine 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-snowman-idle{animation:lea-organic-snowman-idle 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-winter-cape{animation:lea-organic-winter-cape 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+.lea-scenery-organic-winter-princess{animation:lea-organic-winter-princess 5s ease-in-out infinite}
+.lea-scenery-organic-winter-moose{animation:lea-organic-winter-moose 7s ease-in-out infinite}
+.lea-scenery-organic-moose-head{animation:lea-organic-moose-head 2.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-ice-crystal{animation:lea-organic-ice-crystal 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-organic-snowman-body,.lea-organic-winter-princess-body,.lea-organic-winter-moose-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="snowman"][data-organic-active="true"] .lea-organic-snowman-body,[data-organic-touch="winter-princess"][data-organic-active="true"] .lea-organic-winter-princess-body,[data-organic-touch="winter-moose"][data-organic-active="true"] .lea-organic-winter-moose-body{animation:lea-organic-winter-greet 1.15s ease-in-out;filter:drop-shadow(0 0 4px #fffbeb)}
+[data-organic-touch="winter-pine"][data-organic-active="true"] .lea-scenery-organic-winter-pine{animation:lea-organic-snow-shake 1.15s ease-in-out}
+[data-organic-touch="ice-crystal"][data-organic-active="true"] .lea-scenery-organic-ice-crystal{animation:lea-organic-crystal-flash 1.2s ease-in-out}
+[data-organic-touch="ice-palace"][data-organic-active="true"] .lea-organic-ice-light{opacity:1}
+.lea-organic-ice-light{transition:opacity .18s ease}
+@media(prefers-reduced-motion:reduce){.lea-organic-ice-light{transition:none}}
+
+@keyframes lea-organic-moose-ear{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.lea-scenery-organic-moose-earL,.lea-scenery-organic-moose-earR{animation:lea-organic-moose-ear 2.8s ease-in-out infinite alternate;transform-box:fill-box}
+.lea-scenery-organic-moose-earL{transform-origin:right center}
+.lea-scenery-organic-moose-earR{transform-origin:left center;animation-direction:alternate-reverse}
+
+/* Aventura del Océano: organic shoreline, sail and little beach companions. */
+@keyframes lea-organic-ocean-wave{0%,100%{transform:translateY(-3px);opacity:.82}50%{transform:translateY(6px);opacity:1}}
+@keyframes lea-organic-ocean-boat{0%,100%{transform:translateY(-3px) rotate(-1.8deg)}50%{transform:translateY(3px) rotate(1.8deg)}}
+@keyframes lea-organic-ocean-sail{from{transform:scaleX(.97)}to{transform:scaleX(1.025)}}
+@keyframes lea-organic-ocean-palm{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+@keyframes lea-organic-ocean-pig{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.7px)}}
+@keyframes lea-organic-pig-tail{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes lea-organic-pig-ear{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes lea-organic-ocean-bird{0%,100%{transform:translate(-12px,0)}50%{transform:translate(20px,-9px)}}
+@keyframes lea-organic-ocean-flower-fall{0%{transform:translate(0,-30px) rotate(0deg)}25%{transform:translate(9px,126px) rotate(12deg)}50%{transform:translate(-7px,280px) rotate(-8deg)}75%{transform:translate(8px,434px) rotate(16deg)}100%{transform:translate(0,590px) rotate(0deg)}}
+@keyframes lea-organic-ocean-hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-11px) rotate(-5deg)}70%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes lea-organic-ocean-boat-touch{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-6px) rotate(5deg)}70%{transform:translateY(3px) rotate(-4deg)}}
+@keyframes lea-organic-ocean-palm-touch{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}70%{transform:rotate(7deg)}}
+.lea-scenery-organic-ocean-wave{animation:lea-organic-ocean-wave 5s ease-in-out infinite}
+.lea-scenery-organic-ocean-boat{animation:lea-organic-ocean-boat 5.5s ease-in-out infinite;transform-origin:0px 5px}
+.lea-scenery-organic-ocean-sail{animation:lea-organic-ocean-sail 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-ocean-palm{animation:lea-organic-ocean-palm 6s ease-in-out infinite alternate;transform-origin:0px 0px}
+.lea-scenery-organic-ocean-pig{animation:lea-organic-ocean-pig 4.8s ease-in-out infinite}
+.lea-scenery-organic-pig-tail{animation:lea-organic-pig-tail .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right bottom}
+.lea-scenery-organic-pig-ear{animation:lea-organic-pig-ear 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-ocean-bird{animation:lea-organic-ocean-bird 11s ease-in-out infinite}
+.lea-scenery-organic-ocean-flower-fall{transform:translateY(var(--lea-snow-rest,0px));animation:lea-organic-ocean-flower-fall 36s linear infinite;opacity:.8}
+.lea-scenery-organic-ocean-shell,.lea-scenery-organic-ocean-starfish,.lea-organic-ocean-pig-body,.lea-organic-ocean-shell-body,.lea-organic-ocean-starfish-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="ocean-pig"][data-organic-active="true"] .lea-organic-ocean-pig-body,[data-organic-touch="ocean-shell"][data-organic-active="true"] .lea-organic-ocean-shell-body,[data-organic-touch="ocean-starfish"][data-organic-active="true"] .lea-organic-ocean-starfish-body{animation:lea-organic-ocean-hop 1.15s ease-in-out;filter:drop-shadow(0 0 4px #fff3d5)}
+[data-organic-touch="ocean-boat"][data-organic-active="true"] .lea-scenery-organic-ocean-boat{animation:lea-organic-ocean-boat-touch 1.2s ease-in-out}
+[data-organic-touch="ocean-palm"][data-organic-active="true"] .lea-scenery-organic-ocean-palm{animation:lea-organic-ocean-palm-touch 1.2s ease-in-out}
+
+@keyframes lea-organic-ocean-swell{0%,100%{transform:translateY(-3px);opacity:.7}50%{transform:translateY(5px);opacity:1}}
+@keyframes lea-organic-rooster-tail{from{transform:rotate(-2deg)}to{transform:rotate(4deg)}}
+@keyframes lea-organic-rooster-head{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+@keyframes lea-organic-rooster-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.lea-scenery-organic-ocean-swell{animation:lea-organic-ocean-swell 8s ease-in-out infinite}
+.lea-scenery-organic-ocean-rooster{animation:lea-organic-rooster-idle 5s ease-in-out infinite}
+.lea-scenery-organic-rooster-tail{animation:lea-organic-rooster-tail 4.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right bottom}
+.lea-scenery-organic-rooster-head{animation:lea-organic-rooster-head 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:left bottom}
+.lea-organic-ocean-rooster-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="ocean-rooster"][data-organic-active="true"] .lea-organic-ocean-rooster-body{animation:lea-organic-ocean-hop 1.15s ease-in-out;filter:drop-shadow(0 0 4px #fff3d5)}
+
+/* Enchanted tower: calm fireflies, lanterns and a chameleon on its branch. */
+@keyframes lea-organic-tower-lantern{0%,100%{transform:translateY(7px)}50%{transform:translateY(-9px)}}
+@keyframes lea-organic-tower-firefly{0%,100%{transform:translate(-3px,3px);opacity:.60}50%{transform:translate(4px,-5px);opacity:.84}}
+@keyframes lea-organic-chameleon-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes lea-organic-chameleon-tail{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes lea-organic-chameleon-eye{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes lea-organic-tower-butterfly{0%,100%{transform:translate(-4px,2px) rotate(-3deg)}50%{transform:translate(10px,-8px) rotate(5deg)}}
+@keyframes lea-organic-lantern-bright{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px);filter:drop-shadow(0 0 7px #fff1b6)}}
+@keyframes lea-organic-tower-firefly-bright{0%,100%{transform:scale(1);opacity:.8}45%{transform:scale(1.18);opacity:.92;filter:drop-shadow(0 0 2px #f5dfa2)}}
+@keyframes lea-organic-chameleon-greet{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(4px) rotate(-5deg)}70%{transform:translateX(-2px) rotate(3deg)}}
+.lea-scenery-organic-tower-lantern{animation:lea-organic-tower-lantern 18s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-tower-firefly{animation:lea-organic-tower-firefly var(--lea-firefly-duration,8s) ease-in-out infinite}
+.lea-scenery-organic-chameleon{animation:lea-organic-chameleon-idle 5s ease-in-out infinite}
+.lea-scenery-organic-chameleon-tail{animation:lea-organic-chameleon-tail 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right bottom}
+.lea-scenery-organic-chameleon-eye{animation:lea-organic-chameleon-eye 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-tower-butterfly{animation:lea-organic-tower-butterfly 8s ease-in-out infinite}
+.lea-organic-tower-lantern-body,.lea-organic-chameleon-body{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="tower-window"][data-organic-active="true"] .lea-organic-tower-window-light{opacity:1}
+.lea-organic-tower-window-light{transition:opacity .18s ease}
+[data-organic-touch="tower-lantern"][data-organic-active="true"] .lea-organic-tower-lantern-body{animation:lea-organic-lantern-bright 1.2s ease-in-out}
+[data-organic-touch="tower-firefly"][data-organic-active="true"] .lea-scenery-organic-tower-firefly{animation:lea-organic-tower-firefly-bright 1.2s ease-in-out;animation-delay:0s!important}
+[data-organic-touch="chameleon"][data-organic-active="true"] .lea-organic-chameleon-body{animation:lea-organic-chameleon-greet 1.2s ease-in-out;filter:drop-shadow(0 0 3px #e8f4bb)}
+[data-organic-touch="tower-butterfly"][data-organic-active="true"] .lea-scenery-organic-tower-butterfly{animation:lea-organic-ocean-hop 1.2s ease-in-out;animation-delay:0s!important}
+@media(prefers-reduced-motion:reduce){.lea-organic-tower-window-light{transition:none}}
+
+/* Storybook block: brief natural responses, slow ambient motion. */
+@keyframes lea-organic-storybook-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+@keyframes lea-organic-storybook-twinkle{0%,100%{opacity:.77;transform:scale(.98)}50%{opacity:.95;transform:scale(1.035)}}
+.lea-scenery-organic-storybook-idle{animation:lea-organic-storybook-idle 6s ease-in-out infinite}
+.lea-scenery-organic-storybook-twinkle{animation:lea-organic-storybook-twinkle 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-organic-storybook-react{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-active="true"] .lea-organic-storybook-react{animation:lea-organic-ocean-hop 1.15s ease-in-out}
+
+/* Primavera oriental: luz tenue, pétalos lentos y personajes originales. */
+@keyframes lea-organic-spring-petal{0%{transform:translate(-8px,-24px) rotate(-8deg);opacity:0}7%{opacity:.65}30%{transform:translate(16px,160px) rotate(35deg)}60%{transform:translate(-13px,340px) rotate(-18deg)}93%{opacity:.6}100%{transform:translate(12px,580px) rotate(22deg);opacity:0}}
+@keyframes lea-organic-spring-crown{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.45deg)}}
+@keyframes lea-organic-spring-cloud{0%,100%{transform:translateX(-4px)}50%{transform:translateX(9px)}}
+@keyframes lea-organic-spring-lantern{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes lea-organic-spring-dragon{0%,100%{transform:translateY(2px) rotate(-.7deg)}50%{transform:translateY(-7px) rotate(.7deg)}}
+@keyframes lea-organic-spring-cricket{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+@keyframes lea-organic-spring-antennae{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes lea-organic-spring-head{0%,100%{transform:rotate(0)}50%{transform:rotate(1.5deg)}}
+@keyframes lea-organic-spring-flower{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes lea-organic-spring-cricket-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-17px) rotate(-4deg)}65%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes lea-organic-spring-dragon-greet{0%,100%{transform:rotate(0)}35%{transform:translateY(-8px) rotate(-4deg)}65%{transform:rotate(2deg)}}
+.lea-scenery-organic-spring-petal{animation:lea-organic-spring-petal var(--lea-spring-fall,36s) linear infinite;opacity:.65}
+.lea-scenery-organic-spring-crown{animation:lea-organic-spring-crown 11s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-spring-cloud{animation:lea-organic-spring-cloud 34s ease-in-out infinite}
+.lea-scenery-organic-spring-lantern{animation:lea-organic-spring-lantern 13s ease-in-out infinite;transform-origin:0 -65px}
+.lea-scenery-organic-spring-dragon{animation:lea-organic-spring-dragon 12s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lea-scenery-organic-spring-cricket{animation:lea-organic-spring-cricket 5.5s ease-in-out infinite}
+.lea-scenery-organic-spring-cricket-head{animation:lea-organic-spring-head 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-spring-antennae{animation:lea-organic-spring-antennae 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-scenery-organic-spring-flower{animation:lea-organic-spring-flower 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.lea-organic-spring-cricket-react,.lea-organic-spring-dragon-react{transform-box:fill-box;transform-origin:center bottom}
+[data-organic-touch="spring-cricket"][data-organic-active="true"] .lea-organic-spring-cricket-react{animation:lea-organic-spring-cricket-hop 1.1s ease-in-out}
+[data-organic-touch="spring-dragon"][data-organic-active="true"] .lea-organic-spring-dragon-react{animation:lea-organic-spring-dragon-greet 1.2s ease-in-out}
+[data-organic-touch="spring-lantern"][data-organic-active="true"] .lea-scenery-organic-spring-lantern{filter:drop-shadow(0 0 2px #f1ce9e)}
+[data-organic-touch="flower"][data-organic-active="true"] .lea-scenery-organic-spring-flower{animation:lea-organic-spring-flower 1.1s ease-in-out 1;animation-delay:0s!important}
+@media(prefers-reduced-motion:reduce){.lea-scenery-organic-spring-petal{visibility:hidden}.lea-organic-spring-cricket-react,.lea-organic-spring-dragon-react{animation:none!important}}
+.lea-reduced-motion .lea-scenery-organic-spring-petal,.lea-paused .lea-scenery-organic-spring-petal{visibility:hidden}
+.lea-reduced-motion .lea-organic-spring-cricket-react,.lea-reduced-motion .lea-organic-spring-dragon-react,.lea-paused .lea-organic-spring-cricket-react,.lea-paused .lea-organic-spring-dragon-react{animation:none!important}
+
+/* Revisión de escenarios de cuento: elementos fijos no flotan; movimientos locales. */
+.lea-scenery-organic-storybook-static{animation:none}
+@keyframes lea-organic-clock-pendulum{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.lea-scenery-organic-clock-pendulum{animation:lea-organic-clock-pendulum 4.2s ease-in-out infinite;transform-origin:0px -15px}
+@keyframes lea-organic-storybook-steam{0%,100%{transform:translate(0,2px);opacity:.45}50%{transform:translate(2px,-5px);opacity:.7}}
+.lea-scenery-organic-storybook-steam{animation:lea-organic-storybook-steam 6s ease-in-out infinite}
+[data-organic-touch="storybook-clock"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-chandelier"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-bridge"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-chair"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-organic-storybook-react{animation:none;filter:drop-shadow(0 0 2px #f5dfb7)}
+
+/* Requested scene details: gentle continuous motions and local touch reactions. */
+@keyframes lea-organic-gong-shake{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(-7deg)}30%,60%{transform:rotate(7deg)}78%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
+.lea-organic-gong-disc{transform-origin:0px -46px;transform-box:view-box}
+[data-organic-touch="spring-gong"][data-organic-active="true"] .lea-organic-storybook-react{animation:none}
+[data-organic-touch="spring-gong"][data-organic-active="true"] .lea-organic-gong-disc{animation:lea-organic-gong-shake 1.15s ease-out}
+@keyframes lea-organic-apple-drop{0%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(var(--apple-drop,340px)) rotate(12deg);opacity:1}75%{transform:translateY(var(--apple-drop,340px)) rotate(12deg);opacity:1}90%{transform:translateY(var(--apple-drop,340px));opacity:0}91%{transform:translateY(0);opacity:0}100%{transform:translateY(0);opacity:1}}
+[data-organic-touch="storybook-apple"][data-organic-active="true"] .lea-organic-storybook-react{animation:lea-organic-apple-drop 1.25s ease-in-out}
+@keyframes lea-organic-bird-flight{0%,100%{transform:translate(0,0) scaleX(1)}48%{transform:translate(var(--bird-distance,240px),-25px) scaleX(1)}50%{transform:translate(var(--bird-distance,240px),-25px) scaleX(-1)}98%{transform:translate(0,0) scaleX(-1)}}
+.lea-scenery-organic-bird-flight{animation:lea-organic-bird-flight 28s ease-in-out infinite;transform-origin:0px 0px}
+@keyframes lea-organic-bird-wing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(12deg)}}
+.lea-scenery-organic-bird-wing{animation:lea-organic-bird-wing 1.4s ease-in-out infinite;transform-origin:-3px 4px}
+@keyframes lea-organic-candle-flame{0%,100%{transform:scale(.96,1)}50%{transform:scale(1.04,.92)}}
+.lea-scenery-organic-candle-flame{animation:lea-organic-candle-flame 1.8s ease-in-out infinite;transform-origin:0px -38px}
+.lea-organic-candle-fire{transition:opacity .25s ease}
+[data-organic-touch="storybook-candle"][data-candle-out="true"] .lea-organic-candle-fire{opacity:0}
+[data-organic-touch="storybook-candle"][data-organic-active="true"] .lea-organic-storybook-react,
+[data-organic-touch="storybook-library-clock"][data-organic-active="true"] .lea-organic-storybook-react{animation:none}
+[data-organic-touch="storybook-library-clock"][data-organic-active="true"] .lea-scenery-organic-clock-pendulum{animation-duration:1s}
+[data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-scenery-organic-storybook-steam{animation-duration:1.4s;filter:drop-shadow(0 0 2px #f6e1cd)}
+@keyframes lea-organic-rosefall{0%{transform:translate(0,0) rotate(-12deg);opacity:0}8%{opacity:.82}50%{transform:translate(14px,300px) rotate(12deg)}92%{opacity:.82}100%{transform:translate(-8px,630px) rotate(-10deg);opacity:0}}
+.lea-scenery-organic-rosefall{animation:lea-organic-rosefall var(--rose-duration,36s) linear infinite}
+@media(prefers-reduced-motion:reduce){.lea-scenery-organic-rosefall{opacity:0}.lea-organic-candle-fire{transition:none}.lea-organic-gong-disc,.lea-organic-storybook-react{animation:none!important}}
+.lea-reduced-motion .lea-organic-gong-disc,.lea-reduced-motion .lea-organic-storybook-react,.lea-paused .lea-organic-gong-disc,.lea-paused .lea-organic-storybook-react{animation:none!important}
+.lea-reduced-motion .lea-scenery-organic-rosefall,.lea-paused .lea-scenery-organic-rosefall{opacity:0}
+
+/* Mil Estrellas: luces cálidas y movimientos suaves, arquitectura inmóvil. */
+@keyframes lea-organic-desert-lantern{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.lea-scenery-organic-desert-lantern{animation:lea-organic-desert-lantern 10s ease-in-out infinite;transform-origin:0px -68px}
+@keyframes lea-organic-desert-smoke{0%,100%{opacity:.32;transform:translate(0,3px)}50%{opacity:.62;transform:translate(2px,-5px)}}
+.lea-scenery-organic-desert-smoke{animation:lea-organic-desert-smoke 8s ease-in-out infinite}
+@keyframes lea-organic-desert-shooting{0%,100%{transform:translate(0,0);opacity:.72}50%{transform:translate(18px,-5px);opacity:.9}}
+.lea-scenery-organic-desert-shooting{animation:lea-organic-desert-shooting 15s ease-in-out infinite}
+[data-organic-touch="desert-magic-lamp"][data-organic-active="true"] .lea-scenery-organic-desert-smoke{animation-duration:1.7s;filter:drop-shadow(0 0 2px #f2ddb5)}
+[data-organic-touch="desert-palace"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="desert-carpet"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="archer-cottage"][data-organic-active="true"] .lea-organic-storybook-react,[data-organic-touch="desert-magic-lamp"][data-organic-active="true"] .lea-organic-storybook-react{animation:none;filter:drop-shadow(0 0 2px #f4d9b4)}
+[data-organic-touch="archer-target"][data-organic-active="true"] .lea-organic-storybook-react{animation:none}
+@keyframes lea-organic-archer-target-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}}
+.lea-organic-archer-target-face{transform-origin:0px -54px}
+[data-organic-touch="archer-target"][data-organic-active="true"] .lea-organic-archer-target-face{animation:lea-organic-archer-target-shake .75s ease-in-out}
+@keyframes lea-organic-porcelain-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.lea-organic-teapot-body{transform-origin:0px 8px}
+[data-organic-touch="storybook-tea"][data-organic-active="true"] .lea-organic-teapot-body{animation:lea-organic-porcelain-tilt 1.2s ease-in-out}
+@media(prefers-reduced-motion:reduce){.lea-organic-archer-target-face,.lea-organic-teapot-body{animation:none!important}}
+.lea-paused .lea-organic-archer-target-face,.lea-paused .lea-organic-teapot-body,.lea-reduced-motion .lea-organic-archer-target-face,.lea-reduced-motion .lea-organic-teapot-body{animation:none!important}
+
+/* Aventura: movimiento localizado, no desplazar edificios, bancos ni soportes. */
+@keyframes lea-organic-adventure-float{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-5px)}}
+@keyframes lea-organic-adventure-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes lea-organic-adventure-flag{0%,100%{transform:skewY(-2deg)}50%{transform:skewY(2deg)}}
+@keyframes lea-organic-adventure-thunder{0%,100%{opacity:.68}50%{opacity:.86}}
+.lea-scenery-organic-adventure-float{animation:lea-organic-adventure-float 12s ease-in-out infinite}
+.lea-scenery-organic-adventure-sway{animation:lea-organic-adventure-sway 8s ease-in-out infinite;transform-origin:0px -90px}
+.lea-scenery-organic-adventure-flag{animation:lea-organic-adventure-flag 7s ease-in-out infinite;transform-origin:3px -123px}
+.lea-scenery-organic-adventure-thunder{animation:lea-organic-adventure-thunder 12s ease-in-out infinite}
+@keyframes lea-adventure-clock{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.lea-organic-adventure-clock-hand{animation:lea-adventure-clock 180s linear infinite;transform-origin:0px -150px}
+@keyframes lea-adventure-eyes{0%,93%,100%{opacity:1}96%{opacity:.2}}
+.lea-organic-adventure-eyes{animation:lea-adventure-eyes 8s ease-in-out infinite}
+@keyframes lea-adventure-touch-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
+@keyframes lea-adventure-touch-car{0%,100%{transform:translateX(0)}50%{transform:translateX(18px)}}
+@keyframes lea-adventure-touch-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+@keyframes lea-adventure-touch-gear{from{transform:rotate(0)}to{transform:rotate(80deg)}}
+@keyframes lea-adventure-touch-launch{0%,100%{transform:translateY(0)}50%{transform:translateY(-35px)}}
+@keyframes lea-adventure-touch-light{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes lea-adventure-touch-spider{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+.lea-organic-adventure-tilt{transform-origin:0px 0px}
+.lea-organic-adventure-robot-arm{transform-origin:34px -48px}
+.lea-organic-adventure-gear{transform-origin:0px 0px}
+.lea-organic-adventure-rocket-fire{opacity:0}
+[data-organic-active="true"] .lea-organic-adventure-tilt{animation:lea-adventure-touch-tilt 1.15s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-car{animation:lea-adventure-touch-car 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-robot-arm{animation:lea-adventure-touch-arm 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-gear{animation:lea-adventure-touch-gear 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-launch{animation:lea-adventure-touch-launch 1.25s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-rocket-fire{opacity:.88}
+[data-organic-active="true"] .lea-organic-adventure-light{animation:lea-adventure-touch-light 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-spider{animation:lea-adventure-touch-spider 1.1s ease-in-out}
+[data-organic-active="true"] .lea-organic-adventure-telescope{animation:lea-adventure-touch-tilt 1.15s ease-in-out;transform-origin:0px 0px}
+[data-organic-active="true"] .lea-organic-adventure-clock-hand{animation-duration:4s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-adventure-"]{animation:none!important}.lea-organic-adventure-rocket-fire{opacity:0!important}}
+.lea-paused [class*="lea-organic-adventure-"],.lea-reduced-motion [class*="lea-organic-adventure-"]{animation:none!important}
+.lea-paused .lea-organic-adventure-rocket-fire,.lea-reduced-motion .lea-organic-adventure-rocket-fire{opacity:0!important}
+
+/* Segundo bloque de aventuras: efectos locales y tranquilos. */
+@keyframes lea-block-coin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.22)}}
+@keyframes lea-block-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-15px)}}
+@keyframes lea-block-dino{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.015,1.025)}}
+@keyframes lea-block-flier{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.88)}}
+@keyframes lea-block-smoke{0%,100%{transform:translate(0,0);opacity:.62}50%{transform:translate(4px,-5px);opacity:.82}}
+.lea-scenery-organic-block-smoke{animation:lea-block-smoke 12s ease-in-out infinite}
+.lea-organic-block-dino{animation:lea-block-dino 5s ease-in-out infinite;transform-origin:0px 12px}
+.lea-organic-block-flier{animation:lea-block-flier 2.8s ease-in-out infinite;transform-origin:0px 0px}
+[data-organic-active="true"] .lea-organic-block-coin{animation:lea-block-coin 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-hop{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-dino{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-block-flier{animation-duration:.65s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-block-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-block-"],.lea-reduced-motion [class*="lea-organic-block-"]{animation:none!important}
+
+/* Tercer bloque de aventuras: contacto con superficies y movimiento local. */
+@keyframes lea-third-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,1.025)}}
+@keyframes lea-third-bubble{0%{transform:translateY(25px);opacity:0}15%,80%{opacity:.58}100%{transform:translateY(-65px);opacity:0}}
+@keyframes lea-third-fish{0%,100%{transform:translateX(0)}50%{transform:translateX(8px) rotate(2deg)}}
+@keyframes lea-third-propeller{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+@keyframes lea-third-door{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.58)}}
+@keyframes lea-third-hook{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes lea-third-excavator{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes lea-third-ball{0%,100%{transform:translate(0,0) rotate(0)}45%{transform:translate(13px,-18px) rotate(30deg)}}
+@keyframes lea-third-potion{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-8px);opacity:.95}}
+.lea-organic-third-breathe{animation:lea-third-breathe 5.8s ease-in-out infinite;transform-origin:0px 14px}
+.lea-scenery-organic-third-bubble{animation:lea-third-bubble 13s linear infinite}
+.lea-organic-third-fish{animation:lea-third-fish 8s ease-in-out infinite}
+.lea-organic-third-propeller{animation:lea-third-propeller 1.8s ease-in-out infinite;transform-origin:-112px 0px}
+.lea-organic-third-door{transform-origin:-53px 0px}
+.lea-organic-third-excavator{transform-origin:-36px -38px}
+.lea-organic-third-ball{transform-origin:0px -31px}
+.lea-organic-third-potion{animation:lea-third-potion 6s ease-in-out infinite}
+[data-organic-active="true"] .lea-organic-third-breathe{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-door{animation:lea-third-door 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-hook{animation:lea-third-hook 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-excavator{animation:lea-third-excavator 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-ball{animation:lea-third-ball 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-third-potion{animation-duration:1.2s}
+[data-organic-active="true"] .lea-organic-third-propeller{animation-duration:.4s}
+[data-organic-active="true"] .lea-organic-third-fish{animation-duration:1.2s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-third-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-third-"],.lea-reduced-motion [class*="lea-organic-third-"]{animation:none!important}
+
+/* Final block: animation is local to the moving object, not its support. */
+@keyframes lea-final-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes lea-final-ripple{0%,100%{opacity:.45;transform:translateX(0)}50%{opacity:.75;transform:translateX(6px)}}
+@keyframes lea-final-palm{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
+@keyframes lea-final-wings{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.8)}}
+@keyframes lea-final-pennant{0%,100%{transform:skewY(-2deg)}50%{transform:skewY(2deg)}}
+@keyframes lea-final-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.02)}}
+@keyframes lea-final-cape{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+.lea-scenery-organic-final-bob{animation:lea-final-bob 7s ease-in-out infinite}
+.lea-scenery-organic-final-ripple{animation:lea-final-ripple 11s ease-in-out infinite}
+.lea-scenery-organic-final-palm{animation:lea-final-palm 10s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-final-wings{animation:lea-final-wings 2.4s ease-in-out infinite;transform-origin:0px 0px}
+.lea-scenery-organic-final-pennant{animation:lea-final-pennant 8s ease-in-out infinite}
+.lea-scenery-organic-final-cape{animation:lea-final-cape 6s ease-in-out infinite;transform-origin:0px -18px}
+.lea-organic-final-breathe,.lea-organic-final-frog{animation:lea-final-breathe 6s ease-in-out infinite;transform-origin:0px 15px}
+[data-organic-active="true"] .lea-organic-final-frog,[data-organic-active="true"] .lea-organic-final-breathe,[data-organic-active="true"] .lea-organic-final-egg,[data-organic-active="true"] .lea-organic-final-dragon,[data-organic-active="true"] .lea-organic-final-fairy,[data-organic-active="true"] .lea-organic-final-hero{animation:lea-block-hop 1.2s ease-in-out}
+[data-organic-active="true"] .lea-organic-final-tilt{animation:lea-adventure-touch-tilt 1.2s ease-in-out}
+[data-organic-active="true"] .lea-scenery-organic-final-bob{animation-duration:1.2s}
+[data-organic-active="true"] .lea-scenery-organic-final-wings{animation-duration:.65s}
+@media(prefers-reduced-motion:reduce){[class*="lea-organic-final-"]{animation:none!important}}
+.lea-paused [class*="lea-organic-final-"],.lea-reduced-motion [class*="lea-organic-final-"]{animation:none!important}
+
+/* Collection rooms: content-driven sizing, no fixed thumbnail viewport. */
+.lea-album-screen{max-width:1200px;min-width:0;width:100%}
+.lea-collection.lea-collection-spacious{max-width:none;display:flex;flex-direction:column;gap:clamp(10px,1.7vw,20px);padding-bottom:20px}
+.lea-album-room-screen{padding-bottom:max(12px,var(--lea-safe-bottom))}
+.lea-collection-welcome{padding:clamp(10px,1.6vw,18px)}
+.lea-collection-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.7vw,20px)}
+.lea-collection-door{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:96px;padding:clamp(5px,1.4vw,16px);border:2px solid #fff7e8;border-radius:clamp(16px,2vw,24px);box-shadow:0 4px 0 #74637e24;color:#514259;font-size:clamp(15px,2vw,23px);transition:transform .18s ease}
+.lea-collection-door:active{transform:translateY(2px)}
+.lea-collection-door-art{display:block;width:min(100%,150px);height:auto;max-height:130px}
+.lea-collection-spacious button:focus-visible{outline:3px solid #82699f;outline-offset:2px}
+.lea-collection-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(8px,1.5vw,16px);min-width:0}
+.lea-collection-editor .lea-editor-preview{position:sticky;top:max(4px,var(--lea-safe-top));z-index:12;min-width:0;padding:5px;background:#fff8ee;border:2px solid #f5e3d2;border-radius:18px;box-shadow:0 4px 12px #55436226}
+.lea-collection-editor .lea-editor-catalog{padding:clamp(8px,1.5vw,16px);min-width:0;gap:8px}
+.lea-dressing-room{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);align-items:center;gap:3px;overflow:hidden;isolation:isolate;border-radius:13px;min-height:clamp(202px,33vw,330px);padding:7px}
+.lea-dressing-room-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.lea-dressing-slots{display:grid;gap:5px;align-self:stretch;align-content:space-evenly;min-width:0}
+.lea-illustrated-slot{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;min-width:0;min-height:52px;padding:3px 2px;background:#fffaf0ef;border:2px solid #d7c2d4;border-radius:13px;color:#594664;font-size:clamp(10px,1.4vw,13px);font-weight:800;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.lea-illustrated-slot svg{width:100%;max-width:58px;height:clamp(29px,4vw,49px);display:block;flex:none}
+.lea-illustrated-slot[aria-pressed=true]{background:#e3d4ef;border-color:#977ab5;box-shadow:0 2px 0 #82669e38}
+.lea-dressing-character{align-self:center;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:12%;text-align:center}
+.lea-dressing-character>div{width:100%;max-width:250px;min-width:0}
+.lea-collection-editor .lea-dressing-character .lea-mascot-svg{width:100%;height:auto;max-width:none;max-height:none;display:block}
+.lea-dressing-name{font-size:clamp(13px,2vw,20px);color:#674f70;background:#fff8ebd9;border-radius:12px;padding:3px 9px}
+.lea-dressing-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+.lea-dressing-mode button{min-width:0;min-height:44px;padding:5px;font-size:clamp(11px,1.4vw,14px);line-height:1.15}
+.lea-dressing-mode [aria-pressed=true]{background:#d6e6ce;outline:2px solid #8eae91;outline-offset:-2px}
+.lea-collection-item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:7px;min-width:0}
+.lea-collection-item-grid>.lea-treasure-tile,.lea-collection-item-grid>.lea-pet-choice{min-width:0;overflow-wrap:anywhere;min-height:94px;padding:7px 4px}
+.lea-collection-item-grid .lea-treasure-tile svg{max-width:100%;height:auto;max-height:76px}
+.lea-outfit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr))}
+.lea-house-editor{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.lea-collection-editor .lea-live-room .lea-room-preview{width:100%;max-width:none;aspect-ratio:6/5;margin:0}
+.lea-collection-editor .lea-room-preview>svg{width:100%;height:100%;display:block;max-height:none}
+.lea-collection-editor .lea-room-pet .lea-mascot-svg{width:100%;height:auto;max-height:none}
+.lea-collection-editor .lea-room-hotspot{min-width:44px;min-height:44px;font-size:20px}
+.lea-room-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.lea-room-categories .lea-illustrated-slot{min-height:60px}
+.lea-trophy-vitrine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:0 7px;padding:clamp(10px,2vw,22px);background:linear-gradient(135deg,#e4c6a7,#c9a487);border:7px solid #d8b899;border-radius:17px;box-shadow:inset 0 0 0 2px #f5dfbb,inset 0 0 20px #a8877045}
+.lea-trophy-vitrine .lea-trophy-card{border-radius:5px 5px 0 0;background:linear-gradient(#f5e6cd,#e5ccad);border:1px solid #d1b296;border-bottom:10px solid #b99676;box-shadow:0 4px 0 #f2d6ad;min-height:145px;justify-content:end;margin-bottom:10px;padding:7px}
+.lea-trophy-vitrine .lea-trophy-card[data-earned=true]{background:linear-gradient(#fff2d2,#efd6ab)}
+.lea-sticker-book{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,3.7fr);gap:10px;align-items:start}
+.lea-sticker-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.lea-sticker-index button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;min-width:0;padding:4px;border:2px solid #d7c5dc;border-radius:12px;background:#f2e5d8;color:#61506c;font-weight:800}
+.lea-sticker-index button[aria-pressed=true]{background:#e1d1ef;border-color:#9879b6}
+.lea-sticker-index button svg{max-width:100%}
+.lea-sticker-spread{min-width:0;border:6px solid #b8a0cb;border-radius:10px 18px 18px 10px;padding:clamp(8px,1.4vw,18px);background:#fff4dc;box-shadow:0 5px 0 #9d86b2,0 8px 0 #e8d4ad}
+.lea-sticker-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,2vw,18px);padding:10px 0;background:linear-gradient(90deg,transparent 48.7%,#d7c5af 49.8%,#f4e1bd 50.3%,transparent 51.5%)}
+.lea-sticker-pages .lea-sticker{min-height:clamp(124px,20vw,205px);justify-content:center;background-clip:padding-box;padding:8px}
+.lea-sticker-pages .lea-sticker svg{width:min(100%,110px);height:auto}
+@media(min-width:1000px){.lea-album-screen{width:min(100%,1200px)}.lea-collection-editor{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.lea-dressing-room{min-height:clamp(280px,32vw,390px)}}
+@media(max-height:540px) and (min-width:520px){.lea-collection-door{min-height:88px;padding:4px}.lea-collection-door-art{max-height:64px}.lea-collection-doors{gap:7px}.lea-collection-welcome{padding:7px 12px}.lea-collection-editor .lea-editor-preview{top:3px}.lea-dressing-room{min-height:0;height:clamp(168px,calc(100dvh - 103px),290px);padding:4px}.lea-dressing-slots{gap:3px}.lea-dressing-slots .lea-illustrated-slot{min-height:44px;padding:2px}.lea-dressing-slots .lea-illustrated-slot svg{height:clamp(23px,7.8dvh,42px)}.lea-dressing-character{padding-top:6%}.lea-dressing-character>div{max-width:min(100%,calc(100dvh - 120px))}.lea-collection-editor .lea-live-room .lea-room-preview{width:min(100%,calc((100dvh - 25px)*1.2));margin:auto}.lea-collection-editor .lea-room-hotspot{min-width:36px;min-height:36px}}
+@media(max-width:519px){.lea-collection-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lea-collection-editor,.lea-house-editor{grid-template-columns:minmax(0,1fr)}.lea-collection-editor .lea-editor-preview{position:relative;top:auto}.lea-dressing-room{min-height:240px}.lea-collection-editor .lea-live-room .lea-room-preview{width:100%}.lea-sticker-book{grid-template-columns:minmax(0,1fr)}.lea-sticker-index{grid-template-columns:repeat(8,minmax(0,1fr))}.lea-sticker-index button{padding:2px;min-height:48px}.lea-collection-item-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,95px),1fr))}}
+@media(prefers-reduced-motion:reduce){.lea-collection-door{transition:none}}
+
+/* Let sticky editors track the document rather than an overflow-hidden stage. */
+[data-world-id]:has(.lea-album-screen){overflow-x:clip}
+[data-world-id]>div:has(>.lea-album-screen){max-width:min(1280px,100%);padding-inline:max(10px,var(--lea-safe-left),var(--lea-safe-right))}
+.lea-editor-catalog .lea-outfit-gallery{padding:10px 0 0;border-top:2px solid #e6d7e3;border-radius:0;box-shadow:none}
+.lea-editor-catalog .lea-outfit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),1fr))}
+.lea-collection-item-grid.lea-treasures-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+@media(max-height:540px) and (min-width:520px){.lea-collection-door-art{max-height:clamp(38px,16dvh,64px)}.lea-collection-door{min-height:clamp(66px,22dvh,91px)}.lea-collection-welcome h2{font-size:16px}.lea-collection-welcome p{font-size:12px}.lea-collection[data-album-section="menu"]{gap:7px}.lea-collection-editor .lea-editor-preview{top:3px}.lea-house-editor .lea-editor-preview{align-self:start}}
+
+/* Sticky room previews must not have a non-scrolling overflow ancestor. */
+@media(orientation:landscape){
+ html:has(.lea-album-screen),body:has(.lea-album-screen),#root:has(.lea-album-screen){overflow-x:clip}
+}
+.lea-trophy-vitrine{column-gap:0}
+.lea-trophy-vitrine .lea-trophy-card{border-left:0;border-right:0;border-radius:0}
+.lea-collection-editor .lea-collection-secondary{overflow-wrap:anywhere;min-width:0}
+.lea-sticker-world-page{display:flex;flex-direction:column;gap:8px;min-width:0;padding:4px}
+.lea-sticker-world-page h5{text-align:center;font-size:clamp(12px,1.6vw,17px);color:#755b70;font-weight:800}
+.lea-sticker-world-page .lea-sticker{min-height:clamp(120px,16vw,185px)}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AreaId, ConcreteDifficulty, HomeCategoryId, LogicKind, MemoryVariant } from '../types/lea';
 import { audioEngine } from '../audio/audioEngine';
 
+export type AlbumSection = 'tesoros' | 'vestidor' | 'mascotas' | 'casita' | 'logros' | 'estampitas';
+
 export type ViewState =
   | { kind: 'onboarding' }
   | { kind: 'home' }
@@ -25,7 +27,7 @@ export type ViewState =
       reviewMode?: boolean;
       sessionKey: number;
     }
-  | { kind: 'album' }
+  | { kind: 'album'; section?: AlbumSection }
   | { kind: 'parent' };
 
 function encodeViewHash(view: ViewState): string {
@@ -45,7 +47,7 @@ function encodeViewHash(view: ViewState): string {
     case 'play':
       return `#play/${view.area}/${view.mechanic}${view.levelId ? `/${view.levelId}` : ''}`;
     case 'album':
-      return '#album';
+      return view.section ? '#album/'+view.section : '#album';
     case 'parent':
       return '#parent';
   }
@@ -133,6 +135,7 @@ export function useLeaRouter({
         return prev;
       }
     }
+    if (current.kind === 'album' && current.section) return {kind:'album'};
     if (current.kind === 'play') {
       if (current.levelId) return { kind: 'map', focusArea: current.area };
       if (current.area === 'mono') return { kind: 'monoHub' };
