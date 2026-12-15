@@ -611,20 +611,30 @@ try{
  });
  await check('Tesoros: colecciones, mascotas, vestidor y persistencia',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
-  await page.getByTestId('treasures-redesign').waitFor();
+  await page.getByTestId('collection-menu').waitFor();
+  assert.equal(await page.locator('[data-album-tab]').count(),6);
+  assert.equal(await page.locator('[data-reward-card]').count(),0);
+  await page.locator('[data-album-tab="tesoros"]').click();
+  assert.equal(await page.locator('[data-album-section="tesoros"]').count(),1);
+  assert.equal(await page.locator('[data-album-tab]').count(),0);
   assert.equal(await page.locator('[data-reward-card]').count(),10);
   await page.getByLabel('Elegir colección de mundo').selectOption('hielo');
   assert.equal(await page.locator('[data-reward-card]').count(),10);
   await page.screenshot({path:'ui-audit/tesoros.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();
   await page.locator('[data-album-tab="mascotas"]').click();
   assert.equal(await page.locator('[data-avatar-option]').count(),4);
   await page.getByRole('button',{name:'Niño',exact:true}).click();
   assert.equal(await page.locator('[data-avatar-option]').count(),4);
   await page.screenshot({path:'ui-audit/mascotas-nino.png'});
   await page.locator('[data-avatar-option="leonLeo"]').click();
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();
   await page.locator('[data-album-tab="vestidor"]').click();
   assert.ok(await page.locator('[data-outfit-option="auto"]').count());
   assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
+  assert.equal(await page.locator('[data-outfit-option]').count(),33);
+  assert.equal(await page.locator('[data-wardrobe-slot] svg').count(),6);
+  assert.equal(await page.locator('[data-wearable-id]').count(),17);
   await page.screenshot({path:'ui-audit/vestidor.png'});
   await home();
   assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
@@ -645,10 +655,10 @@ try{
   await page.screenshot({path:'ui-audit/vestidor-ampliado.png'});
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
-  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);await page.screenshot({path:'ui-audit/casita.png'});
-  await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),6);await page.screenshot({path:'ui-audit/trofeos.png'});
-  await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();await page.screenshot({path:'ui-audit/estampitas.png'});
-  await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot] svg').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
  await check('Vestidor y casita: vista previa visible durante edición móvil',async()=>{
   await home();await page.setViewportSize({width:640,height:360});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
@@ -657,12 +667,28 @@ try{
   const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=360,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
   assert.equal(await page.locator('.lea-live-dressing [data-companion-costume]').getAttribute('data-companion-costume'),'personal');
   await page.screenshot({path:'ui-audit/vestidor-movil.png'});
-  await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
   assert.equal(await page.locator('[data-room-slot="lamp"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-furniture-id]').first().scrollIntoViewIfNeeded();
   const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=360,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
   await page.screenshot({path:'ui-audit/casita-movil.png'});
   await page.setViewportSize({width:844,height:390});
+ });
+ await check('Colección: seis salas sin desbordamiento y navegación en varios tamaños',async()=>{
+  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   await home();await page.setViewportSize({width,height});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+   await page.getByTestId('collection-menu').waitFor();assert.equal(await page.locator('[data-album-tab] svg').count(),6);
+   await page.screenshot({path:'ui-audit/coleccion-menu-'+width+'x'+height+'.png'});
+   for(const section of ['tesoros','vestidor','mascotas','casita','logros','estampitas']){
+    await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
+    assert.equal(await page.locator('[data-album-tab]').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desborda '+section+' '+width);
+    if(section==='vestidor'||section==='casita'){const box=await page.locator('.lea-editor-preview').boundingBox();assert.ok(box&&box.width>=160&&box.height>=150,JSON.stringify(box));}
+    await page.screenshot({path:'ui-audit/coleccion-'+section+'-'+width+'x'+height+'.png'});
+    await page.goBack();await page.getByTestId('collection-menu').waitFor();
+   }
+  }
+  await home();await page.setViewportSize({width:844,height:390});
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
