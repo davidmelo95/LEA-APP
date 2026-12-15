@@ -470,8 +470,8 @@ export const NumbersAndMathGames: React.FC<Props> = ({
   // Reserve room for the HUD, answers and feedback. Fit actual rows instead of imposing tiny fixed caps.
   const fitObjects = (count: number, split = false) => {
     const n = Math.max(1, count);
-    const width = Math.max(120,fit.width - Math.max(split?76:56,fit.width*.08));
-    const height = Math.max(56, fit.height - Math.max(split?195:165,fit.height*(split?.36:.29)));
+    const width = Math.min(fit.width - (split ? 76 : 56), 640);
+    const height = Math.max(50, fit.height - (split ? 290 : 220));
     const limit = getDynamicObjectSize(fit, n);
     let best = 1;
     for (let cols = 1; cols <= Math.min(n, 15); cols++) {
