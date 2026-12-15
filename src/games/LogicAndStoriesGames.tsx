@@ -197,7 +197,7 @@ export const LogicGame: React.FC<LogicProps> = ({
   /* 1. COMPARE */
   if (round.kind === 'compare' && round.leftGroup && round.middleGroup && round.rightGroup) {
     const maxCount = Math.max(round.leftGroup.count,round.middleGroup.count,round.rightGroup.count);
-    const objSz = Math.min(fit.isLandscape?58:Math.max(24,(fit.width-66)/9),getDynamicObjectSize(fit,maxCount));
+    const objSz = Math.min(Math.max(24,(fit.width-66)/9),getDynamicObjectSize(fit,maxCount));
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-3 items-center gap-2 overflow-hidden px-1 py-1 sm:gap-4 sm:px-3"
@@ -235,7 +235,7 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   /* 2. PATTERN */
   if (round.kind === 'pattern' && round.sequence && round.patternOptions) {
-    const seqSize = fit.isUltraCompactHeight ? 34 : fit.isCompactHeight ? 42 : 52;
+    const seqSize = Math.round(fit.artSize*.56);
     return (
       <div
         className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden px-1 py-1 sm:px-3 ${
@@ -902,7 +902,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       {/* Interactive Branching Choice, Spoken Comprehension Question, or Next Page */}
       <div
         className={`lea-dock-tray flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl p-3 ${
-          fit.useTwoColumn ? 'w-[44%] max-w-[290px]' : 'w-full'
+          fit.useTwoColumn ? 'w-[44%] min-w-0' : 'w-full'
         }`}
       >
         {page.choice ? (
