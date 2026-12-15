@@ -59,6 +59,7 @@ export const WorldStage: React.FC<Props> = ({
     ['--lea-soft' as string]: world.palette.soft,
     ['--lea-land' as string]: world.palette.land,
     ['--lea-edge' as string]: world.palette.edge,
+    ['--lea-ui-unit' as string]: Math.max(.76,Math.min(1.55,Math.min(fit.width/1000,fit.height/562)))+'rem',
     backgroundColor: world.palette.soft,
     color: world.palette.ink,
   };
@@ -66,7 +67,7 @@ export const WorldStage: React.FC<Props> = ({
   return (
     <div
       className={`relative w-full transition-colors duration-500 ${
-        gameplayMode ? 'lea-gameplay-lock flex flex-col' : 'min-h-dvh overflow-x-hidden'
+        gameplayMode ? 'lea-gameplay-lock flex flex-col' : 'min-h-dvh overflow-x-clip'
       } ${reducedMotion ? 'lea-reduced-motion' : ''} ${tabHidden ? 'lea-paused' : ''}`}
       data-world-id={world.id}
       data-ambient-interactions={!gameplayMode && !quietAmbient && !tabHidden ? "true" : "false"}
@@ -86,7 +87,7 @@ export const WorldStage: React.FC<Props> = ({
         className={`relative z-10 mx-auto flex w-full flex-col ${
           gameplayMode
             ? 'lea-gameplay-content min-h-0 min-w-0 flex-1 overflow-hidden px-3 py-2.5 sm:px-6 sm:py-4'
-            : 'max-w-5xl min-h-dvh px-3.5 pb-6 pt-3 sm:px-6 sm:pt-5'
+            : 'lea-menu-stage min-h-dvh min-w-0'
         }`}
       >
         {children}
