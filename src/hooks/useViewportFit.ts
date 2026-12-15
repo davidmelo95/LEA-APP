@@ -29,10 +29,42 @@ export interface ViewportFit {
  * so everything always fits cleanly within the viewport without scrolling (§6).
  */
 export function getDynamicObjectSize(fit: ViewportFit, itemCount: number): number {
-  const count=Math.max(1,itemCount);
-  const base=count<=3?96:count<=5?80:count<=8?66:56;
-  const ratio=Math.min(fit.width/1000,fit.height/620);
-  return Math.round(Math.max(32,Math.min(144,base*Math.max(.62,Math.min(1.5,ratio)))));
+  const safeCount = Math.max(1, itemCount);
+  if (fit.isUltraCompactHeight) {
+    if (safeCount <= 3) return 60;
+    if (safeCount <= 5) return 52;
+    if (safeCount <= 8) return 44;
+    return 38;
+  }
+  if (fit.isNarrowWidth && fit.isCompactHeight) {
+    if (safeCount <= 3) return 68;
+    if (safeCount <= 5) return 56;
+    if (safeCount <= 8) return 46;
+    return 40;
+  }
+  if (fit.isCompactHeight) {
+    if (safeCount <= 3) return 76;
+    if (safeCount <= 5) return 64;
+    if (safeCount <= 8) return 52;
+    return 44;
+  }
+  if (fit.width >= 1024) {
+    if (safeCount <= 3) return 108;
+    if (safeCount <= 5) return 88;
+    if (safeCount <= 8) return 72;
+    return 62;
+  }
+  if (fit.width >= 768) {
+    if (safeCount <= 3) return 96;
+    if (safeCount <= 5) return 80;
+    if (safeCount <= 8) return 66;
+    return 56;
+  }
+  // Standard phones (390x844, 412x915)
+  if (safeCount <= 3) return 84;
+  if (safeCount <= 5) return 70;
+  if (safeCount <= 8) return 58;
+  return 50;
 }
 
 function measureViewport(): ViewportFit {
@@ -47,9 +79,19 @@ function measureViewport(): ViewportFit {
   const isTablet = Math.min(width, height) >= 600 && width < 1280;
   const useTwoColumn = isLandscape && (height <= 560 || width >= 640);
 
-  const scale=Math.min(width/1000,height/620);
-  const artSize=Math.round(Math.max(54,Math.min(180,112*scale)));
-  const worldObjectSize=Math.round(Math.max(40,Math.min(110,76*scale)));
+  let artSize = 112;
+  if (isUltraCompactHeight) artSize = 64;
+  else if (isCompactHeight && isNarrowWidth) artSize = 72;
+  else if (isCompactHeight) artSize = 84;
+  else if (width < 430) artSize = 96;
+  else if (width >= 1200) artSize = 132;
+  else if (width >= 900) artSize = 120;
+
+  let worldObjectSize = 68;
+  if (isUltraCompactHeight) worldObjectSize = 48;
+  else if (isNarrowWidth && isCompactHeight) worldObjectSize = 50;
+  else if (isCompactHeight) worldObjectSize = 58;
+  else if (width >= 1024) worldObjectSize = 76;
 
   return {
     width,
