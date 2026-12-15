@@ -1560,3 +1560,27 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-book-stamps .lea-sticker{min-height:62px}
 }
 @media(max-width:519px){.lea-collection-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lea-collection-editor,.lea-house-editor{grid-template-columns:1fr}.lea-collection-editor .lea-editor-preview{position:relative;top:auto}.lea-dressing-room{max-height:none;aspect-ratio:1.4}.lea-sticker-album-large .lea-sticker-index{grid-template-columns:repeat(8,minmax(0,1fr))}.lea-book-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Adventure map: use the actual width, not a phone-sized panel at desktop. */
+[data-testid="adventure-redesign"]{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:clamp(8px,1.2vw,20px)}
+[data-testid="adventure-redesign"]>*{margin-top:0!important}
+[data-testid="adventure-redesign"]>.lea-collection-hero{grid-column:1/-1;padding:clamp(8px,1.3vw,20px)}
+[data-testid="adventure-redesign"]>.lea-collection-hero>div:last-child{width:auto;flex:0 1 280px}
+[data-testid="adventure-redesign"] .lea-level-path{gap:6px}
+[data-testid="adventure-redesign"] .lea-level-stop{min-height:clamp(56px,10dvh,100px)}
+[data-testid="adventure-redesign"] .lea-path-category{padding:clamp(4px,.8vw,14px)}
+[data-testid="adventure-redesign"] .lea-path-category svg{width:clamp(26px,7dvh,70px);height:auto}
+[data-testid="adventure-redesign"] [data-testid="story-shelf"]{grid-column:1/-1}
+.lea-collection-welcome>.lea-collection-door-art{width:clamp(38px,7dvh,75px)}
+.lea-door-enter{position:absolute;right:clamp(8px,1vw,18px);bottom:clamp(5px,.8vw,14px);font-size:clamp(18px,4dvh,38px);color:#746383;line-height:1}
+.lea-collection-door:focus-visible{outline:3px solid #82699f}
+.lea-dressing-room-art{pointer-events:none}
+.lea-room-hotspot{min-width:24px!important;min-height:24px!important;font-size:14px;transform:translate(25%,-100%);opacity:.36}
+.lea-room-hotspot[aria-pressed=true]{opacity:.8}
+.lea-trace-paper{width:min(100cqw,120cqh,900px)}
+.lea-alphabet-grid{max-width:min(100%,calc(150dvh))}
+@media(orientation:landscape) and (min-height:600px){
+ [data-testid="home-screen"] .lea-home-landscape{width:min(100%,calc(76 * var(--lea-ui-unit,1rem)))}
+ .lea-gameplay-content [data-testid="active-gameplay-stage"] main>.lea-open-stage{gap:clamp(8px,1.3vw,25px)}
+}
+@media(max-width:650px){[data-testid="adventure-redesign"]{grid-template-columns:1fr}[data-testid="adventure-redesign"]>.lea-collection-hero>div:last-child{width:100%;flex:1 0 100%}}
