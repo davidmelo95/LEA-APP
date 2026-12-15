@@ -230,7 +230,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   return (
     <div
       data-testid="session-result-card"
-      className="lea-responsive-result relative mx-auto min-h-0 w-full flex-1 text-center"
+      className="relative mx-auto flex min-h-0 w-full max-w-[440px] flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
     >
       {!reducedMotion && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
@@ -251,7 +251,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         </div>
       )}
 
-      <div className="lea-result-celebration"><div className="lea-result-stars animate-lea-pop flex justify-center gap-2" aria-label={announcement.starHeadline}>
+      <div className="lea-result-stars animate-lea-pop flex justify-center gap-2" aria-label={announcement.starHeadline}>
         {[1,2,3].map(idx=><svg key={idx} viewBox="0 0 120 120" width="62" height="62" aria-hidden="true" style={{opacity:idx<=stars?1:.28}}>
           <path d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z" fill={idx<=stars?'#f4c957':'#d1c8ba'} stroke="#fff4cc" strokeWidth="4" strokeLinejoin="round"/>
           <path d="M60 15L72 43 99 47 76 66 81 92 60 80 39 92 44 66 21 47 48 43Z" fill="none" stroke="#fff4ba" strokeWidth="2" opacity=".7"/>
@@ -276,9 +276,9 @@ export const SessionResultCard: React.FC<ResultProps> = ({
       </div>
 
       {showCompanion&&<div className="w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
-      </div><div className="lea-result-actions">{/* Reward name & world subtitle */}
+      {/* Reward name & world subtitle */}
       <div
-        className="lea-result-name rounded-xl px-4 py-2.5"
+        className="max-w-xs rounded-xl px-4 py-2.5"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
         <p className="text-base font-extrabold leading-snug">
@@ -290,7 +290,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 
       {newGift?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-earned-wearable"><WearableIcon item={newGift}/><div className="flex-1 text-left"><strong>¡Nueva prenda! {newGift.name}</strong><span className="block text-xs">{(newWearableIds?.length??1)>1?'Y '+((newWearableIds?.length??1)-1)+' más · ':''}Ya está en tu vestidor.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
       {/* Primary & secondary actions */}
-      <div className="mt-1 flex w-full flex-col gap-2.5">
+      <div className="mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
         {onNextLevel && (
           <button
             type="button"
@@ -325,7 +325,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
           </button>
         </div>
       </div>
-    </div></div>
+    </div>
   );
 };
 
