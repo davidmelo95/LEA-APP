@@ -239,15 +239,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   }
   const rows = Math.ceil(totalCards / cols);
   const dense = totalCards >= 16 || rows >= 5;
-  const iconSize = fit.isUltraCompactHeight
-    ? dense
-      ? 22
-      : 28
-    : dense
-      ? 28
-      : rows >= 4
-        ? 34
-        : 48;
+  const iconSize=Math.max(18,Math.round(Math.min((fit.width-36)/cols*.52,(fit.height-Math.max(145,fit.height*.24))/rows*.56,fit.artSize*.75)));
 
   const renderCountVisual = (count: number, kind: MemoryCardData['objectKind']) => {
     const dotSize = count <= 4 ? (dense ? 16 : 22) : count <= 6 ? (dense ? 13 : 18) : dense ? 11 : 14;
@@ -651,7 +643,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     >
       {/* Unified Split-Image Board */}
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5">
-        <div className="flex w-full max-w-[540px] shrink-0 items-center justify-between gap-2 px-1">
+        <div className="flex w-full lea-puzzle-toolbar shrink-0 items-center justify-between gap-2 px-1">
           <span className="lea-podium rounded-full px-3 py-0.5 text-xs font-extrabold text-slate-800">
             Piezas: {placedCount} / {total}
           </span>
@@ -672,9 +664,9 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           </button>
         </div>
 
-        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="relative lea-puzzle-fit flex min-h-0 w-full flex-1 items-center justify-center">
           <div
-            className="relative grid aspect-[3/2] max-h-full w-full max-w-[540px] overflow-hidden rounded-2xl border-4 border-white/95 bg-slate-900/15 shadow-2xl"
+            className="relative lea-puzzle-board grid aspect-[3/2] max-h-full w-full overflow-hidden rounded-2xl border-4 border-white/95 bg-slate-900/15 shadow-2xl"
             style={{
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -732,7 +724,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
       {/* Piece Tray (Paginated for 12..36 pieces so zero scroll is ever needed) */}
       <div
         className={`lea-dock-tray flex shrink-0 flex-col justify-center gap-1.5 rounded-3xl p-2 sm:p-3 ${
-          fit.useTwoColumn ? 'w-[38%] max-w-[270px]' : 'w-full'
+          fit.useTwoColumn ? 'w-[38%] min-w-0' : 'w-full'
         }`}
       >
         <div className="flex items-center justify-between gap-1 px-1">
