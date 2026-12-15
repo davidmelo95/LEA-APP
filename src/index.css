@@ -1546,28 +1546,21 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 }
 @media(max-width:519px){.lea-collection-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lea-collection-editor,.lea-house-editor{grid-template-columns:minmax(0,1fr)}.lea-collection-editor .lea-editor-preview{position:relative;top:auto}.lea-dressing-room{max-height:none;aspect-ratio:1.4}.lea-sticker-album-large .lea-sticker-index{grid-template-columns:repeat(8,minmax(0,1fr))}.lea-book-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Activity selection: illustrations explain the mechanic before children can read. */
+
+/* Illustrated activity cards: soft paper, bounded proportions, distinct scene and caption. */
 .lea-activity-screen,.lea-nav-content:has(.lea-activity-grid){width:min(100%,1100px);max-width:none}
-.lea-activity-grid,.lea-category-menu-grid.lea-activity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(130px,26dvh,210px)),min(100%,clamp(170px,33dvh,280px))));justify-content:center;align-content:start;align-items:stretch;gap:clamp(8px,1.6dvh,16px);flex:none}
-.lea-activity-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:clamp(108px,23dvh,225px);border:2px solid #fff9ed;border-radius:clamp(16px,2.7dvh,25px);box-shadow:0 3px 0 var(--lea-edge),0 5px 12px #58475b10;overflow:hidden}
-.lea-activity-launch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1dvh,10px);width:100%;flex:1;min-width:0;min-height:0;padding:clamp(8px,1.3dvh,14px) 9px 10px;background:transparent;border:0;color:var(--lea-ink);text-align:center;touch-action:manipulation}
-.lea-activity-launch strong{font-size:clamp(13px,2.15dvh,20px);line-height:1.13;max-width:100%;overflow-wrap:anywhere}
-.lea-activity-picture{display:flex;align-items:center;justify-content:center;gap:clamp(2px,.6dvh,6px);width:100%;height:clamp(54px,14dvh,132px);padding:0 4px;min-width:0}
-.lea-activity-part{display:flex;align-items:center;justify-content:center;min-width:0;flex:0 1 auto}
-.lea-activity-drawing{width:clamp(42px,12dvh,120px);height:100%}
-.lea-activity-drawing svg{display:block;width:100%;height:100%;max-width:100%}
-.lea-activity-tile,.lea-activity-bubble{padding:3px;min-width:clamp(25px,6dvh,48px);min-height:clamp(30px,7.5dvh,66px);border-radius:9px;font-size:clamp(17px,4dvh,36px);font-weight:900;background:#fdf7e9;border:2px solid #c8b7d4;color:#77619a;box-shadow:0 2px 0 #baa6bf40}
-.lea-activity-tile:nth-child(2n){background:#e4efe2;border-color:#adc7ae;color:#477965}
-.lea-activity-bubble{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 25% 22%,#fff9 0 9%,#d1e8f5 35%,#e3c9ec 100%);border-color:#b1c9de}
-.lea-activity-plain{font-size:clamp(17px,4dvh,35px);font-weight:900;white-space:nowrap;color:#805e7c}
-.lea-activity-star{width:clamp(38px,9dvh,88px)}
-.lea-activity-star svg{width:100%;height:auto}
-.lea-activity-speak{align-self:flex-end;display:grid;place-items:center;min-width:44px;min-height:36px;padding:3px;margin:0 5px 4px;border-radius:12px;background:#fffdf6;border:1px solid #d8ccd8;color:var(--lea-ink)}
+.lea-activity-grid,.lea-category-menu-grid.lea-activity-grid{--activity-width:clamp(146px,35dvh,232px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--activity-width)),var(--activity-width)));justify-content:center;align-content:start;align-items:stretch;gap:clamp(8px,1.8dvh,18px);flex:none}
+.lea-activity-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:5px;border:1.5px solid #fffaf0;border-radius:clamp(15px,2.6dvh,23px);background:#fffaf0!important;box-shadow:0 3px 0 #b7a9b54d,0 5px 14px #58475b10;overflow:hidden}
+.lea-activity-launch{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;width:100%;flex:1;min-width:0;padding:0;background:transparent;border:0;color:#53445d;text-align:center;touch-action:manipulation}
+.lea-activity-picture{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:200/128;height:auto;padding:0;border-radius:13px;overflow:hidden;background:#e8e4ec}
+.lea-menu-illustration{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:200/128}
+.lea-activity-launch strong{display:grid;place-items:center;font-size:clamp(13px,2.1dvh,19px);line-height:1.17;min-height:44px;width:100%;padding:7px 35px 6px 6px;overflow-wrap:anywhere;text-wrap:balance}
+.lea-activity-speak{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:38px;height:38px;padding:3px;border:1.5px solid #d8c7da;border-radius:50%;background:#f2e8f2;color:#786287;box-shadow:0 2px 0 #d8c7da;touch-action:manipulation}
 .lea-activity-speak:focus-visible,.lea-activity-launch:focus-visible{outline:3px solid var(--lea-accent);outline-offset:-3px}
-.lea-activity-launch:active{transform:scale(.98)}
+.lea-activity-card:has(.lea-activity-launch:active){transform:translateY(2px);box-shadow:0 1px 0 #b7a9b54d}
 .lea-activity-screen .lea-advanced-math{width:min(100%,850px);margin-inline:auto}
 .lea-advanced-math button{min-height:44px}
-@media(max-height:480px) and (orientation:landscape){.lea-activity-grid,.lea-category-menu-grid.lea-activity-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),min(100%,190px)))}.lea-activity-card{min-height:110px}.lea-activity-picture{height:54px}.lea-activity-speak{min-height:34px;min-width:44px}.lea-activity-launch{padding:6px;gap:3px}.lea-activity-launch strong{font-size:13px}}
+@media(max-height:480px) and (orientation:landscape){.lea-activity-grid,.lea-category-menu-grid.lea-activity-grid{--activity-width:clamp(130px,38dvh,174px);gap:8px}.lea-activity-card{padding:4px}.lea-activity-launch strong{font-size:12px;min-height:42px;padding-right:35px}.lea-activity-speak{width:34px;height:34px;right:6px;bottom:7px}}
 /* Alphabet: one square cell per letter, sized against both available dimensions. */
 .lea-alphabet-fit{flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size;width:100%}
 .lea-alphabet-fit .lea-alphabet-grid{width:min(100cqw,calc((100cqh - (var(--abc-rows) - 1)*4px)/var(--abc-rows)*var(--abc-columns) + (var(--abc-columns) - 1)*4px));max-width:100%;align-self:center;gap:4px}
