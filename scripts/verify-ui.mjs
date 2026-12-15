@@ -722,14 +722,24 @@ try{
  await check('Colección: proporciones estables al ampliar el ancho',async()=>{
   const measure=async(width,height)=>{await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
    const doors=await page.locator('[data-album-tab]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}}));
-   assert.ok(doors.every(b=>b.width>=80&&b.height>=60),JSON.stringify(doors));
+   assert.ok(doors.every(b=>b.width>=80&&b.height>=60&&b.ratio>=1.25&&b.ratio<=2.05),JSON.stringify(doors));
    await page.locator('[data-album-tab="vestidor"]').click();
    const tiles=await page.locator('.lea-wardrobe-items>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height}}));
    assert.ok(tiles.length>1&&tiles.every(b=>b.width<=114&&b.height>=b.width*.85),JSON.stringify(tiles));
-   return {doors,tiles};
+   await page.goBack();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="tesoros"]').click();
+   const treasures=await page.locator('[data-reward-card]').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height}}));
+   assert.equal(treasures.length,10);assert.ok(treasures.every(b=>b.width<=148&&b.height>=b.width*.95),JSON.stringify(treasures));
+   await page.goBack();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="estampitas"]').click();
+   const stamps=await page.locator('.lea-book-stamps .lea-sticker').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height}}));
+   assert.equal(stamps.length,16);assert.ok(stamps.every(b=>b.width/b.height<=1.05),JSON.stringify(stamps));
+   return {doors,tiles,treasures,stamps};
   };
   const standard=await measure(1280,800),wide=await measure(1920,800);
   assert.ok(Math.abs(standard.tiles[0].width-wide.tiles[0].width)<=2,'No estirar prendas al aumentar ancho');
+  assert.ok(Math.abs(standard.treasures[0].width-wide.treasures[0].width)<=2,'No estirar tesoros al ampliar ancho');
+  assert.ok(Math.abs(standard.doors[0].width-wide.doors[0].width)<=2,'Menú de colección estable');
   await measure(640,360);await page.setViewportSize({width:844,height:390});await home();
  });
  await check('Colección: seis salas sin desbordamiento y navegación en varios tamaños',async()=>{
