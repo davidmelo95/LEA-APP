@@ -945,7 +945,7 @@ export const LiteracyGames: React.FC<Props> = ({
     const columns = fit.isLandscape ? 9 : 5;
     const rows = Math.ceil(displayLetters.length / columns);
     const colors = ['#fce3e7','#ffefd4','#e0f1e4','#e0ebfa','#eee2fa','#f9e7d9'];
-    const illustrationInk:Record<string,string>={abeja:'#a17b28',ballena:'#547fa6',casa:'#a77760',delfin:'#547fa6',elefante:'#8076a1',foca:'#667f9b',gato:'#a57549',helado:'#b16d93',iguana:'#53865c',jirafa:'#a27a38',koala:'#776e94',leon:'#a87c3d',mano:'#a76f58',nube:'#698ca5',nandu:'#927a65',oso:'#9c765a',pato:'#a68a30',queso:'#a38a38',rana:'#53865c',sol:'#ac8428',tigre:'#a16d40',uva:'#8665a6',vaca:'#766b87',waffle:'#a27a4b',xilofono:'#8066a5',yoyo:'#b16d93',zapato:'#547fa6'};
+    const illustrationInk:Record<string,string>={abeja:'#a17b28',ballena:'#547fa6',casa:'#a77760',delfin:'#547fa6',elefante:'#8076a1',flor:'#ae6488',gato:'#a57549',helado:'#b16d93',iguana:'#53865c',jirafa:'#a27a38',koala:'#776e94',leon:'#a87c3d',mono:'#99724c',naranja:'#b27932',nandu:'#927a65',oso:'#9c765a',perro:'#a17b56',queso:'#a38a38',raton:'#777a99',sol:'#ac8428',tigre:'#a16d40',uva:'#8665a6',vaca:'#766b87',waffle:'#a27a4b',xilofono:'#8066a5',yoyo:'#b16d93',zapato:'#547fa6'};
     const letterInks=['#a66e83','#a38435','#51816b','#587fa4','#8568a6','#a16d4e'];
     return (
       <div
