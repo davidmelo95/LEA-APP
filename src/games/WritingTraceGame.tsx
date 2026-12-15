@@ -110,7 +110,17 @@ export const WritingTraceGame: React.FC<Props> = ({
   const stopDemo=()=>{if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null;setDemoDot(null)};
   const redrawCanvas=useCallback(()=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
-    const W=canvas.width,H=canvas.height,cursor=traceCursorRef.current,page=pages[cursor.page]??pages[pages.length-1];
+    // Render in the original logical coordinate space, but allocate physical
+    // pixels from the actual display size. Never stretch a 360 × 300 bitmap.
+    const bounds=canvas.getBoundingClientRect();
+    if(bounds.width<=0||bounds.height<=0)return;
+    const dpr=Math.max(1,window.devicePixelRatio||1);
+    const pixelWidth=Math.max(1,Math.round(bounds.width*dpr));
+    const pixelHeight=Math.max(1,Math.round(bounds.height*dpr));
+    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+    const W=360,H=300,cursor=traceCursorRef.current,page=pages[cursor.page]??pages[pages.length-1];
+    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     ctx.clearRect(0,0,W,H);
     const path=(points:TracePoint[])=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*W/100,p.y*H/100):ctx.moveTo(p.x*W/100,p.y*H/100));};
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -158,7 +168,23 @@ export const WritingTraceGame: React.FC<Props> = ({
     return ()=>{if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[trace.id,roundNumber]);
-  useEffect(()=>{redrawCanvas()},[redrawCanvas,fit.width,fit.height,pageIndex]);
+  useEffect(()=>{
+    const canvas=canvasRef.current;if(!canvas)return;
+    redrawCanvas();
+    const observer=new ResizeObserver(()=>redrawCanvas());
+    observer.observe(canvas);
+    window.addEventListener('resize',redrawCanvas);
+    // Browser zoom or moving between screens can change DPR without layout changes.
+    let resolution:MediaQueryList|null=null;
+    const onResolutionChange=()=>{redrawCanvas();watchResolution()};
+    const watchResolution=()=>{
+      resolution?.removeEventListener('change',onResolutionChange);
+      resolution=window.matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+      resolution.addEventListener('change',onResolutionChange);
+    };
+    watchResolution();
+    return ()=>{observer.disconnect();window.removeEventListener('resize',redrawCanvas);resolution?.removeEventListener('change',onResolutionChange)};
+  },[redrawCanvas]);
 
   const playStrokeDemo=()=>{
     if(completionRef.current||pointerRef.current!==null||!canRequestVisual(learningAids))return;
