@@ -1470,3 +1470,14 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-editor-catalog .lea-outfit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),1fr))}
 .lea-collection-item-grid.lea-treasures-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
 @media(max-height:540px) and (min-width:520px){.lea-collection-door-art{max-height:clamp(38px,16dvh,64px)}.lea-collection-door{min-height:clamp(66px,22dvh,91px)}.lea-collection-welcome h2{font-size:16px}.lea-collection-welcome p{font-size:12px}.lea-collection[data-album-section="menu"]{gap:7px}.lea-collection-editor .lea-editor-preview{top:3px}.lea-house-editor .lea-editor-preview{align-self:start}}
+
+/* Sticky room previews must not have a non-scrolling overflow ancestor. */
+@media(orientation:landscape){
+ html:has(.lea-album-screen),body:has(.lea-album-screen),#root:has(.lea-album-screen){overflow-x:clip}
+}
+.lea-trophy-vitrine{column-gap:0}
+.lea-trophy-vitrine .lea-trophy-card{border-left:0;border-right:0;border-radius:0}
+.lea-collection-editor .lea-collection-secondary{overflow-wrap:anywhere;min-width:0}
+.lea-sticker-world-page{display:flex;flex-direction:column;gap:8px;min-width:0;padding:4px}
+.lea-sticker-world-page h5{text-align:center;font-size:clamp(12px,1.6vw,17px);color:#755b70;font-weight:800}
+.lea-sticker-world-page .lea-sticker{min-height:clamp(120px,16vw,185px)}
