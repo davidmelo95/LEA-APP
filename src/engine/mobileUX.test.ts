@@ -354,3 +354,33 @@ test('Los 32 mundos tienen SVG orgánico; cinco últimos conservan sus motivos',
   }
  }
 });
+
+
+import {TRACE_GUIDES,tracePracticePages,sampleTraceStroke,advancePracticeSegment} from '../data/strokes';
+test('Trazos: cada guía de las siete categorías es realizable, incluidas palabras de varias letras',()=>{
+ const categories=new Set(TRACE_GUIDES.map(g=>g.category));assert.equal(categories.size,7);
+ for(const guide of TRACE_GUIDES){
+  const pages=tracePracticePages(guide);
+  assert.equal(pages.flatMap(p=>p.strokes).length,guide.strokes.length,guide.id);
+  if(guide.category==='palabras'||guide.category==='silabas')assert.equal(pages.length,Array.from(guide.label).length,guide.id);
+  for(const page of pages)for(const stroke of page.strokes){
+   const pts=sampleTraceStroke(stroke,3);assert.ok(pts.length>=2,guide.id);
+   for(const p of pts)assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100,guide.id);
+   let hit=advancePracticeSegment(pts,0,stroke[0],stroke[0],10);
+   if(pts.length>12)assert.ok(hit<pts.length,guide.id+' no se completa tocando el inicio');
+   for(let i=1;i<stroke.length;i++)hit=advancePracticeSegment(pts,hit,stroke[i-1],stroke[i],10);
+   assert.equal(hit,pts.length,guide.id+' camino completo');
+   assert.equal(advancePracticeSegment(pts,hit,stroke[0],stroke[0],10),hit,guide.id+' conserva final');
+  }
+ }
+});
+test('Trazos: levantamientos y salida del área no revierten el avance ni exigen acabar en el punto exacto',()=>{
+ const pts=sampleTraceStroke([{x:20,y:20},{x:20,y:80},{x:80,y:80}],3);
+ const partial=advancePracticeSegment(pts,0,{x:20,y:20},{x:20,y:48});
+ assert.ok(partial>0&&partial<pts.length);
+ assert.equal(advancePracticeSegment(pts,partial,{x:90,y:5},{x:95,y:5}),partial);
+ let next=advancePracticeSegment(pts,partial,{x:20,y:48},{x:20,y:80});
+ next=advancePracticeSegment(pts,next,{x:20,y:80},{x:86,y:80});
+ assert.equal(next,pts.length);
+ assert.equal(advancePracticeSegment(pts,next,{x:86,y:80},{x:99,y:20}),pts.length);
+});
