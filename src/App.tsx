@@ -1577,7 +1577,7 @@ export function App() {
 
       {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
       {router.view.kind === 'album' && (
-        <div className={`lea-album-screen mx-auto flex w-full min-w-0 flex-1 flex-col ${router.view.section ? "lea-album-room-screen" : "lea-nav-content lea-album-lobby"}`}>
+        <div data-collection-room={router.view.section??"menu"} className={`lea-album-screen mx-auto flex w-full min-w-0 flex-1 flex-col ${router.view.section ? "lea-album-room-screen" : "lea-nav-content lea-album-lobby"}`}>
           <ChildTopBar
             title={router.view.section ? ALBUM_LABELS[router.view.section] : "Mis tesoros"}
             worldId={activeWorldId}
