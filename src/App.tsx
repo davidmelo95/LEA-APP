@@ -1362,7 +1362,7 @@ export function App() {
     const current = meta[category];
 
     return (
-      <div className="lea-nav-content mx-auto flex w-full lea-fluid-screen flex-1 flex-col">
+      <div className="lea-nav-content mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
         <div className="mb-3 flex items-center gap-3">
           <button
             type="button"
@@ -1417,7 +1417,7 @@ export function App() {
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
         <div
-          className="lea-nav-content mx-auto flex w-full lea-fluid-screen flex-1 flex-col justify-between"
+          className="lea-nav-content mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-between lg:max-w-[920px]"
           data-testid="home-screen"
         >
           {/* 1. Compact Top Bar: Brand left, Stars + Audio button right */}
@@ -1557,7 +1557,7 @@ export function App() {
 
       {/* ==================== ADVENTURE MAP ==================== */}
       {router.view.kind === 'map' && (
-        <div className="lea-nav-content mx-auto flex w-full lea-fluid-screen flex-1 flex-col">
+        <div className="lea-nav-content mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Mi aventura"
             worldId={activeWorldId}
@@ -1583,7 +1583,7 @@ export function App() {
 
       {/* ==================== ALBUM & TREASURES (320 REWARDS + 30 FRIENDS) ==================== */}
       {router.view.kind === 'album' && (
-        <div className={`lea-album-screen mx-auto flex w-full min-w-0 flex-1 flex-col ${router.view.section ? "lea-album-room-screen" : "lea-nav-content"}`}>
+        <div className={`lea-album-screen mx-auto flex w-full min-w-0 flex-1 flex-col ${router.view.section ? "lea-album-room-screen" : "lea-nav-content lea-album-lobby"}`}>
           <ChildTopBar
             title={router.view.section ? ALBUM_LABELS[router.view.section] : "Mis tesoros"}
             worldId={activeWorldId}
@@ -1612,7 +1612,7 @@ export function App() {
 
       {/* ==================== MONOSÍLABOS HUB ==================== */}
       {router.view.kind === 'monoHub' && (
-        <div className="mx-auto flex w-full lea-fluid-screen flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Monosílabos"
             worldId={activeWorldId}
@@ -1661,7 +1661,7 @@ export function App() {
 
       {/* ==================== AREA SUBMENUS (FANTASÍA CONTEMPORÁNEA CARDS) ==================== */}
       {router.view.kind === 'areaMenu' && (
-        <div className="mx-auto flex w-full lea-fluid-screen flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
           {(() => {
             const areaId = router.view.area;
             const areaInfo = ALL_AREAS.find((a) => a.id === areaId);
@@ -2085,7 +2085,7 @@ export function App() {
       {/* ==================== ACTIVE GAME PLAY (ZERO-SCROLL FIT) ==================== */}
       {isPlayingScreen && activePlayMeta && (
         <div
-          className="mx-auto flex min-h-0 w-full lea-fluid-game flex-1 flex-col overflow-hidden"
+          className="mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col overflow-hidden md:max-w-2xl"
           data-testid="active-gameplay-stage"
         >
           <ChildTopBar
