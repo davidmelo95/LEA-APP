@@ -1705,3 +1705,6 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-study-filters button[aria-pressed=true]{background:#ded0e8;border-color:#a98ab8}
 .lea-study-hub button:focus-visible,.lea-study-entry:focus-visible{outline:3px solid #8f75a7;outline-offset:2px}
 @media(max-height:480px) and (orientation:landscape){.lea-study-entry{padding:4px 8px;min-height:40px;gap:5px;margin-top:5px}.lea-study-entry svg{width:27px;height:27px}.lea-study-entry small{display:none}.lea-study-hub{gap:8px}.lea-study-group-art,.lea-study-topic-art{min-height:76px;aspect-ratio:1.6}.lea-study-toolbar,.lea-study-intro{padding:6px 9px}.lea-study-group-grid,.lea-study-topic-grid{gap:7px}}
+
+.lea-study-more{align-self:center;padding:10px 24px;border-radius:14px;background:#f2e4ef;color:#63516d;border:1px solid #cbb6ce;font-weight:800;min-height:44px}
+.lea-study-group-grid,.lea-study-topic-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(132px,23dvh,180px)),clamp(132px,23dvh,180px)));justify-content:center}
