@@ -17,6 +17,32 @@ const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});c
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
+ await check('Estudio temático: entrada, familia M, sesiones y progreso común',async()=>{
+  await page.setViewportSize({width:844,height:390});await home();
+  const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
+  try{
+   await page.getByTestId('open-study-hub').click();await page.locator('[data-study-group="familias"]').click();
+   await page.locator('[data-study-topic="family:M"]').click();
+   const stage=page.getByTestId('active-gameplay-stage');
+   assert.equal(await stage.getAttribute('data-study-topic'),'family:M');assert.equal(await stage.getAttribute('data-study-step'),'listen');
+   await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-modal').waitFor();await page.getByTestId('exit-stay-btn').click();
+   for(let i=0;i<8;i++){
+    if(await page.getByTestId('result-continue-btn').count())break;
+    const exercise=page.locator('[data-target-syllable]').first();await exercise.waitFor();const target=await exercise.getAttribute('data-target-syllable');
+    assert.ok(['ma','me','mi','mo','mu'].includes(target),target);
+    await exercise.locator('[data-answer-option="'+target+'"]').first().click();
+    await page.waitForTimeout(2400);
+   }
+   await page.getByTestId('result-continue-btn').waitFor();
+   const profile=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId)});
+   assert.equal(profile.topicStudy['family:M'].sessions,1);assert.equal(profile.sessions.at(-1).studyTopicId,'family:M');
+   assert.ok(['ma','me','mi','mo','mu'].some(id=>profile.itemMastery[id]?.area==='mono'));
+   assert.ok(!profile.completedLevels.some(id=>id.startsWith('study_')));
+   await page.getByTestId('result-continue-btn').click();
+   assert.equal(await stage.getAttribute('data-study-topic'),'family:M');assert.equal(await stage.getAttribute('data-study-step'),'bubbles');
+   await page.screenshot({path:'ui-audit/estudio-familia-m.png'});
+  }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2')},original);await home();}
+ });
  await check('Pilotos: movimiento real independiente y preferencia de movimiento reducido',async()=>{
   for(const world of ['hadas','sirenas','hielo']){
    await page.setViewportSize({width:844,height:390});await home(world);
