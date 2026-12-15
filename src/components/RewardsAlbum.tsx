@@ -6,7 +6,7 @@ import {Lock,Check,ChevronLeft,ChevronRight} from 'lucide-react';
 import {CollectionDoorArt} from '../art/CollectionRoomArt';
 import type {AlbumSection} from '../hooks/useLeaRouter';
 import {ThematicCompanion} from '../art/ThematicCompanion';
-import {StarGlyphIcon,CategoryArtIcon} from '../art/CategoryIcons';
+import {StarGlyphIcon} from '../art/CategoryIcons';
 import {WorldObjectArt} from '../art/WorldObjectArt';
 import {getWorldRewards,TOTAL_CATALOG_REWARDS} from '../data/rewardsCatalog';
 import {WORLD_LIST,WORLDS} from '../data/worlds';
@@ -18,7 +18,7 @@ import {CompanionAccessoryId,CompanionId,Profile,WorldId} from '../types/lea';
 export const ALBUM_LABELS:Record<AlbumSection,string>={tesoros:'Tesoros',vestidor:'Vestidor',mascotas:'Mascotas',casita:'Casita',logros:'Trofeos',estampitas:'Estampitas'};
 const DOOR_COLORS:Record<AlbumSection,string>={tesoros:'#f5e4c2',vestidor:'#eddaeb',mascotas:'#dce9d1',casita:'#f2ddcd',logros:'#f5e7bf',estampitas:'#dce4f0'};
 interface Props{section?:AlbumSection;onOpenSection:(section:AlbumSection)=>void;profile:Profile;totalStars:number;activeWorldId:WorldId;onSelectCompanion:(id:CompanionId)=>void;onSelectAccessory:(id:CompanionAccessoryId)=>void;onSelectOutfit:(id:'auto'|WorldId)=>void;onRewardProgress:(fn:(p:Profile)=>RewardProgress)=>void;onPreviewWorld:(id:WorldId)=>void}
-export const RewardsAlbum:React.FC<Props>=({section:tab,onOpenSection:setTab,profile,activeWorldId,onSelectCompanion,onSelectAccessory,onSelectOutfit,onPreviewWorld,onRewardProgress})=>{
+export const RewardsAlbum:React.FC<Props>=({section:tab,onOpenSection:setTab,profile,activeWorldId,onSelectCompanion,onSelectOutfit,onPreviewWorld,onRewardProgress})=>{
  const [filter,setFilter]=useState<'todos'|'nina'|'nino'>('todos');
  const [worldId,setWorldId]=useState<WorldId>(activeWorldId);
  const [rewardId,setRewardId]=useState<string|null>(null);
@@ -44,7 +44,7 @@ export const RewardsAlbum:React.FC<Props>=({section:tab,onOpenSection:setTab,pro
    <div className="lea-collection-tabs">{(['todos','nina','nino'] as const).map(g=><button key={g} type="button" aria-pressed={filter===g} onClick={()=>{setFilter(g);const first=WORLD_LIST.find(w=>g==='todos'||w.group===g);if(first&&g!=='todos'&&world.group!==g)chooseWorld(first.id)}}>{g==='todos'?'Todos':g==='nina'?'Fantasía':'Aventuras'}</button>)}</div>
    <div className="lea-world-vitrine" style={{background:world.palette.soft,color:world.palette.ink}}><button type="button" className="lea-collection-small" aria-label="Mundo anterior" onClick={()=>chooseWorld(worlds[(Math.max(0,currentIndex)+worlds.length-1)%worlds.length].id)}><ChevronLeft/></button><div className="flex-1 text-center"><div className="mx-auto w-fit"><WorldObjectArt kind={world.rewardObject} size={72}/></div><h3 className="text-lg font-black leading-tight">{world.name}</h3><span className="text-sm font-bold">{count}/10 conseguidos</span></div><button type="button" className="lea-collection-small" aria-label="Mundo siguiente" onClick={()=>chooseWorld(worlds[(Math.max(0,currentIndex)+1)%worlds.length].id)}><ChevronRight/></button></div>
    <select className="lea-collection-select" aria-label="Elegir colección de mundo" value={worldId} onChange={e=>chooseWorld(e.target.value as WorldId)}>{worlds.map(w=><option key={w.id} value={w.id}>{w.name} ({getWorldRewards(w.id).filter(r=>owned.has(r.id)).length}/10)</option>)}</select>
-   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{rewards.map(r=><button key={r.id} data-reward-card={r.id} data-earned={owned.has(r.id)} type="button" aria-pressed={rewardId===r.id} onClick={()=>setRewardId(r.id)} className="lea-treasure-tile" style={{background:owned.has(r.id)?world.palette.soft:'#f2eef4'}}><div className={owned.has(r.id)?'':'opacity-50'}><WorldObjectArt kind={r.objectKind} size={60}/></div><strong className="text-xs leading-tight">{r.name}</strong><span className="flex gap-1 items-center text-[10px] font-bold">{owned.has(r.id)?<><Check size={12}/> Ganado</>:<><Lock size={12}/> Por descubrir</>}</span></button>)}</div>
+   <div className="lea-collection-item-grid lea-treasures-grid">{rewards.map(r=><button key={r.id} data-reward-card={r.id} data-earned={owned.has(r.id)} type="button" aria-pressed={rewardId===r.id} onClick={()=>setRewardId(r.id)} className="lea-treasure-tile" style={{background:owned.has(r.id)?world.palette.soft:'#f2eef4'}}><div className={owned.has(r.id)?'':'opacity-50'}><WorldObjectArt kind={r.objectKind} size={60}/></div><strong className="text-xs leading-tight">{r.name}</strong><span className="flex gap-1 items-center text-[10px] font-bold">{owned.has(r.id)?<><Check size={12}/> Ganado</>:<><Lock size={12}/> Por descubrir</>}</span></button>)}</div>
    {chosenReward&&<div className="rounded-2xl bg-[#f6ebd3] p-3 text-sm"><strong>{chosenReward.name}</strong><p className="text-xs mt-1">{owned.has(chosenReward.id)?'¡Ya es parte de tu colección!':chosenReward.unlockHint}</p>{owned.has(chosenReward.id)&&getOutfitReward(worldId)?.id===chosenReward.id&&<button className="lea-collection-secondary mt-2 w-full" type="button" onClick={()=>{onSelectOutfit(worldId);setTab('vestidor')}}>Probar el conjunto ganado</button>}</div>}
   </section>}
   {tab==='mascotas'&&<PetPicker selected={profile.companionId} group={profile.genderPref} onSelect={choosePet}/>}
