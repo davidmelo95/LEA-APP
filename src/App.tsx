@@ -3,7 +3,7 @@ import { starBalance } from './data/motivation';
 import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Map as MapIcon } from 'lucide-react';
+import { Map as MapIcon } from 'lucide-react';
 import { ACCESSORIES } from './art/CompanionArt';
 import {
   BottomNavIcon,
@@ -20,6 +20,7 @@ import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
 import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
+import { ActivityCard } from './components/ActivityCard';
 import { WorldStage } from './components/WorldStage';
 import {
   ChildTopBar,
@@ -314,7 +315,7 @@ export function App() {
       if(sessionResult){setSessionResult(null);hasActiveProgressRef.current=false;}
       return false;
     },
-    shouldConfirmExit: () => hasActiveProgressRef.current && !sessionResult,
+    shouldConfirmExit: () => !sessionResult,
     onRequestExitConfirm: (target) => {
       audioEngine.playSequence([{ text: '¿Quieres salir del juego o seguimos jugando?' }]);
       setPendingExitTarget(target);
@@ -359,6 +360,13 @@ export function App() {
     };
   }, [loaded, router.view.kind, activeProfile.id]);
 
+  useEffect(()=>{
+    const installed=window.matchMedia('(display-mode: standalone)').matches;
+    if(!installed||!document.documentElement.requestFullscreen||document.fullscreenElement)return;
+    const enter=()=>{if(!document.fullscreenElement)void document.documentElement.requestFullscreen().catch(()=>{});};
+    window.addEventListener('pointerup',enter,{once:true});
+    return ()=>window.removeEventListener('pointerup',enter);
+  },[]);
   // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
   useEffect(() => {
     const unlock = () => musicEngine.unlockAndStart();
@@ -1380,22 +1388,9 @@ export function App() {
           </h2>
         </div>
 
-        <div className="lea-category-menu-grid grid flex-1 gap-3 content-start">
+        <div className="lea-category-menu-grid lea-activity-grid grid flex-1 gap-3 content-start">
           {current.items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-category-item={item.id}
-              onClick={item.onClick}
-              className="lea-menu-item"
-            >
-              <CategoryArtIcon kind={item.art} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-extrabold leading-tight">{item.title}</span>
-                <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
-            </button>
+            <ActivityCard key={item.id} data-category-item={item.id} activity={category==='writing'||(category==='reading'&&item.id==='vocales')?category+':'+item.id:item.id} title={item.title} sub={item.sub} onClick={item.onClick}/>
           ))}
         </div>
 
@@ -1661,7 +1656,7 @@ export function App() {
 
       {/* ==================== AREA SUBMENUS (FANTASÍA CONTEMPORÁNEA CARDS) ==================== */}
       {router.view.kind === 'areaMenu' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-activity-screen mx-auto flex w-full max-w-4xl flex-1 flex-col">
           {(() => {
             const areaId = router.view.area;
             const areaInfo = ALL_AREAS.find((a) => a.id === areaId);
@@ -1694,15 +1689,14 @@ export function App() {
           })()}
 
           {router.view.area === 'silabas' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'buildWord' as LiteracyGameKind, title: 'Construir palabras', sub: 'Escucha y ordena las sílabas paso a paso', art: 'silabas', bg: '#f0e5fa' },
                   { kind: 'phraseRead' as LiteracyGameKind, title: 'Leer frases cortas', sub: 'Escucha, lee o arma frases divertidas', art: 'cuentos', bg: '#e2edf7' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1714,23 +1708,13 @@ export function App() {
                       literacyKind: item.kind,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <EduIllustration artKey={item.art} size={44} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'numeros' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'count' as MathGameKind, title: 'Cuenta y toca', sub: 'Toca cada objeto y cuenta en voz alta', art: 'numeros', bg: '#e2f0e4' },
@@ -1739,8 +1723,7 @@ export function App() {
                   { kind: 'stars' as MathGameKind, title: 'Estrellas de números', sub: 'Escucha y atrapa la estrella correcta', art: 'estrella', bg: '#fff0d6' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1752,30 +1735,20 @@ export function App() {
                       mathKind: item.kind,
                     })
                   }
-                  className="lea-menu-item sm:flex-col sm:text-center"
-                >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <EduIllustration artKey={item.art} size={44} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'sumas' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'sumVisual' as MathGameKind, title: 'Suma con dibujos', sub: 'Junta los objetos del mundo y descubre el total', bg: '#e2f0e4' },
                   { kind: 'sumStars' as MathGameKind, title: 'Estrellas de suma', sub: 'Atrapa la estrella dorada con el resultado', bg: '#fff0d6' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1787,31 +1760,20 @@ export function App() {
                       mathKind: item.kind,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <EduIllustration artKey="sumas" size={44} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'restas' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'subVisual' as MathGameKind, title: 'Quita y descubre', sub: 'Toca los objetos y cuenta cuántos quedan', bg: '#fff0d6' },
                   { kind: 'subStars' as MathGameKind, title: 'Estrellas de resta', sub: 'Atrapa la estrella con la respuesta correcta', bg: '#f0e5fa' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1823,17 +1785,7 @@ export function App() {
                       mathKind: item.kind,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <EduIllustration artKey="restas" size={44} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 opacity-60" />
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
@@ -1841,10 +1793,10 @@ export function App() {
           {(router.view.area==='sumas'||router.view.area==='restas')&&(()=>{
             const area=router.view.area;
             const kind:MathGameKind=area==='sumas'?'sumStars':'subStars';
-            return <section className="lea-card mt-3 flex flex-col gap-2 p-3"><h3 className="font-extrabold">Retos de cálculo avanzado</h3><p className="text-xs">Se desbloquean al dominar los números y las operaciones anteriores.</p>{ADVANCED_MATH_RANGES.map((range,index)=>{const status=advancedMathStatus(activeProfile,area,index);return <button key={range.max} type="button" disabled={!status.available} data-earned={status.available} className="lea-collection-secondary text-left" onClick={()=>launchPlayMeta({area,skillId:area==='sumas'?'math_add':'math_sub',title:'Reto hasta '+range.max,gameFamily:'math',primaryMechanic:kind,mathKind:kind,levelDifficultyOverride:5,levelParams:{mathMin:range.min,mathMax:range.max,targetItemIds:[]}})}><strong>Hasta {range.max}</strong><span className="block text-xs">{status.reason}</span></button>})}</section>;
+            return <section className="lea-card lea-advanced-math mt-3 flex flex-col gap-2 p-3"><h3 className="font-extrabold">Retos de cálculo avanzado</h3><p className="text-xs">Se desbloquean al dominar los números y las operaciones anteriores.</p>{ADVANCED_MATH_RANGES.map((range,index)=>{const status=advancedMathStatus(activeProfile,area,index);return <button key={range.max} type="button" disabled={!status.available} data-earned={status.available} className="lea-collection-secondary text-left" onClick={()=>launchPlayMeta({area,skillId:area==='sumas'?'math_add':'math_sub',title:'Reto hasta '+range.max,gameFamily:'math',primaryMechanic:kind,mathKind:kind,levelDifficultyOverride:5,levelParams:{mathMin:range.min,mathMax:range.max,targetItemIds:[]}})}><strong>Hasta {range.max}</strong><span className="block text-xs">{status.reason}</span></button>})}</section>;
           })()}
           {router.view.area === 'abc' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'phonological' as LiteracyGameKind, title: 'Rimas y sonidos', sub: 'Conciencia fonológica y sonidos iniciales', art: 'gato', bg: '#f0e5fa' },
@@ -1855,8 +1807,7 @@ export function App() {
                   { kind: 'abcExplore' as LiteracyGameKind, title: 'Explorar las 27 letras', sub: 'Toca cualquier letra de la A a la Z (con Ñ)', art: 'cuentos', bg: '#fff0d6' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1868,22 +1819,13 @@ export function App() {
                       literacyKind: item.kind,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <EduIllustration artKey={item.art} size={42} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'escritura' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="lea-activity-grid">
               {(
                 [
                   { cat: 'trazos' as TraceCategory, title: 'Trazos suaves', sub: 'Líneas, olas y zigzag', bg: '#e2f0e4' },
@@ -1895,8 +1837,7 @@ export function App() {
                   { cat: 'palabras' as TraceCategory, title: 'Palabras', sub: 'sol, oso, luna', bg: '#fff0d6' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.cat}
+                <ActivityCard key={item.cat}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1908,22 +1849,13 @@ export function App() {
                       writingCategory: item.cat,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: item.bg }}>
-                    <CategoryArtIcon kind="pencil" className="h-9 w-9" />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                </button>
+                  activity={item.cat} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'memorama' && (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="lea-activity-grid">
               {(
                 [
                   { variant: 'imagen_imagen', title: 'Imagen ↔ Imagen', sub: 'Tesoros y dibujos' },
@@ -1940,8 +1872,7 @@ export function App() {
                   { variant: 'sonido_letra', title: 'Sonido ↔ Letra', sub: 'Escucha la letra' },
                 ] as { variant: MemoryVariant; title: string; sub: string }[]
               ).map((item) => (
-                <button
-                  key={item.variant}
+                <ActivityCard key={item.variant}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1953,22 +1884,13 @@ export function App() {
                       memoryVariant: item.variant,
                     })
                   }
-                  className="lea-menu-item"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e2edf7]">
-                    <EduIllustration artKey="memorama" size={36} />
-                  </div>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-extrabold">{item.title}</span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                  </span>
-                </button>
+                  activity={item.variant} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'rompecabezas' && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="lea-activity-grid">
               {(
                 [
                   { pieces: 2 as const, diff: 1 as ConcreteDifficulty, title: '2 piezas', sub: 'Primer paso' },
@@ -1981,8 +1903,7 @@ export function App() {
                   { pieces: 36 as const, diff: 5 as ConcreteDifficulty, title: '36 piezas', sub: 'Gran maestro' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.pieces}
+                <ActivityCard key={item.pieces}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -1995,18 +1916,13 @@ export function App() {
                       puzzleDifficultyOverride: item.diff,
                     })
                   }
-                  className="lea-menu-item flex-col items-center text-center"
-                >
-                  <CategoryArtIcon kind="puzzle" className="h-11 w-11" />
-                  <span className="block text-base font-extrabold">{item.title}</span>
-                  <span className="block text-xs font-semibold text-[#595665]">{item.sub}</span>
-                </button>
+                  activity={'puzzle:'+item.pieces} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'logica' && (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="lea-activity-grid">
               {(
                 [
                   { kind: 'compare' as LogicKind, title: 'Más o menos', sub: 'Compara cantidades' },
@@ -2022,8 +1938,7 @@ export function App() {
                   { kind: 'soundSeq' as LogicKind, title: 'Secuencia sonora', sub: 'Escucha el orden' },
                 ]
               ).map((item) => (
-                <button
-                  key={item.kind}
+                <ActivityCard key={item.kind}
                   type="button"
                   onClick={() =>
                     launchPlayMeta({
@@ -2035,23 +1950,15 @@ export function App() {
                       logicKindOverride: item.kind,
                     })
                   }
-                  className="lea-menu-item flex-col items-center text-center"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e2edf7]">
-                    <EduIllustration artKey="logica" size={36} />
-                  </div>
-                  <span className="block text-sm font-extrabold">{item.title}</span>
-                  <span className="block text-[11px] font-semibold text-[#595665]">{item.sub}</span>
-                </button>
+                  activity={item.kind} title={item.title} sub={item.sub} />
               ))}
             </div>
           )}
 
           {router.view.area === 'cuentos' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="lea-activity-grid">
               {INTERACTIVE_STORIES.map((story) => (
-                <button
-                  key={story.id}
+                <ActivityCard key={story.id}
                   type="button"
                   onClick={() => {
                     const allowed=activeProfile.worldRotation.autoRotate&&getEligibleWorlds(activeProfile.worldRotation).includes(story.worldId);
@@ -2068,14 +1975,7 @@ export function App() {
                       !allowed,
                     );
                   }}
-                  className="lea-menu-item flex-col items-center text-center"
-                >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f0e5fa] p-2">
-                    <EduIllustration artKey={story.coverArt} size={52} />
-                  </div>
-                  <span className="block text-base font-extrabold">{story.title}</span>
-                  <span className="block text-xs font-semibold text-[#595665]">{story.subtitle}</span>
-                </button>
+                  activity={story.id} title={story.title} sub={story.subtitle} cover={story.coverArt}/>
               ))}
             </div>
           )}
@@ -2090,6 +1990,7 @@ export function App() {
         >
           <ChildTopBar
             title={world.name}
+            showHomeBtn
             worldId={activeWorldId}
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
