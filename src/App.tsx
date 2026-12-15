@@ -17,7 +17,6 @@ import {
 import { creativeSentencePool } from './components/SentenceComposer';
 import { ADVANCED_MATH_RANGES, advancedMathStatus } from './engine/advancedMath';
 import { getGuidedSentences, SYLLABLE_FAMILIES } from './data/curriculum';
-import { EduIllustration } from './art/EduIllustration';
 import { LeaLogo } from './art/LeaLogo';
 import { ThematicCompanion } from './art/ThematicCompanion';
 import { ActivityCard } from './components/ActivityCard';
