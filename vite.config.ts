@@ -33,7 +33,7 @@ export default defineConfig({
         description: 'Aventura educativa interactiva en español latino para aprender a leer, escribir, contar, sumar y restar jugando.',
         theme_color: '#000000',
         background_color: '#000000',
-        display: 'standalone',
+        display: 'fullscreen',
         orientation: 'landscape',
         start_url: './',
         scope: './',
