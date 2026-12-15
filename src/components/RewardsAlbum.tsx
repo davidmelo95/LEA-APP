@@ -36,9 +36,9 @@ export const RewardsAlbum:React.FC<Props>=({section:tab,onOpenSection:setTab,pro
  const choosePet=(id:CompanionId)=>{onSelectCompanion(id);audioEngine.playSfx('sparkle')};
  useEffect(()=>{window.scrollTo(0,0)},[tab]);
  return <div className="lea-collection lea-collection-spacious" data-testid="treasures-redesign" data-album-section={tab??'menu'}>
-  {!tab&&<><section className="lea-collection-hero lea-collection-welcome">
+  {!tab&&<><section className="lea-collection-hero lea-collection-welcome"><CollectionDoorArt section="tesoros"/>
    <div className="flex-1"><h2 className="text-xl font-black">Mi colección</h2><p className="text-sm font-bold">{owned.size}/{TOTAL_CATALOG_REWARDS} tesoros</p></div><div className="flex items-center gap-1 font-black"><StarGlyphIcon size={24}/>{starBalance(profile)} estrellas</div>
-  </section><div className="lea-collection-doors" data-testid="collection-menu">{(Object.keys(ALBUM_LABELS) as AlbumSection[]).map(id=><button key={id} type="button" data-album-tab={id} className="lea-collection-door" style={{background:DOOR_COLORS[id]}} onClick={()=>{audioEngine.playSfx('pop');setTab(id)}}><CollectionDoorArt section={id}/><strong>{ALBUM_LABELS[id]}</strong></button>)}</div></>}
+  </section><div className="lea-collection-doors" data-testid="collection-menu">{(Object.keys(ALBUM_LABELS) as AlbumSection[]).map(id=><button key={id} type="button" data-album-tab={id} className="lea-collection-door" style={{background:DOOR_COLORS[id]}} onClick={()=>{audioEngine.playSfx('pop');setTab(id)}}><CollectionDoorArt section={id}/><strong>{ALBUM_LABELS[id]}</strong><span className="lea-door-enter" aria-hidden="true">›</span></button>)}</div></>}
   {tab==='tesoros'&&<NextGift profile={profile} worldId={activeWorldId} onOpen={()=>setTab('vestidor')} onVisitWorld={onPreviewWorld}/>}
   {tab==='tesoros'&&<section className="lea-collection-panel">
    <div className="lea-collection-tabs">{(['todos','nina','nino'] as const).map(g=><button key={g} type="button" aria-pressed={filter===g} onClick={()=>{setFilter(g);const first=WORLD_LIST.find(w=>g==='todos'||w.group===g);if(first&&g!=='todos'&&world.group!==g)chooseWorld(first.id)}}>{g==='todos'?'Todos':g==='nina'?'Fantasía':'Aventuras'}</button>)}</div>
