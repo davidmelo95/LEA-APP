@@ -60,12 +60,30 @@ for(const [min,max] of [[1,3],[1,5],[1,10],[11,20],[21,50],[51,100]]){
  if(traces.length)steps.push(traceStep(traces,'numeros',d));
  topics.push({id:'numbers:'+min+'-'+max,group:'numeros',title:'Del '+min+' al '+max,sample:ns.slice(0,4).join(' · ')+(ns.length>4?' … '+max:''),art:'numeros',steps});
 }
+for(let n=1;n<=100;n++){
+ const d=(n<=5?1:n<=10?2:n<=20?3:n<=50?4:5) as ConcreteDifficulty;
+ const range:[number,number]=[Math.max(1,n-2),Math.min(100,Math.max(3,n+2))];
+ const steps:StudyStep[]=[];
+ if(n<=10)steps.push(step('count','Cuenta los objetos','numeros','count',d,{numberRange:[Math.max(1,n-2),Math.min(10,Math.max(3,n+2))],targetItemIds:['count_'+n],strictStudyTargets:true}));
+ steps.push(step('find','Encuentra el número','numeros','findNum',d,{numberRange:range,targetItemIds:['num_'+n],strictStudyTargets:true}),step('bubbles','Atrapa el número','numeros','bubblesNum',d,{numberRange:range,targetItemIds:['num_'+n],strictStudyTargets:true}));
+ const guide=TRACE_GUIDES.find(g=>g.category==='numeros'&&g.label===String(n));
+ if(guide)steps.push(traceStep([guide.id],'numeros',d));
+ topics.push({id:'number:'+n,group:'numeros',title:'Número '+n,sample:String(n),art:'numeros',steps});
+}
 for(const area of ['sumas','restas'] as const)for(const max of [3,5,10,15,20]){
  const add=area==='sumas',d=(max<=5?1:max<=10?2:max<=15?3:4) as ConcreteDifficulty;
  const ids=Array.from({length:add?max-1:max},(_,i)=>add?'add_'+(i+1)+'_'+(max-i-1):'sub_'+max+'_'+(i+1));
  const params={mathMax:max,mathMin:max,targetItemIds:ids,strictStudyTargets:true};
  const steps=[step('visual',add?'Junta los objetos':'Quita los objetos',area,add?'sumVisual':'subVisual',d,params),step('stars','Calcula y elige',area,add?'sumStars':'subStars',d,params)];
  topics.push({id:area+':'+max,group:area,title:(add?'Sumas que dan ':'Restas desde ')+max,sample:add?'1 + '+(max-1):max+' − 1',art:area,steps});
+}
+for(const w of DECODABLE_WORDS){
+ const params={allowedFamilies:w.requiredFamilies,targetItemIds:[w.id],strictStudyTargets:true,wordMaxTier:w.tier};
+ const steps=[step('word','Construye la palabra','silabas','buildWord',w.tier,params)];
+ const label=w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ const guide=TRACE_GUIDES.find(g=>g.category==='palabras'&&g.label===label);
+ if(guide)steps.push(traceStep([guide.id],'palabras',w.tier));
+ topics.push({id:'word:'+w.id,group:'palabras',title:w.word,sample:w.syllables.join(' · '),art:w.artKey,steps});
 }
 const writingTitles:Record<string,string>={trazos:'Trazos suaves',figuras:'Figuras',vocales:'Vocales',numeros:'Números escritos',letras:'Letras escritas',silabas:'Sílabas escritas',palabras:'Palabras escritas'};
 for(const [category,title] of Object.entries(writingTitles)){
@@ -99,7 +117,7 @@ for(const l of ADVENTURE_LEVELS.filter(l=>['silabas','cuentos','memorama','rompe
  if(l.mechanic==='phraseRead'&&scope.targetItemIds.some(id=>DECODABLE_PHRASES.some(p=>p.id===id))){const ids=scope.targetItemIds.filter(id=>DECODABLE_PHRASES.some(p=>p.id===id));steps.push({...first,id:'order',label:'Ordena la frase',level:{...l,params:{...scope,allowedPhraseIds:ids,phraseOrderOnly:true}},evidence:false})}
  topics.push({id:'curriculum:'+l.id,group,title:l.title,sample:l.description,art:ALL_AREAS.find(a=>a.id===l.area)!.artKey,steps});
 }
-export const STUDY_TOPICS=topics;
+export const STUDY_TOPICS=[...new Map(topics.map(t=>[t.id,t])).values()];
 export const getStudyTopic=(id:string|undefined)=>STUDY_TOPICS.find(t=>t.id===id);
 export function stepEvidence(s:StudyStep,p:Profile){
  return !s.evidence||evaluateLevelContentEvidence(s.level.params.targetItemIds.map(id=>masteryEvidenceId(s.level.area,id)),p.itemMastery??{},s.level.area).ready;
