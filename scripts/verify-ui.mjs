@@ -538,6 +538,28 @@ try{
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
   await page.screenshot({path:'ui-audit/trazo.png'});
  });
+ await check('Trazos: reanudar con lápiz, salir del camino y completar cada letra',async()=>{
+  await home();await page.locator('[data-home-category="writing"]').click();await page.locator('[data-category-item="silabas"]').click();
+  const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
+  const pages=Number(await stage.getAttribute('data-trace-pages'));assert.ok(pages>=2);
+  for(let p=0;p<pages;p++){
+   assert.equal(Number(await stage.getAttribute('data-trace-page')),p);
+   const strokes=JSON.parse(await stage.getAttribute('data-trace-strokes'));
+   const rect=await stage.locator('canvas').boundingBox();assert.ok(rect);
+   const xy=p=>[rect.x+rect.width*p.x/100,rect.y+rect.height*p.y/100];
+   for(const stroke of strokes){
+    const a=stroke[0],b=stroke[1],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    await page.mouse.move(...xy(a));await page.mouse.down();await page.mouse.move(...xy(mid),{steps:12});await page.mouse.up();
+    const progress=Number(await stage.getAttribute('data-trace-progress'));
+    if(progress===100)break;
+    await page.mouse.move(...xy(mid));await page.mouse.down();
+    for(const pt of stroke.slice(1))await page.mouse.move(...xy(pt),{steps:18});
+    await page.mouse.up();
+    assert.ok(Number(await stage.getAttribute('data-trace-progress'))>=progress);
+   }
+  }
+  assert.equal(await stage.getAttribute('data-trace-progress'),'100');
+ });
  await check('Trazos: controles y papel completos al girar a tablet',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
