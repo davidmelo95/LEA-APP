@@ -421,7 +421,7 @@ export const LiteracyGames: React.FC<Props> = ({
   /* ---- 0A. CONCIENCIA FONOLÓGICA ---- */
   if (roundData.type === 'phonological') {
     const { entry } = roundData;
-    const optArtSize = fit.isUltraCompactHeight ? 32 : fit.isNarrowWidth ? 38 : compact ? 48 : 64;
+    const optArtSize = Math.round(fit.artSize*.57);
 
     return (
       <div
@@ -441,14 +441,14 @@ export const LiteracyGames: React.FC<Props> = ({
           aria-label={`Escuchar ${entry.promptWord}`}
           className="lea-tile-3d flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-2"
         >
-          <EduIllustration artKey={entry.promptArt} size={Math.min(fit.artSize,fit.isUltraCompactHeight?56:96)} />
+          <EduIllustration artKey={entry.promptArt} size={Math.round(fit.artSize*.9)} />
           <div className="flex items-center gap-1.5 text-lg font-black text-slate-800 sm:text-xl">
             <span className="lea-picture-label">{entry.promptWord}</span>
           </div>
           <span className="lea-audio-pill"><Volume2/></span>
         </button>
 
-        <div className="grid w-full max-w-sm min-w-0 grid-cols-3 items-start gap-1.5 sm:gap-3">
+        <div className="grid w-full lea-literacy-answer-grid min-w-0 grid-cols-3 items-start gap-1.5 sm:gap-3">
           {entry.options.map((opt) => {
             const isCorrect = opt.id === entry.correctId;
             const isGood = goodKey === opt.id || (goodKey === entry.id && isCorrect);
@@ -515,7 +515,7 @@ export const LiteracyGames: React.FC<Props> = ({
       }}/>;
     }
     const { entry, options, mode, shuffledWords } = roundData;
-    const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 76;
+    const optArtSize = Math.round(fit.artSize*.78);
 
     const handleWordOrderTap = (tile: { word: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
       if (locked || usedTileIds.includes(tile.id)) return;
@@ -745,7 +745,7 @@ export const LiteracyGames: React.FC<Props> = ({
     const cue=practice.style==='imageChoice';
     const complete=practice.style==='complete'&&example;
     const sound=practice.style==='wordSound'&&example;
-    const compactArt=fit.isUltraCompactHeight?38:fit.isNarrowWidth?54:72;
+    const compactArt=Math.round(fit.artSize*.68);
     const tone=(id:string)=>goodKey===id?'!bg-emerald-500 !text-white !border-emerald-300':badKey===id?'animate-lea-shake !bg-rose-100 text-rose-800':scaffolding.showHint&&id===target.syllable?'animate-lea-hint !bg-amber-100 ring-4 ring-amber-400 text-slate-900':'text-slate-800';
     return <div className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden p-2 ${fit.useTwoColumn&&!cue?'flex-row items-center justify-around gap-2':'flex-col items-center justify-center gap-2'}`} data-game-stage={roundData.type} data-practice-style={practice.style} data-target-syllable={target.syllable}>
       {cue&&<div className="lea-cloud-banner flex items-center justify-center gap-2 px-4 py-2">
@@ -994,7 +994,7 @@ export const LiteracyGames: React.FC<Props> = ({
                 </span>
                 <EduIllustration
                   artKey={entry.artKey}
-                  size={fit.isUltraCompactHeight ? 24 : fit.isCompactHeight ? 27 : 40}
+                  size={Math.round(fit.artSize*.38)}
                 />
                 {(
                   <span className="lea-alphabet-word max-w-full font-extrabold opacity-90">
@@ -1045,7 +1045,7 @@ export const LiteracyGames: React.FC<Props> = ({
   }
   const { target, options } = roundData;
   const isCase = roundData.type === 'abcCase';
-  const optArtSize = fit.isUltraCompactHeight ? 48 : compact ? 60 : 80;
+  const optArtSize = Math.round(fit.artSize*.8);
 
   return (
     <div
