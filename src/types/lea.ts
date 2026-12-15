@@ -495,7 +495,11 @@ export interface AttemptRecord {
   responseMs: number;
 }
 
+export interface TopicStudyProgress {sessions:number;lastStep:string;updatedAt:number;steps:Record<string,{sessions:number;accuracy:number;updatedAt:number}>}
+
 export interface SessionRecord {
+  studyTopicId?:string;
+  studyStepId?:string;
   id: string;
   timestamp: number;
   area: AreaId;
@@ -598,6 +602,7 @@ export interface Profile {
   unlockedRewardIds?: string[];
   recentAttempts: AttemptRecord[];
   sessions: SessionRecord[];
+  topicStudy?: Record<string,TopicStudyProgress>;
   createdAt: number;
   updatedAt: number;
 }
