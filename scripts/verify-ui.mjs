@@ -571,9 +571,18 @@ try{
    const elements=await stage.locator('canvas,[data-trace-dock],button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {name:n.getAttribute('aria-label')||n.textContent||n.tagName,x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height};}));
    assert.ok(elements.every(e=>e.w>0&&e.h>0&&e.x>=box.x-2&&e.y>=box.y-2&&e.r<=box.x+box.width+2&&e.b<=box.y+box.height+2),JSON.stringify(elements));
    const canvas=await stage.locator('canvas').boundingBox();assert.ok(Math.abs(canvas.width/canvas.height-1.2)<.04,JSON.stringify(canvas));
+   const pixels=await stage.locator('canvas').evaluate(n=>{const b=n.getBoundingClientRect(),dpr=devicePixelRatio;return {w:n.width,h:n.height,expectedW:Math.round(b.width*dpr),expectedH:Math.round(b.height*dpr)}});
+   assert.equal(pixels.w,pixels.expectedW,JSON.stringify(pixels));assert.equal(pixels.h,pixels.expectedH,JSON.stringify(pixels));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    await page.screenshot({path:'ui-audit/trazo-'+width+'x'+height+'.png'});
   }
+  const cdp=await page.context().newCDPSession(page);
+  try{
+   await cdp.send('Emulation.setDeviceMetricsOverride',{width:1024,height:768,deviceScaleFactor:2,mobile:false});
+   await page.waitForFunction(()=>{const n=document.querySelector('[data-game-stage="escritura"] canvas');if(!n)return false;const b=n.getBoundingClientRect();return devicePixelRatio===2&&n.width===Math.round(b.width*2)&&n.height===Math.round(b.height*2)});
+   assert.equal(await stage.getAttribute('data-trace-id'),id);
+   await page.screenshot({path:'ui-audit/trazo-hidpi.png'});
+  }finally{await cdp.send('Emulation.clearDeviceMetricsOverride');await cdp.detach()}
   await page.setViewportSize({width:844,height:390});
  });
  await check('Estrellas: sin recorte',async()=>{
