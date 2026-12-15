@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AreaId, ConcreteDifficulty, HomeCategoryId, LogicKind, MemoryVariant } from '../types/lea';
+import type {StudyGroup} from '../engine/topicStudy';
 import { audioEngine } from '../audio/audioEngine';
 
 export type AlbumSection = 'tesoros' | 'vestidor' | 'mascotas' | 'casita' | 'logros' | 'estampitas';
@@ -11,6 +12,7 @@ export type ViewState =
   | { kind: 'map'; focusArea?: AreaId }
   | { kind: 'areaMenu'; area: AreaId }
   | { kind: 'monoHub' }
+  | { kind: 'study'; group?:StudyGroup }
   | {
       kind: 'play';
       area: AreaId;
@@ -42,6 +44,8 @@ function encodeViewHash(view: ViewState): string {
       return view.focusArea ? `#map/${view.focusArea}` : '#map';
     case 'areaMenu':
       return `#area/${view.area}`;
+    case 'study':
+      return view.group?'#study/'+view.group:'#study';
     case 'monoHub':
       return '#area/mono';
     case 'play':
@@ -135,6 +139,7 @@ export function useLeaRouter({
         return prev;
       }
     }
+    if(current.kind==='study'&&current.group)return {kind:'study'};
     if (current.kind === 'album' && current.section) return {kind:'album'};
     if (current.kind === 'play') {
       if (current.levelId) return { kind: 'map', focusArea: current.area };
