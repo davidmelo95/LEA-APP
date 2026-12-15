@@ -854,7 +854,7 @@ try{
   const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
   const cases=[];report.responsiveLevels=cases;
   try{
-   await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.parentUnlockAllLevels=true;p.fixedMechanicMode=true;p.accessibility.reducedMotion=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db))});
+   await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.parentUnlockAllLevels=true;p.fixedMechanicMode=true;p.completedLevels=[];p.accessibility.reducedMotion=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db))});
    await home();
    const groups={reading:['abc','mono','silabas','cuentos'],writing:['escritura'],math:['numeros','sumas','restas'],games:['memorama','rompecabezas','logica']};
    for(const [group,areas] of Object.entries(groups))for(const area of areas)for(let n=1;n<=15;n++){
@@ -866,7 +866,7 @@ try{
      const stage=page.getByTestId('active-gameplay-stage');await stage.waitFor();
      for(const [width,height] of [[568,320],[844,390],[1280,800]]){
       await page.setViewportSize({width,height});await page.waitForTimeout(80);
-      const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});return {width:innerWidth,height:innerHeight,stageWidth:rect.width,stageHeight:rect.height,horizontal:root.scrollWidth>root.clientWidth+3,clipped:controls.filter(n=>{const r=n.getBoundingClientRect();return r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2}).map(n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.slice(0,40)||n.tagName)}});
+      const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});return {width:innerWidth,height:innerHeight,stageWidth:rect.width,stageHeight:rect.height,horizontal:root.scrollWidth>root.clientWidth+3,clipped:controls.filter(n=>{const r=n.getBoundingClientRect();if(r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2)return true;for(let a=n.parentElement;a&&a!==root.parentElement;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();if((s.overflowX==='hidden'||s.overflowX==='clip')&&(r.left<b.left-3||r.right>b.right+3))return true;if((s.overflowY==='hidden'||s.overflowY==='clip')&&(r.top<b.top-3||r.bottom>b.bottom+3))return true;}return false}).map(n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.slice(0,40)||n.tagName)}});
       cases.push({area,level:n,width,height,...geometry,ok:!geometry.horizontal&&geometry.clipped.length===0});
       if(n===1||n===15||geometry.clipped.length||geometry.horizontal)await page.screenshot({path:'ui-audit/fit-'+area+'-'+n+'-'+width+'x'+height+'.png'});
      }
