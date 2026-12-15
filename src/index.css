@@ -1670,3 +1670,38 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-trace-actions button:last-child{grid-column:1/-1}
 .lea-trace-ink-colors{gap:5px}
 @media(orientation:landscape) and (max-height:480px){.lea-trace-wide{grid-template-columns:minmax(0,1fr) minmax(152px,29%)}.lea-trace-dock{gap:4px;padding:6px}.lea-trace-model{font-size:18px;gap:2px}.lea-trace-model span{padding:2px 3px}.lea-trace-instruction{font-size:11px}.lea-trace-ink{width:25px;height:25px}.lea-trace-actions button{min-height:36px;font-size:11px}}
+
+/* Study library: warm illustrated cards, predictable proportions and independent audio. */
+.lea-activity-home svg{width:clamp(27px,5dvh,34px);height:auto}
+.lea-study-entry,.lea-study-resume{display:flex;align-items:center;gap:9px;text-align:left;border-radius:16px;background:#fff9ee;color:#5d4d69;border:1px solid #dbc9da;box-shadow:0 3px 0 #a28ba324;padding:7px 11px;min-height:44px}
+.lea-study-entry{margin-top:7px;width:100%}
+.lea-study-entry>span:nth-child(2),.lea-study-resume>span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}
+.lea-study-entry b,.lea-study-resume b{font-size:14px}
+.lea-study-entry small,.lea-study-resume small{font-size:11px;color:#73677c;line-height:1.2}
+.lea-study-screen{max-width:min(100%,1020px)}
+.lea-study-hub{display:flex;flex-direction:column;gap:12px;padding-bottom:18px}
+.lea-study-intro,.lea-study-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#fff9ef;border-radius:18px;padding:10px 14px;color:#60516d}
+.lea-study-intro{justify-content:flex-start}
+.lea-study-intro h2,.lea-study-toolbar h2{font-weight:900;font-size:clamp(16px,2.7dvh,24px)}
+.lea-study-intro p,.lea-study-toolbar p{font-size:12px;line-height:1.3}
+.lea-study-toolbar input{max-width:44%;min-width:0;background:#f6ecf0;border:1px solid #d4c2d3;border-radius:10px;padding:8px 10px;font-size:14px}
+.lea-study-group-grid,.lea-study-topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(132px,23dvh,180px)),1fr));gap:10px;align-items:start}
+.lea-study-group,.lea-study-topic{position:relative;display:flex;flex-direction:column;min-width:0;padding:5px;border:1.5px solid #fffdf2;background:#fff9ef;border-radius:17px;box-shadow:0 3px 0 #b5a4b43a}
+.lea-study-group>button:first-child,.lea-study-topic>button:first-child{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;gap:5px;text-align:center;color:#5c4a67;padding-bottom:6px}
+.lea-study-group-art,.lea-study-topic-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:100px;aspect-ratio:1.5;background:linear-gradient(145deg,#f0e6f3,#e0e9e0);border-radius:12px;padding:8px;overflow:hidden}
+.lea-study-group:nth-child(3n+2) .lea-study-group-art,.lea-study-topic:nth-child(3n+2) .lea-study-topic-art{background:linear-gradient(145deg,#faead2,#eee2ed)}
+.lea-study-group:nth-child(3n) .lea-study-group-art,.lea-study-topic:nth-child(3n) .lea-study-topic-art{background:linear-gradient(145deg,#e0eced,#d8e3f0)}
+.lea-study-group-art svg,.lea-study-topic-art svg{width:auto;max-width:100%;height:clamp(36px,9dvh,72px);flex:none}
+.lea-study-group-art span,.lea-study-topic-art b{font-size:clamp(12px,2dvh,17px);line-height:1.2;overflow-wrap:anywhere}
+.lea-study-group strong,.lea-study-topic strong{font-weight:900;font-size:14px;padding:0 30px 0 4px;line-height:1.15;min-height:34px;display:grid;place-items:center}
+.lea-study-topic small{font-size:11px;color:#66776b;padding:0 5px;font-weight:700}
+.lea-study-listen{position:absolute;right:8px;bottom:9px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#ede0ee;border:1px solid #cebad0;color:#725a82}
+.lea-study-topic .lea-study-listen{bottom:35px}
+.lea-study-dots{display:flex;justify-content:center;gap:4px}
+.lea-study-dots i{width:8px;height:8px;border-radius:50%;background:#e0d7e3}
+.lea-study-dots i[data-done=true]{background:#8ab39b}
+.lea-study-filters{display:flex;gap:6px;justify-content:center}
+.lea-study-filters button{background:#fff9ee;color:#63516d;font-weight:800;border:1.5px solid #d5c2d9;border-radius:12px;padding:8px 12px;min-height:44px}
+.lea-study-filters button[aria-pressed=true]{background:#ded0e8;border-color:#a98ab8}
+.lea-study-hub button:focus-visible,.lea-study-entry:focus-visible{outline:3px solid #8f75a7;outline-offset:2px}
+@media(max-height:480px) and (orientation:landscape){.lea-study-entry{padding:4px 8px;min-height:40px;gap:5px;margin-top:5px}.lea-study-entry svg{width:27px;height:27px}.lea-study-entry small{display:none}.lea-study-hub{gap:8px}.lea-study-group-art,.lea-study-topic-art{min-height:76px;aspect-ratio:1.6}.lea-study-toolbar,.lea-study-intro{padding:6px 9px}.lea-study-group-grid,.lea-study-topic-grid{gap:7px}}
