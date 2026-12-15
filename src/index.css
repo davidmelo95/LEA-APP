@@ -1609,3 +1609,10 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-hidden-example{display:flex;align-items:center;overflow:hidden;flex:2;min-width:0;height:100%;background:#e2edd9;border-radius:12px}
 .lea-hidden-example svg{width:42%;height:90%;margin-right:-10%;flex:none}
 .lea-crossed-example::after{content:'';position:absolute;height:4px;width:95%;border-radius:4px;background:#bb7683;transform:rotate(-45deg)}
+
+.lea-mono-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lea-mono-mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:clamp(95px,22dvh,170px);padding:8px 4px;border:2px solid #fff9ed;box-shadow:0 3px 0 var(--lea-edge);line-height:1.1;font-size:clamp(12px,2dvh,17px)}
+.lea-mono-mode[aria-pressed=true]{border-color:#a18abb;box-shadow:0 3px 0 #a18abb}
+.lea-mono-mode-picture{display:flex;align-items:center;justify-content:center;gap:6px;height:clamp(40px,11dvh,90px);font-size:clamp(19px,4dvh,32px)}
+.lea-mono-mode-picture svg{max-height:100%;max-width:100%}
+.lea-mono-mode-picture i{font-style:normal;border:2px solid #b6cce0;border-radius:50%;background:#dcebf3;padding:7px 4px}
