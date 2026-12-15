@@ -1,4 +1,4 @@
-import {ALPHABET,ALL_SYLLABLES,SYLLABLE_FAMILIES,DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
+import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
 import {ALL_AREAS,ADVENTURE_LEVELS,type AdventureLevel,type LevelParams} from '../data/levels';
 import {TRACE_GUIDES} from '../data/strokes';
 import {evaluateLevelContentEvidence,masteryEvidenceId} from './adaptive';
@@ -89,13 +89,14 @@ for(const l of ADVENTURE_LEVELS.filter(l=>['silabas','cuentos','memorama','rompe
   const ids=scope.targetItemIds.filter(id=>allowed.some(w=>w.id===id));
   if(ids.length){scope.targetItemIds=ids;scope.strictStudyTargets=true}
  }
+ if(l.mechanic==='phraseRead'){const ids=scope.targetItemIds.filter(id=>DECODABLE_PHRASES.some(p=>p.id===id));if(ids.length)scope.allowedPhraseIds=ids;}
  const first:StudyStep={id:'practice',label:l.title,level:{...l,params:scope},evidence:l.area==='silabas'&&l.mechanic==='buildWord'&&!!scope.strictStudyTargets};
  const steps=[first];
  if(l.mechanic==='buildWord'&&scope.strictStudyTargets){
   const traces=TRACE_GUIDES.filter(g=>g.category==='palabras'&&DECODABLE_WORDS.some(w=>scope.targetItemIds.includes(w.id)&&w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()===g.label)).map(g=>g.id);
   if(traces.length)steps.push(traceStep(traces,'palabras',l.difficulty));
  }
- if(l.mechanic==='phraseRead'&&scope.targetItemIds.length){const ids=scope.targetItemIds;steps.push({...first,id:'order',label:'Ordena la frase',level:{...l,params:{...scope,allowedPhraseIds:ids,phraseOrderOnly:true}},evidence:false})}
+ if(l.mechanic==='phraseRead'&&scope.targetItemIds.some(id=>DECODABLE_PHRASES.some(p=>p.id===id))){const ids=scope.targetItemIds.filter(id=>DECODABLE_PHRASES.some(p=>p.id===id));steps.push({...first,id:'order',label:'Ordena la frase',level:{...l,params:{...scope,allowedPhraseIds:ids,phraseOrderOnly:true}},evidence:false})}
  topics.push({id:'curriculum:'+l.id,group,title:l.title,sample:l.description,art:ALL_AREAS.find(a=>a.id===l.area)!.artKey,steps});
 }
 export const STUDY_TOPICS=topics;
