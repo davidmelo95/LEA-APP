@@ -1584,3 +1584,21 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-gameplay-content [data-testid="active-gameplay-stage"] main>.lea-open-stage{gap:clamp(8px,1.3vw,25px)}
 }
 @media(max-width:650px){[data-testid="adventure-redesign"]{grid-template-columns:1fr}[data-testid="adventure-redesign"]>.lea-collection-hero>div:last-child{width:100%;flex:1 0 100%}}
+
+/* Activities with an actual drawing surface keep their intrinsic proportions. */
+.lea-puzzle-fit{container-type:size}
+.lea-puzzle-board{width:min(100cqw,150cqh);height:auto;aspect-ratio:3/2;max-height:100%;max-width:100%}
+.lea-puzzle-toolbar{max-width:100%}
+.lea-literacy-answer-grid{max-width:min(100%,calc(115dvh))}
+.lea-responsive-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;align-content:center;gap:clamp(12px,3vw,60px);padding:clamp(8px,2vw,28px);max-width:min(100%,calc(190dvh))}
+.lea-result-celebration,.lea-result-actions{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3dvh,16px);min-width:0}
+.lea-result-actions>*{width:100%;max-width:100%}
+.lea-result-stars svg{width:clamp(35px,10dvh,110px);height:auto}
+.lea-result-celebration .lea-mascot-svg{width:100%;height:auto}
+.lea-responsive-result .lea-result-celebration>div:nth-of-type(2){width:clamp(75px,24dvh,245px);height:clamp(75px,24dvh,245px);padding:10px}
+.lea-responsive-result .lea-result-celebration>div:nth-of-type(2) svg{max-width:100%;height:auto}
+.lea-result-celebration h2{font-size:clamp(16px,3dvh,32px)}
+.lea-responsive-result .lea-next-gift{min-width:0}
+.lea-responsive-result .lea-resume-btn{min-height:44px}
+@media(max-height:430px){.lea-responsive-result{gap:10px;padding:5px}.lea-result-celebration,.lea-result-actions{gap:4px}.lea-result-celebration h2{padding:5px 10px}.lea-responsive-result .lea-next-gift{padding:4px 6px}.lea-responsive-result .lea-resume-btn{padding:5px}.lea-result-name{padding:6px}.lea-result-celebration>div:last-child .lea-mascot-svg{max-height:58px}}
+@media(max-width:519px){.lea-responsive-result{grid-template-columns:1fr;max-width:none}}
