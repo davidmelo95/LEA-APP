@@ -945,14 +945,16 @@ export const LiteracyGames: React.FC<Props> = ({
     const columns = fit.isLandscape ? 9 : 5;
     const rows = Math.ceil(displayLetters.length / columns);
     const colors = ['#fce3e7','#ffefd4','#e0f1e4','#e0ebfa','#eee2fa','#f9e7d9'];
+    const illustrationInk:Record<string,string>={abeja:'#a17b28',ballena:'#547fa6',casa:'#a77760',delfin:'#547fa6',elefante:'#8076a1',foca:'#667f9b',gato:'#a57549',helado:'#b16d93',iguana:'#53865c',jirafa:'#a27a38',koala:'#776e94',leon:'#a87c3d',mano:'#a76f58',nube:'#698ca5',nandu:'#927a65',oso:'#9c765a',pato:'#a68a30',queso:'#a38a38',rana:'#53865c',sol:'#ac8428',tigre:'#a16d40',uva:'#8665a6',vaca:'#766b87',waffle:'#a27a4b',xilofono:'#8066a5',yoyo:'#b16d93',zapato:'#547fa6'};
+    const letterInks=['#a66e83','#a38435','#51816b','#587fa4','#8568a6','#a16d4e'];
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden p-1.5 sm:p-2.5"
         data-game-stage={roundData.type}
       >
-        <div
-          className="lea-alphabet-grid grid min-h-0 flex-1 gap-1"
-          style={{gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gridTemplateRows:`repeat(${rows},minmax(0,1fr))`}}
+        <div className="lea-alphabet-fit"><div
+          className="lea-alphabet-grid grid gap-1"
+          style={{gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gridTemplateRows:`repeat(${rows},auto)`,['--abc-columns' as string]:columns,['--abc-rows' as string]:rows}}
         >
           {displayLetters.map((entry, index) => {
             const isGood = goodKey === entry.key;
@@ -977,7 +979,7 @@ export const LiteracyGames: React.FC<Props> = ({
                   }
                 }}
                 aria-label={`${entry.letter} ${entry.lower} de ${entry.word}`}
-                style={{outline: isGood || isBad || isHint ? undefined : '2px solid '+colors[index % colors.length],outlineOffset:'-2px'}}
+                style={{outline: isGood || isBad || isHint ? undefined : '2px solid '+colors[index % colors.length],outlineOffset:'-2px',color:isGood?undefined:(illustrationInk[entry.artKey]??letterInks[index%letterInks.length])}}
                 className={`lea-tile-3d lea-alphabet-card flex min-h-0 min-w-0 flex-col items-center justify-center rounded-xl p-0.5 text-center ${
                   isGood
                     ? '!bg-emerald-500 !text-white !border-emerald-300'
@@ -1004,7 +1006,7 @@ export const LiteracyGames: React.FC<Props> = ({
               </button>
             );
           })}
-        </div>
+        </div></div>
 
       </div>
     );
