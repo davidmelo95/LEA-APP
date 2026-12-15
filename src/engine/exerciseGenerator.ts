@@ -100,8 +100,9 @@ export function generateCountRound(
   const min=!ctx?.levelParams?.targetItemIds?.length?Math.min(requestedMin,Math.max(1,frontier+1),max):Math.min(requestedMin,max);
   for (let n = min; n <= max; n++) candidates.push(n);
 
+  const exact=ctx?.levelParams?.strictStudyTargets?candidates.filter(n=>ctx.levelParams!.targetItemIds.includes(itemKind+'_'+n)):candidates;
   const selection = selectAdaptiveItem(
-    candidates,
+    exact.length?exact:candidates,
     (n) => `${itemKind}_${n}`,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
@@ -216,8 +217,9 @@ export function generateMathOpRound(
     if (filtered.some(([x,y])=>!ctx?.excludeItemIds?.includes(`${op}_${x}_${y}`))) pool = filtered;
   }
 
+  const exact=ctx?.levelParams?.strictStudyTargets?pool.filter(([x,y])=>ctx.levelParams!.targetItemIds.includes(op+'_'+x+'_'+y)):pool;
   const selection = selectAdaptiveItem(
-    pool,
+    exact.length?exact:pool,
     ([x, y]) => `${op}_${x}_${y}`,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
@@ -310,9 +312,11 @@ export function generateAdaptiveSyllableRound(
   ctx?: AdaptiveGenContext,
 ): { target: SyllableEntry; options: SyllableEntry[]; reason: string } {
   const pool = getSyllablePool(difficulty, mode, ctx?.levelParams);
-  const needed = pool.filter(s=>ctx?.levelParams?.targetItemIds.includes(s.syllable) && !ctx?.excludeItemIds?.includes(s.syllable) && ((ctx?.itemMastery?.[s.syllable]?.recentMastery ?? 0)<70||(ctx?.itemMastery?.[s.syllable]?.firstTryCorrect??0)<2));
+  const strictTargets=new Set(ctx?.levelParams?.strictStudyTargets?ctx.levelParams.targetItemIds:[]);
+  const targetPool=strictTargets.size?pool.filter(s=>strictTargets.has(s.syllable)):pool;
+  const needed = targetPool.filter(s=>ctx?.levelParams?.targetItemIds.includes(s.syllable) && !ctx?.excludeItemIds?.includes(s.syllable) && ((ctx?.itemMastery?.[s.syllable]?.recentMastery ?? 0)<70||(ctx?.itemMastery?.[s.syllable]?.firstTryCorrect??0)<2));
   const selection = selectAdaptiveItem(
-    needed.length ? needed : pool,
+    needed.length ? needed : targetPool.length?targetPool:pool,
     (s) => s.syllable,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
@@ -344,6 +348,8 @@ export function generateWordRound(
     pool = DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
   }
   if(!pool.length && ctx?.levelParams?.allowedFamilies?.length) throw new Error('No hay palabras decodificables para las familias seleccionadas');
+  const strictTargets=new Set(ctx?.levelParams?.strictStudyTargets?ctx.levelParams.targetItemIds:[]);
+  if(strictTargets.size){const filtered=pool.filter(w=>strictTargets.has(w.id));if(filtered.length)pool=filtered;}
   const activePool = pool.length > 0 ? pool : DECODABLE_WORDS.slice(0, 10);
 
   const selection = selectAdaptiveItem(
@@ -390,9 +396,11 @@ export function generateAlphabetRound(
   }
   // A narrow curricular scope must remain narrow, even when there are fewer choices than requested.
   const activePool = pool.length ? pool : ALPHABET;
+  const exact=ctx?.levelParams?.strictStudyTargets?activePool.filter(a=>ctx.levelParams!.targetItemIds.includes(a.key)):activePool;
+  const choicePool=ctx?.levelParams?.strictStudyTargets&&activePool.length<optionCount?ALPHABET:activePool;
 
   const selection = selectAdaptiveItem(
-    activePool,
+    exact.length?exact:activePool,
     (a) => a.key,
     ctx?.itemMastery,
     { excludeIds: ctx?.excludeItemIds, now: ctx?.now, rng, preferredIds:ctx?.levelParams?.targetItemIds },
@@ -401,13 +409,13 @@ export function generateAlphabetRound(
 
   const distractors: AlphabetEntry[] = [];
   for (const cid of selection.confusedDistractorIds) {
-    const match = activePool.find((a) => a.key === cid && a.key !== target.key);
+    const match = choicePool.find((a) => a.key === cid && a.key !== target.key);
     if (match && !distractors.some((d) => d.key === match.key)) {
       distractors.push(match);
     }
   }
   const rest = sampleUnique(
-    activePool,
+    choicePool,
     Math.max(0, optionCount - 1 - distractors.length),
     (a) => a.key === target.key || distractors.some((d) => d.key === a.key),
     rng,
