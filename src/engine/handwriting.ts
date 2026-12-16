@@ -51,6 +51,7 @@ for(const [letter,lines] of Object.entries(lowercase)){
 }
 variants.push({letter:'L',strokes:parse(['50,15 50,81'])});
 variants.push({letter:'A',strokes:parse(['68,39 68,81','68,52 55,40 40,40 28,52 28,68 40,80 55,80 68,66'])});
+for(const guide of TRACE_GUIDES.filter(g=>g.category==='vocales'&&/^[aeiou]$/.test(g.label)))variants.push({letter:guide.label.toUpperCase(),strokes:guide.strokes});
 const templates=variants.map(v=>({letter:v.letter.normalize('NFC'),points:shape(v.strokes)!}));
 function distance(a:TracePoint[],b:TracePoint[]){return a.reduce((n,p)=>n+Math.min(...b.map(q=>Math.hypot(p.x-q.x,p.y-q.y))),0)/a.length;}
 /** Conservative local recognizer for separated uppercase and lowercase manuscript letters.
