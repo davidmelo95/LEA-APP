@@ -35,7 +35,18 @@ export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})
 const WearableMotif:React.FC<{item:Wearable}>=({item})=>{if(!item.motif||item.slot!=='clothes'||originalDesign(item.id))return null;return <g transform="translate(99 126)" opacity=".9"><circle r="5.8" fill="#fff3dc" stroke="#a48c86" strokeWidth=".6"/><g transform="translate(-4 -4)"><WorldObjectArt kind={item.motif} size={8}/></g></g>};
 export const WardrobeLayer:React.FC<{selection?:WardrobeSelection;layer:'back'|'clothes'|'front';species?:string;fur?:string}>=({selection,layer,species,fur='#edd2bc'})=>{
  const slots=layer==='back'?['back']:layer==='clothes'?['clothes']:['neck','head','face','hand'];
- return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);if(!item)return null;const headScale=species==='rabbit' ? .82 : species==='lion' ? 1.10 : species==='dino' ? .94 : 1;const transform=slot==='head'?`translate(90 48) scale(${headScale}) translate(-90 -48)`:slot==='neck'&&species==='dino'?'translate(0 5)':slot==='hand'?'translate(-7 0)':undefined;return <g key={slot} data-equipped-slot={slot} transform={transform}>{slot==='hand'&&<path d="M112 111Q126 108 137 119" stroke={fur} strokeWidth="12" strokeLinecap="round" fill="none"/>}<WearableArt item={item} color={picked?.color}/><WearableMotif item={item}/>{slot==='hand'&&<ellipse cx={135} cy={119} rx={7} ry={5.5} fill={fur} stroke="#9c7f78" strokeWidth=".7"/>}</g>})}</>;
+ return <>{slots.map(slot=>{
+  const picked=selection?.[slot as keyof WardrobeSelection],item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);if(!item)return null;
+  // Fit the worn version to shared facial and torso landmarks, without modifying catalog art.
+  const fit=species==='rabbit'?{head:.85,y:3,face:1,neck:1}:species==='lion'?{head:1.08,y:-1,face:1,neck:.93}:species==='dino'?{head:.94,y:-2,face:1,neck:.95}:{head:1,y:3,face:1,neck:1};
+  const transform=slot==='head'?`translate(90 ${48+fit.y}) scale(${fit.head}) translate(-90 -48)`:slot==='neck'?`translate(90 ${species==='dino'?116:111}) scale(${fit.neck}) translate(-90 -111)`:slot==='hand'?'translate(-7 0)':undefined;
+  return <g key={slot} data-equipped-slot={slot} data-wearable-fitted={species??'default'} transform={transform}>
+    {slot==='hand'&&<path d="M109 112Q122 110 137 119" stroke="#8a6b62" strokeOpacity=".35" strokeWidth="13" strokeLinecap="round" fill="none"/>}
+    {slot==='hand'&&<path d="M109 112Q122 110 137 119" stroke={fur} strokeWidth="11.5" strokeLinecap="round" fill="none"/>}
+    <WearableArt item={item} color={picked?.color}/><WearableMotif item={item}/>
+    {slot==='hand'&&<g><ellipse cx={141} cy={119} rx={6.5} ry={5.5} fill={fur} stroke="#9c7f78" strokeWidth=".65"/><path d="M138 118q2 2 5 1" fill="none" stroke="#9c7f78" strokeOpacity=".55" strokeWidth=".7" strokeLinecap="round"/></g>}
+  </g>
+ })}</>;
 };
 export const WearableIcon:React.FC<{item:Wearable;color?:0|1|2}>=({item,color})=>{
  const views={head:'37 -4 110 86',face:'45 46 90 70',clothes:'43 97 94 57',back:'10 34 160 118',neck:'50 95 80 57',hand:'108 61 72 87'};
