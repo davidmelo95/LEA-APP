@@ -1,10 +1,15 @@
 import { WorldObjectArt } from './WorldObjectArt';
 import React from 'react';
+import {atelierShape} from './AtelierArt';
+import {originalDesign} from '../data/originalWardrobeDesigns';
 import type {WardrobeSelection} from '../types/lea';
 import {ALL_WEARABLES,wearableColor,type Wearable} from '../data/motivation';
 
 export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})=>{
  const c=wearableColor(item,color),dark='#62516b',light='#fff5e5',gold='#e6bf70',s=item.shape;
+ const original=originalDesign(item.id);
+ if(original){const [slot,,outline,details]=original;const anchor={head:'90 48',face:'90 77',clothes:'90 120',back:'90 111',neck:'90 111',hand:'143 111'}[slot];return <g transform={'translate('+anchor+')'} stroke="#756378" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round"><path d={outline} fill={c} fillOpacity={slot==='face' ? .48 : 1}/><path d={details} fill="none" stroke="#fff3dc" strokeWidth="2.3"/></g>;}
+ const custom=atelierShape(item,c);if(custom)return <>{custom}</>;
  switch(item.slot){
  case 'head':return <g transform="translate(90 48)" stroke={dark} strokeWidth="1.2" strokeLinejoin="round">
  {s==='bow'?<g><path d="M0 -3Q-26 -24 -29 -10Q-33 8 0 2Q33 8 29 -10Q26 -24 0 -3Z" fill={c}/><circle r="6" cy="-2" fill={gold}/></g>:s==='flower'?<g><path d="M-30 5Q0 -22 30 5" stroke="#8dac95" strokeWidth="5" fill="none"/>{[-23,-11,1,13,25].map((x,i)=><g key={x} transform={`translate(${x} ${-7-Math.sin(i*Math.PI/4)*9})`} fill={c}><circle cy="-4" r="4"/><circle cx="4" r="4"/><circle cy="4" r="4"/><circle cx="-4" r="4"/><circle r="3" fill={gold}/></g>)}</g>:s==='wizard'?<g><ellipse cy="3" rx="30" ry="6" fill={c}/><path d="M-19 1L-4 -35Q5 -45 17 -30L6 -24 20 1Z" fill={c}/><path d="M-15 -7H16" stroke={gold} strokeWidth="5"/></g>:s==='cap'?<g><path d="M-31 0Q-33 -29 0 -30Q30 -27 29 -3Z" fill={c}/><path d="M-30 0Q3 -7 39 2Q32 10 -30 6Z" fill={c}/><path d="M0 -29V-5" stroke={light}/></g>:s==='helmet'?<g><path d="M-38 4V-6Q-38 -40 0 -40Q38 -40 38 -6V4H25V-3Q25 -25 0 -25Q-25 -25 -25 -3V4Z" fill={c}/><rect x="-10" y="-37" width="20" height="6" rx="3" fill={light}/></g>:s==='sunhat'?<g><ellipse cy="1" rx="36" ry="8" fill={c}/><path d="M-22 0Q-23 -29 0 -29Q24 -29 22 0Z" fill={c}/><path d="M-20 -6H21" stroke={gold} strokeWidth="5"/></g>:s==='tiara'?<g><path d="M-27 5L-20 -11 -10 -4 0 -27 10 -4 20 -11 27 5Z" fill={c}/><ellipse cy="-9" rx="5" ry="8" fill={gold}/></g>:<g><path d="M-27 5L-25 -19 -12 -10 0 -27 12 -10 25 -19 27 5Z" fill={c}/><circle cy="-10" r="4" fill={gold}/><path d="M-24 1H24" stroke={light} strokeWidth="3"/></g>}
@@ -26,12 +31,13 @@ export const WearableArt:React.FC<{item:Wearable;color?:0|1|2}>=({item,color=0})
  </g>;
  }
 };
-const WearableMotif:React.FC<{item:Wearable}>=({item})=>{if(!item.motif)return null;const positions={head:[83,26],face:[85,57],clothes:[82,121],back:[131,72],neck:[84,126],hand:[137,102]};const [x,y]=positions[item.slot];return <g transform={'translate('+x+' '+y+')'}><WorldObjectArt kind={item.motif} size={13}/></g>};
-export const WardrobeLayer:React.FC<{selection?:WardrobeSelection;layer:'back'|'clothes'|'front'}>=({selection,layer})=>{
+// Small embroidered emblems belong to fabric; avoid floating stickers over eyes, hats, or held items.
+const WearableMotif:React.FC<{item:Wearable}>=({item})=>{if(!item.motif||item.slot!=='clothes'||originalDesign(item.id))return null;return <g transform="translate(99 126)" opacity=".9"><circle r="5.8" fill="#fff3dc" stroke="#a48c86" strokeWidth=".6"/><g transform="translate(-4 -4)"><WorldObjectArt kind={item.motif} size={8}/></g></g>};
+export const WardrobeLayer:React.FC<{selection?:WardrobeSelection;layer:'back'|'clothes'|'front';species?:string;fur?:string}>=({selection,layer,species,fur='#edd2bc'})=>{
  const slots=layer==='back'?['back']:layer==='clothes'?['clothes']:['neck','head','face','hand'];
- return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);return item?<g key={slot}><WearableArt item={item} color={picked?.color}/><WearableMotif item={item}/></g>:null})}</>;
+ return <>{slots.map(slot=>{const picked=selection?.[slot as keyof WardrobeSelection];const item=ALL_WEARABLES.find(a=>a.id===picked?.id&&a.slot===slot);if(!item)return null;const headScale=species==='rabbit' ? .82 : species==='lion' ? 1.10 : species==='dino' ? .94 : 1;const transform=slot==='head'?`translate(90 48) scale(${headScale}) translate(-90 -48)`:slot==='neck'&&species==='dino'?'translate(0 5)':slot==='hand'?'translate(-7 0)':undefined;return <g key={slot} data-equipped-slot={slot} transform={transform}>{slot==='hand'&&<path d="M112 111Q126 108 137 119" stroke={fur} strokeWidth="12" strokeLinecap="round" fill="none"/>}<WearableArt item={item} color={picked?.color}/><WearableMotif item={item}/>{slot==='hand'&&<ellipse cx={135} cy={119} rx={7} ry={5.5} fill={fur} stroke="#9c7f78" strokeWidth=".7"/>}</g>})}</>;
 };
 export const WearableIcon:React.FC<{item:Wearable;color?:0|1|2}>=({item,color})=>{
- const views={head:'48 0 84 70',face:'48 56 84 45',clothes:'43 97 94 57',back:'10 34 160 110',neck:'51 100 78 47',hand:'111 62 63 83'};
+ const views={head:'37 -4 110 86',face:'45 46 90 70',clothes:'43 97 94 57',back:'10 34 160 118',neck:'50 95 80 57',hand:'108 61 72 87'};
  return <svg viewBox={views[item.slot]} width="72" height="65" aria-hidden="true"><WearableArt item={item} color={color}/><WearableMotif item={item}/></svg>;
 };

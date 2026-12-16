@@ -1,6 +1,6 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned } from './data/motivation';
+import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned, isLearningRewardArea } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
@@ -673,7 +673,8 @@ export function App() {
       const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
-      const pickedReward = pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []);
+      const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
+      const pickedReward = learningReward ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
 
       let updatedProfileSnapshot: Profile = activeProfile;
       updateActiveProfile((p) => {
@@ -699,12 +700,12 @@ export function App() {
         const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
         const nextCollectibles = {
           ...p.collectibles,
-          [worldUsed]: (p.collectibles[worldUsed] || 0) + 1,
+          [worldUsed]: (p.collectibles[worldUsed] || 0) + (learningReward ? 1 : 0),
         };
 
         const prevRewardIds = p.unlockedRewardIds ?? [];
         const nextUnlockedRewardIds =
-          pickedReward.isNew && !prevRewardIds.includes(pickedReward.reward.id)
+          pickedReward?.isNew && !prevRewardIds.includes(pickedReward.reward.id)
             ? [...prevRewardIds, pickedReward.reward.id]
             : prevRewardIds;
 
@@ -764,11 +765,11 @@ export function App() {
           },
         ].slice(-80);
 
-        const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + stars;
+        const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + (learningReward ? stars : 0);
         const unlockedAccessories = Array.from(
           new Set<CompanionAccessoryId>([
             ...p.unlockedAccessories,
-            ...ACCESSORIES.filter((a) => nextTotalStarsEarned >= a.unlockStars).map((a) => a.id),
+            ...(learningReward ? ACCESSORIES.filter((a) => nextTotalStarsEarned >= a.unlockStars).map((a) => a.id) : []),
           ]),
         );
 
@@ -791,7 +792,7 @@ export function App() {
           unlockedAccessories,
           updatedAt: now,
         };
-        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId);
+        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined);
         updatedProfileSnapshot = nextProfile;
         return nextProfile;
       });
@@ -826,8 +827,8 @@ export function App() {
       // Exact star & reward Spanish narration (Spec §17)
       const announcement = buildStarRewardAnnouncement(
         stars,
-        pickedReward.reward,
-        pickedReward.isNew,
+        pickedReward?.reward ?? null,
+        pickedReward?.isNew ?? false,
       );
       audioEngine.playSfx('fanfare');
       audioEngine.playSequence(announcement.items);
@@ -841,11 +842,11 @@ export function App() {
         area: meta.area,
         stars,
         subtitle: statusNote,
-        unlockedReward: pickedReward.reward,
-        isNewReward: pickedReward.isNew,
+        unlockedReward: pickedReward?.reward ?? null,
+        isNewReward: pickedReward?.isNew ?? false,
         lastMeta: meta,
         continuation,
-        newWearableIds:WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id),
+        newWearableIds:learningReward?WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id):[],
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -2249,6 +2250,7 @@ export function App() {
         <SessionResultCard
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
+          learningRewards={isLearningRewardArea(sessionResult.area)}
           newWearableIds={sessionResult.newWearableIds}
           onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}

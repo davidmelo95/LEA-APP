@@ -551,6 +551,8 @@ export type RoomSlot = 'bed'|'rug'|'window'|'plant'|'shelf'|'lamp'|'toy'|'wall';
 export type WardrobeSelection = Partial<Record<WardrobeSlot,{id:string;color:0|1|2}>>;
 export interface RewardProgress {
   sessionsByArea: Partial<Record<AreaId,number>>;
+  /** Lifetime learning sessions by world; separate from recreational activity. */
+  learningByWorld?: Partial<Record<WorldId,number>>;
   storyIds: string[];
   earnedIds: string[];
   wardrobe: WardrobeSelection;

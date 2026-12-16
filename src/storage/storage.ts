@@ -1,5 +1,6 @@
 import { normalizeLearningAids } from '../engine/learningAids';
-import { normalizeRewardProgress } from '../data/motivation';
+import { normalizeRewardProgress,isLearningRewardArea } from '../data/motivation';
+import { getLevelsForArea } from '../data/levels';
 import { normalizePet, canEquipOutfit } from '../data/pets';
 import {
   ALL_WORLD_IDS,
@@ -81,9 +82,11 @@ export function normalizeProfile(raw: Profile): Profile {
   const levelStars = raw.levelStars ?? {};
   const levelBestAccuracy = raw.levelBestAccuracy ?? {};
 
-  const derivedSessionStars = sessions.reduce((acc, s) => acc + (Number(s.stars) || 0), 0);
-  const derivedAreaStars = Object.values(areaStars).reduce((acc, n) => acc + (Number(n) || 0), 0);
-  const derivedLevelStars = Object.values(levelStars).reduce((acc, n) => acc + (Number(n) || 0), 0);
+  // Recreational ratings are preserved but never reconstructed as spendable stars.
+  const derivedSessionStars = sessions.filter(s=>isLearningRewardArea(s.area)).reduce((acc, s) => acc + (Number(s.stars) || 0), 0);
+  const derivedAreaStars = Object.entries(areaStars).filter(([area])=>isLearningRewardArea(area as AreaId)).reduce((acc, [,n]) => acc + (Number(n) || 0), 0);
+  const recreationalLevels=new Set((['memorama','rompecabezas','logica'] as const).flatMap(a=>getLevelsForArea(a).map(l=>l.id)));
+  const derivedLevelStars = Object.entries(levelStars).filter(([id])=>!recreationalLevels.has(id)).reduce((acc, [,n]) => acc + (Number(n) || 0), 0);
   const minStars = Math.max(derivedSessionStars, derivedAreaStars, derivedLevelStars);
   const totalStarsEarned =
     typeof raw.totalStarsEarned === 'number' ? Math.max(raw.totalStarsEarned, minStars) : minStars;

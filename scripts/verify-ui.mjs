@@ -691,7 +691,7 @@ try{
   assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
   assert.equal(await page.locator('[data-outfit-option]').count(),33);
   assert.equal(await page.locator('[data-wardrobe-slot] svg').count(),6);
-  assert.equal(await page.locator('[data-wearable-id]').count(),17);
+  assert.equal(await page.locator('[data-wearable-id]').count(),49);
   await page.screenshot({path:'ui-audit/vestidor.png'});
   await home();
   assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
