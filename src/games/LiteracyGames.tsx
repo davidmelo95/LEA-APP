@@ -899,7 +899,7 @@ export const LiteracyGames: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="lea-literacy-choices lea-build-word-choices flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {tiles.map((t) => {
             const used = usedTileIds.includes(t.id);
             const isBad = badKey === String(t.id);
