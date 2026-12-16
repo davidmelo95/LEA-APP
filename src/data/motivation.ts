@@ -114,7 +114,7 @@ export const REWARD_PACES:Record<RewardPace,{label:string;thresholds:readonly nu
  coleccionista:{label:'Coleccionista',thresholds:[3,10,20,35,60,90]}
 };
 export const RARITIES=['Común','Poco común','Raro','Épico','Legendario','Mítico'] as const;
-const emptyEconomy=():RewardEconomy=>({version:2,pace:'extendido',byWorld:{},byArea:{},scopes:{},reviews:0,relocked:{}});
+const emptyEconomy=():RewardEconomy=>({version:2,pace:'extendido',byWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,0])),byArea:Object.fromEntries(ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).map(a=>[a.id,0])),scopes:{},reviews:0,relocked:{}});
 const units=(x:unknown)=>nonnegative(x);
 export function rewardEconomy(p:Profile):RewardEconomy{
  const e=p.rewardProgress?.economy;if(e?.version!==2)return emptyEconomy();
