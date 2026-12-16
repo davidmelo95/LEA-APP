@@ -201,7 +201,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-3 items-center gap-2 overflow-hidden px-1 py-1 sm:gap-4 sm:px-3"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="compare"
         data-logic-kind="compare"
       >
         {[
@@ -835,8 +835,8 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       data-game-stage="cuentos"
     >
       {/* Story Illustration & Word-by-Word Interactive Text */}
-      <div className="lea-podium flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
-        <div className="flex items-center justify-center gap-3">
+      <div className="lea-story-page lea-podium flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
+        <div className="lea-story-art flex flex-wrap items-center justify-center gap-3">
           {page.artKeys.map((k, idx) => (
             <div key={idx} className="flex flex-col items-center rounded-2xl bg-white/95 p-1.5 shadow">
               <EduIllustration artKey={k} size={fit.isUltraCompactHeight ? 36 : 52} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[k]?.word}</span>
@@ -844,7 +844,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className="lea-story-words flex min-w-0 flex-wrap items-center justify-center gap-1.5">
           {page.words.map((w, idx) => (
             <button
               key={idx}
@@ -901,7 +901,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
 
       {/* Interactive Branching Choice, Spoken Comprehension Question, or Next Page */}
       <div
-        className={`lea-dock-tray flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl p-3 ${
+        className={`lea-story-actions lea-dock-tray flex shrink-0 min-w-0 flex-col items-center justify-center gap-2 rounded-3xl p-3 ${
           fit.useTwoColumn ? 'w-[44%] max-w-[290px]' : 'w-full'
         }`}
       >
