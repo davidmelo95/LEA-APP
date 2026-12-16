@@ -243,7 +243,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-4'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="pattern"
         data-logic-kind="pattern"
       >
         <div className="lea-podium flex flex-wrap items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
@@ -290,7 +290,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 py-1 sm:grid-cols-3 sm:px-3"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="oddOne"
         data-logic-kind="oddOne"
       >
         {round.oddItems.map((it) => (
@@ -323,7 +323,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="sequence"
         data-logic-kind="sequence"
       >
         <div className="lea-podium rounded-full px-4 py-1 text-xs font-extrabold text-slate-800 sm:text-sm">
@@ -383,7 +383,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-3'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="classify"
         data-logic-kind="classify"
       >
         <div className="lea-podium flex flex-col items-center gap-1.5 rounded-3xl px-4 py-3">
@@ -428,7 +428,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 sm:grid-cols-4"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="differences"
         data-logic-kind="differences"
       >
         {round.diffCards.map((c) => (
@@ -464,7 +464,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="hidden"
         data-logic-kind="hidden"
       >
         <div className="lea-podium flex items-center gap-2.5 rounded-full px-4 py-1.5">
@@ -506,7 +506,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-3'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="shadows"
         data-logic-kind="shadows"
       >
         <div className="lea-podium flex flex-col items-center justify-center rounded-3xl p-4 sm:p-6">
@@ -545,7 +545,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="shapes"
         data-logic-kind="shapes"
       >
         <div className="lea-podium rounded-full px-5 py-1.5 text-lg font-extrabold capitalize text-indigo-900 sm:text-2xl">
@@ -583,7 +583,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="maze"
         data-logic-kind="maze"
       >
         <div className="lea-podium flex w-full max-w-xl items-center justify-between gap-2 rounded-3xl p-3 sm:p-4">
@@ -641,7 +641,7 @@ export const LogicGame: React.FC<LogicProps> = ({
   return (
     <div
       className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-1"
-      data-game-stage="logica"
+      data-game-stage="logica" data-logic-layout="soundSeq"
       data-logic-kind="soundSeq"
     >
       <button
