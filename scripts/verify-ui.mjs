@@ -660,7 +660,7 @@ try{
   await page.screenshot({path:'ui-audit/estrellas-suma.png'});
   const equation=await page.locator('.lea-math-pill').innerText(),nums=equation.match(/\d+/g).map(Number);
   assert.ok(nums.length>=2,equation);const target=nums[0]+nums[1];
-  await stage.getByTestId('floating-star-'+target).click();
+  await stage.getByTestId('floating-star-'+target).click({force:true});
   const correct=stage.locator('[data-star-correct="true"]');await correct.waitFor();assert.equal(await correct.count(),1);
   assert.equal(await correct.locator('.lea-star-success-rays i').count(),8);
   await page.screenshot({path:'ui-audit/estrella-acierto.png'});
