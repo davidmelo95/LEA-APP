@@ -27,10 +27,10 @@ export interface TraceGuide {
 /**
  * Helper to lay out multi-character syllable/word traces cleanly side-by-side in 0..100 coordinates.
  */
-function combineLetterStrokes(letterStrokes: TracePoint[][][]): TracePoint[][] {
+function combineLetterStrokes(letterStrokes: TracePoint[][][], tight=false): TracePoint[][] {
   const count = letterStrokes.length;
-  const padding = 6;
-  const gap = 4;
+  const padding = tight ? 19 : 6;
+  const gap = tight ? 2 : 4;
   const slotW = (100 - padding * 2 - gap * (count - 1)) / count;
   const out: TracePoint[][] = [];
 
@@ -39,7 +39,7 @@ function combineLetterStrokes(letterStrokes: TracePoint[][][]): TracePoint[][] {
     strokes.forEach((s) => {
       out.push(
         s.map((pt) => ({
-          x: Math.round(offsetX + (pt.x / 100) * slotW),
+          x: Math.round(offsetX + (tight ? Math.max(0,Math.min(1,(pt.x-12)/76)) : pt.x/100) * slotW),
           y: Math.round(12 + (pt.y / 100) * 76),
         })),
       );
@@ -468,7 +468,7 @@ const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2
 const digits=new Map(BASE_TRACE_GUIDES.filter(g=>g.category==='numeros').map(g=>[g.label,g.strokes]));
 export const TWO_DIGIT_GUIDES:TraceGuide[]=Array.from({length:90},(_,i)=>{
  const n=i+10,label=String(n);
- return {id:'num_'+n,label,spokenText:numberToSpanish(n),clipFile:'num_'+n+'.mp3',category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!))};
+ return {id:'num_'+n,label,spokenText:numberToSpanish(n),clipFile:'num_'+n+'.mp3',category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!),true)};
 });
 export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...TWO_DIGIT_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
 
