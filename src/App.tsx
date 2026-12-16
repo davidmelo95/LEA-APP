@@ -39,7 +39,7 @@ import { LiteracyGameKind, LiteracyGames } from './games/LiteracyGames';
 import { WritingTraceGame } from './games/WritingTraceGame';
 import { WritingWordsGame } from './games/WritingWordsGame';
 import { TWO_DIGIT_GUIDES } from './data/strokes';
-import type { WritingMode } from './data/writingPractice';
+import { nextWritingMode, type WritingMode } from './data/writingPractice';
 import { MemoryMatchGame, PuzzleGame } from './games/MemoryAndPuzzleGames';
 import { InteractiveStoryGame, LogicPatternGame } from './games/LogicAndStoriesGames';
 import { OfflineIndicator } from './pwa/OfflineIndicator';
@@ -1883,10 +1883,10 @@ export function App() {
                   }
                   activity={item.cat} title={item.title} sub={item.sub} />
               ))}
-              <ActivityCard activity="numeros" title="Números 10 al 99" sub="Las dos cifras juntas" onClick={launchTwoDigits}/>
-              <ActivityCard activity="palabras" title="Escribe palabras" sub="Escucha y escribe" onClick={()=>launchWriting('word')}/>
-              <ActivityCard activity="palabras" title="Completa oraciones" sub="Escribe en los espacios" onClick={()=>launchWriting('blank')}/>
-              <ActivityCard activity="palabras" title="Escribe oraciones" sub="De dos a varias palabras" onClick={()=>launchWriting('sentence')}/>
+              <ActivityCard activity="writing:numerosDos" title="Números 10 al 99" sub="Las dos cifras juntas" onClick={launchTwoDigits}/>
+              <ActivityCard activity="writing:writeWord" title="Escribe palabras" sub="Escucha y escribe" onClick={()=>launchWriting('word')}/>
+              <ActivityCard activity="writing:writeBlank" title="Completa oraciones" sub="Escribe en los espacios" onClick={()=>launchWriting('blank')}/>
+              <ActivityCard activity="writing:writeSentence" title="Escribe oraciones" sub="De dos a varias palabras" onClick={()=>launchWriting('sentence')}/>
             </div>
           )}
 
@@ -2284,11 +2284,11 @@ export function App() {
           showCompanion={activeProfile.accessibility.showCompanion}
           subtitle={sessionResult.subtitle}
           reducedMotion={activeProfile.accessibility.reducedMotion}
-          nextLevelTitle={sessionResult.lastMeta.levelParams?.writingMode&&!sessionResult.lastMeta.studyTopicId?'Seguir escribiendo':sessionResult.lastMeta.studyTopicId&&getStudyTopic(sessionResult.lastMeta.studyTopicId)?(getTopicStatus(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).ready?'Repasar · ':'Seguir · ')+nextStudyStep(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).label:sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
+          nextLevelTitle={sessionResult.lastMeta.levelParams?.writingMode&&!sessionResult.lastMeta.studyTopicId?(nextWritingMode(sessionResult.lastMeta.levelParams.writingMode,activeProfile.itemMastery)===sessionResult.lastMeta.levelParams.writingMode?'Seguir escribiendo':sessionResult.lastMeta.levelParams.writingMode==='word'?'Avanzar: completa oraciones':'Avanzar: escribe oraciones'):sessionResult.lastMeta.studyTopicId&&getStudyTopic(sessionResult.lastMeta.studyTopicId)?(getTopicStatus(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).ready?'Repasar · ':'Seguir · ')+nextStudyStep(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).label:sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
           onNextLevel={() => {
             const topic=getStudyTopic(sessionResult.lastMeta.studyTopicId);
             if(topic){launchStudyTopic(topic);return;}
-            if(sessionResult.lastMeta.levelParams?.writingMode){launchPlayMeta(sessionResult.lastMeta,true);return;}
+            if(sessionResult.lastMeta.levelParams?.writingMode){launchWriting(nextWritingMode(sessionResult.lastMeta.levelParams.writingMode,activeProfile.itemMastery));return;}
             if(sessionResult.lastMeta.writingCategory==='numeros'&&sessionResult.lastMeta.levelParams?.targetItemIds?.some(id=>/^num_(?:[1-9][0-9])$/.test(id))){launchTwoDigits();return;}
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
