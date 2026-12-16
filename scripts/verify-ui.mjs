@@ -604,7 +604,7 @@ try{
  await check('Trazos de dos cifras y escritura de oraciones en espacios',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Números del 10 al 99',exact:true}).click();
   const trace=page.locator('[data-game-stage="escritura"]');await trace.waitFor();assert.match(await trace.getAttribute('data-trace-id'),/^num_[1-9][0-9]$/);assert.equal(await trace.getAttribute('data-trace-pages'),'1');
-  await trace.getByRole('button',{name:'Color arcoíris',exact:true}).click();assert.equal(await trace.getByRole('button',{name:'Color arcoíris',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await trace.getByRole('button',{name:'Color arcoíris',exact:true}).getAttribute('aria-pressed'),'true');
   await page.screenshot({path:'ui-audit/trazo-dos-cifras.png'});
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Completa oraciones',exact:true}).click();
   const stage=page.locator('[data-game-stage="writing-text"]');await stage.waitFor();assert.ok(await stage.locator('[data-writing-blank]').count());assert.ok(await stage.locator('svg[role="img"]').count());
@@ -782,8 +782,9 @@ try{
   const preview=await page.locator('.lea-live-dressing').boundingBox();assert.ok(preview&&preview.y>=-3&&preview.y+preview.height<=360,'vista previa del avatar fuera de pantalla '+JSON.stringify(preview));
   assert.equal(await page.locator('.lea-live-dressing [data-companion-costume]').getAttribute('data-companion-costume'),'personal');
   await page.screenshot({path:'ui-audit/vestidor-movil.png'});
-  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();await page.locator('[data-room-hotspot="lamp"]').click();
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-hotspot]').count(),0);await page.locator('[data-room-slot="lamp"]').click();
   assert.equal(await page.locator('[data-room-slot="lamp"]').getAttribute('aria-pressed'),'true');
+  await page.getByRole('button',{name:'Ampliar casita'}).click();assert.equal(await page.getByTestId('pet-room').getAttribute('data-expanded'),'true');assert.ok(await page.locator('.lea-room-catalog').isHidden());await page.getByRole('button',{name:'Volver al catálogo'}).click();assert.equal(await page.getByTestId('pet-room').getAttribute('data-expanded'),'false');
   await page.locator('[data-furniture-id]').first().scrollIntoViewIfNeeded();
   const room=await page.locator('.lea-live-room').boundingBox();assert.ok(room&&room.y>=-3&&room.y+room.height<=360,'vista previa de casita fuera de pantalla '+JSON.stringify(room));
   await page.screenshot({path:'ui-audit/casita-movil.png'});

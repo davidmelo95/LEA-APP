@@ -2016,3 +2016,38 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:4px;min-width:0;max-height:100%;align-content:center}
  .lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices>button{min-width:0;min-height:36px;height:clamp(36px,23cqh,58px);font-size:clamp(18px,10cqh,30px);padding:3px}
 }
+
+/* Reading words remain prominent beside the large writing boxes. */
+.lea-writing-card .lea-writing-paper>.lea-writing-fixed-word{font-size:clamp(27px,8cqh,42px);font-weight:900;line-height:1.15;letter-spacing:.025em;align-self:center;padding:8px 10px;color:#354b6e;background:#edf5fc;border-radius:12px}
+.lea-writing-ink{touch-action:none;overscroll-behavior:none}
+.lea-writing-ink path,.lea-writing-ink polyline{pointer-events:none}
+.lea-house-editor{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(8px,1.5vw,18px)}
+.lea-house-editor .lea-live-room{padding:5px;border:1px solid #d7c1de;background:#fff8f1;box-shadow:0 5px 0 #cbb8d6,0 8px 20px #604e7130}
+.lea-house-editor .lea-room-preview{border:2px solid #c9afd6;border-radius:14px}
+.lea-house-editor .lea-live-room .lea-room-preview{width:min(100%,calc((100dvh - 86px)*1.2));margin:auto}
+.lea-room-toolbar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 5px 4px;font-size:clamp(12px,2.2dvh,17px);font-weight:900;color:#694e7b}
+.lea-room-toolbar button{display:flex;align-items:center;justify-content:center;gap:4px;background:#e9e2f6;color:#584375;border-radius:9px;padding:4px 7px;min-height:30px;font-size:11px;font-weight:800}
+.lea-room-category-label{font-size:12px;font-weight:800;color:#65517b;text-align:left;width:100%}
+.lea-room-items-label{border-top:1px solid #ddd0e7;padding-top:7px;margin-top:3px}
+.lea-house-editor .lea-room-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.lea-room-category-tab{min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:9px;border:1px solid #d8cbe7;background:#f0eaf7;color:#6b5487;font-weight:800;font-size:clamp(10px,1.4vw,13px);line-height:1.1}
+.lea-room-category-tab svg{width:20px;height:20px;max-height:none;stroke-width:2.3}
+.lea-room-category-tab[aria-pressed="true"]{color:#fff;background:#725a98;border-color:#614883;box-shadow:0 2px 0 #513b70}
+.lea-room-catalog[hidden]{display:none!important}
+.lea-house-editor[data-expanded="true"]{grid-template-columns:minmax(0,1fr)}
+.lea-house-editor[data-expanded="true"] .lea-live-room{width:min(100%,calc((100dvh - 80px)*1.2 + 14px));margin:auto;position:relative;top:auto}
+.lea-house-editor[data-expanded="true"] .lea-room-preview{width:100%;max-width:none}
+.lea-house-editor .lea-room-pet{width:23%;left:40%;bottom:4%}
+@media(max-height:480px) and (min-width:520px){
+ .lea-house-editor{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .lea-house-editor .lea-live-room .lea-room-preview{width:min(100%,calc((100dvh - 110px)*1.2))}
+ .lea-room-toolbar{padding-bottom:3px}
+ .lea-room-toolbar button{min-height:28px}
+ .lea-room-category-tab{min-height:40px}
+ .lea-house-editor[data-expanded="true"] .lea-live-room{width:min(100%,calc((100dvh - 105px)*1.2 + 14px))}
+}
+@media(max-width:519px){
+ .lea-house-editor{grid-template-columns:minmax(0,1fr)}
+ .lea-house-editor .lea-live-room .lea-room-preview,.lea-house-editor[data-expanded="true"] .lea-live-room{width:100%}
+ .lea-house-editor .lea-editor-preview{position:sticky;top:0}
+}

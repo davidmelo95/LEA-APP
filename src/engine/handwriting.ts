@@ -58,12 +58,13 @@ function distance(a:TracePoint[],b:TracePoint[]){return a.reduce((n,p)=>n+Math.m
  *  It reports uncertainty instead of declaring a child's handwriting incorrect. */
 export function recognizeHandwrittenLetter(ink:Ink,expected?:string):string|null{
  const p=shape(ink);if(!p||ink.flat().length<2)return null;
+ const fold=(letter:string)=>letter.normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
  const scores=new Map<string,number>();
- for(const t of templates){const d=(distance(p,t.points)+distance(t.points,p))/2;scores.set(t.letter,Math.min(scores.get(t.letter)??Infinity,d));}
+ for(const t of templates){const d=(distance(p,t.points)+distance(t.points,p))/2;const letter=fold(t.letter);scores.set(letter,Math.min(scores.get(letter)??Infinity,d));}
  const rank=[...scores].sort((a,b)=>a[1]-b[1]);const best=rank[0],next=rank[1];
  // Accept an expected letter only when its shape is genuinely close and
  // no substantially better competing shape exists. Never accept an empty cell.
- const target=expected?.normalize('NFC').toLocaleUpperCase('es');
+ const target=expected?fold(expected.toLocaleUpperCase('es')):undefined;
  const targetScore=target?scores.get(target):undefined;
  if(target&&targetScore!==undefined&&best&&targetScore<=14&&targetScore-best[1]<=1.8)return target;
  return best&&best[1]<=13.5&&(!next||next[1]-best[1]>=0.8||best[1]<1.2)?best[0]:null;

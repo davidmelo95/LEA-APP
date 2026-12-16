@@ -33,7 +33,9 @@ interface Props {
   ) => void;
 }
 
-const INK_COLORS = ['#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c', 'rainbow'];
+const INK_COLORS = ['rainbow', '#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c'];
+const RAINBOW_COLORS=['#ef527b','#ff805d','#f7b443','#e6c638','#8fcb50','#39c595','#23bfc4','#44a9ed','#8078e8','#bd69db','#ef6db5','#ef527b'];
+const rainbowAt=(distance:number)=>`hsl(${(distance*2.6+335)%360} 84% 56%)`;
 
 interface DrawnSegment {
   color: string;
@@ -66,6 +68,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const roundTraceRef=useRef<Map<number,TraceGuide>>(new Map());
   const lastPoint=useRef<TracePoint|null>(null);
   const lastSparkle=useRef(0);
+  const sparkleColor=useRef(0);
   const advanceTimer=useRef<number|null>(null);
   const feedbackEpoch=useRef(0);
   const demoTimer=useRef<number|null>(null);
@@ -138,23 +141,32 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.strokeStyle=i===cursor.stroke?'#d4e8f3':i<cursor.stroke?'#c6e3d1':'#e5e1e7';ctx.stroke();
       if(i===cursor.stroke){path(s);ctx.lineWidth=2;ctx.setLineDash([2,8]);ctx.strokeStyle='#6d9fb8';ctx.stroke();ctx.setLineDash([])}
     });
+    let rainbowDistance=0;
     for(const seg of drawnSegmentsRef.current){
       if(seg.page!==cursor.page||!seg.points.length)continue;
+      ctx.lineWidth=11*Math.min(1,3/multi);
       if(seg.color==='rainbow'){
-        const gradient=ctx.createLinearGradient(0,0,W,H);
-        ['#ee7191','#f5ad58','#e0c74d','#53b98a','#4eade2','#a27cde'].forEach((c,i,a)=>gradient.addColorStop(i/(a.length-1),c));
-        ctx.strokeStyle=gradient;
-      }else ctx.strokeStyle=seg.color;
-      ctx.lineWidth=11*Math.min(1,3/multi);ctx.beginPath();
-      seg.points.forEach((p,i)=>i?ctx.lineTo(p.nx*W,p.ny*H):ctx.moveTo(p.nx*W,p.ny*H));
-      if(seg.points.length===1){const p=seg.points[0];ctx.lineTo(p.nx*W+.4,p.ny*H+.4)}
-      ctx.stroke();
-      // Sparse little star glints along the actual ink, not on the untouched guide.
-      let last=seg.points[0];
-      seg.points.forEach((p,i)=>{if(i===0||!last||Math.hypot((p.nx-last.nx)*W,(p.ny-last.ny)*H)<23)return;last=p;const x=p.nx*W,y=p.ny*H-8;
-        ctx.fillStyle=i%2?'#fff5c9':'#fff';ctx.strokeStyle='#d7a64f';ctx.lineWidth=.7;
-        ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+1.3,y-1.3);ctx.lineTo(x+4,y);ctx.lineTo(x+1.3,y+1.3);ctx.lineTo(x,y+4);ctx.lineTo(x-1.3,y+1.3);ctx.lineTo(x-4,y);ctx.lineTo(x-1.3,y-1.3);ctx.closePath();ctx.fill();ctx.stroke();
-      });
+        const first=seg.points[0];
+        ctx.fillStyle=rainbowAt(rainbowDistance);ctx.beginPath();ctx.arc(first.nx*W,first.ny*H,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+        for(let i=1;i<seg.points.length;i++){
+          const a=seg.points[i-1],b=seg.points[i],ax=a.nx*W,ay=a.ny*H,bx=b.nx*W,by=b.ny*H;
+          const length=Math.hypot(bx-ax,by-ay);if(length<.01)continue;
+          const steps=Math.max(1,Math.ceil(length/4));
+          for(let j=0;j<steps;j++){
+            const x=ax+(bx-ax)*j/steps,y=ay+(by-ay)*j/steps,xx=ax+(bx-ax)*(j+1)/steps,yy=ay+(by-ay)*(j+1)/steps;
+            const gradient=ctx.createLinearGradient(x,y,xx,yy);
+            gradient.addColorStop(0,rainbowAt(rainbowDistance+length*j/steps));
+            gradient.addColorStop(1,rainbowAt(rainbowDistance+length*(j+1)/steps));
+            ctx.strokeStyle=gradient;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke();
+          }
+          rainbowDistance+=length;
+        }
+      }else{
+        ctx.strokeStyle=seg.color;ctx.beginPath();
+        seg.points.forEach((p,i)=>i?ctx.lineTo(p.nx*W,p.ny*H):ctx.moveTo(p.nx*W,p.ny*H));
+        if(seg.points.length===1){const p=seg.points[0];ctx.lineTo(p.nx*W+.4,p.ny*H+.4)}
+        ctx.stroke();
+      }
     }
     const pts=checkpoints[cursor.page]?.[cursor.stroke];
     if(pts&&cursor.point<pts.length){
@@ -232,8 +244,8 @@ export const WritingTraceGame: React.FC<Props> = ({
     const advance=()=>{if(epoch!==feedbackEpoch.current)return;advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;if(epoch===feedbackEpoch.current)onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs})},250)};
     void audioEngine.playFeedbackSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
   };
-  const position=(e:React.PointerEvent<HTMLCanvasElement>):TracePoint=>{
-    const b=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};
+  const position=(e:{clientX:number;clientY:number},element:HTMLCanvasElement):TracePoint=>{
+    const b=element.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};
   };
   const accept=(p:TracePoint)=>{
     const c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts||c.point>=pts.length)return;
@@ -242,8 +254,8 @@ export const WritingTraceGame: React.FC<Props> = ({
     lastPoint.current=p;updateProgress();
   };
   const handlePointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{
-    if(completionRef.current||pointerRef.current!==null||e.button!==0)return;
-    const p=position(e),c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts?.length)return;
+    if(completionRef.current||pointerRef.current!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+    const p=position(e,e.currentTarget),c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts?.length)return;
     const goal=pts[Math.min(c.point,pts.length-1)];
     // Allow picking up the pen anywhere on the last few visited checkpoints.
     // Progress never rewinds, and a new stroke still starts at its own green point.
@@ -253,18 +265,19 @@ export const WritingTraceGame: React.FC<Props> = ({
     if(resumeDistance>(multi>1?Math.max(9,22/multi):16)){setFeedback('Toca el punto verde');return;}
     e.preventDefault();stopDemo();setFeedback('');pointerRef.current=e.pointerId;
     try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
-    lastPoint.current=p;drawnSegmentsRef.current.push({color:inkColor,page:c.page,points:[{nx:p.x/100,ny:p.y/100}]});
+    lastSparkle.current=0;lastPoint.current=p;drawnSegmentsRef.current.push({color:inkColor,page:c.page,points:[{nx:p.x/100,ny:p.y/100}]});
     accept(p);redrawCanvas();
   };
   const handlePointerMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{
     if(pointerRef.current!==e.pointerId||completionRef.current)return;
-    const p=position(e),seg=drawnSegmentsRef.current[drawnSegmentsRef.current.length-1];
-    accept(p);seg?.points.push({nx:p.x/100,ny:p.y/100});redrawCanvas();
-    if(performance.now()-lastSparkle.current>90){lastSparkle.current=performance.now();emitEffect({x:e.clientX,y:e.clientY,style:'trail',color:'#f6d477',count:2,label:'✦'});}
+    const seg=drawnSegmentsRef.current[drawnSegmentsRef.current.length-1],native=e.nativeEvent,samples=native.getCoalescedEvents?.()??[];
+    for(const sample of samples.length?samples:[native]){const p=position(sample,e.currentTarget);accept(p);seg?.points.push({nx:p.x/100,ny:p.y/100});}
+    redrawCanvas();
+    if(performance.now()-lastSparkle.current>65){lastSparkle.current=performance.now();const color=RAINBOW_COLORS[sparkleColor.current++%RAINBOW_COLORS.length];emitEffect({x:e.clientX,y:e.clientY,style:'trail',color,count:4,label:'✦'});}
   };
   const endGesture=(e:React.PointerEvent<HTMLCanvasElement>,cancel=false)=>{
     if(pointerRef.current!==e.pointerId)return;
-    if(!cancel)accept(position(e));pointerRef.current=null;lastPoint.current=null;
+    if(!cancel)accept(position(e,e.currentTarget));pointerRef.current=null;lastPoint.current=null;
     const c=traceCursorRef.current,strokes=checkpoints[c.page];
     if(c.point>=strokes[c.stroke].length){
       c.stroke++;c.point=0;audioEngine.playSfx('pop');
@@ -340,7 +353,7 @@ export const WritingTraceGame: React.FC<Props> = ({
                 }}
                 aria-label={c==='rainbow'?'Color arcoíris':`Color de trazo ${c}`}
                 aria-pressed={inkColor===c}
-                style={c==='rainbow'?{background:'conic-gradient(#ee7191,#f5ad58,#f4d85e,#53b98a,#4eade2,#a27cde,#ee7191)'}:{backgroundColor:c}}
+                style={c==='rainbow'?{background:'conic-gradient('+RAINBOW_COLORS.join(',')+')'}:{backgroundColor:c}}
                 className={`lea-trace-ink rounded-full border-3 border-white shadow transition-transform ${
                   inkColor === c ? 'scale-115 ring-3 ring-amber-400' : ''
                 }`}
