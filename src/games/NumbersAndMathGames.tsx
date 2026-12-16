@@ -600,9 +600,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       {/* Clean Math Equation Pill matching LEA_diseno_aprobado.html */}
       <div className={`lea-math-pill shrink-0 ${compact ? 'mt-1 !text-3xl' : 'mt-2'}`}>
         {roundData.a}{' '}
-        <span style={{ color: 'var(--lea-accent)' }}>{isSub ? '−' : '+'}</span>{' '}
+        <span className="lea-math-operator">{isSub ? '−' : '+'}</span>{' '}
         {roundData.b}{' '}
-        <span style={{ color: 'var(--lea-accent)' }}>=</span>{' '}
+        <span className="lea-math-operator">=</span>{' '}
         {answerChosen !== null ? answerChosen : '?'}
       </div>
 
@@ -628,7 +628,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               })}
             </div>
 
-            <div className="shrink-0 text-3xl font-extrabold" style={{ color: 'var(--lea-ink)' }}>
+            <div className="lea-math-operator lea-math-island-operator shrink-0 text-3xl font-extrabold">
               +
             </div>
 
