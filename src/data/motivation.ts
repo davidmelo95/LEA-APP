@@ -209,7 +209,7 @@ export function relockWearables(p:Profile,ids:string[],restore=false):Profile{
 export interface LearningCredit {units:number;key:string;at:number;day:number;count:number;review:boolean;accuracy:number}
 export function learningCredit(p:Profile,s:Pick<SessionRecord,'area'|'totalItems'|'autonomousAccuracy'|'timestamp'|'levelId'|'studyTopicId'|'studyStepId'|'gameType'|'monoMode'|'mathChallenge'|'assessment'>):LearningCredit{
  const e=currentEconomy(p),at=s.timestamp,day=Math.floor(at/86400000);
- const key=JSON.stringify([s.area,s.studyTopicId??'',s.studyStepId??'',s.levelId??'',s.monoMode?.type??'',s.monoMode?.value??'',s.mathChallenge?.max??0]);
+ const key=JSON.stringify([s.area,s.studyTopicId??'',s.studyStepId??'',s.levelId??'',s.monoMode?.type??'',s.monoMode?.value??'',s.mathChallenge?.max??0,s.area==='escritura'?s.gameType:'']);
  const prev=e.scopes[key],count=prev?.day===day?prev.count+1:1;
  const spaced=Boolean(prev&&at-prev.lastAt>=172800000),weak=s.autonomousAccuracy<85||(prev?.lastAccuracy??100)<85;
  const topic=getStudyTopic(s.studyTopicId);
