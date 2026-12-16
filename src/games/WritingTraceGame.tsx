@@ -105,6 +105,7 @@ export const WritingTraceGame: React.FC<Props> = ({
 
   const pages=useMemo(()=>tracePracticePages(trace!),[trace]);
   const checkpoints=useMemo(()=>pages.map(p=>p.strokes.map(s=>sampleTraceStroke(s,3))),[pages]);
+  const multi=['palabras','silabas','numeros'].includes(trace.category)?trace.label.length:1;
   const total=checkpoints.flat().reduce((n,s)=>n+s.length,0);
   const currentPage=pages[Math.min(pageIndex,pages.length-1)];
   const stopDemo=()=>{if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null;setDemoDot(null)};
@@ -130,13 +131,13 @@ export const WritingTraceGame: React.FC<Props> = ({
       ctx.setLineDash([]);
     }
     page.strokes.forEach((s,i)=>{
-      path(s);ctx.lineWidth=i===cursor.stroke?25:17;
+      path(s);ctx.lineWidth=(i===cursor.stroke?25:17)*Math.min(1,3/multi);
       ctx.strokeStyle=i===cursor.stroke?'#d4e8f3':i<cursor.stroke?'#c6e3d1':'#e5e1e7';ctx.stroke();
       if(i===cursor.stroke){path(s);ctx.lineWidth=2;ctx.setLineDash([2,8]);ctx.strokeStyle='#6d9fb8';ctx.stroke();ctx.setLineDash([])}
     });
     for(const seg of drawnSegmentsRef.current){
       if(seg.page!==cursor.page||!seg.points.length)continue;
-      ctx.strokeStyle=seg.color;ctx.lineWidth=11;ctx.beginPath();
+      ctx.strokeStyle=seg.color;ctx.lineWidth=11*Math.min(1,3/multi);ctx.beginPath();
       seg.points.forEach((p,i)=>i?ctx.lineTo(p.nx*W,p.ny*H):ctx.moveTo(p.nx*W,p.ny*H));
       if(seg.points.length===1){const p=seg.points[0];ctx.lineTo(p.nx*W+.4,p.ny*H+.4)}
       ctx.stroke();
@@ -144,25 +145,25 @@ export const WritingTraceGame: React.FC<Props> = ({
     const pts=checkpoints[cursor.page]?.[cursor.stroke];
     if(pts&&cursor.point<pts.length){
       // Only the next location is marked. It moves with the child's progress.
-      const p=pts[cursor.point],next=pts[Math.min(pts.length-1,cursor.point+4)],x=p.x*W/100,y=p.y*H/100;
+      const p=pts[cursor.point],next=pts[Math.min(pts.length-1,cursor.point+4)],x=p.x*W/100,y=p.y*H/100,dotScale=Math.min(1,3/multi);
       if(cursor.point===0&&pts.length>4){
         const dx=(next.x-p.x)*W/100,dy=(next.y-p.y)*H/100,angle=Math.atan2(dy,dx);
         ctx.save();ctx.translate(x+Math.cos(angle)*27,y+Math.sin(angle)*27);ctx.rotate(angle);
         ctx.fillStyle='#477e9b';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
       }
-      ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fillStyle='#fffdf4';ctx.fill();
-      ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#77b79a';ctx.fill();
-      ctx.beginPath();ctx.arc(x-2,y-2,2.7,0,Math.PI*2);ctx.fillStyle='#eaf8e8';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,11*dotScale,0,Math.PI*2);ctx.fillStyle='#fffdf4';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,8*dotScale,0,Math.PI*2);ctx.fillStyle='#77b79a';ctx.fill();
+      ctx.beginPath();ctx.arc(x-2*dotScale,y-2*dotScale,2.7*dotScale,0,Math.PI*2);ctx.fillStyle='#eaf8e8';ctx.fill();
     }
     ctx.restore();
-  },[pages,checkpoints,trace]);
+  },[pages,checkpoints,trace,multi]);
 
   useEffect(()=>{
     startTimeRef.current=Date.now();pointerRef.current=null;lastPoint.current=null;traceCursorRef.current={page:0,stroke:0,point:0};
     completionRef.current=false;assistedRef.current=false;drawnSegmentsRef.current=[];
     setPageIndex(0);setProgressPct(0);setCompleted(false);setFeedback('');stopDemo();
     onCompanionMood('idle');
-    onPromptChange(pages.length>1?`Escribe ${trace!.label}, letra por letra.`:'Sigue el camino desde el punto verde.');
+    onPromptChange(multi>1?`Traza ${trace!.label} completo. Sigue el punto verde.`:'Sigue el camino desde el punto verde.');
     const items=[{text:trace!.spokenText+'. Toca el punto verde y sigue el camino.'}];
     audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);redrawCanvas();
     return ()=>{if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
@@ -220,7 +221,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const accept=(p:TracePoint)=>{
     const c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts||c.point>=pts.length)return;
     const prev=lastPoint.current??p;
-    c.point=advancePracticeSegment(pts,c.point,prev,p,difficulty<=2?12:10);
+    c.point=advancePracticeSegment(pts,c.point,prev,p,multi>1?Math.max(4.5,Math.min(9,22/multi)):difficulty<=2?12:10);
     lastPoint.current=p;updateProgress();
   };
   const handlePointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{
@@ -228,7 +229,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     const p=position(e),c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts?.length)return;
     const goal=pts[Math.min(c.point,pts.length-1)];
     // Resume from the next green point or slightly behind it, not from the beginning.
-    if(Math.hypot(p.x-goal.x,p.y-goal.y)>16){setFeedback('Toca el punto verde');return;}
+    if(Math.hypot(p.x-goal.x,p.y-goal.y)>(multi>1?Math.max(7,18/multi):16)){setFeedback('Toca el punto verde');return;}
     e.preventDefault();stopDemo();setFeedback('');pointerRef.current=e.pointerId;
     try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
     lastPoint.current=p;drawnSegmentsRef.current.push({color:inkColor,page:c.page,points:[{nx:p.x/100,ny:p.y/100}]});
@@ -247,7 +248,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       c.stroke++;c.point=0;audioEngine.playSfx('pop');
       if(c.stroke>=strokes.length){
         if(c.page+1>=pages.length){redrawCanvas();finishTrace(false,e.clientX,e.clientY);return;}
-        c.page++;c.stroke=0;setPageIndex(c.page);setFeedback('¡Siguiente letra!');
+        c.page++;c.stroke=0;setPageIndex(c.page);setFeedback('¡Sigue trazando!');
       }
     }
     // Lifting a stylus, leaving the path, or a cancelled touch keeps earned progress.
