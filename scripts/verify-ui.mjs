@@ -26,12 +26,13 @@ try{
    const stage=page.getByTestId('active-gameplay-stage');
    assert.equal(await stage.getAttribute('data-study-topic'),'family:M');assert.equal(await stage.getAttribute('data-study-step'),'listen');
    await page.getByTestId('hud-home').click();await page.getByTestId('exit-confirm-modal').waitFor();await page.getByTestId('exit-stay-btn').click();
-   for(let i=0;i<8;i++){
+   for(let i=0;i<20;i++){
     if(await page.getByTestId('result-continue-btn').count())break;
+    const progress=await page.locator('[data-hud-progress]').getAttribute('aria-label');
     const exercise=page.locator('[data-target-syllable]').first();await exercise.waitFor();const target=await exercise.getAttribute('data-target-syllable');
     assert.ok(['ma','me','mi','mo','mu'].includes(target),target);
     await exercise.locator('[data-answer-option="'+target+'"]').first().click();
-    await page.waitForTimeout(2400);
+    await page.waitForFunction(previous=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==previous,progress,{timeout:12000});
    }
    await page.getByTestId('result-continue-btn').waitFor();
    const profile=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId)});
@@ -458,6 +459,7 @@ try{
   await click(/Abecedario/);await click(/Explorar las 27 letras/);
   await page.locator('[data-game-stage="abcExplore"]').waitFor();
   await page.getByTestId('hud-back').click();
+  await page.getByTestId('exit-confirm-modal').waitFor();await page.getByTestId('exit-confirm-btn').click();
   await page.getByRole('button',{name:'Explorar las 27 letras',exact:true}).waitFor();
   await page.goBack();await page.getByRole('button',{name:/Abecedario/}).first().waitFor();
   await page.goBack();await page.getByTestId('home-screen').waitFor();
@@ -568,20 +570,22 @@ try{
   await home();await page.locator('[data-home-category="writing"]').click();await page.locator('[data-category-item="silabas"]').click();
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
   const pages=Number(await stage.getAttribute('data-trace-pages'));assert.equal(pages,1);
-  for(let p=0;p<pages;p++){
-   assert.equal(Number(await stage.getAttribute('data-trace-page')),p);
-   const strokes=JSON.parse(await stage.getAttribute('data-trace-strokes'));
-   const rect=await stage.locator('canvas').boundingBox();assert.ok(rect);
-   const xy=p=>[rect.x+rect.width*p.x/100,rect.y+rect.height*p.y/100];
-   for(const stroke of strokes){
-    const a=stroke[0],b=stroke[1],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-    await page.mouse.move(...xy(a));await page.mouse.down();await page.mouse.move(...xy(mid),{steps:12});await page.mouse.up();
-    const progress=Number(await stage.getAttribute('data-trace-progress'));
-    if(progress===100)break;
-    await page.mouse.move(...xy(mid));await page.mouse.down();
-    for(const pt of stroke.slice(1))await page.mouse.move(...xy(pt),{steps:18});
-    await page.mouse.up();
-    assert.ok(Number(await stage.getAttribute('data-trace-progress'))>=progress);
+  const strokes=JSON.parse(await stage.getAttribute('data-trace-checkpoints'));
+  const rect=await stage.locator('canvas').boundingBox();assert.ok(rect);
+  const xy=p=>[rect.x+rect.width*p.x/100,rect.y+rect.height*p.y/100];
+  let lifted=false;
+  for(let s=0;s<strokes.length;s++){
+   const cursor=JSON.parse(await stage.getAttribute('data-trace-cursor'));assert.equal(cursor.stroke,s,'orden de trazos');
+   const stroke=strokes[s];const before=Number(await stage.getAttribute('data-trace-progress'));
+   const cut=!lifted&&stroke.length>=12?Math.floor(stroke.length/2):stroke.length-1;
+   await page.mouse.move(...xy(stroke[cursor.point]??stroke[0]));await page.mouse.down();
+   for(const pt of stroke.slice(cursor.point+1,cut+1))await page.mouse.move(...xy(pt),{steps:2});
+   await page.mouse.up();
+   assert.ok(Number(await stage.getAttribute('data-trace-progress'))>=before);
+   if(cut<stroke.length-1){
+    lifted=true;
+    const next=JSON.parse(await stage.getAttribute('data-trace-cursor'));
+    if(next.stroke===s){await page.mouse.move(...xy(stroke[Math.min(next.point,stroke.length-1)]));await page.mouse.down();for(const pt of stroke.slice(next.point+1))await page.mouse.move(...xy(pt),{steps:2});await page.mouse.up();}
    }
   }
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
@@ -723,7 +727,7 @@ try{
   await page.screenshot({path:'ui-audit/vestidor-ampliado.png'});
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
-  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot] svg').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot]:has(svg)').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
@@ -740,7 +744,12 @@ try{
   assert.equal(await page.locator('.lea-book-leaf').count(),2);
  });
  await check('Casita: arrastrar desde catálogo y conservar posición tras recargar',async()=>{
-  await page.setViewportSize({width:1280,height:800});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="casita"]').click();
+  await page.setViewportSize({width:1280,height:800});await home();
+  // Fixture: an already-purchased bed, without weakening the new reward economy.
+  const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
+  try{
+  await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.rewardProgress.earnedIds=[...new Set([...p.rewardProgress.earnedIds,'shop_room_bed'])];p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db));});
+  await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="casita"]').click();
   const earned=page.locator('[data-furniture-id][data-earned="true"]').first();await earned.scrollIntoViewIfNeeded();const id=await earned.getAttribute('data-furniture-id');
   const b=await earned.boundingBox(),room=await page.locator('.lea-room-preview>svg').boundingBox();assert.ok(b&&room);
   await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(room.x+room.width*.72,room.y+room.height*.62,{steps:12});await page.mouse.up();
@@ -749,6 +758,7 @@ try{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="casita"]').click();
   assert.deepEqual(await saved(),before);await page.setViewportSize({width:640,height:360});assert.deepEqual(await saved(),before);
   await page.screenshot({path:'ui-audit/casita-arrastre.png'});await page.setViewportSize({width:844,height:390});
+  }finally{await page.evaluate(raw=>localStorage.setItem('lea_app_db_v2',raw),original);await home();}
  });
  await check('Vestidor y casita: vista previa visible durante edición móvil',async()=>{
   await home();await page.setViewportSize({width:640,height:360});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
@@ -912,6 +922,7 @@ try{
   assert.ok(await count.locator('svg').count()>0);
   await page.screenshot({path:'ui-audit/actividad-'+world+'.png'});
   await home(world);await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+  await page.locator('[data-album-tab="tesoros"]').click();await page.getByLabel('Elegir colección de mundo').selectOption(world);
   await page.locator('[data-reward-card="'+world+'_r1"]').waitFor();
   const rewards=await page.locator('[data-reward-card]').evaluateAll(nodes=>nodes.map(n=>({id:n.getAttribute('data-reward-card'),kind:n.querySelector('[data-world-art]')?.getAttribute('data-world-art')})));
   assert.deepEqual(rewards.map(r=>r.id),catalog.rewards.map(r=>r.id));
@@ -997,7 +1008,13 @@ try{
       for(let i=0;i<answerControls.length;i++)for(let j=i+1;j<answerControls.length;j++){const a=answerControls[i],b=answerControls[j];if(a.contains(b)||b.contains(a))continue;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),w=Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left)),h=Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));if(w*h>Math.min(x.width*x.height,y.width*y.height)*.22)overlaps.push([label(a),label(b)]);}
       const smallTargets=answerControls.filter(n=>{const r=n.getBoundingClientRect();return Math.min(r.width,r.height)<34}).map(label);
       return {width:innerWidth,height:innerHeight,stageWidth:rect.width,stageHeight:rect.height,horizontal:root.scrollWidth>root.clientWidth+3,overlaps,smallTargets,clipped:controls.filter(n=>{if(intentionalScroll(n))return false;const r=n.getBoundingClientRect();if(r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2)return true;for(let a=n.parentElement;a&&a!==root.parentElement;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();if((s.overflowX==='hidden'||s.overflowX==='clip')&&(r.left<b.left-3||r.right>b.right+3))return true;if((s.overflowY==='hidden'||s.overflowY==='clip')&&(r.top<b.top-3||r.bottom>b.bottom+3))return true;}return false}).map(n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.slice(0,40)||n.tagName)}});
-      cases.push({area,level:n,width,height,...geometry,ok:!geometry.horizontal&&geometry.clipped.length===0});
+      let zoomVerified=false;
+      if(area==='rompecabezas'&&width>height&&geometry.smallTargets.length){
+       const zoom=stage.getByRole('button',{name:'Ampliar tablero',exact:true});await zoom.click();
+       const min=await stage.locator('.lea-puzzle-board button').evaluateAll(nodes=>Math.min(...nodes.map(n=>{const r=n.getBoundingClientRect();return Math.min(r.width,r.height)})));
+       assert.ok(min>=40,'Tablero ampliado con espacios pequeños: '+min);await stage.getByRole('button',{name:'Ver tablero completo',exact:true}).click();zoomVerified=true;
+      }
+      cases.push({area,level:n,width,height,...geometry,zoomVerified,ok:!geometry.horizontal&&geometry.clipped.length===0&&geometry.overlaps.length===0&&(geometry.smallTargets.length===0||zoomVerified)});
       if(n===1||n===15||geometry.clipped.length||geometry.horizontal||geometry.overlaps.length)await page.screenshot({path:'ui-audit/fit-'+area+'-'+n+'-'+width+'x'+height+'.png'});
      }
     }catch(e){cases.push({area,level:n,ok:false,error:String(e)})}
