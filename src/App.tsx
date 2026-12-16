@@ -792,7 +792,7 @@ export function App() {
           unlockedAccessories,
           updatedAt: now,
         };
-        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId);
+        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined);
         updatedProfileSnapshot = nextProfile;
         return nextProfile;
       });
