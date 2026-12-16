@@ -680,7 +680,7 @@ export function App() {
 
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
-      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic,monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
+      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
       const earnedTreasure=learningReward&&earnsWorldTreasure(activeProfile,worldUsed,credit);
       const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
 
