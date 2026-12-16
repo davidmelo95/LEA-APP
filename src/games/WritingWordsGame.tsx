@@ -24,10 +24,10 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
  const rounds=useRef(new Map<number,WritingExercise>());let ex=rounds.current.get(roundNumber);
  if(!ex){const pool=writingPool(mode,difficulty,itemMastery,levelParams?.targetItemIds,levelParams?.allowedFamilies);const unused=pool.filter(x=>![...rounds.current.values()].some(y=>y.id===x.id));ex=(unused.length?unused:pool)[0];if(ex)rounds.current.set(roundNumber,ex);}
  const [method,setMethod]=useState<'finger'|'keyboard'>('finger'),[ink,setInk]=useState<Record<string,Ink>>({}),[answers,setAnswers]=useState<Record<number,string>>({}),[hint,setHint]=useState(false),[done,setDone]=useState(false),[feedback,setFeedback]=useState('');
- const assisted=useRef(false),failed=useRef(false),finished=useRef(false),start=useRef(Date.now()),timer=useRef<number|null>(null);
+ const assisted=useRef(false),failed=useRef(false),finished=useRef(false),start=useRef(Date.now()),timer=useRef<number|null>(null),epoch=useRef(0);
  const prompt=mode==='word'?'Escucha y escribe la palabra.':mode==='blank'?'Completa los espacios de la oración.':'Escucha y escribe toda la oración.';
  const listen=()=>{if(ex){const items=[{text:ex.spoken,contentType:ex.mode==='word'?'word' as const:'phrase' as const}];audioEngine.setLastPrompt(items);void audioEngine.playSequence(items)}};
- useEffect(()=>{setInk({});setAnswers({});setHint(false);setDone(false);setFeedback('');assisted.current=false;failed.current=false;finished.current=false;start.current=Date.now();onPromptChange(prompt);onCompanionMood('idle');listen();return()=>{if(timer.current!==null)window.clearTimeout(timer.current)}},[roundNumber,ex?.id]);
+ useEffect(()=>{epoch.current++;setInk({});setAnswers({});setHint(false);setDone(false);setFeedback('');assisted.current=false;failed.current=false;finished.current=false;start.current=Date.now();onPromptChange(prompt);onCompanionMood('idle');listen();return()=>{epoch.current++;if(timer.current!==null)window.clearTimeout(timer.current)}},[roundNumber,ex?.id]);
  const reveal=()=>{if(!canRequestVisual(learningAids)||finished.current)return;assisted.current=true;setHint(true)};
  useEffect(()=>{if(hintSignal>0)reveal()},[hintSignal]);
  if(!ex)return <div className="lea-card p-4">No hay ejercicios de este tema.</div>;
@@ -42,7 +42,9 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   if(!writingAnswersMatch(exercise,result)){failed.current=true;setFeedback('Casi. Escucha otra vez y revisa lo que escribiste.');onCompanionMood('encourage');onAttemptLog(false,exercise.id,false,undefined,assisted.current);return;}
   finished.current=true;setDone(true);setFeedback('¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('pop');
   const firstTry=!failed.current&&!assisted.current;onAttemptLog(true,exercise.id,firstTry,undefined,assisted.current);
-  timer.current=window.setTimeout(()=>onRoundComplete({itemId:exercise.id,firstTry,assisted:assisted.current,responseMs:Date.now()-start.current}),800);
+  const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current;
+  const advance=()=>{if(roundEpoch!==epoch.current)return;timer.current=window.setTimeout(()=>{if(roundEpoch===epoch.current)onRoundComplete({itemId:exercise.id,firstTry,assisted:wasAssisted,responseMs})},250)};
+  void audioEngine.playFeedbackSequence([{text:'¡Muy bien!'}]).then(advance,advance);
  };
  const erase=(i:number)=>{setAnswers(a=>({...a,[i]:''}));setInk(a=>Object.fromEntries(Object.entries(a).filter(([k])=>!k.startsWith(i+':'))));setFeedback('')};
  return <div data-game-stage="writing-text" data-writing-exercise={exercise.id} className="lea-open-stage flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-y-auto p-2">
