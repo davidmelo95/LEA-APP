@@ -1,4 +1,5 @@
 import type {WorldId,WardrobeSlot} from '../types/lea';
+import {DISTINCT_VARIANTS} from './distinctWardrobeVariants';
 
 // Individual silhouettes traced in the shared avatar coordinate system. The two original IDs per world retain their original slots.
 export type OriginalDesign=readonly [WardrobeSlot,string,string,string];
@@ -516,5 +517,5 @@ export const ORIGINAL_SPECIAL_DESIGNS:Record<string,OriginalDesign>={
 };
 export function originalDesign(id:string):OriginalDesign|undefined {
  if(id.startsWith('wear_')){const match=/^wear_(.+)_([01])$/.exec(id);if(match)return ORIGINAL_WORLD_DESIGNS[match[1] as WorldId]?.[Number(match[2]) as 0|1];}
- return ORIGINAL_SPECIAL_DESIGNS[id];
+ return ORIGINAL_SPECIAL_DESIGNS[id]??DISTINCT_VARIANTS[id];
 }
