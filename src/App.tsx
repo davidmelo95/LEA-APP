@@ -2021,7 +2021,8 @@ export function App() {
       {/* ==================== ACTIVE GAME PLAY (ZERO-SCROLL FIT) ==================== */}
       {isPlayingScreen && activePlayMeta && (
         <div
-          className="mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col overflow-hidden md:max-w-2xl"
+          className="lea-activity-stage mx-auto flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden"
+          data-game-family={activePlayMeta.gameFamily} data-mechanic={activePlayMeta.primaryMechanic}
           data-testid="active-gameplay-stage" data-study-topic={activePlayMeta.studyTopicId} data-study-step={activePlayMeta.studyStepId}
         >
           <ChildTopBar
@@ -2062,7 +2063,7 @@ export function App() {
             mechanicBadge={isMultiRoundGame ? activeRoundPlan?.label : undefined}
           />
 
-          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <main className="lea-activity-body flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             {activePlayMeta.gameFamily === 'math' && activePlayMeta.mathKind && (
               <NumbersAndMathGames
                 key={sessionKeyRef.current}
