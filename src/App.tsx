@@ -37,6 +37,9 @@ import { OnboardingWizard } from './components/OnboardingWizard';
 import { MathGameKind, NumbersAndMathGames, RoundOutcome } from './games/NumbersAndMathGames';
 import { LiteracyGameKind, LiteracyGames } from './games/LiteracyGames';
 import { WritingTraceGame } from './games/WritingTraceGame';
+import { WritingWordsGame } from './games/WritingWordsGame';
+import { TWO_DIGIT_GUIDES } from './data/strokes';
+import type { WritingMode } from './data/writingPractice';
 import { MemoryMatchGame, PuzzleGame } from './games/MemoryAndPuzzleGames';
 import { InteractiveStoryGame, LogicPatternGame } from './games/LogicAndStoriesGames';
 import { OfflineIndicator } from './pwa/OfflineIndicator';
@@ -169,6 +172,8 @@ function buildPlayMetaFromLevel(level: AdventureLevel): ActivePlayMeta {
         literacyKind: level.mechanic as LiteracyGameKind,
       };
 
+    case 'writeText':
+      return { ...base, gameFamily:'writing',skillId:'write_text_'+(level.params.writingMode??'word') };
     case 'trace':
       return {
         ...base,
@@ -257,6 +262,7 @@ function buildMetaFromAction(action: PostSessionAction): ActivePlayMeta {
   ) {
     return { ...base, gameFamily: 'literacy', literacyKind: action.mechanic as LiteracyGameKind };
   }
+  if (action.mechanic === 'writeText') { return {...base,gameFamily:'writing',skillId:'write_text_word',levelParams:{writingMode:'word',targetItemIds:[]}}; }
   if (action.mechanic === 'trace') {
     return { ...base, gameFamily: 'writing', writingCategory: 'trazos' };
   }
@@ -532,6 +538,8 @@ export function App() {
     [rotateWorld, router, previewWorldId],
   );
 
+  const launchWriting=(mode:WritingMode)=>launchPlayMeta({area:'escritura',skillId:'write_text_'+mode,title:mode==='word'?'Escribe palabras':mode==='blank'?'Completa la oración':'Escribe oraciones',gameFamily:'writing',primaryMechanic:'writeText',levelParams:{writingMode:mode,targetItemIds:[]}});
+  const launchTwoDigits=()=>launchPlayMeta({area:'escritura',skillId:'write_trace',title:'Números de dos cifras · 10 al 99',gameFamily:'writing',primaryMechanic:'trace',writingCategory:'numeros',levelDifficultyOverride:Math.max(2,resolveEffectiveDifficulty(activeProfile,'escritura','write_trace')) as ConcreteDifficulty,levelParams:{targetItemIds:TWO_DIGIT_GUIDES.filter(g=>g.difficulty<=Math.max(2,resolveEffectiveDifficulty(activeProfile,'escritura','write_trace'))).map(g=>g.id),writingCategory:'numeros'}});
   const launchStudyTopic = (topic:StudyTopic) => {
     const step=nextStudyStep(topic,activeProfile);
     const meta=buildPlayMetaFromLevel(step.level);
@@ -1196,6 +1204,10 @@ export function App() {
             art: 'syllables',
             onClick: () => openArea('mono'),
           },
+          {id:'dosCifras',title:'Números del 10 al 99',sub:'Traza las dos cifras juntas',art:'pencil',onClick:launchTwoDigits},
+          {id:'writeWord',title:'Escribe palabras',sub:'Escucha y escribe con el dedo',art:'pencil',onClick:()=>launchWriting('word')},
+          {id:'writeBlank',title:'Completa oraciones',sub:'Escribe en los espacios',art:'pencil',onClick:()=>launchWriting('blank')},
+          {id:'writeSentence',title:'Escribe oraciones',sub:'De dos a varias palabras',art:'pencil',onClick:()=>launchWriting('sentence')},
           {
             id: 'silabas',
             title: 'Sílabas y palabras',
@@ -1288,6 +1300,7 @@ export function App() {
                 gameFamily: 'writing',
                 primaryMechanic: 'trace',
                 writingCategory: 'numeros',
+                levelParams:{writingCategory:'numeros',targetItemIds:Array.from({length:10},(_,i)=>'num_'+i)},
               }),
           },
           {
@@ -1865,10 +1878,15 @@ export function App() {
                       gameFamily: 'writing',
                       primaryMechanic: 'trace',
                       writingCategory: item.cat,
+                      ...(item.cat==='numeros'?{levelParams:{writingCategory:'numeros' as const,targetItemIds:Array.from({length:10},(_,i)=>'num_'+i)}}:{}),
                     })
                   }
                   activity={item.cat} title={item.title} sub={item.sub} />
               ))}
+              <ActivityCard activity="numeros" title="Números 10 al 99" sub="Las dos cifras juntas" onClick={launchTwoDigits}/>
+              <ActivityCard activity="palabras" title="Escribe palabras" sub="Escucha y escribe" onClick={()=>launchWriting('word')}/>
+              <ActivityCard activity="palabras" title="Completa oraciones" sub="Escribe en los espacios" onClick={()=>launchWriting('blank')}/>
+              <ActivityCard activity="palabras" title="Escribe oraciones" sub="De dos a varias palabras" onClick={()=>launchWriting('sentence')}/>
             </div>
           )}
 
@@ -2107,6 +2125,10 @@ export function App() {
               />
             )}
 
+            {activePlayMeta.gameFamily === 'writing' && activePlayMeta.levelParams?.writingMode && (
+              <WritingWordsGame key={sessionKeyRef.current} mode={activePlayMeta.levelParams.writingMode} roundNumber={round} difficulty={currentDifficulty} learningAids={getLearningAids(activeProfile,activePlayMeta.area)} hintSignal={hintSignal} itemMastery={activeProfile.itemMastery} levelParams={activePlayMeta.levelParams}
+                onPromptChange={text=>{if(canAcceptGameEvent())setPromptText(text)}} onCompanionMood={mood=>{if(canAcceptGameEvent())setCompanionMood(mood)}} onRoundComplete={handleRoundComplete} onAttemptLog={(ok,id,first,confused,assisted)=>handleAttemptLog(activePlayMeta.area,activePlayMeta.skillId,ok,id,first,confused,assisted)}/>
+            )}
             {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
               <WritingTraceGame
                 key={sessionKeyRef.current}
@@ -2262,10 +2284,12 @@ export function App() {
           showCompanion={activeProfile.accessibility.showCompanion}
           subtitle={sessionResult.subtitle}
           reducedMotion={activeProfile.accessibility.reducedMotion}
-          nextLevelTitle={sessionResult.lastMeta.studyTopicId&&getStudyTopic(sessionResult.lastMeta.studyTopicId)?(getTopicStatus(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).ready?'Repasar · ':'Seguir · ')+nextStudyStep(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).label:sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
+          nextLevelTitle={sessionResult.lastMeta.levelParams?.writingMode&&!sessionResult.lastMeta.studyTopicId?'Seguir escribiendo':sessionResult.lastMeta.studyTopicId&&getStudyTopic(sessionResult.lastMeta.studyTopicId)?(getTopicStatus(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).ready?'Repasar · ':'Seguir · ')+nextStudyStep(getStudyTopic(sessionResult.lastMeta.studyTopicId)!,activeProfile).label:sessionResult.lastMeta.monoMode?.type === 'family' || sessionResult.lastMeta.monoMode?.type === 'single' ? 'Seguir con '+sessionResult.lastMeta.monoMode.value : sessionResult.continuation.label}
           onNextLevel={() => {
             const topic=getStudyTopic(sessionResult.lastMeta.studyTopicId);
             if(topic){launchStudyTopic(topic);return;}
+            if(sessionResult.lastMeta.levelParams?.writingMode){launchPlayMeta(sessionResult.lastMeta,true);return;}
+            if(sessionResult.lastMeta.writingCategory==='numeros'&&sessionResult.lastMeta.levelParams?.targetItemIds?.some(id=>/^num_(?:[1-9][0-9])$/.test(id))){launchTwoDigits();return;}
             const nextAction = sessionResult.continuation;
             if (nextAction.level && nextAction.kind === 'next_level') {
               launchLevel(nextAction.level,nextAction.returnToLevelId);
