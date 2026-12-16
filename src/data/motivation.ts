@@ -45,27 +45,11 @@ const learning:Wearable[]=[
  {id:'learn_math',slot:'clothes',shape:'jacket',name:'Chaqueta de los números',color:'#8cb7a2',rule:{kind:'mastered',area:'numeros',n:1}},
  ...MISSIONS.map((m,i):Wearable=>({id:'mission_'+m.id,slot:(['face','clothes','hand','neck','clothes','hand','neck','hand'] as const)[i],shape:['star','overalls','book','medal','sweater','lantern','scarf','telescope'][i],name:['Antifaz de las letras','Peto de artista','Libro de cuentos','Medalla de las sumas','Suéter de las matemáticas','Farol de las palabras','Bufanda de exploración','Catalejo de las palabras'][i],color:['#b2a2d5','#99bcad','#c9a1c7','#ecc77b','#9eb8dc','#e6be87','#dba1b5','#92b6c6'][i],rule:{kind:'mission',mission:m.id}}))
 ];
-const shapes:Record<WardrobeSlot,readonly [string,string][]>={
- head:[['crown','Corona'],['flower','Diadema de flores'],['wizard','Sombrero mágico'],['cap','Gorra'],['bow','Moño'],['helmet','Casco'],['sunhat','Sombrero de paseo'],['tiara','Tiara']],
- face:[['round','Lentes redondos'],['square','Lentes cuadrados'],['heart','Lentes corazón'],['star','Antifaz estrella'],['mask','Antifaz'],['goggles','Gafas de exploración']],
- clothes:[['dress','Vestido'],['vest','Chaleco'],['jacket','Chaqueta'],['sweater','Suéter'],['overalls','Peto'],['tunic','Túnica']],
- back:[['butterfly','Alas de mariposa'],['dragon','Alas de dragón'],['cape','Capa'],['pack','Mochila'],['fairy','Alas de hada'],['shell','Mochila de concha']],
- neck:[['scarf','Bufanda'],['bowtie','Corbatín'],['medal','Medalla'],['beads','Collar de cuentas'],['ribbon','Lazo'],['bandana','Pañuelo']],
- hand:[['wand','Varita'],['book','Libro'],['balloon','Globo'],['lantern','Farol'],['telescope','Catalejo'],['flower','Ramo'],['shield','Escudo'],['bag','Bolso']]
-};
-const used=[...initial,...legacy,...learning];
-const remaining=Object.fromEntries(SLOTS.map(s=>[s.id,16-used.filter(a=>a.slot===s.id).length])) as Record<WardrobeSlot,number>;
-const worldWearables:Wearable[]=[];
-WORLD_LIST.forEach((w,index)=>{
- const taken=new Set<WardrobeSlot>();
- for(let j=0;j<2;j++){
-  const slots=SLOTS.map(s=>s.id).filter(s=>remaining[s]>0&&!taken.has(s));
-  const slot=(slots.length?slots:SLOTS.map(s=>s.id).filter(s=>remaining[s]>0)).sort((a,b)=>remaining[b]-remaining[a])[0];
-  taken.add(slot);remaining[slot]--;
-  const list=shapes[slot];const [shape,label]=list[(index+j*3)%list.length];
-  worldWearables.push({id:'wear_'+w.id+'_'+j,slot,shape,name:label+' · '+w.shortName,color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,motif:w.objects[j],rule:{kind:'world',world:w.id,n:j===0?2:4}});
- }
-});
+// Original IDs and slots are preserved; each world now has two hand-authored silhouettes.
+const worldWearables:Wearable[]=WORLD_LIST.flatMap(w=>[0,1].map(j=>{
+ const id='wear_'+w.id+'_'+j;const design=originalDesign(id)!;
+ return {id,slot:design[0],shape:'original_'+id,name:design[1],color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,motif:w.objects[j],rule:{kind:'world',world:w.id,n:j===0?2:4}};
+}));
 const refreshOriginal=(item:Wearable):Wearable=>{const design=originalDesign(item.id);return design?{...item,slot:design[0],name:design[1],shape:'original_'+item.id}:item;};
 export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning,...THEMED_WEARABLES].map(refreshOriginal);
 export const FURNITURE:Furniture[]=WORLD_LIST.flatMap((w,i)=>[0,1].map(j=>{
