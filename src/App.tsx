@@ -1,6 +1,6 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned, isLearningRewardArea } from './data/motivation';
+import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
@@ -331,9 +331,7 @@ export function App() {
 
   const greetedProfileRef = useRef<string | null>(null);
   const totalStars = useMemo(() => {
-    const areaTotal = Object.values(activeProfile.areaStars).reduce((a, b) => a + (b || 0), 0);
-    const sessionTotal = activeProfile.sessions.reduce((a, s) => a + s.stars, 0);
-    return Math.max(activeProfile.totalStarsEarned ?? 0, areaTotal, sessionTotal);
+    return activeProfile.totalStarsEarned ?? 0;
   }, [activeProfile]);
 
   const lastSession=activeProfile.sessions?.[activeProfile.sessions.length-1];
@@ -674,7 +672,9 @@ export function App() {
 
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
-      const pickedReward = learningReward ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
+      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic,monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
+      const earnedTreasure=learningReward&&earnsWorldTreasure(activeProfile,worldUsed,credit);
+      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
 
       let updatedProfileSnapshot: Profile = activeProfile;
       updateActiveProfile((p) => {
@@ -700,7 +700,7 @@ export function App() {
         const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
         const nextCollectibles = {
           ...p.collectibles,
-          [worldUsed]: (p.collectibles[worldUsed] || 0) + (learningReward ? 1 : 0),
+          [worldUsed]: (p.collectibles[worldUsed] || 0) + (earnedTreasure ? 1 : 0),
         };
 
         const prevRewardIds = p.unlockedRewardIds ?? [];
@@ -765,11 +765,11 @@ export function App() {
           },
         ].slice(-80);
 
-        const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + (learningReward ? stars : 0);
+        const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + (learningReward ? Math.floor(stars*credit.units/4) : 0);
         const unlockedAccessories = Array.from(
           new Set<CompanionAccessoryId>([
             ...p.unlockedAccessories,
-            ...(learningReward ? ACCESSORIES.filter((a) => nextTotalStarsEarned >= a.unlockStars).map((a) => a.id) : []),
+            ...(learningReward ? ACCESSORIES.filter((a) => nextTotalStarsEarned >= Math.max(12,a.unlockStars*5)&&!Object.prototype.hasOwnProperty.call(p.rewardProgress?.economy?.relocked??{},'legacy_'+a.id)).map((a) => a.id) : []),
           ]),
         );
 
@@ -792,7 +792,7 @@ export function App() {
           unlockedAccessories,
           updatedAt: now,
         };
-        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined);
+        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined,credit);
         updatedProfileSnapshot = nextProfile;
         return nextProfile;
       });
