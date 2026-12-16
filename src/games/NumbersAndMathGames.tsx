@@ -116,6 +116,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   const world = WORLDS[worldId] ?? WORLDS.hadas;
   const fit = useViewportFit();
+  const fieldRef=useRef<HTMLDivElement|null>(null);
+  const [fieldSize,setFieldSize]=useState({width:0,height:0});
+  useEffect(()=>{const el=fieldRef.current;if(!el)return;const update=()=>{const {width,height}=el.getBoundingClientRect();setFieldSize(prev=>Math.abs(prev.width-width)<1&&Math.abs(prev.height-height)<1?prev:{width,height});};update();const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect();},[kind,isStarMath]);
   const startTimeRef = useRef(Date.now());
   const objectOffsetRef=useRef(Math.floor(Math.random()*10));
   const sessionHistoryRef = useRef(createSessionHistory());
@@ -469,17 +472,23 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
   // Reserve room for the HUD, answers and feedback. Fit actual rows instead of imposing tiny fixed caps.
   const fitObjects = (count: number, split = false) => {
-    const n = Math.max(1, count);
-    const width = Math.min(fit.width - (split ? 76 : 56), 640);
-    const height = Math.max(48, fit.height - (split ? (fit.isUltraCompactHeight?205:260) : 195));
-    const limit = getDynamicObjectSize(fit, n);
-    let best = 1;
-    for (let cols = 1; cols <= Math.min(n, 15); cols++) {
-      const rows = Math.ceil(n / cols);
-      const gap = 8;
-      best = Math.max(best, Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - 24 - gap * (rows - 1)) / rows)));
+    const n=Math.max(1,count);
+    const width=Math.max(36,(fieldSize.width||Math.min(fit.width-36,640))-12-(split?42:0));
+    const height=Math.max(30,(fieldSize.height||Math.max(48,fit.height-195))-12);
+    const limit=getDynamicObjectSize(fit,n);
+    let best=16;
+    for(let rows=1;rows<=n;rows++){
+      const cols=split?Math.ceil(roundData.a/rows)+Math.ceil(roundData.b/rows):Math.ceil(n/rows);
+      const size=Math.floor(Math.min((width-8*(cols-1))/Math.max(1,cols),(height-8*(rows-1))/rows))-8;
+      best=Math.max(best,size);
     }
-    return Math.max(16, Math.min(limit, best - 8));
+    return Math.max(16,Math.min(limit,best));
+  };
+  const groupWidth=(count:number,size:number,split:boolean)=>{
+    const h=Math.max(40,(fieldSize.height||Math.max(48,fit.height-195))-12);
+    const rows=Math.max(1,Math.floor((h+8)/(size+16)));
+    const cols=Math.max(1,Math.ceil(count/rows));
+    return split?Math.min(Math.max(28,(fieldSize.width||fit.width)*.65),cols*(size+16)+4):cols*(size+16)+4;
   };
 
   /* ---- 1. COUNTING ON ORGANIC WORLD ISLAND ---- */
@@ -492,9 +501,10 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         data-game-stage="count"
         data-aid-audio={learningAids.audio} data-aid-visual={learningAids.visual} data-count-total-visible={showCountTotal} data-count-audio-enabled={spokenCount}
       >
-        <div className="lea-count-field">
+        <div ref={fieldRef} className="lea-count-field">
           <div
             className="lea-island w-full flex-wrap justify-center gap-2 px-4"
+            style={{width:groupWidth(roundData.target,objSize,false)}}
             aria-label="Objetos interactivos para contar"
           >
             {Array.from({ length: roundData.target }, (_, idx) => {
@@ -531,9 +541,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pb-1"
         data-game-stage="findNumber"
       >
-        <div className="lea-count-field">
+        <div ref={fieldRef} className="lea-count-field">
           {showVisualDots ? (
-            <div className="lea-island w-full flex-wrap justify-center gap-2 px-5">
+            <div className="lea-island w-full flex-wrap justify-center gap-2 px-5" style={{width:groupWidth(roundData.target,visualObjSize,false)}}>
               {Array.from({ length: roundData.target }, (_, idx) => (
                 <span key={idx} className="lea-math-sticker inline-block animate-lea-bob" style={{ animationDelay: `${-(idx % 3)}s` }}>
                   <WorldObjectArt kind={roundData.objKind} size={visualObjSize} />
@@ -597,10 +607,10 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       </div>
 
       {/* Center Interactive Islands Stage */}
-      <div className="lea-count-field lea-math-operation gap-2 py-2">
+      <div ref={fieldRef} className="lea-count-field lea-math-operation gap-2 py-2">
         {showObjectHelp && !isSub && (
           <>
-            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${Math.max(1,roundData.a)* (objSize+12)}px` }}>
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${groupWidth(roundData.a,objSize,true)}px` }}>
               {Array.from({ length: roundData.a }, (_, i) => {
                 const hit = gatheredIndices.includes(i);
                 return (
@@ -622,7 +632,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
               +
             </div>
 
-            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${Math.max(1,roundData.b)* (objSize+12)}px` }}>
+            <div className="lea-island flex-wrap justify-center gap-1 px-2" style={{ flex: `0 1 ${groupWidth(roundData.b,objSize,true)}px` }}>
               {Array.from({ length: roundData.b }, (_, i) => {
                 const globalIdx = roundData.a + i;
                 const hit = gatheredIndices.includes(globalIdx);
@@ -644,7 +654,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
         )}
 
         {showObjectHelp && isSub && (
-          <div className="lea-island w-full flex-wrap justify-center gap-1.5 px-4">
+          <div className="lea-island w-full flex-wrap justify-center gap-1.5 px-4" style={{width:groupWidth(roundData.a,objSize,false)}}>
             {Array.from({ length: roundData.a }, (_, idx) => {
               const removed = removedIndices.includes(idx);
               const flying = flyingIdx === idx;
