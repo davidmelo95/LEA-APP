@@ -1708,3 +1708,184 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 
 .lea-study-more{align-self:center;padding:10px 24px;border-radius:14px;background:#f2e4ef;color:#63516d;border:1px solid #cbb6ce;font-weight:800;min-height:44px}
 .lea-study-group-grid,.lea-study-topic-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(132px,23dvh,180px)),clamp(132px,23dvh,180px)));justify-content:center}
+
+
+/* Activity composition: dimensions follow the available learning surface, not the device width alone. */
+.lea-gameplay-lock{padding: max(4px,var(--lea-safe-top)) max(6px,var(--lea-safe-right)) max(4px,var(--lea-safe-bottom)) max(6px,var(--lea-safe-left))}
+.lea-gameplay-content{padding-block:clamp(4px,1dvh,12px);padding-inline:clamp(4px,1.2vw,16px)}
+.lea-activity-stage{width:100%;max-width:100%;min-width:0}
+.lea-activity-body{min-width:0;position:relative;container-type:size}
+.lea-activity-body>[data-game-stage]{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.lea-activity-body [data-answer-option]{max-width:100%;overflow-wrap:anywhere}
+.lea-activity-body .lea-tile-3d{min-width:0;box-sizing:border-box}
+.lea-activity-body .lea-picture-label{max-width:100%;overflow-wrap:break-word;line-height:1.2}
+.lea-activity-stage [data-hud-topbar] .lea-iconbtn{flex:none;width:44px;height:44px;min-width:44px;min-height:44px}
+.lea-activity-stage [data-hud-topbar]>div{min-width:0}
+.lea-activity-stage [data-hud-instruction] .lea-question-card{font-size:clamp(15px,2.6dvh,21px);line-height:1.22;padding:8px 12px}
+@media(orientation:portrait){.lea-activity-stage{max-width:680px}}
+@media(max-width:380px){.lea-activity-stage [data-hud-topbar]{gap:4px}.lea-activity-stage [data-hud-topbar]>div{gap:4px}.lea-activity-stage [data-hud-topbar] strong{padding-inline:5px;font-size:13px}}
+@media(orientation:landscape) and (max-height:480px){
+ .lea-activity-stage [data-hud-topbar]{margin-bottom:3px}
+ .lea-activity-stage [data-hud-instruction]{margin-bottom:4px}
+ .lea-activity-stage [data-hud-progress]{margin-bottom:3px}
+ .lea-activity-stage [data-hud-instruction] .lea-question-card{min-height:34px;padding:4px 9px!important;font-size:14px!important}
+ .lea-activity-stage [data-hud-topbar] .lea-iconbtn{width:40px;height:40px;min-width:40px;min-height:40px}
+}
+
+/* Literacy: independently bounded model and answer zones; no wide-screen typography on short phones. */
+.lea-activity-body :is([data-game-stage="phonological"],[data-game-stage="phraseRead"],[data-game-stage="buildWord"],[data-game-stage="abcPicture"],[data-game-stage="abcCase"],[data-game-stage="monoListen"],[data-game-stage="monoComplete"]){gap:clamp(6px,1.8cqh,18px);padding:4px}
+.lea-literacy-choices,.lea-phrase-options,.lea-alphabet-choices,.lea-mono-picture-options{width:100%;max-width:680px;min-width:0;gap:clamp(5px,1.5cqh,14px)}
+.lea-phrase-panel,.lea-word-model{width:100%;max-width:540px;min-width:0}
+.lea-phrase-panel>div{max-width:100%;flex-wrap:wrap;justify-content:center}
+.lea-literacy-option-grid>div{min-width:0;width:100%}
+.lea-literacy-option-grid button[data-answer-option]{width:100%;min-height:0;padding:6px 3px}
+.lea-literacy-option-grid button[data-answer-option] svg{max-width:100%;height:auto;max-height:clamp(30px,17cqh,66px)}
+.lea-alphabet-choices>button{flex:0 1 clamp(88px,24cqw,152px);max-width:calc(50% - 5px);min-height:0;min-width:0;padding:8px;gap:4px}
+.lea-alphabet-choices>button svg{max-width:100%;max-height:clamp(40px,21cqh,100px);height:auto}
+.lea-mono-picture-options>div{min-width:0;max-width:calc(50% - 4px);flex:0 1 clamp(80px,23cqw,136px)}
+.lea-mono-picture-options>div>button:first-child{width:100%;padding:5px;min-width:0}
+.lea-mono-picture-options>div>button:first-child svg{max-width:100%;max-height:clamp(32px,17cqh,86px);height:auto}
+.lea-syllable-options{max-width:620px;gap:clamp(6px,1.4cqh,12px)}
+.lea-syllable-options .lea-syllable-card{flex:0 1 29%;min-width:0;min-height:clamp(44px,18cqh,78px);font-size:clamp(23px,7cqh,40px);padding:5px}
+[data-game-stage="buildWord"] .lea-word-model>button{padding:6px;max-width:100%}
+[data-game-stage="buildWord"] .lea-word-model>button svg{max-height:clamp(40px,24cqh,115px);height:auto;max-width:100%}
+[data-game-stage="buildWord"] .lea-word-model .lea-cloud-banner{max-width:100%;padding:5px;gap:4px}
+[data-game-stage="buildWord"] .lea-word-model .lea-cloud-banner>span{height:clamp(36px,13cqh,58px);min-width:clamp(34px,10cqw,62px);font-size:clamp(18px,5.5cqh,30px);padding:2px 5px}
+[data-game-stage="buildWord"] .lea-literacy-choices>button,[data-game-stage="phraseRead"] .lea-phrase-options>button{min-width:0;min-height:44px;padding:5px 10px;font-size:clamp(18px,6cqh,32px)}
+@media(orientation:landscape){
+ .lea-activity-body [data-game-stage="phraseRead"]>.lea-phrase-panel,.lea-activity-body [data-game-stage="buildWord"]>.lea-word-model{flex:1 1 48%}
+ .lea-activity-body [data-game-stage="phraseRead"]>:is(.lea-phrase-options,.lea-literacy-choices),.lea-activity-body [data-game-stage="buildWord"]>.lea-literacy-choices{flex:1 1 48%}
+ .lea-activity-body [data-game-stage="phonological"]>.lea-literacy-option-grid{flex:1 1 65%;max-width:600px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .lea-phrase-panel{padding:6px;gap:4px}
+ .lea-phrase-panel button,.lea-phrase-panel span[class*="min-h-11"]{min-height:32px;padding:3px 6px;font-size:15px}
+ .lea-phrase-panel p{font-size:13px;line-height:1.2}
+ .lea-phrase-panel .lea-audio-pill{padding:0}
+ .lea-word-model{gap:5px}
+ .lea-alphabet-choices>button{min-height:52px;font-size:26px;padding:4px 8px}
+ .lea-alphabet-choices>button>span{font-size:clamp(13px,7cqh,28px)}
+ .lea-mono-picture-options>div>button:first-child{padding:3px}
+}
+
+/* Counting and operations retain the equation and answer row at distinct sizes. */
+.lea-activity-body .lea-math-pill{font-size:clamp(26px,11cqh,52px)!important;line-height:1.05;padding:5px 12px;margin-top:2px}
+.lea-activity-body .lea-math-answers{width:100%;max-width:660px;flex-shrink:0;gap:clamp(5px,1.5cqh,12px)}
+.lea-activity-body .lea-math-answers .lea-choice-btn{min-height:clamp(40px,16cqh,76px);font-size:clamp(22px,8cqh,44px)}
+.lea-activity-body .lea-count-field{padding:3px}
+.lea-activity-body .lea-count-field .lea-island{min-width:0;max-width:100%;gap:clamp(3px,1.4cqh,8px)}
+.lea-activity-body .lea-count-field .lea-math-sticker{max-width:100%;padding:2px;border-width:1.5px}
+.lea-activity-body .lea-count-field .lea-math-sticker svg{max-height:clamp(16px,52cqh,110px);width:auto;max-width:100%}
+.lea-activity-body .lea-math-operation{gap:clamp(4px,2cqw,18px)}
+
+/* Memory cards fit both their cell dimensions; the actual scene never gets cropped. */
+.lea-memory-board{width:100%;max-width:960px;align-self:center;gap:clamp(4px,1.4cqh,10px)}
+.lea-memory-board .lea-flip-scene{height:100%;min-height:0;min-width:0;container-type:size}
+.lea-memory-board .lea-flip-face{border-radius:clamp(7px,12cqh,18px);padding:2px;gap:1px;overflow:hidden}
+.lea-memory-board .lea-flip-face>svg{max-width:75%;max-height:62%;height:auto;width:auto;flex-shrink:1}
+.lea-memory-board .lea-flip-back>span{font-size:clamp(9px,20cqh,22px);line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+.lea-memory-board .lea-flip-back>div{max-width:100%;max-height:100%;gap:1px}
+.lea-memory-board .lea-flip-back>div svg{max-width:26cqw;max-height:30cqh;height:auto}
+.lea-puzzle-board-slot{container-type:size;min-width:0}
+.lea-puzzle-board{width:min(100cqw,150cqh,680px);height:auto;aspect-ratio:3/2;max-height:100%;max-width:100%}
+.lea-puzzle-tray{min-width:0;max-height:100%;align-self:center}
+.lea-puzzle-pieces{min-width:0;gap:5px}
+.lea-puzzle-pieces>button{width:clamp(46px,10cqw,100px);height:auto;aspect-ratio:3/2;min-height:0;max-width:calc(50% - 4px)}
+@media(orientation:portrait){.lea-puzzle-tray{width:100%;max-width:580px}.lea-puzzle-pieces>button{width:clamp(48px,19cqw,96px);max-width:calc(33.3% - 5px)}}
+@media(orientation:landscape) and (max-height:480px){.lea-puzzle-tray{padding:5px;gap:4px;max-width:250px}.lea-puzzle-pieces>button{width:clamp(46px,10cqw,72px)}}
+
+/* Logic variants: balanced groups and consistent tile dimensions. */
+[data-game-stage="logica"]{gap:clamp(5px,1.6cqh,14px);padding:4px;min-width:0}
+[data-game-stage="logica"]>div{min-width:0;max-width:100%}
+[data-game-stage="logica"] .lea-dock-tray{min-width:0;max-width:100%;gap:clamp(5px,1.6cqh,12px);padding:clamp(5px,1.8cqh,12px)}
+[data-game-stage="logica"] button[data-answer-option]{min-width:0;min-height:0;max-height:100%;padding:clamp(4px,1.3cqh,10px)}
+[data-game-stage="logica"] button[data-answer-option] svg{max-width:100%;height:auto;max-height:clamp(30px,24cqh,75px)}
+[data-logic-layout="compare"]>button[data-answer-option]{height:auto;max-height:100%;min-height:44px;align-self:center;gap:3px}
+[data-logic-layout="hidden"]>div.grid{align-content:center;min-height:0}
+[data-logic-layout="hidden"]>div.grid>button{max-height:clamp(38px,26cqh,95px)}
+[data-logic-layout="differences"]>button{min-height:0;aspect-ratio:1.15}
+[data-logic-layout="sequence"]>div.grid{min-height:0;gap:5px}
+@media(max-height:480px) and (orientation:landscape){[data-game-stage="logica"] .lea-cloud-banner{padding:4px;gap:4px}[data-game-stage="logica"] .lea-dock-tray{padding:5px}[data-game-stage="logica"] .lea-tile-3d{border-radius:14px}}
+
+/* Stories: reading and answers stay visible; long pages scroll only inside the page. */
+.lea-story-page{width:100%;max-width:680px;gap:clamp(5px,1.7cqh,12px);padding:clamp(6px,2cqh,16px);overflow-y:auto;overscroll-behavior:contain;justify-content:safe center}
+.lea-story-art{max-width:100%;gap:5px;flex-shrink:0}
+.lea-story-art>div{min-width:0;max-width:100%;padding:4px}
+.lea-story-art svg{max-width:100%;max-height:clamp(30px,18cqh,80px);height:auto}
+.lea-story-words{max-width:100%;gap:4px;flex-shrink:0}
+.lea-story-words button{min-height:36px;padding:3px 7px;font-size:clamp(15px,4.8cqh,24px);line-height:1.15}
+.lea-story-actions{max-width:100%;padding:clamp(5px,2cqh,14px);gap:5px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;justify-content:safe center}
+.lea-story-actions>div{max-width:100%;min-width:0;gap:5px}
+.lea-story-actions button[data-answer-option]{min-width:0;max-width:100%;font-size:clamp(12px,4cqh,17px);padding:5px 8px}
+@media(orientation:landscape){.lea-story-actions{width:40%;max-width:370px}}
+@media(orientation:portrait){.lea-story-actions{width:100%;max-width:680px;max-height:48%}}
+@media(max-height:480px) and (orientation:landscape){.lea-story-page{padding:5px;gap:4px}.lea-story-words button{min-height:30px;font-size:15px}.lea-story-page>div:last-child{gap:4px}.lea-story-page>div:last-child button{min-height:32px;padding:3px 8px}.lea-story-actions>button{line-height:1.2}}
+
+/* Writing: keep paper, method and actions distinct. Only long text uses an inner scroll area. */
+.lea-trace-layout{gap:clamp(4px,1.5cqh,14px);padding:3px}
+.lea-trace-dock{max-width:100%;padding:clamp(5px,1.8cqh,14px);gap:clamp(4px,1.8cqh,12px)}
+.lea-trace-layout[data-trace-multi="true"] .lea-trace-paper{width:min(100cqw,120cqh,820px)}
+.lea-trace-model span{overflow-wrap:anywhere;max-width:100%}
+.lea-trace-actions button{min-height:42px}
+@media(orientation:portrait){.lea-trace-portrait{grid-template-rows:minmax(0,1fr) auto}.lea-trace-portrait .lea-trace-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.lea-trace-portrait .lea-trace-actions button:last-child{grid-column:auto}}
+@media(max-height:480px) and (orientation:landscape){.lea-trace-wide{grid-template-columns:minmax(0,1fr) minmax(145px,30%)}.lea-trace-dock{padding:4px;gap:3px}.lea-trace-actions button{min-height:34px}.lea-trace-ink{width:27px;height:27px}.lea-trace-model{font-size:17px}.lea-trace-instruction{font-size:11px}}
+[data-game-stage="writing-text"]{overflow:hidden!important;justify-content:center;padding:3px}
+.lea-writing-card{margin:0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.7cqh,12px);padding:clamp(6px,2cqh,16px);max-height:100%;min-height:0;min-width:0;overflow:hidden}
+.lea-writing-heading,.lea-writing-method,.lea-writing-tip,.lea-writing-art,.lea-writing-actions{flex-shrink:0}
+.lea-writing-heading strong{font-size:clamp(14px,4cqh,18px);line-height:1.18;min-width:0;flex:1}
+.lea-writing-heading button{flex:none}
+.lea-writing-method{justify-content:center;gap:4px}
+.lea-writing-method button{min-height:34px;padding:4px 9px}
+.lea-writing-art svg{max-height:clamp(30px,15cqh,66px);height:auto}
+.lea-writing-tip{text-align:center;line-height:1.2}
+.lea-writing-paper{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:safe center;gap:clamp(5px,1.8cqh,12px);padding:6px}
+.lea-writing-paper>[data-writing-blank]{min-width:0;max-width:100%;flex:0 1 auto}
+.lea-writing-word{justify-content:center;gap:3px}
+.lea-writing-ink{width:clamp(28px,8.5cqw,48px);height:clamp(44px,18cqh,80px)}
+.lea-writing-word input{min-width:0;max-width:100%;font-size:clamp(15px,5cqh,23px)}
+.lea-writing-paper>span{font-size:clamp(16px,5cqh,24px)}
+.lea-writing-card>[role="status"]{min-height:18px;flex-shrink:0;line-height:1.18;font-size:12px}
+.lea-writing-actions{gap:4px}
+.lea-writing-actions button{min-height:42px;padding:5px 10px;font-size:clamp(12px,3.6cqh,16px)}
+@media(orientation:landscape) and (max-height:480px){
+ .lea-writing-card{display:grid;grid-template-columns:minmax(120px,25%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px;padding:5px;align-items:center;max-width:920px}
+ .lea-writing-heading{grid-column:1/-1}
+ .lea-writing-method{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch}
+ .lea-writing-tip{grid-column:1;grid-row:3;align-self:start}
+ .lea-writing-art{display:none}
+ .lea-writing-paper{grid-column:2;grid-row:2/4;height:100%;min-height:0}
+ .lea-writing-actions{grid-column:2;grid-row:4}
+ .lea-writing-card>[role="status"]{grid-column:1;grid-row:4}
+ .lea-writing-actions button{min-height:34px;font-size:12px;padding:3px 7px}
+ .lea-writing-ink{width:clamp(29px,6cqw,43px);height:clamp(42px,30cqh,66px)}
+ .lea-writing-heading button{padding:4px}
+}
+
+/* Results use both sides of a tablet rather than a single tall column. */
+.lea-result-layout{max-width:480px;gap:clamp(5px,1.6dvh,12px);padding-block:6px}
+.lea-result-layout .lea-result-heading{font-size:clamp(18px,3.2dvh,27px);padding:6px 12px}
+.lea-result-layout .lea-result-reward{width:clamp(68px,22dvh,152px);height:clamp(68px,22dvh,152px);padding:8px;flex:none}
+.lea-result-layout .lea-result-reward svg{max-width:90%;max-height:90%;height:auto}
+.lea-result-layout .lea-result-companion{width:clamp(44px,12dvh,80px)}
+.lea-result-layout .lea-result-summary{padding:6px 10px}
+.lea-result-layout .lea-result-actions{flex:none;gap:5px}
+.lea-result-layout .lea-result-actions button{min-height:44px;padding:7px 9px!important}
+@media(orientation:landscape){
+ .lea-result-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,auto) auto;max-width:min(94vw,900px);gap:clamp(5px,2dvh,14px);align-content:safe center;justify-items:center}
+ .lea-result-stars{grid-column:1;grid-row:1}
+ .lea-result-heading{grid-column:1;grid-row:2}
+ .lea-result-reward{grid-column:1;grid-row:3}
+ .lea-result-companion{grid-column:1;grid-row:4}
+ .lea-result-summary{grid-column:2;grid-row:1/2;align-self:end}
+ .lea-result-layout>.lea-next-gift{grid-column:2;grid-row:2/3}
+ .lea-result-actions{grid-column:2;grid-row:3/5;align-self:center}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .lea-result-layout{padding:4px;gap:4px}
+ .lea-result-stars svg{width:42px;height:42px}
+ .lea-result-heading{font-size:17px!important;padding:4px 8px!important}
+ .lea-result-layout .lea-result-reward{width:72px;height:72px}
+ .lea-result-layout .lea-result-companion{width:44px}
+ .lea-result-summary{font-size:12px}
+ .lea-result-layout .lea-result-actions button{min-height:36px;padding:4px 6px!important}
+}
