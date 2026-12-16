@@ -190,7 +190,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
           if (nextMatched.length === actualPairCount) {
             const p = pickMotivationalPhrase('finNivel', true);
             audioEngine.playSfx('fanfare');
-            audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+            void audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(()=>{
             onSessionDone?.({ pairs: actualPairCount, attempts: nextAttempts, wrongFlips, usedHint });
             const acc = Math.max(
               25,
@@ -199,6 +199,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
             const autonomous=Math.round(100*autonomousPairsRef.current/Math.max(1,actualPairCount));
             const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
             onGameComplete?.(stars, autonomous, actualPairCount);
+            });
           }
         }, 440);
       } else {
@@ -608,14 +609,15 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         const p = pickMotivationalPhrase('finNivel', true);
         audioEngine.playSfx('fanfare');
         if (e) emitEffectFromEvent(e, 'celebrate', world.particleType);
-        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+        void audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(()=>{
         window.setTimeout(() => {
           onSessionDone?.({ pieces: total, mistakes, usedHint });
           const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
           const autonomous=Math.round(100*autonomousPiecesRef.current/Math.max(1,total));
           const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
           onGameComplete?.(stars, autonomous, total);
-        }, 520);
+        }, 250);
+        });
       }
     } else {
       setMistakes((m) => m + 1);
