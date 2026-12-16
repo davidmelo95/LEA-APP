@@ -355,21 +355,13 @@ export const LiteracyGames: React.FC<Props> = ({
       setAssisted(true);
       const p = pickMotivationalPhrase('pista', false);
       onCompanionMood('encourage');
-      if(learningAids.audio!=='independent')afterFeedback(audioEngine.playSequence([{ text: p.text }]);
+      if(learningAids.audio!=='independent')void audioEngine.playSequence([{ text: p.text }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hintSignal]);
 
   const scaffolding = {...getErrorScaffolding(errors),showHint:visualHint(learningAids,errors,assisted)};
   const compact = fit.isUltraCompactHeight || fit.isCompactHeight;
-
-  // Audio failures or slow offline playback must never strand a completed round.
-  const afterFeedback=(speech:Promise<void>,onDone:()=>void)=>{
-    let finished=false;
-    const done=()=>{if(finished)return;finished=true;window.clearTimeout(timer);onDone();};
-    const timer=window.setTimeout(done,5000);
-    void speech.then(done,done);
-  };
 
   const judgeChoice = (
     chosenId: string,
@@ -393,11 +385,10 @@ export const LiteracyGames: React.FC<Props> = ({
       emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
       onAttemptLog(true, evidenceId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
-      void audioEngine
-        .playSequence([
+      void audioEngine.playFeedbackSequence([
           { clipFile: spokenClip, text: spokenText, contentType },
           { clipFile: praise.clipFile, text: praise.text },
-        ]), () => {
+        ]).then(() => {
           window.setTimeout(() => {
             onRoundComplete({
               itemId: evidenceId,
@@ -443,7 +434,7 @@ export const LiteracyGames: React.FC<Props> = ({
           type="button"
           onClick={(e) => {
             emitEffectFromEvent(e, 'tap', world.particleType);
-            afterFeedback(audioEngine.playSequence([{ text: entry.promptWord,contentType:'word' }]);
+            void audioEngine.playSequence([{ text: entry.promptWord,contentType:'word' }]);
           }}
           aria-label={`Escuchar ${entry.promptWord}`}
           className="lea-tile-3d flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-2"
@@ -546,11 +537,10 @@ export const LiteracyGames: React.FC<Props> = ({
           window.setTimeout(() => {
             audioEngine.playSfx('reward');
             emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
-            void audioEngine
-              .playSequence([
+            void audioEngine.playFeedbackSequence([
                 { text: entry.phrase, contentType: 'phrase' },
                 { clipFile: praise.clipFile, text: praise.text },
-              ]), () => {
+              ]).then(() => {
                 window.setTimeout(() => {
                   onRoundComplete({
                     itemId: 'order_'+entry.id,
@@ -569,7 +559,7 @@ export const LiteracyGames: React.FC<Props> = ({
         audioEngine.playSfx('wrong');
         emitEffectFromEvent(e, 'encourage', world.particleType);
         onAttemptLog(false, 'order_'+entry.id, false, tile.word, false);
-        afterFeedback(audioEngine.playSequence([
+        void audioEngine.playSequence([
           { text: tile.word.replace(/[.,¡!¿?]/g, ''), contentType: 'word' },
           { text: 'Escucha otra vez el orden de la frase.' },
         ]);
@@ -832,11 +822,10 @@ export const LiteracyGames: React.FC<Props> = ({
           window.setTimeout(() => {
             audioEngine.playSfx('reward');
             emitEffectFromEvent(e, 'celebrate', world.particleType, { label: `★ ${word.word}` });
-            void audioEngine
-              .playSequence([
+            void audioEngine.playFeedbackSequence([
                 { clipFile: word.clipFile, text: word.word.toLowerCase(), contentType: 'word' },
                 { clipFile: praise.clipFile, text: praise.text },
-              ]), () => {
+              ]).then(() => {
                 window.setTimeout(() => {
                   onRoundComplete({
                     itemId: word.id,
