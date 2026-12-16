@@ -34,8 +34,8 @@ interface Props {
 }
 
 const INK_COLORS = ['rainbow', '#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c'];
-const RAINBOW_COLORS=['#ef527b','#ff805d','#f7b443','#e6c638','#8fcb50','#39c595','#23bfc4','#44a9ed','#8078e8','#bd69db','#ef6db5','#ef527b'];
-const rainbowAt=(distance:number)=>`hsl(${(distance*2.6+335)%360} 84% 56%)`;
+const RAINBOW_COLORS=['#d99bb3','#e3ad99','#dbba83','#bfc68a','#a0c49e','#8fc4b6','#8fbdcc','#9cafd7','#b0a5d5','#c4a4d2','#d99bb3'];
+const rainbowAt=(distance:number)=>`hsl(${(distance*2.6+335)%360} 43% 68%)`;
 
 interface DrawnSegment {
   color: string;
