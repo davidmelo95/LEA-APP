@@ -164,7 +164,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     emitEffectFromEvent(e, 'celebrate', world.particleType);
     onAttemptLog(true, round!.itemId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
     const p = pickMotivationalPhrase('acierto', true);
-    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]).then(() => {
+    audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(() => {
       window.setTimeout(() => {
         onRoundComplete({
           itemId: round!.itemId,
@@ -926,7 +926,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                     audioEngine.playSfx('sparkle');
                     emitEffectFromEvent(e, 'success', worldParticle);
                     // Free narrative choice: does NOT inflate or distort comprehension accuracy!
-                    audioEngine.playSequence([{ text: opt.spokenFeedback }]).then(() => {
+                    audioEngine.playFeedbackSequence([{ text: opt.spokenFeedback }]).then(() => {
                       setPageIdx(opt.nextPageIndex);
                     });
                   }}
