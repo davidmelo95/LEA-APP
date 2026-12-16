@@ -37,11 +37,11 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   const result:Record<number,string>={...answers};
   if(method==='finger'){
    const unknown:string[]=[];
-   for(const i of exercise.missing){const letters=Array.from(exercise.words[i]).map((expected,j)=>{const key=i+':'+j;const typed=corrections[key]?.trim();const letter=typed||recognizeHandwrittenLetter(ink[key]??[],expected);if(!letter)unknown.push(key);return letter;});result[i]=letters.join('');}
+   for(const i of exercise.missing){const letters=Array.from(exercise.words[i]).map((expected,j)=>{const key=i+':'+j;const typed=corrections[key]?.trim();const letter=corrections[key]!==undefined?(typed||null):recognizeHandwrittenLetter(ink[key]??[],expected);if(!letter)unknown.push(key);return letter;});result[i]=letters.join('');}
    if(unknown.length){setUncertain(unknown);setFeedback('Revisa los cuadritos marcados. Puedes volver a dibujar o escribir solo esa letra.');onCompanionMood('encourage');return;}setUncertain([]);
   }
   if(exercise.missing.some(i=>!result[i]?.trim())){setFeedback('Completa todos los espacios.');return;}
-  if(!writingAnswersMatch(exercise,result)){failed.current=true;setFeedback('Casi. Escucha otra vez y revisa lo que escribiste.');onCompanionMood('encourage');onAttemptLog(false,exercise.id,false,undefined,assisted.current);return;}
+  if(!writingAnswersMatch(exercise,result)){if(method==='finger'){const mismatches=exercise.missing.flatMap(i=>Array.from(exercise.words[i]).flatMap((expected,j)=>Array.from(result[i]??'')[j]?.normalize('NFC').toLocaleUpperCase('es')===expected?[]:[i+':'+j]));setUncertain(mismatches);}failed.current=true;setFeedback('Casi. Escucha otra vez y revisa lo que escribiste.');onCompanionMood('encourage');onAttemptLog(false,exercise.id,false,undefined,assisted.current);return;}
   finished.current=true;setDone(true);setFeedback('¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('pop');
   const firstTry=!failed.current&&!assisted.current;onAttemptLog(true,exercise.id,firstTry,undefined,assisted.current);
   const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current;
