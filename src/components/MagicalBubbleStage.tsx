@@ -201,6 +201,8 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
               type="button"
               disabled={disabled}
               data-testid={`floating-star-${item.id}`}
+              data-star-correct={Boolean(item.isCorrect)}
+              data-reduced-motion={reducedMotion}
               onClick={(e) => onSelect(item, e)}
               style={{
                 left: `${x}%`,
@@ -210,29 +212,30 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
                 background: 'transparent', border: 0, boxShadow: 'none', padding: 0,
                 transform: 'translate(-50%, -50%)',
               }}
-              className={`lea-floating-star absolute flex items-center justify-center ${item.isWrong ? 'opacity-70' : ''} ${item.isHinted ? 'lea-star-hinted' : ''}`}
+              className={`lea-floating-star ${item.isCorrect?'lea-star-correct':''} absolute flex items-center justify-center ${item.isWrong ? 'opacity-70' : ''} ${item.isHinted ? 'lea-star-hinted' : ''}`}
             >
               <svg
                 viewBox="-9 -9 138 138"
-                className="w-full h-full overflow-visible drop-shadow-[0_4px_3px_rgba(133,84,35,0.23)]"
+                className="lea-star-art w-full h-full overflow-visible drop-shadow-[0_4px_3px_rgba(133,84,35,0.23)]"
                 aria-hidden="true"
               >
                 <defs>
                   <linearGradient id={`starGrad-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor={item.isCorrect ? '#fff9ce' : palette[0]} />
-                    <stop offset="55%" stopColor={item.isCorrect ? '#f3db8a' : palette[1]} />
-                    <stop offset="100%" stopColor={item.isCorrect ? '#d6ae53' : palette[2]} />
+                    <stop offset="0%" stopColor={item.isCorrect ? '#fffef0' : palette[0]} />
+                    <stop offset="55%" stopColor={item.isCorrect ? '#ffe17b' : palette[1]} />
+                    <stop offset="100%" stopColor={item.isCorrect ? '#f3b940' : palette[2]} />
                   </linearGradient>
                 </defs>
                 <path
                   d="M53 13 Q60 1 67 13 L79 37 Q81 41 86 42 L111 46 Q122 49 114 57 L94 76 Q91 79 92 84 L96 106 Q98 117 87 112 L63 100 Q60 98 57 100 L33 112 Q22 117 24 106 L28 84 Q29 79 26 76 L6 57 Q-2 49 9 46 L34 42 Q39 41 41 37 Z"
                   fill={`url(#starGrad-${idx})`}
-                  stroke={item.isHinted ? '#986a32' : palette[2]}
+                  stroke={item.isCorrect?'#d99a28':item.isHinted ? '#986a32' : palette[2]}
                   strokeWidth={item.isHinted ? 5 : 3}
                   strokeLinejoin="round"
                 />
                 <path d="M45 35L55 15Q60 7 65 15L73 31" fill="none" stroke="white" strokeWidth="5" opacity=".72" strokeLinecap="round"/><ellipse cx="36" cy="48" rx="9" ry="3.5" fill="white" opacity=".75" transform="rotate(-16 36 48)"/>
               </svg>
+              {item.isCorrect&&<div className="lea-star-success-rays" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{"--ray-angle":i*45+"deg","--ray-delay":(i%3)*35+"ms"} as React.CSSProperties}>✦</i>)}</div>}
               <span
                 className={`absolute font-black text-slate-900 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] ${fontSizeClass}`} style={{fontSize:Math.max(15,starSize*.30)}}
               >

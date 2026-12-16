@@ -1,5 +1,6 @@
 import { WardrobeLayer } from './WardrobeArt';
 import type { WardrobeSelection } from '../types/lea';
+import { ALL_WEARABLES,wearableColor } from '../data/motivation';
 import { getPet } from '../data/pets';
 import React, { useState } from 'react';
 import { WORLDS } from '../data/worlds';
@@ -103,8 +104,10 @@ export const ThematicCompanion: React.FC<Props> = ({
   const pet=getPet(companionId);
   const costumeWorld=outfitId==='auto'?world:(WORLDS[outfitId]??world);
   const costume:CostumeVariant = personalized?'personal':getWorldCostume(costumeWorld.id);
-  const cloth = personalized?pet.accent:costumeWorld.palette.cloth;
   const selection=personalized?wardrobe:undefined;
+  const garment=ALL_WEARABLES.find(item=>item.id===selection?.clothes?.id&&item.slot==='clothes');
+  const cloth=garment?wearableColor(garment,selection?.clothes?.color??0):personalized?pet.accent:costumeWorld.palette.cloth;
+  const backItem=ALL_WEARABLES.find(item=>item.id===selection?.back?.id&&item.slot==='back');
   const Wrapper=decorative?'div':'button';
   const oldAccessory=wardrobe?'none':accessory;
   const isHappy = tickled || mood === 'happy' || mood === 'celebrate';
@@ -185,7 +188,7 @@ export const ThematicCompanion: React.FC<Props> = ({
  <path d="M112 123Q139 133 151 112Q155 107 157 113Q160 139 124 140Z" fill="#82b69a"/>
  <ellipse cx="70" cy="136" rx="13" ry="7" fill="#8bbfa2"/><ellipse cx="109" cy="136" rx="13" ry="7" fill="#8bbfa2"/>
  <path d="M53 66Q38 54 50 44Q55 39 65 46Q61 28 72 28Q83 28 86 40Q93 20 103 27Q111 32 109 43Q127 33 134 45L127 66Z" fill="#7bac87"/>
- <ellipse cx="90" cy="127" rx="16" ry="9" fill="#e9edbf"/>
+ {!garment&&<ellipse cx="90" cy="127" rx="16" ry="9" fill="#e9edbf"/>}
  </g>}
         {pet.species==='dino'?<g><path d="M47 79Q40 47 69 40Q95 33 117 47Q135 60 135 84Q147 102 129 112Q91 126 54 110Q38 103 47 79Z" fill="#a6d0ad"/><ellipse cx="90" cy="96" rx="34" ry="17" fill="#dbe8ba"/><circle cx="85" cy="86" r="1.8" fill="#66866a"/><circle cx="95" cy="86" r="1.8" fill="#66866a"/></g>:<rect x="49" y="49" width="82" height="66" rx="32" fill={pet.fur}/>} 
         {pet.species==='dog'&&<path d="M52 71Q52 51 74 51Q86 68 70 88Q54 94 52 71Z" fill={pet.detail} opacity=".55"/>}
@@ -362,6 +365,7 @@ export const ThematicCompanion: React.FC<Props> = ({
             <path d="M0 -10 L3 -3 L10 -2 L4 3 L6 10 L0 6 L-6 10 L-4 3 L-10 -2 L-3 -3 Z" fill="#f5d57c" />
           </g>
         )}
+        {backItem?.shape==='pack'&&<g fill="none" stroke={wearableColor(backItem,selection?.back?.color??0)} strokeWidth="3.5" strokeLinecap="round"><path d="M68 114Q65 125 70 132M112 114Q115 125 110 132"/></g>}
         <WardrobeLayer selection={selection} layer="front" species={pet.species} fur={pet.fur}/>
       </svg>
     </Wrapper>

@@ -658,6 +658,12 @@ try{
   const box=await stage.boundingBox();const stars=await items.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,bg:getComputedStyle(n).backgroundColor};}));
   assert.ok(stars.every(s=>s.x>=box.x-2&&s.y>=box.y-2&&s.r<=box.x+box.width+2&&s.b<=box.y+box.height+2),JSON.stringify(stars));
   await page.screenshot({path:'ui-audit/estrellas-suma.png'});
+  const equation=await page.locator('.lea-math-pill').innerText(),nums=equation.match(/\d+/g).map(Number);
+  assert.ok(nums.length>=2,equation);const target=nums[0]+nums[1];
+  await stage.getByTestId('floating-star-'+target).click({force:true});
+  const correct=stage.locator('[data-star-correct="true"]');await correct.waitFor();assert.equal(await correct.count(),1);
+  assert.equal(await correct.locator('.lea-star-success-rays i').count(),8);
+  await page.screenshot({path:'ui-audit/estrella-acierto.png'});
  });
  await check('Luna y preferencias persistentes de mundos',async()=>{
   await home();
@@ -737,6 +743,7 @@ try{
   for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();}
   const db=await page.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));const p=db.profiles.find(p=>p.id===db.activeProfileId);
   assert.equal(Object.keys(p.rewardProgress.wardrobe).length,6);
+  assert.equal(await page.locator('.lea-live-dressing [data-wearable-fitted]').count(),6);
   await page.locator('[data-wardrobe-slot="head"]').click();await page.locator('[data-wearable-id][data-earned="false"]').first().click();await page.getByRole('button',{name:'Elegir como próximo regalo'}).click();
   assert.ok(await page.getByRole('button',{name:'✓ Mi próximo regalo'}).count());
   await page.screenshot({path:'ui-audit/vestidor-ampliado.png'});
@@ -746,6 +753,20 @@ try{
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
+ });
+ await check('Álbum: deslizar hacia ambos lados, límites y desplazamiento vertical',async()=>{
+  await page.setViewportSize({width:844,height:390});await home();
+  await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="estampitas"]').click();
+  const book=page.locator('.lea-book-wide');await book.waitFor();await book.scrollIntoViewIfNeeded();
+  const gesture=async(dx,dy)=>{const b=await book.boundingBox();assert.ok(b);const x=b.x+b.width/2,y=Math.max(20,Math.min(365,b.y+Math.min(b.height/2,100)));await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:8});await page.mouse.up()};
+  assert.equal(await book.getAttribute('data-album-page'),'1');
+  await gesture(-100,0);assert.equal(await book.getAttribute('data-album-page'),'2');await page.waitForTimeout(350);
+  await gesture(100,0);assert.equal(await book.getAttribute('data-album-page'),'1');
+  await gesture(100,0);assert.equal(await book.getAttribute('data-album-page'),'1');
+  await gesture(4,65);assert.equal(await book.getAttribute('data-album-page'),'1');
+  assert.equal(await book.evaluate(n=>getComputedStyle(n).touchAction),'pan-y');
+  await page.locator('.lea-sticker-index button').last().click();assert.equal(await book.getAttribute('data-album-page'),'4');
+  await book.scrollIntoViewIfNeeded();await gesture(-100,0);assert.equal(await book.getAttribute('data-album-page'),'4');
  });
  await check('Vestidor: quitar prenda con primera tarjeta y conservar el resto',async()=>{
   await page.setViewportSize({width:844,height:390});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
