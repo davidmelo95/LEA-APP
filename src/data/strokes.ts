@@ -465,7 +465,12 @@ const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2
   const strokes=buildTextTrace(label);
   return strokes?[{id,label,spokenText:'Traza la palabra '+w.word.toLowerCase(),category:'palabras',difficulty:label.length<=3?4:5,strokes}]:[];
 });
-export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
+const digits=new Map(BASE_TRACE_GUIDES.filter(g=>g.category==='numeros').map(g=>[g.label,g.strokes]));
+export const TWO_DIGIT_GUIDES:TraceGuide[]=Array.from({length:90},(_,i)=>{
+ const n=i+10,label=String(n);
+ return {id:'num_'+n,label,spokenText:'Traza el número '+n,category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!))};
+});
+export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...TWO_DIGIT_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
 
 /**
  * Tolerant coverage evaluator for young children (4-8 years).
@@ -513,20 +518,13 @@ export function advanceTraceCheckpoint(points: TracePoint[], index: number, fing
   return index+1;
 }
 
-/** One enlarged character at a time, using the same source stroke order and IDs. */
+/** Whole syllables, words and two-digit numbers are always visible together.
+ * Scale the vertical extent to keep multi-character glyphs legible, not stretched. */
 export function tracePracticePages(guide:TraceGuide):{label:string;strokes:TracePoint[][]}[]{
-  if(guide.category!=='palabras'&&guide.category!=='silabas')return [{label:guide.label,strokes:guide.strokes}];
-  const chars=Array.from(guide.label),count=chars.length;
-  if(count<2)return [{label:guide.label,strokes:guide.strokes}];
-  const slot=(88-4*(count-1))/count;
-  const pages=chars.map(label=>({label,strokes:[] as TracePoint[][]}));
-  for(const stroke of guide.strokes){
-    if(!stroke.length)continue;
-    const mean=stroke.reduce((sum,p)=>sum+p.x,0)/stroke.length;
-    const i=Math.max(0,Math.min(count-1,Math.floor((mean-6+2)/(slot+4))));
-    pages[i].strokes.push(stroke.map(p=>({x:Math.max(5,Math.min(95,(p.x-6-i*(slot+4))*100/slot)),y:Math.max(5,Math.min(95,(p.y-12)*100/76))})));
-  }
-  return pages.every(p=>p.strokes.length)?pages:[{label:guide.label,strokes:guide.strokes}];
+ const count=Array.from(guide.label).length;
+ if(count<2||!['palabras','silabas','numeros'].includes(guide.category))return [{label:guide.label,strokes:guide.strokes}];
+ const yScale=count<=2?.92:count===3?.78:count===4?.61:.52;
+ return [{label:guide.label,strokes:guide.strokes.map(s=>s.map(p=>({x:p.x,y:50+(p.y-50)*yScale})))}];
 }
 /** Progress is monotonic across lifts, short pauses, and pointer cancellation.
  *  Checkpoints are sequential; a single tap cannot finish a long path.
