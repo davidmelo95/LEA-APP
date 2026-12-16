@@ -556,7 +556,7 @@ export interface RewardEconomy {
   /** Four units = one full learning session; integers avoid rounding drift. */
   byWorld: Partial<Record<WorldId,number>>;
   byArea: Partial<Record<AreaId,number>>;
-  scopes: Record<string,{lastAt:number;day:number;count:number}>;
+  scopes: Record<string,{lastAt:number;day:number;count:number;lastAccuracy?:number}>;
   reviews: number;
   /** Fresh learning required after a parent voluntarily relocks a garment. */
   relocked: Record<string,number>;
