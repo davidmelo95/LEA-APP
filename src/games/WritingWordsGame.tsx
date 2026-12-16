@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Check,Delete,Eye,Hand,Keyboard,Volume2} from 'lucide-react';
+import {EduIllustration} from '../art/EduIllustration';
 import {audioEngine} from '../audio/audioEngine';
 import {canRequestVisual,DEFAULT_AIDS} from '../engine/learningAids';
 import {recognizeHandwrittenLetter} from '../engine/handwriting';
@@ -25,7 +26,7 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
  const [method,setMethod]=useState<'finger'|'keyboard'>('finger'),[ink,setInk]=useState<Record<string,Ink>>({}),[answers,setAnswers]=useState<Record<number,string>>({}),[hint,setHint]=useState(false),[done,setDone]=useState(false),[feedback,setFeedback]=useState('');
  const assisted=useRef(false),failed=useRef(false),finished=useRef(false),start=useRef(Date.now()),timer=useRef<number|null>(null);
  const prompt=mode==='word'?'Escucha y escribe la palabra.':mode==='blank'?'Completa los espacios de la oración.':'Escucha y escribe toda la oración.';
- const listen=()=>{if(ex){const items=[{text:prompt},{text:ex.spoken}];audioEngine.setLastPrompt(items);void audioEngine.playSequence(items)}};
+ const listen=()=>{if(ex){const items=[{text:ex.spoken,contentType:ex.mode==='word'?'word' as const:'phrase' as const}];audioEngine.setLastPrompt(items);void audioEngine.playSequence(items)}};
  useEffect(()=>{setInk({});setAnswers({});setHint(false);setDone(false);setFeedback('');assisted.current=false;failed.current=false;finished.current=false;start.current=Date.now();onPromptChange(prompt);onCompanionMood('idle');listen();return()=>{if(timer.current!==null)window.clearTimeout(timer.current)}},[roundNumber,ex?.id]);
  const reveal=()=>{if(!canRequestVisual(learningAids)||finished.current)return;assisted.current=true;setHint(true)};
  useEffect(()=>{if(hintSignal>0)reveal()},[hintSignal]);
@@ -48,6 +49,7 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   <section className="lea-card my-auto w-full max-w-3xl space-y-3 bg-[#fffdf7] p-3 sm:p-4">
    <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-base text-slate-800">{prompt}</strong><button type="button" onClick={listen} className="rounded-xl bg-sky-100 p-2 font-bold text-sky-900" aria-label="Escuchar oración o palabra"><Volume2 size={21}/></button></div>
    <div className="flex flex-wrap gap-2 text-sm"><button type="button" aria-pressed={method==='finger'} className={'rounded-xl px-3 py-2 font-bold '+(method==='finger'?'bg-indigo-200':'bg-slate-100')} onClick={()=>{setMethod('finger');setFeedback('')}}><Hand className="mr-1 inline" size={16}/>Con el dedo</button><button type="button" aria-pressed={method==='keyboard'} className={'rounded-xl px-3 py-2 font-bold '+(method==='keyboard'?'bg-indigo-200':'bg-slate-100')} onClick={()=>{setMethod('keyboard');setFeedback('')}}><Keyboard className="mr-1 inline" size={16}/>Teclado</button></div>
+   {exercise.art&&difficulty<=2&&<div className="flex justify-center"><EduIllustration artKey={exercise.art} size={66}/></div>}
    {method==='finger'&&<p className="text-xs text-slate-600">Escribe en mayúsculas, una letra en cada cuadrito. Puedes ver toda la palabra y la oración.</p>}
    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 rounded-2xl border border-indigo-100 bg-white/80 p-3" data-writing-sentence>
     {exercise.words.map((word,i)=>exercise.missing.includes(i)?<div key={i} data-writing-blank={i} className="max-w-full rounded-xl border-b-2 border-indigo-400 bg-indigo-50/60 p-1">
