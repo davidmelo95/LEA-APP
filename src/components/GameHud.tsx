@@ -1,4 +1,4 @@
-import { nextWearable, progressFor, WARDROBE } from '../data/motivation';
+import { nextWearable, progressForPrize, WARDROBE } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
@@ -228,7 +228,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   const rewardTitle = unlockedReward?.name ?? world.rewardName;
   const newGift=WARDROBE.find(a=>newWearableIds?.includes(a.id));
   const nextGift=learningRewards&&rewardProfile?nextWearable(rewardProfile,worldId):undefined;
-  const giftProgress=nextGift&&rewardProfile?progressFor(rewardProfile,nextGift.rule):undefined;
+  const giftProgress=nextGift&&rewardProfile?progressForPrize(rewardProfile,nextGift):undefined;
 
   return (
     <div
