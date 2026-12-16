@@ -67,7 +67,7 @@ WORLD_LIST.forEach((w,index)=>{
  }
 });
 const refreshOriginal=(item:Wearable):Wearable=>{const design=originalDesign(item.id);return design?{...item,slot:design[0],name:design[1],shape:'original_'+item.id}:item;};
-export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning].map(refreshOriginal).concat(THEMED_WEARABLES);
+export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning,...THEMED_WEARABLES].map(refreshOriginal);
 export const FURNITURE:Furniture[]=WORLD_LIST.flatMap((w,i)=>[0,1].map(j=>{
  const slot=ROOM_SLOTS[(i*2+j)%8];return {id:'room_'+w.id+'_'+j,slot:slot.id,name:slot.name+' · '+w.shortName,color:j?w.palette.secondary:w.palette.cloth,world:w.id,motif:w.objects[j+2],rule:{kind:'world',world:w.id,n:j===0?1:5}};
 }));
