@@ -165,10 +165,10 @@ export const ThematicCompanion: React.FC<Props> = ({
           />
         )}
 
-        <WardrobeLayer selection={selection} layer="back"/>
+        <WardrobeLayer selection={selection} layer="back" species={pet.species} fur={pet.fur}/>
         {/* Torso / tunic tinted to active world cloth */}
         <ellipse cx="90" cy="116" rx="31" ry="23" fill={cloth} />
-        <WardrobeLayer selection={selection} layer="clothes"/>
+        <WardrobeLayer selection={selection} layer="clothes" species={pet.species} fur={pet.fur}/>
 
         {/* Shared rounded storybook face, species-specific silhouettes. Luna keeps original geometry. */}
         {pet.species==='rabbit'&&<g>
@@ -362,7 +362,7 @@ export const ThematicCompanion: React.FC<Props> = ({
             <path d="M0 -10 L3 -3 L10 -2 L4 3 L6 10 L0 6 L-6 10 L-4 3 L-10 -2 L-3 -3 Z" fill="#f5d57c" />
           </g>
         )}
-        <WardrobeLayer selection={selection} layer="front"/>
+        <WardrobeLayer selection={selection} layer="front" species={pet.species} fur={pet.fur}/>
       </svg>
     </Wrapper>
   );
