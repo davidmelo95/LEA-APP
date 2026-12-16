@@ -3,6 +3,10 @@ import {ALL_AREAS,getLevelsForArea} from './levels';
 import {WORLD_LIST,WORLDS} from './worlds';
 import {getWorldRewards} from './rewardsCatalog';
 import {INTERACTIVE_STORIES} from './stories';
+import {THEMED_WEARABLES} from './themedWardrobe';
+
+/** Games retain their own performance record but cannot mint reward currency or treasures. */
+export const isLearningRewardArea=(area:AreaId)=>area!=='memorama'&&area!=='rompecabezas'&&area!=='logica';
 
 export const SLOTS: {id:WardrobeSlot;name:string}[]=[{id:'head',name:'Cabeza'},{id:'face',name:'Lentes'},{id:'clothes',name:'Ropa'},{id:'back',name:'Espalda'},{id:'neck',name:'Cuello'},{id:'hand',name:'Mano'}];
 export const ROOM_SLOTS: {id:RoomSlot;name:string}[]=[{id:'bed',name:'Cama'},{id:'rug',name:'Tapete'},{id:'window',name:'Ventana'},{id:'plant',name:'Planta'},{id:'shelf',name:'Estante'},{id:'lamp',name:'Lámpara'},{id:'toy',name:'Juguete'},{id:'wall',name:'Cuadro'}];
@@ -13,12 +17,12 @@ export interface Furniture extends Prize {slot:RoomSlot;color:string;world:World
 export const MISSIONS=[
  {id:'letters_math',name:'Letras y números',areas:['abc','numeros'],n:1},
  {id:'write_read',name:'Escribo y leo',areas:['escritura','mono'],n:1},
- {id:'story_puzzle',name:'Historias y piezas',areas:['cuentos','rompecabezas'],n:1},
+ {id:'story_puzzle',name:'Historias y palabras',areas:['cuentos','silabas'],n:1},
  {id:'add_sub',name:'Sumo y resto',areas:['sumas','restas'],n:1},
- {id:'memory_logic',name:'Mente curiosa',areas:['memorama','logica'],n:2},
+ {id:'memory_logic',name:'Mente matemática',areas:['numeros','restas'],n:2},
  {id:'syllable_story',name:'De sílabas a cuentos',areas:['silabas','cuentos'],n:2},
  {id:'numbers_write',name:'Números que dibujo',areas:['numeros','escritura'],n:3},
- {id:'words_memory',name:'Palabras que recuerdo',areas:['mono','memorama'],n:3},
+ {id:'words_memory',name:'Palabras y letras',areas:['mono','abc'],n:3},
 ] as const satisfies ReadonlyArray<{id:string;name:string;areas:readonly AreaId[];n:number}>;
 const free=(slot:WardrobeSlot,shape:string,name:string,color:string,id:string):Wearable=>({id,slot,shape,name,color,rule:{kind:'free'}});
 const initial:Wearable[]=[
@@ -38,7 +42,7 @@ const legacy:Wearable[]=legacyMeta.map(([id,slot,shape,name,color,n])=>({id:'leg
 const learning:Wearable[]=[
  {id:'learn_read',slot:'face',shape:'heart',name:'Lentes de lectora y lector',color:'#d79eb9',rule:{kind:'mastered',area:'abc',n:1}},
  {id:'learn_math',slot:'clothes',shape:'jacket',name:'Chaqueta de los números',color:'#8cb7a2',rule:{kind:'mastered',area:'numeros',n:1}},
- ...MISSIONS.map((m,i):Wearable=>({id:'mission_'+m.id,slot:(['face','clothes','hand','neck','clothes','hand','neck','hand'] as const)[i],shape:['star','overalls','book','medal','sweater','lantern','scarf','telescope'][i],name:['Antifaz de las letras','Peto de artista','Libro de cuentos','Medalla de las sumas','Suéter de la memoria','Farol de las palabras','Bufanda de exploración','Catalejo de las palabras'][i],color:['#b2a2d5','#99bcad','#c9a1c7','#ecc77b','#9eb8dc','#e6be87','#dba1b5','#92b6c6'][i],rule:{kind:'mission',mission:m.id}}))
+ ...MISSIONS.map((m,i):Wearable=>({id:'mission_'+m.id,slot:(['face','clothes','hand','neck','clothes','hand','neck','hand'] as const)[i],shape:['star','overalls','book','medal','sweater','lantern','scarf','telescope'][i],name:['Antifaz de las letras','Peto de artista','Libro de cuentos','Medalla de las sumas','Suéter de las matemáticas','Farol de las palabras','Bufanda de exploración','Catalejo de las palabras'][i],color:['#b2a2d5','#99bcad','#c9a1c7','#ecc77b','#9eb8dc','#e6be87','#dba1b5','#92b6c6'][i],rule:{kind:'mission',mission:m.id}}))
 ];
 const shapes:Record<WardrobeSlot,readonly [string,string][]>={
  head:[['crown','Corona'],['flower','Diadema de flores'],['wizard','Sombrero mágico'],['cap','Gorra'],['bow','Moño'],['helmet','Casco'],['sunhat','Sombrero de paseo'],['tiara','Tiara']],
@@ -61,7 +65,7 @@ WORLD_LIST.forEach((w,index)=>{
   worldWearables.push({id:'wear_'+w.id+'_'+j,slot,shape,name:label+' · '+w.shortName,color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,motif:w.objects[j],rule:{kind:'world',world:w.id,n:j===0?2:4}});
  }
 });
-export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning];
+export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning,...THEMED_WEARABLES];
 export const FURNITURE:Furniture[]=WORLD_LIST.flatMap((w,i)=>[0,1].map(j=>{
  const slot=ROOM_SLOTS[(i*2+j)%8];return {id:'room_'+w.id+'_'+j,slot:slot.id,name:slot.name+' · '+w.shortName,color:j?w.palette.secondary:w.palette.cloth,world:w.id,motif:w.objects[j+2],rule:{kind:'world',world:w.id,n:j===0?1:5}};
 }));
@@ -100,7 +104,7 @@ export function progressFor(p:Profile,r:Rule):{value:number;target:number;label:
  switch(r.kind){
  case 'free':return {value:1,target:1,label:'Disponible desde el inicio'};
  case 'stars':return {value:nonnegative(p.totalStarsEarned),target:r.n,label:r.n+' estrellas acumuladas'};
- case 'world':return {value:worldProgress(p,r.world),target:r.n,label:r.n+' aventuras en '+WORLDS[r.world].shortName};
+ case 'world':return {value:worldProgress(p,r.world),target:r.n,label:r.n+' sesiones de aprendizaje en '+WORLDS[r.world].shortName};
  case 'sessions':return {value:r.area?areaProgress(p,r.area):sessionProgress(p),target:r.n,label:r.n+' aventuras terminadas'};
  case 'mastered':{const ids=new Set(p.completedLevels??[]);return {value:r.area?getLevelsForArea(r.area).filter(l=>ids.has(l.id)).length:ids.size,target:r.n,label:r.n+' niveles dominados'+(r.area?' de '+ALL_AREAS.find(a=>a.id===r.area)?.title:'')}}
  case 'mission':return {...missionProgress(p,r.mission),label:MISSIONS.find(m=>m.id===r.mission)?.name??'Misión'};
