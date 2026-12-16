@@ -2000,7 +2000,8 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 #root,#root *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #root :is(input,textarea,[contenteditable="true"]),#root :is(input,textarea,[contenteditable="true"]) *{-webkit-user-select:text;user-select:text}
 #root img,#root svg{-webkit-user-drag:none}
-#root button,#root a{touch-action:manipulation}
+#root a{touch-action:manipulation}
+#root .lea-draggable-room-object,#root .lea-draggable-furniture{touch-action:none}
 .lea-writing-ink,.lea-trace-paper canvas{touch-action:none}
 /* The compact word exercise reserves a whole column for the model and another for tiles. */
 @media(orientation:landscape) and (max-height:480px){
