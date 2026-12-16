@@ -820,11 +820,20 @@ try{
   const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
   const challenge=await gate.locator('label[for="adult-math-input"]').innerText();const numbers=challenge.match(/\d+/g).map(Number);
   await gate.locator('#adult-math-input').fill(String(numbers[0]+numbers[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
-  await page.getByTestId('parent-redesign').waitFor();assert.equal(await page.locator('[data-parent-tab]').count(),7);
+  await page.getByTestId('parent-redesign').waitFor();assert.equal(await page.locator('[data-parent-tab]').count(),8);
   await page.screenshot({path:'ui-audit/padres-menu.png'});
-  for(const tab of ['progreso','perfiles','aprendizaje','voz','mundos','accesibilidad','respaldo']){
+  for(const tab of ['progreso','perfiles','aprendizaje','voz','mundos','accesibilidad','premios','respaldo']){
    await page.locator('[data-parent-tab="'+tab+'"]').click();assert.ok(!(await page.locator('[data-testid="parent-redesign"]').innerText()).includes('img_w_'));await page.screenshot({path:'ui-audit/padres-'+tab+'.png'});await page.getByRole('button',{name:'Todos los ajustes'}).click();
   }
+ });
+ await check('Padres: volver a bloquear y restaurar una prenda',async()=>{
+  await page.locator('[data-parent-tab="premios"]').click();await page.getByTestId('parent-rewards').waitFor();
+  await page.getByTestId('parent-rewards').getByRole('checkbox').first().check();
+  await page.getByTestId('parent-relock-selected').click();await page.getByTestId('parent-confirm-relock').click();
+  const read=()=>page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress.economy.relocked});
+  assert.ok(Object.keys(await read()).length>0);await page.getByRole('button',{name:/Por recuperar/}).click();
+  await page.getByTestId('parent-rewards').getByRole('checkbox').first().check();await page.getByTestId('parent-relock-selected').click();await page.getByTestId('parent-confirm-relock').click();
+  assert.equal(Object.keys(await read()).length,0);await page.getByRole('button',{name:'Todos los ajustes'}).click();
  });
  await check('Ayudas por materia persistentes y conteo autónomo o guiado',async()=>{
   const openParent=async()=>{
