@@ -231,5 +231,5 @@ const designs: readonly (readonly [WorldId,...string[]])[] = [
 ];
 export const THEMED_WEARABLES: Wearable[]=designs.flatMap(([world,...items])=>items.map((entry,index)=>{
  const [slot,shape,name]=entry.split(':'); const w=WORLDS[world];
- return {id:'atelier_'+world+'_'+index,slot:slot as WardrobeSlot,shape,name,color:index%2?w.palette.secondary:w.palette.cloth,world,rule:{kind:'world',world,n:[6,9,13,18][index]},motif:w.objects[(index+2)%w.objects.length]};
+ return {id:'atelier_'+world+'_'+index,slot:slot as WardrobeSlot,shape,name,color:index%2?w.palette.secondary:w.palette.cloth,world,rule:{kind:'studyWorld',world,n:[3,6,10,15][index]},motif:w.objects[(index+2)%w.objects.length]};
 }));
