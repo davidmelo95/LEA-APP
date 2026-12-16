@@ -2313,6 +2313,8 @@ export function App() {
               }
             }
           }}
+          tracePractice={sessionResult.lastMeta.primaryMechanic==='trace'}
+          onReturnActivity={()=>handleGoBack(true)}
           onPlayAgain={() => launchPlayMeta(sessionResult.lastMeta, true)}
           onHome={() => {
             setSessionResult(null);
