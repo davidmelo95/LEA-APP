@@ -5,11 +5,12 @@ import {createDefaultProfile,normalizeProfile} from '../storage/storage';
 import {ALL_WORLD_IDS} from './worlds';
 import {getLevelsForArea} from './levels';
 import {INTERACTIVE_STORIES} from './stories';
-test('exact prize catalog, six equal wardrobe categories, no duplicate ids',()=>{
- assert.equal(WARDROBE.length,96);assert.equal(WARDROBE.filter(x=>x.rule.kind==='free').length,12);
+test('expanded prize catalog, six categories and no duplicate ids',()=>{
+ assert.equal(WARDROBE.length,224);assert.equal(WARDROBE.filter(x=>x.rule.kind==='free').length,12);
  assert.equal(WARDROBE.filter(x=>x.rule.kind==='world').length,64);
+ assert.equal(WARDROBE.filter(x=>x.rule.kind==='studyWorld').length,128);
  assert.equal(WARDROBE.filter(x=>x.rule.kind==='stars'||x.rule.kind==='mastered'||x.rule.kind==='mission').length,20);
- for(const s of SLOTS)assert.equal(WARDROBE.filter(a=>a.slot===s.id).length,16);
+ for(const s of SLOTS)assert.ok(WARDROBE.filter(a=>a.slot===s.id).length>=16);
  assert.equal(FURNITURE.length,64);for(const s of ROOM_SLOTS)assert.equal(FURNITURE.filter(a=>a.slot===s.id).length,8);
  assert.equal(TROPHIES.length,40);assert.equal(STICKER_COLLECTIONS.length,16);assert.equal(MISSIONS.length,8);
  const ids=[...WARDROBE,...FURNITURE,...TROPHIES,...STICKER_COLLECTIONS.flatMap(c=>c.stickers)].map(a=>a.id);assert.equal(new Set(ids).size,ids.length);
@@ -36,8 +37,10 @@ test('mission and chapter progress is cumulative beyond the 80-session log; educ
  const mastered={...p,completedLevels:[getLevelsForArea('abc')[0].id]};assert.equal(isEarned(mastered,trophy),true);
  assert.equal(chapterUnlocked(p,INTERACTIVE_STORIES.length-1),true);assert.equal(normalizeRewardProgress(p).sessionsByArea.abc,50);
 });
-test('every world has two achievable clothes and furniture; earned rewards and room persist after normalization',()=>{
- for(const id of ALL_WORLD_IDS){assert.equal(WARDROBE.filter(a=>a.world===id).length,2);const items=FURNITURE.filter(a=>a.world===id);assert.equal(items.length,2);let p=normalizeProfile(createDefaultProfile());const a=items[0];const after={...p,collectibles:{...p.collectibles,[id]:1}};p={...after,rewardProgress:finishRewardProgress(p,after,'abc')};assert.equal(isEarned(p,a),true);p.rewardProgress!.room[a.slot]=a.id;assert.equal(normalizeProfile(p).rewardProgress!.room[a.slot],a.id);}
+test('every world has six achievable clothes and two furniture items; earned rewards and room persist after normalization',()=>{
+ for(const id of ALL_WORLD_IDS){assert.equal(WARDROBE.filter(a=>a.world===id).length,6);const items=FURNITURE.filter(a=>a.world===id);assert.equal(items.length,2);let p=normalizeProfile(createDefaultProfile());const a=items[0];const after={...p,collectibles:{...p.collectibles,[id]:1}};p={...after,rewardProgress:finishRewardProgress(p,after,'abc')};assert.equal(isEarned(p,a),true);p.rewardProgress!.room[a.slot]=a.id;assert.equal(normalizeProfile(p).rewardProgress!.room[a.slot],a.id);}
 });
 
  test('purchases cost a few available stars, preserve cumulative achievements, and cannot charge twice',async()=>{const {buyPrize,starBalance,SHOP_WEARABLES,isEarned}=await import('./motivation');let p=normalizeProfile({...createDefaultProfile(),totalStarsEarned:5});const item=SHOP_WEARABLES[0];assert.equal(isEarned(p,item),false);p={...p,rewardProgress:buyPrize(p,item.id)};assert.equal(starBalance(p),3);assert.equal(p.totalStarsEarned,5);assert.equal(isEarned(p,item),true);assert.equal(buyPrize(p,item.id).spentStars,2);assert.equal(starBalance(normalizeProfile(p)),3);assert.equal(buyPrize({...p,totalStarsEarned:2},SHOP_WEARABLES[1].id).earnedIds.includes(SHOP_WEARABLES[1].id),false);assert.equal(equipWearable(p,item.id).customWardrobe,true);});
+
+ test('new themed garments require learning, not recreational sessions or historical treasures',async()=>{const {isLearningRewardArea,learningWorldProgress}=await import('./motivation');let p=normalizeProfile({...createDefaultProfile(),collectibles:{...createDefaultProfile().collectibles,hadas:30}});const prize=WARDROBE.find(a=>a.id==='atelier_hadas_0')!;assert.equal(isEarned(p,prize),false);for(const area of ['memorama','rompecabezas','logica'] as const){assert.equal(isLearningRewardArea(area),false);for(let i=0;i<5;i++)p={...p,rewardProgress:finishRewardProgress(p,p,area,undefined,'hadas')};}assert.equal(learningWorldProgress(p,'hadas'),0);assert.equal(isEarned(p,prize),false);for(let i=1;i<=3;i++){p={...p,rewardProgress:finishRewardProgress(p,p,'abc',undefined,'hadas')};assert.equal(isEarned(p,prize),i>=3);}assert.equal(learningWorldProgress(normalizeProfile(p),'hadas'),3);assert.equal(isEarned(normalizeProfile(p),prize),true);});
