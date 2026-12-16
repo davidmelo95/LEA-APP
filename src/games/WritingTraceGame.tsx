@@ -267,6 +267,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       className={`lea-open-stage lea-trace-layout min-h-0 min-w-0 flex-1 ${fit.useTwoColumn?'lea-trace-wide':'lea-trace-portrait'}`}
       data-game-stage="escritura"
       data-trace-id={trace.id}
+      data-trace-multi={multi>1?"true":"false"}
       data-trace-progress={progressPct}
       data-trace-strokes={JSON.stringify(currentPage.strokes)}
       data-trace-page={pageIndex}
