@@ -66,6 +66,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const roundTraceRef=useRef<Map<number,TraceGuide>>(new Map());
   const lastPoint=useRef<TracePoint|null>(null);
   const advanceTimer=useRef<number|null>(null);
+  const feedbackEpoch=useRef(0);
   const demoTimer=useRef<number|null>(null);
   const assistedRef=useRef(false);
   const [inkColor,setInkColor]=useState(INK_COLORS[0]);
@@ -160,6 +161,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   },[pages,checkpoints,trace,multi]);
 
   useEffect(()=>{
+    feedbackEpoch.current++;
     startTimeRef.current=Date.now();pointerRef.current=null;lastPoint.current=null;traceCursorRef.current={page:0,stroke:0,point:0};
     completionRef.current=false;assistedRef.current=false;drawnSegmentsRef.current=[];
     setPageIndex(0);setProgressPct(0);setCompleted(false);setFeedback('');stopDemo();
@@ -167,7 +169,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     onPromptChange(multi>1?`Traza ${trace!.label} completo. Sigue el punto verde.`:'Sigue el camino desde el punto verde.');
     const items=trace!.category==='numeros'&&trace!.label.length===2?[{text:trace!.spokenText,clipFile:trace!.clipFile,contentType:'number' as const}]:[{text:trace!.spokenText}];
     audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);redrawCanvas();
-    return ()=>{if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
+    return ()=>{feedbackEpoch.current++;if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[trace.id,roundNumber]);
   useEffect(()=>{
@@ -212,9 +214,11 @@ export const WritingTraceGame: React.FC<Props> = ({
     const helped=manual||assistedRef.current||learningAids.visual==='guided';
     onAttemptLog(!manual,trace!.id,!helped,undefined,helped);
     const praise=pickMotivationalPhrase('acierto',true);
-    // The round must never depend on an MP3 or speech synthesis finishing.
-    advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs:Date.now()-startTimeRef.current})},manual?450:1000);
-    void audioEngine.playSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]);
+    // Keep the instruction and praise intact; the central audio watchdog
+    // releases missing or stalled clips. Ignore completion after leaving this round.
+    const epoch=feedbackEpoch.current,responseMs=Date.now()-startTimeRef.current;
+    const advance=()=>{if(epoch!==feedbackEpoch.current)return;advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;if(epoch===feedbackEpoch.current)onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs})},250)};
+    void audioEngine.playFeedbackSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
   };
   const position=(e:React.PointerEvent<HTMLCanvasElement>):TracePoint=>{
     const b=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};
