@@ -1,6 +1,8 @@
 import { AUDIO_AID_LABELS,VISUAL_AID_LABELS,getLearningAids,normalizeLearningAids } from '../engine/learningAids';
 import { LearningItemLabel } from '../art/LearningItemLabel';
-import { starBalance } from '../data/motivation';
+import { starBalance, ALL_WEARABLES, SLOTS, REWARD_PACES, RARITIES, isEarned, rewardEconomy, setRewardPace, relockWearables, wearableRarity, progressForPrize } from '../data/motivation';
+import { WearableIcon } from '../art/WardrobeArt';
+import type { RewardPace } from '../types/lea';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldPreferences } from './WorldPreferences';
@@ -192,7 +194,7 @@ interface ParentPanelProps {
   onClose: () => void;
 }
 
-type ParentTab = 'inicio' | 'progreso' | 'perfiles' | 'aprendizaje' | 'voz' | 'mundos' | 'accesibilidad' | 'respaldo';
+type ParentTab = 'premios' | 'inicio' | 'progreso' | 'perfiles' | 'aprendizaje' | 'voz' | 'mundos' | 'accesibilidad' | 'respaldo';
 
 const DIFF_LABELS: Record<DifficultyMode, string> = {
   auto: 'Automático (Adaptativo)',
@@ -423,10 +425,11 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
  <section className="lea-parent-overview"><div className="w-20 shrink-0"><ThematicCompanion worldId="hadas" companionId={activeProfile.companionId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} decorative reducedMotion/></div><div><h2 className="text-xl font-black">{activeProfile.name}</h2><p className="text-sm">{completedLevelsCount}/{ADVENTURE_LEVELS.length} niveles dominados</p><p className="text-sm">{starBalance(activeProfile)} estrellas disponibles · {activeProfile.sessionLength} ejercicios por sesión</p></div></section>
  <h2 className="text-lg font-black">¿Qué quieres ajustar?</h2>
  <nav className="grid gap-3 sm:grid-cols-2" aria-label="Secciones del panel de padres">
- {([{id:'progreso',label:'Progreso',desc:'Qué aprendió y qué conviene practicar',Icon:BarChart3},{id:'perfiles',label:'Perfiles',desc:'Nombre, edad y cuentas del dispositivo',Icon:User},{id:'aprendizaje',label:'Aprendizaje',desc:'Dificultad y duración de las actividades',Icon:Sliders},{id:'voz',label:'Voz y sonidos',desc:'Voz, volumen y audios sin internet',Icon:Volume2},{id:'mundos',label:'Escenarios',desc:'Elegir fantasía, aventuras o mundos específicos',Icon:Globe2},{id:'accesibilidad',label:'Accesibilidad',desc:'Animaciones, vibración y mascota',Icon:Sparkles},{id:'respaldo',label:'Instalación y respaldo',desc:'Instalar LEA, guardar o recuperar avances',Icon:HardDriveDownload}] as const).map(t=><button key={t.id} type="button" data-parent-tab={t.id} className="lea-parent-option" onClick={()=>{setTab(t.id);window.scrollTo(0,0)}}><span className="lea-parent-icon"><t.Icon size={25}/></span><span className="flex-1"><strong className="block">{t.label}</strong><small className="block text-slate-600">{t.desc}</small></span><span aria-hidden="true">›</span></button>)}
+ {([{id:'progreso',label:'Progreso',desc:'Qué aprendió y qué conviene practicar',Icon:BarChart3},{id:'perfiles',label:'Perfiles',desc:'Nombre, edad y cuentas del dispositivo',Icon:User},{id:'aprendizaje',label:'Aprendizaje',desc:'Dificultad y duración de las actividades',Icon:Sliders},{id:'voz',label:'Voz y sonidos',desc:'Voz, volumen y audios sin internet',Icon:Volume2},{id:'mundos',label:'Escenarios',desc:'Elegir fantasía, aventuras o mundos específicos',Icon:Globe2},{id:'accesibilidad',label:'Accesibilidad',desc:'Animaciones, vibración y mascota',Icon:Sparkles},{id:'premios',label:'Premios y accesorios',desc:'Ritmo de premios y volver a bloquear prendas',Icon:Star},{id:'respaldo',label:'Instalación y respaldo',desc:'Instalar LEA, guardar o recuperar avances',Icon:HardDriveDownload}] as const).map(t=><button key={t.id} type="button" data-parent-tab={t.id} className="lea-parent-option" onClick={()=>{setTab(t.id);window.scrollTo(0,0)}}><span className="lea-parent-icon"><t.Icon size={25}/></span><span className="flex-1"><strong className="block">{t.label}</strong><small className="block text-slate-600">{t.desc}</small></span><span aria-hidden="true">›</span></button>)}
  </nav></div>}
         {tab!=='inicio'&&<button type="button" className="mb-4 text-sm font-bold text-indigo-700" onClick={()=>{setTab('inicio');window.scrollTo(0,0)}}>← Todos los ajustes</button>}
 
+        {tab==='premios'&&<ParentRewards key={activeProfile.id} profile={activeProfile} onUpdate={onUpdateProfile}/>}
         {/* TAB 1: PROGRESO */}
         {tab === 'progreso' && (
           <div className="space-y-5">
@@ -1310,3 +1313,31 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
     </div>
   );
 };
+
+function ParentRewards({profile,onUpdate}:{profile:Profile;onUpdate:(fn:(p:Profile)=>Profile)=>void}){
+ const [slot,setSlot]=useState('all'),[world,setWorld]=useState('all'),[query,setQuery]=useState(''),[mode,setMode]=useState<'owned'|'reset'>('owned'),[picked,setPicked]=useState<string[]>([]),[confirm,setConfirm]=useState(false);
+ const e=rewardEconomy(profile);
+ const owned=ALL_WEARABLES.filter(a=>isEarned(profile,a));
+ const list=ALL_WEARABLES.filter(a=>(mode==='owned'?isEarned(profile,a):Object.prototype.hasOwnProperty.call(e.relocked,a.id))&&(slot==='all'||a.slot===slot)&&(world==='all'||a.world===world)&&(a.name.toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es').trim())));
+ const visiblePicked=picked.filter(id=>list.some(a=>a.id===id));
+ const clear=()=>{setPicked([]);setConfirm(false)};
+ const filter=(fn:()=>void)=>{fn();clear()};
+ return <div className="space-y-4" data-testid="parent-rewards">
+  <section className="rounded-3xl bg-white p-5 shadow-sm">
+   <h2 className="text-lg font-black text-slate-900">Ritmo de recompensas</h2>
+   <p className="text-sm text-slate-600">Los premios obtenidos se conservan. Las sesiones nuevas, la práctica de dificultades y los repasos espaciados aportan crédito; repetir por acumular aporta menos.</p>
+   <div className="mt-3 grid gap-2 sm:grid-cols-2">{(Object.keys(REWARD_PACES) as RewardPace[]).map(pace=><button key={pace} type="button" data-reward-pace={pace} aria-pressed={e.pace===pace} className={'rounded-xl border p-3 text-left '+(e.pace===pace?'border-indigo-600 bg-indigo-50':'border-slate-200')} onClick={()=>onUpdate(p=>({...p,rewardProgress:setRewardPace(p,pace),updatedAt:Date.now()}))}><strong>{REWARD_PACES[pace].label}{pace==='extendido'?' (recomendado)':''}</strong><span className="block text-xs">{REWARD_PACES[pace].thresholds.join(' · ')} sesiones válidas</span></button>)}</div>
+   <p className="mt-3 text-xs text-slate-500">De común a mítico. Los premios superiores también piden evidencias de aprendizaje.</p>
+  </section>
+  <section className="rounded-3xl bg-white p-5 shadow-sm">
+   <h2 className="text-lg font-black text-slate-900">Administrar accesorios</h2>
+   <p className="text-sm text-slate-600">{owned.length} de {ALL_WEARABLES.length} prendas disponibles. Puedes volver a bloquear las que elijas; no se borran avances, niveles, estrellas ni conocimientos. Si estaba puesta, se retira del atuendo.</p>
+   <div className="my-3 flex flex-wrap gap-2"><button type="button" aria-pressed={mode==='owned'} className="rounded-xl bg-indigo-100 p-2 font-bold" onClick={()=>filter(()=>setMode('owned'))}>Disponibles ({owned.length})</button><button type="button" aria-pressed={mode==='reset'} className="rounded-xl bg-slate-100 p-2 font-bold" onClick={()=>filter(()=>setMode('reset'))}>Por recuperar ({Object.keys(e.relocked).length})</button></div>
+   <div className="grid gap-2 sm:grid-cols-3"><label className="text-xs font-bold">Categoría<select className="block w-full rounded-lg border p-2" value={slot} onChange={ev=>filter(()=>setSlot(ev.target.value))}><option value="all">Todas</option>{SLOTS.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="text-xs font-bold">Mundo<select className="block w-full rounded-lg border p-2" value={world} onChange={ev=>filter(()=>setWorld(ev.target.value))}><option value="all">Todos</option>{WORLD_LIST.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></label><label className="text-xs font-bold">Buscar<input className="block w-full rounded-lg border p-2" value={query} onChange={ev=>filter(()=>setQuery(ev.target.value))} placeholder="Nombre de la prenda"/></label></div>
+   <div className="my-3 flex flex-wrap items-center gap-2"><button type="button" className="rounded-xl bg-slate-100 p-2 text-sm font-bold" onClick={()=>{setPicked(list.map(a=>a.id));setConfirm(false)}}>Seleccionar visibles ({list.length})</button><button type="button" className="rounded-xl bg-slate-100 p-2 text-sm" onClick={clear}>Deseleccionar</button><span className="text-sm">{visiblePicked.length} seleccionados</span></div>
+   <div className="grid max-h-[55vh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 lg:grid-cols-5">{list.map(a=><label key={a.id} className={'flex cursor-pointer flex-col items-center rounded-xl border p-2 text-center '+(picked.includes(a.id)?'border-indigo-600 bg-indigo-50':'border-slate-200')}><input type="checkbox" aria-label={a.name} checked={picked.includes(a.id)} onChange={ev=>{setConfirm(false);setPicked(old=>ev.target.checked?[...old,a.id]:old.filter(id=>id!==a.id))}}/><WearableIcon item={a}/><strong className="text-xs">{a.name}</strong><span className="text-[11px] text-slate-600">{RARITIES[wearableRarity(a)]}</span>{mode==='reset'&&<small>{progressForPrize(profile,a).label}</small>}</label>)}</div>
+   {!list.length&&<p className="py-4 text-sm text-slate-500">No hay prendas con estos filtros.</p>}
+   {!confirm?<button type="button" data-testid="parent-relock-selected" disabled={!visiblePicked.length} className="mt-4 w-full rounded-xl bg-indigo-700 p-3 font-bold text-white disabled:opacity-40" onClick={()=>setConfirm(true)}>{mode==='owned'?'Volver a bloquear':'Restaurar'} {visiblePicked.length} accesorios</button>:<div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3"><p className="text-sm">{mode==='owned'?'Las prendas seleccionadas deberán ganarse otra vez desde cero. Las compradas deberán volver a adquirirse. No se devuelve el precio anterior.':'Las prendas seleccionadas volverán a estar disponibles sin requisitos.'}</p><div className="mt-2 flex gap-2"><button type="button" className="rounded-xl bg-indigo-700 p-3 font-bold text-white" data-testid="parent-confirm-relock" onClick={()=>{onUpdate(p=>relockWearables(p,visiblePicked,mode==='reset'));clear()}}>Confirmar</button><button type="button" className="rounded-xl bg-white p-3" onClick={()=>setConfirm(false)}>Cancelar</button></div></div>}
+  </section>
+ </div>;
+}
