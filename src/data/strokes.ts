@@ -29,8 +29,15 @@ export interface TraceGuide {
  */
 function combineLetterStrokes(letterStrokes: TracePoint[][][], tight=false): TracePoint[][] {
   const count = letterStrokes.length;
-  const padding = tight ? 19 : 6;
-  const gap = tight ? 2 : 4;
+  if(tight){
+    // Optical spacing by actual ink bounds, including the naturally narrow digit 1.
+    const boxes=letterStrokes.map(strokes=>{const xs=strokes.flat().map(p=>p.x);return {strokes,min:Math.min(...xs),width:Math.max(...xs)-Math.min(...xs)};});
+    const scale=.70,gap=7,total=boxes.reduce((n,b)=>n+b.width*scale,0)+gap*(boxes.length-1);
+    let left=(100-total)/2;
+    return boxes.flatMap(b=>{const x=left;left+=b.width*scale+gap;return b.strokes.map(stroke=>stroke.map(p=>({x:x+(p.x-b.min)*scale,y:12+p.y*.76})));});
+  }
+  const padding = 6;
+  const gap = 4;
   const slotW = (100 - padding * 2 - gap * (count - 1)) / count;
   const out: TracePoint[][] = [];
 
@@ -39,7 +46,7 @@ function combineLetterStrokes(letterStrokes: TracePoint[][][], tight=false): Tra
     strokes.forEach((s) => {
       out.push(
         s.map((pt) => ({
-          x: Math.round(offsetX + (tight ? Math.max(0,Math.min(1,(pt.x-12)/76)) : pt.x/100) * slotW),
+          x: Math.round(offsetX + (pt.x/100) * slotW),
           y: Math.round(12 + (pt.y / 100) * 76),
         })),
       );
