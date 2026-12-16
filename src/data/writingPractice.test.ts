@@ -6,7 +6,7 @@ import {recognizeHandwrittenLetter} from '../engine/handwriting';
 import {createInitialItemMastery} from '../engine/adaptive';
 test('90 números de dos cifras, ambos dígitos juntos y todos los trazos disponibles',()=>{
  assert.equal(TWO_DIGIT_GUIDES.length,90);
- for(let i=10;i<=99;i++){const g=TWO_DIGIT_GUIDES[i-10],pages=tracePracticePages(g);assert.equal(g.id,'num_'+i);assert.equal(pages.length,1);assert.equal(pages[0].label,String(i));assert.ok(pages[0].strokes.some(s=>s.every(p=>p.x<50)));assert.ok(pages[0].strokes.some(s=>s.every(p=>p.x>50)));}
+ for(let i=10;i<=99;i++){const g=TWO_DIGIT_GUIDES[i-10],pages=tracePracticePages(g);assert.equal(g.id,'num_'+i);assert.equal(pages.length,1);assert.equal(pages[0].label,String(i));const firstDigit=TRACE_GUIDES.find(t=>t.id==='num_'+String(i)[0])!;const a=pages[0].strokes.slice(0,firstDigit.strokes.length).flat();const b=pages[0].strokes.slice(firstDigit.strokes.length).flat();const gap=Math.min(...b.map(p=>p.x))-Math.max(...a.map(p=>p.x));assert.ok(gap>=6.9&&gap<=7.1);assert.ok(Math.abs((Math.min(...a.map(p=>p.x))+Math.max(...b.map(p=>p.x)))/2-50)<.01);}
  for(const g of TRACE_GUIDES.filter(g=>g.category==='palabras'||g.category==='silabas')){const pages=tracePracticePages(g);assert.equal(pages.length,1);assert.equal(pages[0].label,g.label);assert.equal(pages[0].strokes.length,g.strokes.length);}
 });
 test('escritura: IDs únicos, ejemplo con dos espacios, respuesta directa con acentos',()=>{
