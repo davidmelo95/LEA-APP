@@ -399,7 +399,7 @@ export const NumbersAndMathGames: React.FC<Props> = ({
 
       const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
       void audioEngine
-        .playSequence([
+        .playFeedbackSequence([
           { clipFile: numberClip(val), text: numberToSpanish(val), contentType: 'number' },
           { clipFile: praise.clipFile, text: praise.text },
         ])
