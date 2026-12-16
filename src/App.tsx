@@ -758,7 +758,7 @@ export function App() {
             area: meta.area,
             studyTopicId:meta.studyTopicId,
             studyStepId:meta.studyStepId,
-            gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.primaryMechanic,
+            gameType: meta.levelParams?.phraseCompose?'sentenceCompose':meta.levelParams?.writingMode?'writeText:'+meta.levelParams.writingMode:meta.writingCategory?'trace:'+meta.writingCategory+(meta.levelParams?.targetItemIds?.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):meta.primaryMechanic,
             assessment:!meta.levelParams?.phraseCompose,
             practiceExampleIds:practiceExampleIds.length?Array.from(new Set(practiceExampleIds)).slice(0,40):undefined,
             monoMode: meta.area==='mono'?meta.monoMode:undefined,
@@ -1204,10 +1204,6 @@ export function App() {
             art: 'syllables',
             onClick: () => openArea('mono'),
           },
-          {id:'dosCifras',title:'Números del 10 al 99',sub:'Traza las dos cifras juntas',art:'pencil',onClick:launchTwoDigits},
-          {id:'writeWord',title:'Escribe palabras',sub:'Escucha y escribe con el dedo',art:'pencil',onClick:()=>launchWriting('word')},
-          {id:'writeBlank',title:'Completa oraciones',sub:'Escribe en los espacios',art:'pencil',onClick:()=>launchWriting('blank')},
-          {id:'writeSentence',title:'Escribe oraciones',sub:'De dos a varias palabras',art:'pencil',onClick:()=>launchWriting('sentence')},
           {
             id: 'silabas',
             title: 'Sílabas y palabras',
@@ -1303,6 +1299,10 @@ export function App() {
                 levelParams:{writingCategory:'numeros',targetItemIds:Array.from({length:10},(_,i)=>'num_'+i)},
               }),
           },
+          {id:'dosCifras',title:'Números del 10 al 99',sub:'Traza las dos cifras juntas',art:'pencil',onClick:launchTwoDigits},
+          {id:'writeWord',title:'Escribe palabras',sub:'Escucha y escribe con el dedo',art:'pencil',onClick:()=>launchWriting('word')},
+          {id:'writeBlank',title:'Completa oraciones',sub:'Escribe en los espacios',art:'pencil',onClick:()=>launchWriting('blank')},
+          {id:'writeSentence',title:'Escribe oraciones',sub:'De dos a varias palabras',art:'pencil',onClick:()=>launchWriting('sentence')},
           {
             id: 'silabas',
             title: 'Sílabas y palabras',
@@ -1883,7 +1883,7 @@ export function App() {
                   }
                   activity={item.cat} title={item.title} sub={item.sub} />
               ))}
-              <ActivityCard activity="writing:numerosDos" title="Números 10 al 99" sub="Las dos cifras juntas" onClick={launchTwoDigits}/>
+              <ActivityCard activity="writing:numerosDos" title="Números del 10 al 99" sub="Las dos cifras juntas" onClick={launchTwoDigits}/>
               <ActivityCard activity="writing:writeWord" title="Escribe palabras" sub="Escucha y escribe" onClick={()=>launchWriting('word')}/>
               <ActivityCard activity="writing:writeBlank" title="Completa oraciones" sub="Escribe en los espacios" onClick={()=>launchWriting('blank')}/>
               <ActivityCard activity="writing:writeSentence" title="Escribe oraciones" sub="De dos a varias palabras" onClick={()=>launchWriting('sentence')}/>
