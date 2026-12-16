@@ -206,16 +206,16 @@ export function relockWearables(p:Profile,ids:string[],restore=false):Profile{
  const legacyIds=new Set(chosen.filter(x=>x.legacy).map(x=>x.legacy));
  return {...p,rewardProgress:rp,accessoryId:!restore&&legacyIds.has(p.accessoryId)?'none':p.accessoryId,unlockedAccessories:restore?p.unlockedAccessories:p.unlockedAccessories.filter(id=>!legacyIds.has(id)),updatedAt:Date.now()};
 }
-export interface LearningCredit {units:number;key:string;at:number;day:number;count:number;review:boolean}
+export interface LearningCredit {units:number;key:string;at:number;day:number;count:number;review:boolean;accuracy:number}
 export function learningCredit(p:Profile,s:Pick<SessionRecord,'area'|'totalItems'|'autonomousAccuracy'|'timestamp'|'levelId'|'studyTopicId'|'studyStepId'|'gameType'|'monoMode'|'mathChallenge'|'assessment'>):LearningCredit{
  const e=currentEconomy(p),at=s.timestamp,day=Math.floor(at/86400000);
  const key=JSON.stringify([s.area,s.studyTopicId??'',s.studyStepId??'',s.levelId??'',s.monoMode?.type??'',s.monoMode?.value??'',s.mathChallenge?.max??0]);
  const prev=e.scopes[key],count=prev?.day===day?prev.count+1:1;
- const spaced=Boolean(prev&&at-prev.lastAt>=172800000),weak=s.autonomousAccuracy<85;
+ const spaced=Boolean(prev&&at-prev.lastAt>=172800000),weak=s.autonomousAccuracy<85||(prev?.lastAccuracy??100)<85;
  const topic=getStudyTopic(s.studyTopicId);
  const mastered=Boolean((s.levelId&&p.completedLevels?.includes(s.levelId))||(topic&&getTopicStatus(topic,p).ready));
  const credit=!isLearningRewardArea(s.area)||s.totalItems<=0?0:!prev||spaced?4:weak&&count<=3?4:count<=2&&!mastered?4:count<=4?1:0;
- return {units:credit,key,at,day,count,review:credit===4&&spaced&&s.autonomousAccuracy>=80&&s.assessment!==false};
+ return {units:credit,key,at,day,count,accuracy:s.autonomousAccuracy,review:credit===4&&spaced&&s.autonomousAccuracy>=80&&s.assessment!==false};
 }
 export function earnsWorldTreasure(p:Profile,world:WorldId,credit:LearningCredit){
  const e=currentEconomy(p),step=REWARD_PACES[e.pace].thresholds[1]*4;
@@ -242,8 +242,8 @@ export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,st
  const next={...old,learningByWorld:studyWorld&&isLearningRewardArea(area)?{...old.learningByWorld,[studyWorld]:learningWorldProgress(before,studyWorld)+1}:old.learningByWorld,sessionsByArea:{...old.sessionsByArea,[area]:areaProgress(before,area)+1},storyIds:[...new Set([...old.storyIds,...(storyId?[storyId]:[])])]};
  if(studyWorld&&credit&&credit.units>0&&isLearningRewardArea(area)){
   const e=old.economy!;e.byArea[area]=units(e.byArea[area])+credit.units;e.byWorld[studyWorld]=worldUnits(e,studyWorld)+credit.units;
-  e.scopes[credit.key]={lastAt:credit.at,day:credit.day,count:credit.count};if(credit.review)e.reviews++;
- }else if(credit&&studyWorld&&isLearningRewardArea(area)&&old.economy!.scopes[credit.key]){const prev=old.economy!.scopes[credit.key];old.economy!.scopes[credit.key]={...prev,day:credit.day,count:credit.count};}
+  e.scopes[credit.key]={lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};if(credit.review)e.reviews++;
+ }else if(credit&&studyWorld&&isLearningRewardArea(area)&&old.economy!.scopes[credit.key]){const prev=old.economy!.scopes[credit.key];old.economy!.scopes[credit.key]={...prev,lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};}
  return normalizeRewardProgress({...after,rewardProgress:next});
 }
 export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressForPrize(p,a),y=progressForPrize(p,b);return y.value/y.target-x.value/x.target})[0]}
