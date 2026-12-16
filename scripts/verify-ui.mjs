@@ -972,7 +972,7 @@ try{
   await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
  });
 
- await check('Auditoría horizontal: las once áreas y los 165 niveles en tres resoluciones',async()=>{
+ await check('Auditoría de las once áreas y los 165 niveles en seis resoluciones',async()=>{
   await page.setViewportSize({width:844,height:390});await home();
   const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
   const cases=[];report.responsiveLevels=cases;
@@ -987,15 +987,23 @@ try{
      for(let i=0;i<Math.floor((n-1)/3);i++)await page.getByRole('button',{name:'Siguiente etapa'}).click();
      await page.getByRole('button',{name:'Jugar nivel '+n,exact:true}).click();
      const stage=page.getByTestId('active-gameplay-stage');await stage.waitFor();
-     for(const [width,height] of [[568,320],[844,390],[1280,800]]){
+     for(const [width,height] of [[320,568],[360,640],[412,915],[568,320],[844,390],[1280,800]]){
       await page.setViewportSize({width,height});await page.waitForTimeout(80);
-      const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});return {width:innerWidth,height:innerHeight,stageWidth:rect.width,stageHeight:rect.height,horizontal:root.scrollWidth>root.clientWidth+3,clipped:controls.filter(n=>{const r=n.getBoundingClientRect();if(r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2)return true;for(let a=n.parentElement;a&&a!==root.parentElement;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();if((s.overflowX==='hidden'||s.overflowX==='clip')&&(r.left<b.left-3||r.right>b.right+3))return true;if((s.overflowY==='hidden'||s.overflowY==='clip')&&(r.top<b.top-3||r.bottom>b.bottom+3))return true;}return false}).map(n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.slice(0,40)||n.tagName)}});
+      const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});const intentionalScroll=n=>{for(let a=n.parentElement;a&&a!==root;a=a.parentElement){const s=getComputedStyle(a);if(['auto','scroll'].includes(s.overflowY)&&a.scrollHeight>a.clientHeight+3)return a;}return null};
+      const label=n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.trim().slice(0,40)||n.tagName;
+      const visible=controls.filter(n=>!intentionalScroll(n)&&!n.closest('[data-testid="magical-star-stage"],[data-testid="magical-bubble-stage"]'));
+      const answerControls=visible.filter(n=>n.matches('button[data-answer-option]'));
+      const overlaps=[];
+      for(let i=0;i<answerControls.length;i++)for(let j=i+1;j<answerControls.length;j++){const a=answerControls[i],b=answerControls[j];if(a.contains(b)||b.contains(a))continue;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),w=Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left)),h=Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));if(w*h>Math.min(x.width*x.height,y.width*y.height)*.22)overlaps.push([label(a),label(b)]);}
+      const smallTargets=answerControls.filter(n=>{const r=n.getBoundingClientRect();return Math.min(r.width,r.height)<34}).map(label);
+      return {width:innerWidth,height:innerHeight,stageWidth:rect.width,stageHeight:rect.height,horizontal:root.scrollWidth>root.clientWidth+3,overlaps,smallTargets,clipped:controls.filter(n=>{if(intentionalScroll(n))return false;const r=n.getBoundingClientRect();if(r.left<-2||r.right>innerWidth+2||r.top<-2||r.bottom>innerHeight+2)return true;for(let a=n.parentElement;a&&a!==root.parentElement;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();if((s.overflowX==='hidden'||s.overflowX==='clip')&&(r.left<b.left-3||r.right>b.right+3))return true;if((s.overflowY==='hidden'||s.overflowY==='clip')&&(r.top<b.top-3||r.bottom>b.bottom+3))return true;}return false}).map(n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.slice(0,40)||n.tagName)}});
       cases.push({area,level:n,width,height,...geometry,ok:!geometry.horizontal&&geometry.clipped.length===0});
-      if(n===1||n===15||geometry.clipped.length||geometry.horizontal)await page.screenshot({path:'ui-audit/fit-'+area+'-'+n+'-'+width+'x'+height+'.png'});
+      if(n===1||n===15||geometry.clipped.length||geometry.horizontal||geometry.overlaps.length)await page.screenshot({path:'ui-audit/fit-'+area+'-'+n+'-'+width+'x'+height+'.png'});
      }
     }catch(e){cases.push({area,level:n,ok:false,error:String(e)})}
    }
    assert.equal(new Set(cases.map(c=>c.area+'-'+c.level)).size,165);
+   report.layoutWarnings=cases.filter(c=>c.overlaps?.length||c.smallTargets?.length).map(c=>({area:c.area,level:c.level,width:c.width,height:c.height,overlaps:c.overlaps,smallTargets:c.smallTargets}));
    const failures=cases.filter(c=>!c.ok);assert.equal(failures.length,0,JSON.stringify(failures.slice(0,12)));
   }finally{await page.evaluate(raw=>localStorage.setItem('lea_app_db_v2',raw),original);await page.setViewportSize({width:844,height:390});await home()}
  });
