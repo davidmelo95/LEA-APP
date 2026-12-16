@@ -564,10 +564,10 @@ try{
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
   await page.screenshot({path:'ui-audit/trazo.png'});
  });
- await check('Trazos: reanudar con lápiz, salir del camino y completar cada letra',async()=>{
+ await check('Trazos: palabra completa y reanudar con lápiz',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await page.locator('[data-category-item="silabas"]').click();
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
-  const pages=Number(await stage.getAttribute('data-trace-pages'));assert.ok(pages>=2);
+  const pages=Number(await stage.getAttribute('data-trace-pages'));assert.equal(pages,1);
   for(let p=0;p<pages;p++){
    assert.equal(Number(await stage.getAttribute('data-trace-page')),p);
    const strokes=JSON.parse(await stage.getAttribute('data-trace-strokes'));
@@ -585,6 +585,17 @@ try{
    }
   }
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
+ });
+ await check('Trazos de dos cifras y escritura de oraciones en espacios',async()=>{
+  await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Números del 10 al 99',exact:true}).click();
+  const trace=page.locator('[data-game-stage="escritura"]');await trace.waitFor();assert.match(await trace.getAttribute('data-trace-id'),/^num_[1-9][0-9]$/);assert.equal(await trace.getAttribute('data-trace-pages'),'1');
+  await page.screenshot({path:'ui-audit/trazo-dos-cifras.png'});
+  await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Completa oraciones',exact:true}).click();
+  const stage=page.locator('[data-game-stage="writing-text"]');await stage.waitFor();assert.ok(await stage.locator('[data-writing-blank]').count());assert.ok(await stage.locator('svg[role="img"]').count());
+  await stage.getByRole('button',{name:'Teclado',exact:true}).click();
+  const first=stage.locator('input').first();await first.fill('ZZZZ');await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok((await stage.getByRole('status').innerText()).length);
+  if(await stage.getByRole('button',{name:'Ver ayuda',exact:true}).isEnabled()){await stage.getByRole('button',{name:'Ver ayuda',exact:true}).click();const blanks=stage.locator('[data-writing-blank]');for(let i=0;i<await blanks.count();i++){const b=blanks.nth(i);await b.locator('input').fill(await b.locator('div.text-center').innerText());}await stage.getByRole('button',{name:'Revisar',exact:true}).click();await stage.getByText('¡Muy bien escrito!',{exact:true}).waitFor();}
+  await page.screenshot({path:'ui-audit/escritura-oraciones.png'});
  });
  await check('Trazos: controles y papel completos al girar a tablet',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
