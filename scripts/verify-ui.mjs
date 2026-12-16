@@ -828,11 +828,11 @@ try{
  });
  await check('Padres: volver a bloquear y restaurar una prenda',async()=>{
   await page.locator('[data-parent-tab="premios"]').click();await page.getByTestId('parent-rewards').waitFor();
-  await page.getByTestId('parent-rewards').getByRole('checkbox').first().check();
+  await page.getByTestId('parent-rewards').locator('input[type=checkbox][aria-label]').first().check();
   await page.getByTestId('parent-relock-selected').click();await page.getByTestId('parent-confirm-relock').click();
   const read=()=>page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress.economy.relocked});
   assert.ok(Object.keys(await read()).length>0);await page.getByRole('button',{name:/Por recuperar/}).click();
-  await page.getByTestId('parent-rewards').getByRole('checkbox').first().check();await page.getByTestId('parent-relock-selected').click();await page.getByTestId('parent-confirm-relock').click();
+  await page.getByTestId('parent-rewards').locator('input[type=checkbox][aria-label]').first().check();await page.getByTestId('parent-relock-selected').click();await page.getByTestId('parent-confirm-relock').click();
   assert.equal(Object.keys(await read()).length,0);await page.getByRole('button',{name:'Todos los ajustes'}).click();
  });
  await check('Ayudas por materia persistentes y conteo autónomo o guiado',async()=>{
