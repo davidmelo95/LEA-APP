@@ -65,6 +65,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const drawnSegmentsRef=useRef<DrawnSegment[]>([]);
   const roundTraceRef=useRef<Map<number,TraceGuide>>(new Map());
   const lastPoint=useRef<TracePoint|null>(null);
+  const lastSparkle=useRef(0);
   const advanceTimer=useRef<number|null>(null);
   const feedbackEpoch=useRef(0);
   const demoTimer=useRef<number|null>(null);
@@ -259,6 +260,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     if(pointerRef.current!==e.pointerId||completionRef.current)return;
     const p=position(e),seg=drawnSegmentsRef.current[drawnSegmentsRef.current.length-1];
     accept(p);seg?.points.push({nx:p.x/100,ny:p.y/100});redrawCanvas();
+    if(performance.now()-lastSparkle.current>90){lastSparkle.current=performance.now();emitEffect({x:e.clientX,y:e.clientY,style:'trail',color:'#f6d477',count:2,label:'✦'});}
   };
   const endGesture=(e:React.PointerEvent<HTMLCanvasElement>,cancel=false)=>{
     if(pointerRef.current!==e.pointerId)return;
