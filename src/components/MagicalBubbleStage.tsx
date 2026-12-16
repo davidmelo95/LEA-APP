@@ -186,13 +186,14 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
         const x=Math.max(marginX,Math.min(100-marginX,pos.x));
         const y=Math.max(marginY,Math.min(100-marginY,pos.y));
         const stateClass = item.isCorrect
-          ? 'scale-115 ring-4 ring-emerald-300'
+          ? 'lea-bubble-popped'
           : item.isWrong
             ? 'animate-lea-shake opacity-80'
             : item.isHinted
               ? 'animate-lea-hint ring-4 ring-amber-300'
               : '';
 
+        const palette=[['#fff5c7','#f6d57e','#dc9c46'],['#fce2ef','#eeb1cf','#cb78aa'],['#e1f6ff','#a8d9ee','#619bc8'],['#e9e0ff','#c8b3eb','#9b79c9'],['#e8f6d9','#b9dda5','#78b290']][idx%5];
         if (variant === 'star') {
           return (
             <button
@@ -218,22 +219,22 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
               >
                 <defs>
                   <linearGradient id={`starGrad-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor={item.isCorrect ? '#6ee7b7' : '#fef08a'} />
-                    <stop offset="55%" stopColor={item.isCorrect ? '#10b981' : '#facc15'} />
-                    <stop offset="100%" stopColor={item.isCorrect ? '#059669' : '#f59e0b'} />
+                    <stop offset="0%" stopColor={item.isCorrect ? '#fff9ce' : palette[0]} />
+                    <stop offset="55%" stopColor={item.isCorrect ? '#f3db8a' : palette[1]} />
+                    <stop offset="100%" stopColor={item.isCorrect ? '#d6ae53' : palette[2]} />
                   </linearGradient>
                 </defs>
                 <path
-                  d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z"
+                  d="M53 13 Q60 1 67 13 L79 37 Q81 41 86 42 L111 46 Q122 49 114 57 L94 76 Q91 79 92 84 L96 106 Q98 117 87 112 L63 100 Q60 98 57 100 L33 112 Q22 117 24 106 L28 84 Q29 79 26 76 L6 57 Q-2 49 9 46 L34 42 Q39 41 41 37 Z"
                   fill={`url(#starGrad-${idx})`}
-                  stroke={item.isHinted ? '#ad7819' : '#fff4c4'}
+                  stroke={item.isHinted ? '#986a32' : palette[2]}
                   strokeWidth={item.isHinted ? 5 : 3}
                   strokeLinejoin="round"
                 />
-                <path d="M60 15L72 43 99 47 76 66 81 92 60 80 39 92 44 66 21 47 48 43Z" fill="none" stroke="#fff4ba" strokeWidth="2" opacity=".7"/><ellipse cx="51" cy="36" rx="11" ry="5" fill="#ffffff" opacity="0.55" transform="rotate(-18 51 36)" />
+                <path d="M45 35L55 15Q60 7 65 15L73 31" fill="none" stroke="white" strokeWidth="5" opacity=".72" strokeLinecap="round"/><ellipse cx="36" cy="48" rx="9" ry="3.5" fill="white" opacity=".75" transform="rotate(-16 36 48)"/>
               </svg>
               <span
-                className={`absolute font-black text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] ${fontSizeClass}`} style={{fontSize:Math.max(15,starSize*.30)}}
+                className={`absolute font-black text-slate-900 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] ${fontSizeClass}`} style={{fontSize:Math.max(15,starSize*.30)}}
               >
                 {item.label}
               </span>
@@ -255,15 +256,15 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
               height: bubbleSize,
               transform: 'translate(-50%, -50%)',
             }}
-            className={`absolute flex flex-col items-center justify-center active:scale-90 ${stateClass}`}
+            data-bubble-popped={Boolean(item.isCorrect)}
+            aria-label={item.label}
+            className={`lea-bubble-target absolute flex flex-col items-center justify-center ${stateClass}`}
           >
-            <div
+            {item.isCorrect?<div className="lea-bubble-burst" aria-hidden="true">{Array.from({length:8},(_,n)=><i key={n} style={{'--burst-angle':n*45+'deg','--burst-color':['#a7dcec','#e9b6d7','#f9e2a4','#b9d9be'][n%4]} as React.CSSProperties}/>)}</div>:<div
               className={`lea-bubble-glass w-full h-full flex flex-col items-center justify-center ${
                 reducedMotion ? '' : 'animate-lea-bubble-wobble'
               } ${
-                item.isCorrect
-                  ? '!border-emerald-300 !bg-emerald-200/60'
-                  : item.isHinted
+                item.isHinted
                     ? '!border-amber-300'
                     : ''
               }`}
@@ -283,7 +284,7 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
                   {item.sublabel}
                 </span>
               )}
-            </div>
+            </div>}
           </button>
         );
       })}
