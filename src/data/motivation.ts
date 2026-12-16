@@ -4,6 +4,7 @@ import {WORLD_LIST,WORLDS} from './worlds';
 import {getWorldRewards} from './rewardsCatalog';
 import {INTERACTIVE_STORIES} from './stories';
 import {THEMED_WEARABLES} from './themedWardrobe';
+import {STUDY_TOPICS,getStudyTopic,getTopicStatus} from '../engine/topicStudy';
 import {originalDesign} from './originalWardrobeDesigns';
 
 /** Games retain their own performance record but cannot mint reward currency or treasures. */
@@ -119,6 +120,7 @@ export function rewardEconomy(p:Profile):RewardEconomy{
  const e=p.rewardProgress?.economy;if(e?.version!==2)return emptyEconomy();
  return {version:2,pace:Object.prototype.hasOwnProperty.call(REWARD_PACES,e.pace)?e.pace:'extendido',byWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,units(e.byWorld?.[w.id])])),byArea:Object.fromEntries(ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).map(a=>[a.id,units(e.byArea?.[a.id])])),scopes:Object.fromEntries(Object.entries(e.scopes??{}).filter(([k,v])=>k.length<=250&&v&&Number.isFinite(v.lastAt)&&Number.isFinite(v.day)&&Number.isFinite(v.count)).sort((a,b)=>b[1].lastAt-a[1].lastAt).slice(0,512)),reviews:units(e.reviews),relocked:Object.fromEntries(Object.entries(e.relocked??{}).filter(([id,n])=>ALL_WEARABLES.some(a=>a.id===id)&&Number.isFinite(n)&&n>=0))};
 }
+const currentEconomy=(p:Profile)=>p.rewardProgress?.economy??emptyEconomy();
 const allUnits=(e:RewardEconomy)=>Object.values(e.byArea??{}).reduce((n,v)=>n+units(v),0);
 const worldUnits=(e:RewardEconomy,id:WorldId)=>units(e.byWorld[id]);
 const itemWorld=(item:Prize)=>(item as Wearable).world;
@@ -132,11 +134,13 @@ export function wearableRarity(item:Prize):number{
  return 0;
 }
 const academicMastered=(p:Profile,area?:AreaId)=>{const ids=new Set(p.completedLevels??[]);return ALL_AREAS.filter(a=>isLearningRewardArea(a.id)&&(!area||area===a.id)).reduce((n,a)=>n+getLevelsForArea(a.id).filter(l=>ids.has(l.id)).length,0)};
+const masteredTopics=(p:Profile)=>STUDY_TOPICS.filter(t=>t.steps.some(s=>isLearningRewardArea(s.level.area))&&p.topicStudy?.[t.id]&&getTopicStatus(t,p).ready).length;
+const educationalMastery=(p:Profile)=>academicMastered(p)+masteredTopics(p);
 const masteredItems=(p:Profile,category:string)=>Object.values(p.itemMastery??{}).filter(i=>i.category===category&&i.mastery>=85&&i.firstTryCorrect>=2).length;
 const activeAreas=(e:RewardEconomy)=>Object.values(e.byArea).filter(n=>units(n)>=8).length;
 const goal=(value:number,target:number,label:string)=>({value:Math.min(value,target),target,label});
 function missionEvidence(p:Profile,id:string):{value:number;target:number;label:string}{
- const e=rewardEconomy(p),m=MISSIONS.find(x=>x.id===id);
+ const e=currentEconomy(p),m=MISSIONS.find(x=>x.id===id);
  if(!m)return goal(0,1,'Misión educativa');
  const pairs=m.areas.map(a=>Math.min(4,units(e.byArea[a])/4));
  const base=goal(pairs.reduce((a,b)=>a+b,0),8,'Practica ambas materias (4 sesiones válidas cada una)');
@@ -144,29 +148,33 @@ function missionEvidence(p:Profile,id:string):{value:number;target:number;label:
  switch(id){
  case 'letters_math':return goal(academicMastered(p,'abc'),3,'Domina 3 niveles de letras');
  case 'write_read':return goal(masteredItems(p,'word'),20,'Domina 20 palabras');
- case 'story_puzzle':return goal(new Set(p.rewardProgress?.storyIds??[]).size,Math.min(5,INTERACTIVE_STORIES.length),'Completa cuentos distintos');
+ case 'story_puzzle':return goal(new Set(p.rewardProgress?.storyIds??[]).size,Math.min(15,INTERACTIVE_STORIES.length),'Completa cuentos distintos');
  case 'add_sub':return goal(academicMastered(p,'sumas')+academicMastered(p,'restas'),6,'Domina 6 niveles de sumas y restas');
  case 'memory_logic':return goal(e.reviews,5,'Realiza 5 repasos espaciados con éxito');
- case 'syllable_story':return goal(masteredItems(p,'syllable'),20,'Domina 20 sílabas');
+ case 'syllable_story':return goal(masteredTopics(p),20,'Domina 20 temas de estudio');
  case 'numbers_write':return goal(masteredItems(p,'number'),20,'Domina 20 números');
- case 'words_memory':return goal(masteredItems(p,'word'),50,'Domina 50 palabras');
+ case 'words_memory':return goal(masteredItems(p,'word'),100,'Domina 100 palabras');
  default:return base;
  }
 }
 export function progressForPrize(p:Profile,item:Prize){
  if(!p.rewardProgress?.economy)return progressFor(p,item.rule);
- const e=rewardEconomy(p),r=item.rule,thresholds=REWARD_PACES[e.pace].thresholds;
+ const e=currentEconomy(p),r=item.rule,thresholds=REWARD_PACES[e.pace].thresholds;
  const reset=e.relocked[item.id],rarity=wearableRarity(item),world=itemWorld(item);
  const v=itemUnits(e,item),fresh=reset===undefined?v:Math.max(0,v-reset);
  const sessions=(n:number,label='sesiones de aprendizaje válidas')=>goal(Math.floor(fresh/4*100)/100,n,n+' '+label);
  if(item.price!==undefined)return reset===undefined?goal(1,1,'Disponible en la tienda'):sessions(4,'sesiones nuevas antes de volver a comprar');
- if(reset!==undefined&&(!world||r.kind==='free'))return sessions(r.kind==='free'?2:Math.max(4,thresholds[rarity]));
+ if(reset!==undefined&&!world){
+  const index=WARDROBE.filter(a=>!a.world&&a.rule.kind===r.kind).findIndex(a=>a.id===item.id);
+  const gate=sessions(r.kind==='free'?2+Math.max(0,index)*2:Math.max(4,thresholds[rarity])+Math.max(0,index)*2,'sesiones nuevas para recuperar esta prenda');
+  if(gate.value<gate.target||r.kind==='free'||r.kind==='stars')return gate;
+ }
  if(item.id.startsWith('wear_')||item.id.startsWith('atelier_')){
   const q=sessions(thresholds[rarity],'sesiones válidas en '+WORLDS[world!].shortName);
   if(q.value<q.target)return q;
-  if(rarity===3)return goal(academicMastered(p),3,'Domina 3 niveles educativos');
-  if(rarity===4)return goal(activeAreas(e),3,'Practica 3 materias diferentes');
-  if(rarity===5){const a=goal(academicMastered(p),10,'Domina 10 niveles educativos');return a.value<a.target?a:goal(e.reviews,5,'Realiza 5 repasos espaciados con éxito');}
+  if(rarity===3)return goal(educationalMastery(p),3,'Domina 3 niveles o temas educativos');
+  if(rarity===4){const a=goal(activeAreas(e),3,'Practica 3 materias diferentes');if(a.value<a.target)return a;return goal(MISSIONS.filter(m=>{const v=missionEvidence(p,m.id);return v.value>=v.target;}).length,1,'Completa una misión educativa');}
+  if(rarity===5){const a=goal(educationalMastery(p),10,'Domina 10 niveles o temas educativos');return a.value<a.target?a:goal(e.reviews,5,'Realiza 5 repasos espaciados con éxito');}
   return q;
  }
  if(item.id.startsWith('room_'))return sessions(thresholds[item.id.endsWith('_0')?1:3],'sesiones válidas en '+WORLDS[world!].shortName);
@@ -185,7 +193,7 @@ export function isEarned(p:Profile,item:Prize){
  const v=progressForPrize(p,item);return v.value>=v.target;
 }
 export function setRewardPace(p:Profile,pace:RewardPace):RewardProgress{
- const rp=normalizeRewardProgress(p);return {...rp,economy:{...rp.economy!,pace}};
+ const rp=normalizeRewardProgress(p);return normalizeRewardProgress({...p,rewardProgress:{...rp,economy:{...rp.economy!,pace}}});
 }
 export function relockWearables(p:Profile,ids:string[],restore=false):Profile{
  const rp=normalizeRewardProgress(p),e=rp.economy!;
@@ -200,16 +208,17 @@ export function relockWearables(p:Profile,ids:string[],restore=false):Profile{
 }
 export interface LearningCredit {units:number;key:string;at:number;day:number;count:number;review:boolean}
 export function learningCredit(p:Profile,s:Pick<SessionRecord,'area'|'totalItems'|'autonomousAccuracy'|'timestamp'|'levelId'|'studyTopicId'|'studyStepId'|'gameType'|'monoMode'|'mathChallenge'|'assessment'>):LearningCredit{
- const e=rewardEconomy(p),at=s.timestamp,day=Math.floor(at/86400000);
+ const e=currentEconomy(p),at=s.timestamp,day=Math.floor(at/86400000);
  const key=JSON.stringify([s.area,s.studyTopicId??'',s.studyStepId??'',s.levelId??'',s.monoMode?.type??'',s.monoMode?.value??'',s.mathChallenge?.max??0]);
  const prev=e.scopes[key],count=prev?.day===day?prev.count+1:1;
  const spaced=Boolean(prev&&at-prev.lastAt>=172800000),weak=s.autonomousAccuracy<85;
- const mastered=Boolean(s.levelId&&p.completedLevels?.includes(s.levelId));
+ const topic=getStudyTopic(s.studyTopicId);
+ const mastered=Boolean((s.levelId&&p.completedLevels?.includes(s.levelId))||(topic&&getTopicStatus(topic,p).ready));
  const credit=!isLearningRewardArea(s.area)||s.totalItems<=0?0:!prev||spaced?4:weak&&count<=3?4:count<=2&&!mastered?4:count<=4?1:0;
  return {units:credit,key,at,day,count,review:credit===4&&spaced&&s.autonomousAccuracy>=80&&s.assessment!==false};
 }
 export function earnsWorldTreasure(p:Profile,world:WorldId,credit:LearningCredit){
- const e=rewardEconomy(p),step=REWARD_PACES[e.pace].thresholds[1]*4;
+ const e=currentEconomy(p),step=REWARD_PACES[e.pace].thresholds[1]*4;
  const before=worldUnits(e,world);return credit.units>0&&Math.floor((before+credit.units)/step)>Math.floor(before/step);
 }
 
