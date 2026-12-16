@@ -228,8 +228,12 @@ export const WritingTraceGame: React.FC<Props> = ({
     if(completionRef.current||pointerRef.current!==null||e.button!==0)return;
     const p=position(e),c=traceCursorRef.current,pts=checkpoints[c.page]?.[c.stroke];if(!pts?.length)return;
     const goal=pts[Math.min(c.point,pts.length-1)];
+    // Allow picking up the pen anywhere on the last few visited checkpoints.
+    // Progress never rewinds, and a new stroke still starts at its own green point.
+    const nearby=pts.slice(Math.max(0,c.point-6),Math.min(pts.length,c.point+1));
+    const resumeDistance=Math.min(Math.hypot(p.x-goal.x,p.y-goal.y),...nearby.map(q=>Math.hypot(p.x-q.x,p.y-q.y)));
     // Resume from the next green point or slightly behind it, not from the beginning.
-    if(Math.hypot(p.x-goal.x,p.y-goal.y)>(multi>1?Math.max(7,18/multi):16)){setFeedback('Toca el punto verde');return;}
+    if(resumeDistance>(multi>1?Math.max(9,22/multi):16)){setFeedback('Toca el punto verde');return;}
     e.preventDefault();stopDemo();setFeedback('');pointerRef.current=e.pointerId;
     try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
     lastPoint.current=p;drawnSegmentsRef.current.push({color:inkColor,page:c.page,points:[{nx:p.x/100,ny:p.y/100}]});
@@ -271,6 +275,8 @@ export const WritingTraceGame: React.FC<Props> = ({
       data-trace-progress={progressPct}
       data-trace-strokes={JSON.stringify(currentPage.strokes)}
       data-trace-page={pageIndex}
+      data-trace-cursor={JSON.stringify(traceCursorRef.current)}
+      data-trace-checkpoints={JSON.stringify(checkpoints[pageIndex])}
       data-trace-pages={pages.length}
     >
       {/* Crisp Paper Slate floating directly inside the Living World */}
