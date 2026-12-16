@@ -1,4 +1,4 @@
-import { ALL_SYLLABLES, WORDS } from './curriculum';
+import { ALL_SYLLABLES, WORDS, numberToSpanish } from './curriculum';
 
 export interface TracePoint {
   x: number; // normalized 0..100
@@ -468,7 +468,7 @@ const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2
 const digits=new Map(BASE_TRACE_GUIDES.filter(g=>g.category==='numeros').map(g=>[g.label,g.strokes]));
 export const TWO_DIGIT_GUIDES:TraceGuide[]=Array.from({length:90},(_,i)=>{
  const n=i+10,label=String(n);
- return {id:'num_'+n,label,spokenText:'Traza el número '+n,category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!))};
+ return {id:'num_'+n,label,spokenText:numberToSpanish(n),clipFile:'num_'+n+'.mp3',category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!))};
 });
 export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...TWO_DIGIT_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
 
