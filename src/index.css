@@ -1995,3 +1995,23 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @keyframes lea-bubble-ring{0%{box-shadow:inset 0 0 0 3px #f7fbff;opacity:1}100%{box-shadow:inset 0 0 0 0 transparent;opacity:.05}}
 @keyframes lea-bubble-droplet{0%{transform:rotate(var(--burst-angle)) translateX(8px) scale(1);opacity:1}100%{transform:rotate(var(--burst-angle)) translateX(42px) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lea-bubble-burst,.lea-bubble-burst i{animation-duration:.01ms}}
+
+/* Native-like interaction; editable fields retain their normal caret and text editing. */
+#root,#root *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#root :is(input,textarea,[contenteditable="true"]),#root :is(input,textarea,[contenteditable="true"]) *{-webkit-user-select:text;user-select:text}
+#root img,#root svg{-webkit-user-drag:none}
+#root button,#root a{touch-action:manipulation}
+.lea-writing-ink,.lea-trace-paper canvas{touch-action:none}
+/* The compact word exercise reserves a whole column for the model and another for tiles. */
+@media(orientation:landscape) and (max-height:480px){
+ .lea-activity-body [data-game-stage="buildWord"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:6px;padding:4px}
+ .lea-activity-body [data-game-stage="buildWord"]>.lea-word-model{width:100%;min-height:0;max-height:100%;gap:4px;justify-content:center}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;flex-shrink:1;min-height:0;padding:4px;max-width:100%;width:100%}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model>button>svg{height:clamp(32px,25cqh,65px);width:auto;max-width:100%}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model>button .lea-picture-label{font-size:clamp(11px,5cqh,18px);overflow-wrap:anywhere}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model>button .lea-audio-pill{width:30px;height:30px;min-width:30px;padding:3px}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model .lea-cloud-banner{display:flex;flex-wrap:nowrap;gap:3px;width:100%;min-width:0;padding:4px}
+ .lea-activity-body [data-game-stage="buildWord"] .lea-word-model .lea-cloud-banner>span{flex:1 1 0;min-width:0;min-height:32px;height:clamp(32px,18cqh,46px);padding:2px;border-width:2px;font-size:clamp(14px,7cqh,22px)}
+ .lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:4px;min-width:0;max-height:100%;align-content:center}
+ .lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices>button{min-width:0;min-height:36px;height:clamp(36px,23cqh,58px);font-size:clamp(18px,10cqh,30px);padding:3px}
+}
