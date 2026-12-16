@@ -28,3 +28,16 @@ test('clasificador local reconoce modelos y rechaza un toque aislado',()=>{
  for(const label of ['A','M','P','S','L','O','N','Ñ']){const g=TRACE_GUIDES.find(g=>g.category==='letras'&&g.label===label)!;assert.equal(recognizeHandwrittenLetter(g.strokes),label);}
  assert.equal(recognizeHandwrittenLetter([[{x:50,y:50}]]),null);
 });
+
+test('acepta minúsculas manuscritas y mayúsculas sin aprobar letras claramente distintas',()=>{
+ const a=[[{x:66,y:42},{x:50,y:34},{x:32,y:46},{x:32,y:68},{x:50,y:78},{x:66,y:66}],[{x:66,y:38},{x:66,y:60},{x:68,y:78}]];
+ const m=[[{x:18,y:40},{x:18,y:81},{x:18,y:56},{x:30,y:40},{x:43,y:41},{x:50,y:55},{x:50,y:81},{x:50,y:56},{x:62,y:40},{x:75,y:41},{x:82,y:55},{x:82,y:81}]];
+ const o=TRACE_GUIDES.find(g=>g.id==='vocal_o')!.strokes;
+ assert.equal(recognizeHandwrittenLetter(a,'A'),'A');
+ assert.equal(recognizeHandwrittenLetter(m,'M'),'M');
+ assert.equal(recognizeHandwrittenLetter(o,'O'),'O');
+ assert.notEqual(recognizeHandwrittenLetter(o,'M'),'M');
+ assert.equal(recognizeHandwrittenLetter([], 'A'),null);
+ const ex=WRITING_EXERCISES.find(e=>e.id==='write_blank_mi_mama_me_ama')!;
+ assert.equal(writingAnswersMatch(ex,{1:'MaMá',3:'aMa'}),true);
+});
