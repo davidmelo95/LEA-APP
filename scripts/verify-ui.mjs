@@ -593,12 +593,16 @@ try{
  await check('Trazos de dos cifras y escritura de oraciones en espacios',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Números del 10 al 99',exact:true}).click();
   const trace=page.locator('[data-game-stage="escritura"]');await trace.waitFor();assert.match(await trace.getAttribute('data-trace-id'),/^num_[1-9][0-9]$/);assert.equal(await trace.getAttribute('data-trace-pages'),'1');
+  await trace.getByRole('button',{name:'Color arcoíris',exact:true}).click();assert.equal(await trace.getByRole('button',{name:'Color arcoíris',exact:true}).getAttribute('aria-pressed'),'true');
   await page.screenshot({path:'ui-audit/trazo-dos-cifras.png'});
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Completa oraciones',exact:true}).click();
   const stage=page.locator('[data-game-stage="writing-text"]');await stage.waitFor();assert.ok(await stage.locator('[data-writing-blank]').count());assert.ok(await stage.locator('svg[role="img"]').count());
+  const cell=stage.locator('.lea-writing-ink').first();const size=await cell.boundingBox();assert.ok(size&&size.width>=64&&size.height>=72,JSON.stringify(size));
+  await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok(await stage.locator('[data-uncertain="true"]').count());
+  await stage.getByRole('button',{name:/Usar teclado para letra/}).first().click();assert.ok(await stage.locator('.lea-writing-letter-input').count());
   await stage.getByRole('button',{name:'Teclado',exact:true}).click();
   const first=stage.locator('input').first();await first.fill('ZZZZ');await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok((await stage.getByRole('status').innerText()).length);
-  if(await stage.getByRole('button',{name:'Ver ayuda',exact:true}).isEnabled()){await stage.getByRole('button',{name:'Ver ayuda',exact:true}).click();const blanks=stage.locator('[data-writing-blank]');for(let i=0;i<await blanks.count();i++){const b=blanks.nth(i);await b.locator('input').fill(await b.locator('div.text-center').innerText());}await stage.getByRole('button',{name:'Revisar',exact:true}).click();await stage.getByText('¡Muy bien escrito!',{exact:true}).waitFor();}
+  if(await stage.getByRole('button',{name:'Ver ayuda',exact:true}).isEnabled()){await stage.getByRole('button',{name:'Ver ayuda',exact:true}).click();const blanks=stage.locator('[data-writing-blank]');for(let i=0;i<await blanks.count();i++){const b=blanks.nth(i);await b.locator('input').fill((await b.locator('div.text-center').innerText()).toLowerCase());}await stage.getByRole('button',{name:'Revisar',exact:true}).click();await stage.getByText('¡Muy bien escrito!',{exact:true}).waitFor();}
   await page.screenshot({path:'ui-audit/escritura-oraciones.png'});
  });
  await check('Trazos: controles y papel completos al girar a tablet',async()=>{
