@@ -4,6 +4,7 @@ import {WORLD_LIST,WORLDS} from './worlds';
 import {getWorldRewards} from './rewardsCatalog';
 import {INTERACTIVE_STORIES} from './stories';
 import {THEMED_WEARABLES} from './themedWardrobe';
+import {originalDesign} from './originalWardrobeDesigns';
 
 /** Games retain their own performance record but cannot mint reward currency or treasures. */
 export const isLearningRewardArea=(area:AreaId)=>area!=='memorama'&&area!=='rompecabezas'&&area!=='logica';
@@ -65,7 +66,8 @@ WORLD_LIST.forEach((w,index)=>{
   worldWearables.push({id:'wear_'+w.id+'_'+j,slot,shape,name:label+' · '+w.shortName,color:j===0?w.palette.cloth:w.palette.secondary,world:w.id,motif:w.objects[j],rule:{kind:'world',world:w.id,n:j===0?2:4}});
  }
 });
-export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning,...THEMED_WEARABLES];
+const refreshOriginal=(item:Wearable):Wearable=>{const design=originalDesign(item.id);return design?{...item,slot:design[0],name:design[1],shape:'original_'+item.id}:item;};
+export const WARDROBE: Wearable[]=[...initial,...worldWearables,...legacy,...learning].map(refreshOriginal).concat(THEMED_WEARABLES);
 export const FURNITURE:Furniture[]=WORLD_LIST.flatMap((w,i)=>[0,1].map(j=>{
  const slot=ROOM_SLOTS[(i*2+j)%8];return {id:'room_'+w.id+'_'+j,slot:slot.id,name:slot.name+' · '+w.shortName,color:j?w.palette.secondary:w.palette.cloth,world:w.id,motif:w.objects[j+2],rule:{kind:'world',world:w.id,n:j===0?1:5}};
 }));
@@ -80,14 +82,14 @@ export const TROPHIES:Prize[]=[
  {id:'trophy_twenty',name:'Veinte niveles dominados',rule:{kind:'mastered',n:20}}
 ];
 export const STICKER_COLLECTIONS=Array.from({length:16},(_,i)=>{const pair=WORLD_LIST.slice(i*2,i*2+2);return {id:'stickers_'+i,name:pair.map(w=>w.shortName).join(' y '),stickers:pair.flatMap(w=>[0,1].map(j=>({id:'sticker_'+w.id+'_'+j,name:getWorldRewards(w.id)[j?3:0].name,world:w.id,art:getWorldRewards(w.id)[j?3:0].objectKind,rule:{kind:'world' as const,world:w.id,n:j?4:1}})))}});
-export const SHOP_WEARABLES:Wearable[]= [
+export const SHOP_WEARABLES:Wearable[]= ([
  {id:'shop_rose',name:'Corona de rosas',slot:'head',shape:'flower',color:'#d98da4',rule:{kind:'free'},price:2},
  {id:'shop_glasses',name:'Gafas de colores',slot:'face',shape:'heart',color:'#9fc9df',rule:{kind:'free'},price:2},
  {id:'shop_coat',name:'Chaqueta de paseo',slot:'clothes',shape:'jacket',color:'#e5b975',rule:{kind:'free'},price:3},
  {id:'shop_dragon',name:'Alas de dragón celestes',slot:'back',shape:'dragon',color:'#8db4d0',rule:{kind:'free'},price:4},
  {id:'shop_ribbon',name:'Pañuelo de estrellas',slot:'neck',shape:'bandana',color:'#c3a1de',rule:{kind:'free'},price:2},
  {id:'shop_lamp',name:'Farol de paseo',slot:'hand',shape:'lantern',color:'#e6c17c',rule:{kind:'free'},price:3}
-];
+] satisfies Wearable[]).map(refreshOriginal);
 export const SHOP_FURNITURE:Furniture[]=ROOM_SLOTS.map((s,i)=>({id:'shop_room_'+s.id,name:s.name+' de colores',slot:s.id,color:['#a2c9d7','#d9a7c3','#aed1ad','#e4bd80'][i%4],world:'hadas',rule:{kind:'free'},price:2+i%3}));
 export const ALL_WEARABLES=[...WARDROBE,...SHOP_WEARABLES];
 export const ALL_FURNITURE=[...FURNITURE,...SHOP_FURNITURE];
