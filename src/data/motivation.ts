@@ -10,7 +10,7 @@ export const isLearningRewardArea=(area:AreaId)=>area!=='memorama'&&area!=='romp
 
 export const SLOTS: {id:WardrobeSlot;name:string}[]=[{id:'head',name:'Cabeza'},{id:'face',name:'Lentes'},{id:'clothes',name:'Ropa'},{id:'back',name:'Espalda'},{id:'neck',name:'Cuello'},{id:'hand',name:'Mano'}];
 export const ROOM_SLOTS: {id:RoomSlot;name:string}[]=[{id:'bed',name:'Cama'},{id:'rug',name:'Tapete'},{id:'window',name:'Ventana'},{id:'plant',name:'Planta'},{id:'shelf',name:'Estante'},{id:'lamp',name:'Lámpara'},{id:'toy',name:'Juguete'},{id:'wall',name:'Cuadro'}];
-export type Rule = {kind:'free'}|{kind:'stars';n:number}|{kind:'world';world:WorldId;n:number}|{kind:'mastered';area?:AreaId;n:number}|{kind:'sessions';area?:AreaId;n:number}|{kind:'mission';mission:string}|{kind:'variety';n:number}|{kind:'collections';n:number}|{kind:'stories';n:number};
+export type Rule = {kind:'free'}|{kind:'stars';n:number}|{kind:'world';world:WorldId;n:number}|{kind:'studyWorld';world:WorldId;n:number}|{kind:'mastered';area?:AreaId;n:number}|{kind:'sessions';area?:AreaId;n:number}|{kind:'mission';mission:string}|{kind:'variety';n:number}|{kind:'collections';n:number}|{kind:'stories';n:number};
 export interface Prize {id:string;name:string;rule:Rule;price?:number}
 export interface Wearable extends Prize {slot:WardrobeSlot;shape:string;color:string;world?:WorldId;legacy?:string;motif?:WorldObjectKind}
 export interface Furniture extends Prize {slot:RoomSlot;color:string;world:WorldId;motif?:WorldObjectKind}
@@ -94,6 +94,10 @@ export const ALL_FURNITURE=[...FURNITURE,...SHOP_FURNITURE];
 const PRIZES:Prize[]=[...ALL_WEARABLES,...ALL_FURNITURE,...TROPHIES,...STICKER_COLLECTIONS.flatMap(c=>c.stickers)];
 const nonnegative=(x:unknown)=>typeof x==='number'&&Number.isFinite(x)?Math.max(0,Math.floor(x)):0;
 export function worldProgress(p:Profile,id:WorldId){return Math.max(nonnegative(p.collectibles?.[id]),getWorldRewards(id).filter(r=>(p.unlockedRewardIds??[]).includes(r.id)).length)}
+export function learningWorldProgress(p:Profile,id:WorldId){
+ const saved=p.rewardProgress?.learningByWorld;
+ return saved?nonnegative(saved[id]):(p.sessions??[]).filter(s=>s.worldId===id&&isLearningRewardArea(s.area)&&s.totalItems>0).length;
+}
 export function areaProgress(p:Profile,area:AreaId){
  const skills=Object.values(p.skills??{}).filter(s=>s.area===area).reduce((n,s)=>n+nonnegative(s.sessionsCompleted),0);
  return Math.max(nonnegative(p.rewardProgress?.sessionsByArea?.[area]),skills,(p.sessions??[]).filter(s=>s.area===area).length);
@@ -104,7 +108,8 @@ export function progressFor(p:Profile,r:Rule):{value:number;target:number;label:
  switch(r.kind){
  case 'free':return {value:1,target:1,label:'Disponible desde el inicio'};
  case 'stars':return {value:nonnegative(p.totalStarsEarned),target:r.n,label:r.n+' estrellas acumuladas'};
- case 'world':return {value:worldProgress(p,r.world),target:r.n,label:r.n+' sesiones de aprendizaje en '+WORLDS[r.world].shortName};
+ case 'world':return {value:worldProgress(p,r.world),target:r.n,label:r.n+' aventuras en '+WORLDS[r.world].shortName};
+ case 'studyWorld':return {value:learningWorldProgress(p,r.world),target:r.n,label:r.n+' sesiones de aprendizaje en '+WORLDS[r.world].shortName};
  case 'sessions':return {value:r.area?areaProgress(p,r.area):sessionProgress(p),target:r.n,label:r.n+' aventuras terminadas'};
  case 'mastered':{const ids=new Set(p.completedLevels??[]);return {value:r.area?getLevelsForArea(r.area).filter(l=>ids.has(l.id)).length:ids.size,target:r.n,label:r.n+' niveles dominados'+(r.area?' de '+ALL_AREAS.find(a=>a.id===r.area)?.title:'')}}
  case 'mission':return {...missionProgress(p,r.mission),label:MISSIONS.find(m=>m.id===r.mission)?.name??'Misión'};
@@ -116,7 +121,7 @@ export function progressFor(p:Profile,r:Rule):{value:number;target:number;label:
 export function isEarned(p:Profile,item:Prize){if(p.rewardProgress?.earnedIds?.includes(item.id))return true;if(item.price!==undefined)return false;const legacyItem=WARDROBE.find(a=>a.id===item.id)?.legacy;if(legacyItem&&((p.unlockedAccessories??[]) as string[]).includes(legacyItem))return true;const v=progressFor(p,item.rule);return v.value>=v.target}
 export function normalizeRewardProgress(p:Profile):RewardProgress {
  const raw=p.rewardProgress;const allowed=new Set(PRIZES.map(p=>p.id));
- const rp:RewardProgress={sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
+ const rp:RewardProgress={learningByWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,learningWorldProgress(p,w.id)])),sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
  const merged={...p,rewardProgress:rp};
  rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>isEarned(merged,a)).map(a=>a.id)])];
  const w=raw?.wardrobe??{};for(const slot of SLOTS){const selected=w[slot.id];const item=ALL_WEARABLES.find(a=>a.id===selected?.id&&a.slot===slot.id);if(selected&&item&&isEarned(merged,item))rp.wardrobe[slot.id]={id:item.id,color:selected.color===1||selected.color===2?selected.color:0}}
@@ -126,9 +131,9 @@ export function normalizeRewardProgress(p:Profile):RewardProgress {
  if(WARDROBE.some(a=>a.id===raw?.goalId&&!isEarned(merged,a)))rp.goalId=raw?.goalId;
  return rp;
 }
-export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,storyId?:string):RewardProgress {
+export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,storyId?:string,studyWorld?:WorldId):RewardProgress {
  const old=normalizeRewardProgress(before);
- const next={...old,sessionsByArea:{...old.sessionsByArea,[area]:areaProgress(before,area)+1},storyIds:[...new Set([...old.storyIds,...(storyId?[storyId]:[])])]};
+ const next={...old,learningByWorld:studyWorld&&isLearningRewardArea(area)?{...old.learningByWorld,[studyWorld]:learningWorldProgress(before,studyWorld)+1}:old.learningByWorld,sessionsByArea:{...old.sessionsByArea,[area]:areaProgress(before,area)+1},storyIds:[...new Set([...old.storyIds,...(storyId?[storyId]:[])])]};
  return normalizeRewardProgress({...after,rewardProgress:next});
 }
 export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressFor(p,a.rule),y=progressFor(p,b.rule);return y.value/y.target-x.value/x.target})[0]}
