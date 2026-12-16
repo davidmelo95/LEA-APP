@@ -70,6 +70,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const assistedRef=useRef(false);
   const [inkColor,setInkColor]=useState(INK_COLORS[0]);
   const [progressPct,setProgressPct]=useState(0);
+  const [,setCursorRevision]=useState(0);
   const [completed,setCompleted]=useState(false);
   const [pageIndex,setPageIndex]=useState(0);
   const [demoDot,setDemoDot]=useState<TracePoint|null>(null);
@@ -256,7 +257,7 @@ export const WritingTraceGame: React.FC<Props> = ({
       }
     }
     // Lifting a stylus, leaving the path, or a cancelled touch keeps earned progress.
-    updateProgress();redrawCanvas();
+    updateProgress();setCursorRevision(v=>v+1);redrawCanvas();
   };
   const handleClear=()=>{
     if(completionRef.current)return;stopDemo();pointerRef.current=null;lastPoint.current=null;
