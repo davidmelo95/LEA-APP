@@ -21,8 +21,16 @@ export const WRITING_EXERCISES:WritingExercise[]=[...new Map([...wordExercises,e
 export function writingPool(mode:WritingMode,difficulty:ConcreteDifficulty,mastery:Record<string,ItemMastery>={},ids?:string[],families?:string[]){
  const all=WRITING_EXERCISES.filter(x=>x.mode===mode&&(!ids?.length||ids.includes(x.id))&&(!families?.length||x.families.every(f=>families.includes(f))));
  const atLevel=all.filter(x=>x.difficulty<=difficulty);
- const pool=atLevel.length?atLevel:all;
+ const min=Math.min(...all.map(x=>x.difficulty));
+ const pool=atLevel.length?atLevel:all.filter(x=>x.difficulty===min);
  const familiar=pool.filter(x=>{const id=x.id.replace(/^write_(blank|sentence)_/,'');const syllables=GUIDED_SENTENCE_SYLLABLES[id];return syllables?.every(s=>(mastery[s]?.recentMastery??0)>=70);});
- return [...(familiar.length?familiar:pool)].sort((a,b)=>(mastery[a.id]?.mastery??45)-(mastery[b.id]?.mastery??45)||(mastery[a.id]?.lastPracticedAt??0)-(mastery[b.id]?.lastPracticedAt??0));
+ return [...pool].sort((a,b)=>(mastery[a.id]?.mastery??45)-(mastery[b.id]?.mastery??45)||Number(familiar.includes(b))-Number(familiar.includes(a))||Math.abs(a.difficulty-difficulty)-Math.abs(b.difficulty-difficulty)||(mastery[a.id]?.lastPracticedAt??0)-(mastery[b.id]?.lastPracticedAt??0));
 }
 export function writingAnswersMatch(ex:WritingExercise,answers:Record<number,string>){return ex.missing.every(i=>normalizeWritten(answers[i]??'')===ex.words[i]);}
+
+/** The next form of writing opens after several distinct autonomous successes. */
+export function nextWritingMode(mode:WritingMode,mastery:Record<string,ItemMastery>={}):WritingMode{
+ if(mode==='sentence')return mode;
+ const mastered=WRITING_EXERCISES.filter(e=>e.mode===mode&&(mastery[e.id]?.firstTryCorrect??0)>=2&&(mastery[e.id]?.recentMastery??0)>=70).length;
+ return mastered>=4?(mode==='word'?'blank':'sentence'):mode;
+}
