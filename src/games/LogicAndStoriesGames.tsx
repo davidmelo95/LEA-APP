@@ -164,7 +164,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     emitEffectFromEvent(e, 'celebrate', world.particleType);
     onAttemptLog(true, round!.itemId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
     const p = pickMotivationalPhrase('acierto', true);
-    audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]).then(() => {
+    audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(() => {
       window.setTimeout(() => {
         onRoundComplete({
           itemId: round!.itemId,
@@ -201,7 +201,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-3 items-center gap-2 overflow-hidden px-1 py-1 sm:gap-4 sm:px-3"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="compare"
         data-logic-kind="compare"
       >
         {[
@@ -243,7 +243,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-4'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="pattern"
         data-logic-kind="pattern"
       >
         <div className="lea-podium flex flex-wrap items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
@@ -290,7 +290,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 py-1 sm:grid-cols-3 sm:px-3"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="oddOne"
         data-logic-kind="oddOne"
       >
         {round.oddItems.map((it) => (
@@ -323,13 +323,13 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="sequence"
         data-logic-kind="sequence"
       >
         <div className="lea-podium rounded-full px-4 py-1 text-xs font-extrabold text-slate-800 sm:text-sm">
           Toca en orden: {pickedSeqIds.length} / {round.orderItems.length}
         </div>
-        <div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="lea-order-grid grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
           {round.orderItems.map((it) => {
             const done = pickedSeqIds.includes(it.id);
             const isNext = it.value === nextExpected;
@@ -383,7 +383,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-3'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="classify"
         data-logic-kind="classify"
       >
         <div className="lea-podium flex flex-col items-center gap-1.5 rounded-3xl px-4 py-3">
@@ -428,7 +428,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 sm:grid-cols-4"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="differences"
         data-logic-kind="differences"
       >
         {round.diffCards.map((c) => (
@@ -464,7 +464,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="hidden"
         data-logic-kind="hidden"
       >
         <div className="lea-podium flex items-center gap-2.5 rounded-full px-4 py-1.5">
@@ -506,7 +506,7 @@ export const LogicGame: React.FC<LogicProps> = ({
             ? 'flex-row items-center justify-around gap-3'
             : 'flex-col items-center justify-center gap-3'
         }`}
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="shadows"
         data-logic-kind="shadows"
       >
         <div className="lea-podium flex flex-col items-center justify-center rounded-3xl p-4 sm:p-6">
@@ -545,7 +545,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="shapes"
         data-logic-kind="shapes"
       >
         <div className="lea-podium rounded-full px-5 py-1.5 text-lg font-extrabold capitalize text-indigo-900 sm:text-2xl">
@@ -583,7 +583,7 @@ export const LogicGame: React.FC<LogicProps> = ({
     return (
       <div
         className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden px-1"
-        data-game-stage="logica"
+        data-game-stage="logica" data-logic-layout="maze"
         data-logic-kind="maze"
       >
         <div className="lea-podium flex w-full max-w-xl items-center justify-between gap-2 rounded-3xl p-3 sm:p-4">
@@ -641,7 +641,7 @@ export const LogicGame: React.FC<LogicProps> = ({
   return (
     <div
       className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-1"
-      data-game-stage="logica"
+      data-game-stage="logica" data-logic-layout="soundSeq"
       data-logic-kind="soundSeq"
     >
       <button
@@ -653,7 +653,7 @@ export const LogicGame: React.FC<LogicProps> = ({
         Escuchar el orden otra vez
       </button>
 
-      <div className="flex w-full max-w-2xl flex-col gap-2.5 sm:flex-row sm:justify-center">
+      <div className="lea-sound-sequence-options grid w-full max-w-2xl gap-2">
         {(round.soundSeqOptions ?? []).map((opt) => (
           <button
             key={opt.id}
@@ -672,7 +672,7 @@ export const LogicGame: React.FC<LogicProps> = ({
           >
             {opt.items.map((it, idx) => (
               <div key={idx} className="flex items-center gap-1">
-                <EduIllustration artKey={it.artKey} size={fit.isUltraCompactHeight ? 34 : 44} />
+                <EduIllustration artKey={it.artKey} size={fit.isUltraCompactHeight ? 28 : 44} />
                 {idx < opt.items.length - 1 && (
                   <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                 )}
@@ -835,8 +835,8 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
       data-game-stage="cuentos"
     >
       {/* Story Illustration & Word-by-Word Interactive Text */}
-      <div className="lea-podium flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
-        <div className="flex items-center justify-center gap-3">
+      <div className="lea-story-page lea-podium flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
+        <div className="lea-story-art flex flex-wrap items-center justify-center gap-3">
           {page.artKeys.map((k, idx) => (
             <div key={idx} className="flex flex-col items-center rounded-2xl bg-white/95 p-1.5 shadow">
               <EduIllustration artKey={k} size={fit.isUltraCompactHeight ? 36 : 52} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[k]?.word}</span>
@@ -844,7 +844,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className="lea-story-words flex min-w-0 flex-wrap items-center justify-center gap-1.5">
           {page.words.map((w, idx) => (
             <button
               key={idx}
@@ -901,7 +901,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
 
       {/* Interactive Branching Choice, Spoken Comprehension Question, or Next Page */}
       <div
-        className={`lea-dock-tray flex shrink-0 flex-col items-center justify-center gap-2 rounded-3xl p-3 ${
+        className={`lea-story-actions lea-dock-tray flex shrink-0 min-w-0 flex-col items-center justify-center gap-2 rounded-3xl p-3 ${
           fit.useTwoColumn ? 'w-[44%] max-w-[290px]' : 'w-full'
         }`}
       >
@@ -926,7 +926,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                     audioEngine.playSfx('sparkle');
                     emitEffectFromEvent(e, 'success', worldParticle);
                     // Free narrative choice: does NOT inflate or distort comprehension accuracy!
-                    audioEngine.playSequence([{ text: opt.spokenFeedback }]).then(() => {
+                    audioEngine.playFeedbackSequence([{ text: opt.spokenFeedback }]).then(() => {
                       setPageIdx(opt.nextPageIndex);
                     });
                   }}

@@ -190,7 +190,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
           if (nextMatched.length === actualPairCount) {
             const p = pickMotivationalPhrase('finNivel', true);
             audioEngine.playSfx('fanfare');
-            audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+            void audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(()=>{
             onSessionDone?.({ pairs: actualPairCount, attempts: nextAttempts, wrongFlips, usedHint });
             const acc = Math.max(
               25,
@@ -199,6 +199,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
             const autonomous=Math.round(100*autonomousPairsRef.current/Math.max(1,actualPairCount));
             const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
             onGameComplete?.(stars, autonomous, actualPairCount);
+            });
           }
         }, 440);
       } else {
@@ -219,25 +220,16 @@ export const MemoryGame: React.FC<MemoryProps> = ({
 
   // Responsive grid calculation supporting 4, 6, 8, 10, 12, 16, 20, 24 cards with ZERO scroll
   const totalCards = cards.length;
-  let cols = 4;
-  if (fit.isLandscape) {
-    if (totalCards <= 4) cols = 4;
-    else if (totalCards <= 6) cols = 3;
-    else if (totalCards <= 8) cols = 4;
-    else if (totalCards <= 12) cols = fit.width >= 600 ? 6 : 4;
-    else if (totalCards <= 16) cols = fit.width >= 760 ? 8 : 4;
-    else if (totalCards <= 20) cols = fit.width >= 760 ? 5 : 5;
-    else cols = 6;
-  } else {
-    if (totalCards <= 4) cols = 2;
-    else if (totalCards <= 6) cols = 3;
-    else if (totalCards <= 8) cols = 2;
-    else if (totalCards <= 12) cols = 3;
-    else if (totalCards <= 16) cols = 4;
-    else if (totalCards <= 20) cols = 4;
-    else cols = 4;
+  // Choose a balanced board using the space left after the HUD, not width alone.
+  const boardW=Math.min(fit.width-40,fit.isLandscape?1000:660);
+  const boardH=Math.max(120,fit.height-(fit.isUltraCompactHeight?124:fit.isCompactHeight?150:190));
+  let cols=2,best=-Infinity;
+  for(let n=2;n<=Math.min(totalCards,fit.isLandscape?8:5);n++){
+    const rows=Math.ceil(totalCards/n),w=(boardW-6*(n-1))/n,h=(boardH-6*(rows-1))/rows;
+    const score=Math.min(w,h)*Math.pow(Math.min(w,h)/Math.max(w,h),.24)-(rows*n-totalCards)*3;
+    if(score>best){best=score;cols=n;}
   }
-  const rows = Math.ceil(totalCards / cols);
+  const rows=Math.ceil(totalCards/cols);
   const dense = totalCards >= 16 || rows >= 5;
   const iconSize = fit.isUltraCompactHeight
     ? dense
@@ -276,7 +268,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
       </div>
 
       <div
-        className="grid min-h-0 flex-1 gap-1.5 sm:gap-2"
+        className="lea-memory-board grid min-h-0 flex-1 gap-1.5 sm:gap-2"
         style={{
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -294,7 +286,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
               data-card-open={isOpen ? 'true' : 'false'}
               onClick={(e) => handleCardClick(card, e)}
               aria-label={isOpen ? `Tarjeta abierta ${card.spokenText}` : 'Tarjeta volteada'}
-              className={`lea-flip-scene min-h-11 w-full rounded-2xl focus:outline-none ${
+              className={`lea-flip-scene min-h-0 min-w-0 w-full rounded-2xl focus:outline-none ${
                 isHint ? 'animate-lea-hint rounded-2xl ring-4 ring-amber-400' : ''
               }`}
             >
@@ -525,6 +517,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   const [selectedPiece, setSelectedPiece] = useState<number | null>(() => puzzleSpec.shuffledIndices[0] ?? null);
   const [trayPage, setTrayPage] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
+  const [zoomBoard,setZoomBoard]=useState(false);
   const [mistakes, setMistakes] = useState(0);
   const [usedHint, setUsedHint] = useState(false);
   const [wrongSlot, setWrongSlot] = useState<number | null>(null);
@@ -541,6 +534,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     setSelectedPiece(fresh.shuffledIndices[0] ?? null);
     setTrayPage(0);
     setShowPreview(false);
+    setZoomBoard(false);
     setMistakes(0);
     setUsedHint(false);
     setHintSlot(null);
@@ -572,7 +566,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   // Paginate piece tray on larger puzzles (12, 16, 25, 36) so it NEVER overflows any screen
   const perPage = fit.useTwoColumn
     ? fit.isUltraCompactHeight
-      ? 6
+      ? (fit.height<=360?4:6)
       : 8
     : fit.isNarrowWidth
       ? 4
@@ -615,14 +609,15 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
         const p = pickMotivationalPhrase('finNivel', true);
         audioEngine.playSfx('fanfare');
         if (e) emitEffectFromEvent(e, 'celebrate', world.particleType);
-        audioEngine.playSequence([{ clipFile: p.clipFile, text: p.text }]);
+        void audioEngine.playFeedbackSequence([{ clipFile: p.clipFile, text: p.text }]).then(()=>{
         window.setTimeout(() => {
           onSessionDone?.({ pieces: total, mistakes, usedHint });
           const acc = Math.max(25, Math.min(100, Math.round((total / Math.max(total, total + mistakes)) * 100)));
           const autonomous=Math.round(100*autonomousPiecesRef.current/Math.max(1,total));
           const stars: 1 | 2 | 3 = autonomous >= 80 ? 3 : acc >= 55 ? 2 : 1;
           onGameComplete?.(stars, autonomous, total);
-        }, 520);
+        }, 250);
+        });
       }
     } else {
       setMistakes((m) => m + 1);
@@ -651,10 +646,11 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     >
       {/* Unified Split-Image Board */}
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5">
-        <div className="flex w-full max-w-[540px] shrink-0 items-center justify-between gap-2 px-1">
+        <div className="lea-puzzle-toolbar flex w-full max-w-[680px] shrink-0 items-center justify-between gap-2 px-1">
           <span className="lea-podium rounded-full px-3 py-0.5 text-xs font-extrabold text-slate-800">
             Piezas: {placedCount} / {total}
           </span>
+          {total>=16&&<button type="button" className="lea-puzzle-zoom-toggle" aria-pressed={zoomBoard} onClick={()=>setZoomBoard(v=>!v)} aria-label={zoomBoard?"Ver tablero completo":"Ampliar tablero"}>{zoomBoard?"Ver completo":"Ampliar"} <span aria-hidden="true">{zoomBoard?"−":"+"}</span></button>}
           <button
             type="button"
             disabled={!canRequestVisual(learningAids)}
@@ -672,9 +668,9 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           </button>
         </div>
 
-        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="lea-puzzle-board-slot relative flex min-h-0 w-full flex-1 items-center justify-center" data-puzzle-zoom={zoomBoard?"true":"false"} style={{"--lea-puzzle-zoom-width":Math.ceil(Math.max(cols,rows*1.5)*46+12)+"px"} as React.CSSProperties}>
           <div
-            className="relative grid aspect-[3/2] max-h-full w-full max-w-[540px] overflow-hidden rounded-2xl border-4 border-white/95 bg-slate-900/15 shadow-2xl"
+            className="lea-puzzle-board relative grid aspect-[3/2] max-h-full w-full max-w-[540px] overflow-hidden rounded-2xl border-4 border-white/95 bg-slate-900/15 shadow-2xl"
             style={{
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -731,7 +727,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
 
       {/* Piece Tray (Paginated for 12..36 pieces so zero scroll is ever needed) */}
       <div
-        className={`lea-dock-tray flex shrink-0 flex-col justify-center gap-1.5 rounded-3xl p-2 sm:p-3 ${
+        className={`lea-puzzle-tray lea-dock-tray flex shrink-0 flex-col justify-center gap-1.5 rounded-3xl p-2 sm:p-3 ${
           fit.useTwoColumn ? 'w-[38%] max-w-[270px]' : 'w-full'
         }`}
       >
@@ -766,7 +762,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <div className="lea-puzzle-pieces flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
           {visibleTray.map((pIdx) => {
             const desc = ordered[pIdx];
             const vb = `${desc.vx} ${desc.vy} ${desc.vw} ${desc.vh}`;

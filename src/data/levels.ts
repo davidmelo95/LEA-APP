@@ -34,6 +34,8 @@ export interface LevelParams {
   wordMaxTier?: ConcreteDifficulty;
   /** Phonological exercise subtype */
   phonologicalKind?: 'rhyme' | 'initialSound' | 'syllableCount';
+  /** Write directly into words and sentence gaps, separate from tracing. */
+  writingMode?: 'word'|'blank'|'sentence';
   /** Writing trace category */
   writingCategory?: 'trazos' | 'figuras' | 'vocales' | 'numeros' | 'letras' | 'silabas' | 'palabras';
   /** Memory game variant & pair count */

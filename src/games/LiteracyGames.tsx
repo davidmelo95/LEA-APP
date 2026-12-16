@@ -385,12 +385,10 @@ export const LiteracyGames: React.FC<Props> = ({
       emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
       onAttemptLog(true, evidenceId, wasFirstTry && !wasAssisted, undefined, wasAssisted);
       const praise = pickMotivationalPhrase(errors > 0 ? 'reintento' : 'acierto', true);
-      void audioEngine
-        .playSequence([
+      void audioEngine.playFeedbackSequence([
           { clipFile: spokenClip, text: spokenText, contentType },
           { clipFile: praise.clipFile, text: praise.text },
-        ])
-        .then(() => {
+        ]).then(() => {
           window.setTimeout(() => {
             onRoundComplete({
               itemId: evidenceId,
@@ -448,7 +446,7 @@ export const LiteracyGames: React.FC<Props> = ({
           <span className="lea-audio-pill"><Volume2/></span>
         </button>
 
-        <div className="grid w-full max-w-sm min-w-0 grid-cols-3 items-start gap-1.5 sm:gap-3">
+        <div className="lea-literacy-option-grid grid w-full max-w-sm min-w-0 grid-cols-3 items-stretch gap-1.5 sm:gap-3">
           {entry.options.map((opt) => {
             const isCorrect = opt.id === entry.correctId;
             const isGood = goodKey === opt.id || (goodKey === entry.id && isCorrect);
@@ -539,12 +537,10 @@ export const LiteracyGames: React.FC<Props> = ({
           window.setTimeout(() => {
             audioEngine.playSfx('reward');
             emitEffectFromEvent(e, 'celebrate', world.particleType, { label: '★' });
-            void audioEngine
-              .playSequence([
+            void audioEngine.playFeedbackSequence([
                 { text: entry.phrase, contentType: 'phrase' },
                 { clipFile: praise.clipFile, text: praise.text },
-              ])
-              .then(() => {
+              ]).then(() => {
                 window.setTimeout(() => {
                   onRoundComplete({
                     itemId: 'order_'+entry.id,
@@ -588,7 +584,7 @@ export const LiteracyGames: React.FC<Props> = ({
         data-phrase-mode={mode}
       >
         {/* Phrase Sentence Panel */}
-        <div className="lea-dock-tray flex max-w-lg flex-col items-center gap-2 rounded-3xl p-3 sm:p-4">
+        <div className="lea-phrase-panel lea-dock-tray flex min-w-0 max-w-lg flex-col items-center gap-2 rounded-3xl p-3 sm:p-4">
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black text-indigo-700">
               {mode === 'listen_comprehend'
@@ -673,7 +669,7 @@ export const LiteracyGames: React.FC<Props> = ({
 
         {/* Interactive Answer Area */}
         {mode === 'read_with_me' ? (
-          <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-md">
+          <div className="lea-phrase-options flex min-w-0 flex-wrap items-center justify-center gap-2.5 max-w-md">
             {shuffledWords.map((tile) => {
               const used = usedTileIds.includes(tile.id);
               const isBad = badKey === String(tile.id);
@@ -701,7 +697,7 @@ export const LiteracyGames: React.FC<Props> = ({
             })}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <div className="lea-literacy-choices flex min-w-0 flex-wrap items-center justify-center gap-3 sm:gap-4">
             {options.map((opt) => {
               const optId = opt.correct ? entry.id : `dist_${opt.label}`;
               const isGood = goodKey === optId;
@@ -758,7 +754,7 @@ export const LiteracyGames: React.FC<Props> = ({
           {example.syllables.map((syllable,index)=><span key={index} className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xl font-black ${index===example.position?'border-2 border-dashed border-purple-400 bg-purple-50 text-purple-600':'bg-slate-100 text-slate-800'}`}>{index===example.position?(goodKey?syllable.toUpperCase():'?'):syllable.toUpperCase()}</span>)}
         </div>:<div className="flex flex-col items-center gap-1"><div className="flex gap-1" aria-label={describePosition(example)}>{example.syllables.map((_,index)=><span key={index} className={`h-5 w-7 rounded-md border-2 ${index===example.position?'border-violet-500 bg-violet-200':'border-slate-300 bg-white/80'}`}/>)}</div><span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span></div>}
       </div>}
-      {cue?<div className="flex w-full flex-wrap items-center justify-center gap-2">
+      {cue?<div className="lea-mono-picture-options flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
         {practice.imageOptions?.map(({syllable,example:word})=><div key={syllable.syllable} className="flex flex-col items-center gap-1" data-practice-example={word.id}>
           <button type="button" data-answer-option={syllable.syllable} aria-label={'Elegir dibujo: '+word.word} onClick={e=>judgeChoice(syllable.syllable,target.syllable,undefined,word.word,e,'word')} className={`lea-tile-3d flex flex-col items-center rounded-2xl p-2 ${tone(syllable.syllable)}`}><EduIllustration artKey={word.artKey} size={compactArt}/><span className="lea-picture-label">{word.word}</span></button>
           <button type="button" aria-label={'Escuchar '+word.word} onClick={()=>void audioEngine.playSequence([{text:word.word,contentType:'word'}])} className="lea-audio-pill"><Volume2/></button>
@@ -826,12 +822,10 @@ export const LiteracyGames: React.FC<Props> = ({
           window.setTimeout(() => {
             audioEngine.playSfx('reward');
             emitEffectFromEvent(e, 'celebrate', world.particleType, { label: `★ ${word.word}` });
-            void audioEngine
-              .playSequence([
+            void audioEngine.playFeedbackSequence([
                 { clipFile: word.clipFile, text: word.word.toLowerCase(), contentType: 'word' },
                 { clipFile: praise.clipFile, text: praise.text },
-              ])
-              .then(() => {
+              ]).then(() => {
                 window.setTimeout(() => {
                   onRoundComplete({
                     itemId: word.id,
@@ -870,7 +864,7 @@ export const LiteracyGames: React.FC<Props> = ({
         }`}
         data-game-stage="buildWord"
       >
-        <div className="flex flex-col items-center gap-3">
+        <div className="lea-word-model flex min-w-0 flex-col items-center gap-3">
           <button
             type="button"
             onClick={(e) => {
@@ -1068,7 +1062,7 @@ export const LiteracyGames: React.FC<Props> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
+      <div className="lea-alphabet-choices flex min-w-0 flex-wrap items-center justify-center gap-3.5 sm:gap-5">
         {options.map((entry) => {
           const isGood = goodKey === entry.key;
           const isBad = badKey === entry.key;

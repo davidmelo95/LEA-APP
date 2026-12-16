@@ -428,6 +428,12 @@ class LeaAudioEngine {
    * Non-interrupting sequential queue: ideal for counting ("uno", "dos", "tres") or
    * rapid taps where cutting off the previous number mid-word feels broken.
    */
+  /** Finish the current instruction before the praise; the recorded clip watchdog
+   * resolves missing or stalled audio so the activity cannot stay locked. */
+  public playFeedbackSequence(items: SpeechItem[], rateOverride?: number): Promise<void> {
+    return Promise.all(items.flatMap(item=>this.expandRecordedSpeech(item)).map(part=>this.controller.enqueue(part,rateOverride,true))).then(()=>undefined);
+  }
+
   public enqueueClip(item: SpeechItem, rateOverride?: number): Promise<void> {
     const expanded=this.expandRecordedSpeech(item);
     return Promise.all(expanded.map(part=>this.controller.enqueue(part,rateOverride))).then(()=>{});
@@ -517,13 +523,20 @@ class LeaAudioEngine {
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
-      const timeout=Math.max(CLIP_SAFETY_TIMEOUT_MS,Math.min(90000,Math.ceil(item.text.length*110/audio.playbackRate)+4000));
-      const timer = window.setTimeout(() => { audio.pause(); finish(false); }, timeout);
+      // Detect lack of playback progress instead of cutting a healthy long
+      // recording at an estimated length. A slow network or rejected play still
+      // releases the queue after a bounded period without audio progress.
+      let lastPosition=0;
+      let lastProgressAt=Date.now();
+      const timer=window.setInterval(()=>{
+        if(audio.currentTime>lastPosition+.04){lastPosition=audio.currentTime;lastProgressAt=Date.now();}
+        if(Date.now()-lastProgressAt>=CLIP_SAFETY_TIMEOUT_MS){audio.pause();finish(false);}
+      },500);
 
       const finish = (ok: boolean) => {
         if (settled) return;
         settled = true;
-        window.clearTimeout(timer);
+        window.clearInterval(timer);
         audio.removeEventListener('ended', onEnded);
         audio.removeEventListener('error', onError);
         if (this.activeAudio === audio) {

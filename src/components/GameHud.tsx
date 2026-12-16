@@ -1,4 +1,4 @@
-import { nextWearable, progressFor, WARDROBE } from '../data/motivation';
+import { nextWearable, progressForPrize, WARDROBE } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
@@ -228,12 +228,12 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   const rewardTitle = unlockedReward?.name ?? world.rewardName;
   const newGift=WARDROBE.find(a=>newWearableIds?.includes(a.id));
   const nextGift=learningRewards&&rewardProfile?nextWearable(rewardProfile,worldId):undefined;
-  const giftProgress=nextGift&&rewardProfile?progressFor(rewardProfile,nextGift.rule):undefined;
+  const giftProgress=nextGift&&rewardProfile?progressForPrize(rewardProfile,nextGift):undefined;
 
   return (
     <div
       data-testid="session-result-card"
-      className="relative mx-auto flex min-h-0 w-full max-w-[440px] flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
+      className="lea-result-layout relative mx-auto flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
     >
       {!reducedMotion && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
@@ -264,7 +264,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 
       {/* Exact Spanish star heading */}
       <h2
-        className="rounded-2xl px-4 py-3 text-2xl font-extrabold leading-tight sm:text-[27px]"
+        className="lea-result-heading rounded-2xl px-4 py-3 text-2xl font-extrabold leading-tight sm:text-[27px]"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
         {announcement.starHeadline}
@@ -272,16 +272,16 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 
       {/* Circular reward showcase */}
       <div
-        className="animate-lea-pop flex h-[152px] w-[152px] items-center justify-center rounded-full p-5 shadow-xs"
+        className="lea-result-reward animate-lea-pop flex h-[152px] w-[152px] items-center justify-center rounded-full p-5 shadow-xs"
         style={{ backgroundColor: '#fffdf7' }}
       >
         {learningRewards?<WorldObjectArt kind={rewardArtKind} size={108} />:<span className="text-5xl" aria-hidden="true">★</span>}
       </div>
 
-      {showCompanion&&<div className="w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
+      {showCompanion&&<div className="lea-result-companion w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
       {/* Reward name & world subtitle */}
       <div
-        className="max-w-xs rounded-xl px-4 py-2.5"
+        className="lea-result-summary max-w-xs rounded-xl px-4 py-2.5"
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
         <p className="text-base font-extrabold leading-snug">
@@ -293,7 +293,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 
       {newGift?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-earned-wearable"><WearableIcon item={newGift}/><div className="flex-1 text-left"><strong>¡Nueva prenda! {newGift.name}</strong><span className="block text-xs">{(newWearableIds?.length??1)>1?'Y '+((newWearableIds?.length??1)-1)+' más · ':''}Ya está en tu vestidor.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
       {/* Primary & secondary actions */}
-      <div className="mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
+      <div className="lea-result-actions mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
         {onNextLevel && (
           <button
             type="button"

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,areaProgress,nextWearable,chapterUnlocked,missionProgress} from './motivation';
+import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,areaProgress,nextWearable,chapterUnlocked,missionProgress,learningCredit,relockWearables,progressForPrize,setRewardPace,rewardEconomy,SHOP_WEARABLES,buyPrize,starBalance} from './motivation';
 import {createDefaultProfile,normalizeProfile} from '../storage/storage';
 import {ALL_WORLD_IDS} from './worlds';
 import {getLevelsForArea} from './levels';
@@ -15,13 +15,19 @@ test('expanded prize catalog, six categories and no duplicate ids',()=>{
  assert.equal(TROPHIES.length,40);assert.equal(STICKER_COLLECTIONS.length,16);assert.equal(MISSIONS.length,8);
  const ids=[...WARDROBE,...FURNITURE,...TROPHIES,...STICKER_COLLECTIONS.flatMap(c=>c.stickers)].map(a=>a.id);assert.equal(new Set(ids).size,ids.length);
 });
-test('first session earns flower, world clothing at 2 and 4, furniture at 1 and 5; no perfect score needed',()=>{
- let p=normalizeProfile(createDefaultProfile());assert.equal(WARDROBE.filter(a=>isEarned(p,a)).length,12);assert.equal(nextWearable(p,'hadas')?.rule.kind,'world');
- const legacy=WARDROBE.find(a=>a.id==='legacy_flor')!;
- const worldItems=WARDROBE.filter(a=>a.world==='hadas');
- const furniture=FURNITURE.filter(a=>a.world==='hadas');
- for(let i=1;i<=5;i++){const after={...p,collectibles:{...p.collectibles,hadas:i},totalStarsEarned:i};p={...after,rewardProgress:finishRewardProgress(p,after,'abc')};assert.equal(isEarned(p,legacy),true);assert.equal(isEarned(p,worldItems[0]),i>=2);assert.equal(isEarned(p,worldItems[1]),i>=4);assert.equal(isEarned(p,furniture[0]),true);assert.equal(isEarned(p,furniture[1]),i>=5);}
- assert.equal(areaProgress(p,'abc'),5);
+const tick=(p:ReturnType<typeof createDefaultProfile>,i:number,area:'abc'|'numeros'|'memorama'='abc')=>{
+ const timestamp=1700000000000+i*86400000;
+ const s={area,totalItems:6,autonomousAccuracy:90,timestamp,gameType:'test',studyTopicId:'topic_'+i};
+ const credit=learningCredit(p,s);
+ const after={...p,totalStarsEarned:(p.totalStarsEarned??0)+Math.floor(3*credit.units/4)};
+ return {...after,rewardProgress:finishRewardProgress(p,after,area,undefined,'hadas',credit)};
+};
+test('extended world tiers unlock with fresh learning and keep existing legacy prizes',()=>{
+ let p=normalizeProfile(createDefaultProfile());assert.equal(WARDROBE.filter(a=>isEarned(p,a)).length,12);
+ const common=WARDROBE.find(a=>a.id==='wear_hadas_0')!,uncommon=WARDROBE.find(a=>a.id==='atelier_hadas_0')!;
+ for(let i=1;i<=6;i++){p=tick(p,i);assert.equal(isEarned(p,common),i>=2);assert.equal(isEarned(p,uncommon),i>=6);}
+ const old=normalizeProfile({...createDefaultProfile(),collectibles:{...createDefaultProfile().collectibles,hadas:4}});
+ assert.equal(isEarned(old,WARDROBE.find(a=>a.id==='wear_hadas_1')!),true);
 });
 test('six simultaneous accessories, color, reject locked and preserve legacy outfit',()=>{
  let p=normalizeProfile({...createDefaultProfile(),accessoryId:'corona',unlockedAccessories:['none','corona']});assert.equal(p.rewardProgress?.wardrobe.head?.id,'legacy_corona');
@@ -29,20 +35,51 @@ test('six simultaneous accessories, color, reject locked and preserve legacy out
  assert.equal(Object.keys(p.rewardProgress!.wardrobe).length,6);const before=JSON.stringify(p.rewardProgress!.wardrobe);const locked=WARDROBE.find(a=>a.rule.kind==='world')!;assert.equal(JSON.stringify(equipWearable(p,locked.id).wardrobe),before);
  assert.equal(JSON.stringify(normalizeProfile(p).rewardProgress!.wardrobe),before);
 });
-test('mission and chapter progress is cumulative beyond the 80-session log; educational medals are not earned merely by playing',()=>{
+test('area history remains cumulative, but educational missions need mastery',()=>{
  let p=normalizeProfile(createDefaultProfile());
- for(let i=0;i<100;i++){const area=i%2?'abc':'numeros';const after={...p,totalStarsEarned:i+1};p={...after,rewardProgress:finishRewardProgress(p,after,area)};}
- assert.equal(areaProgress(p,'abc'),50);assert.equal(areaProgress(p,'numeros'),50);assert.equal(missionProgress(p,'letters_math').value,2);assert.equal(isEarned(p,WARDROBE.find(a=>a.id==='mission_letters_math')!),true);
- const trophy=TROPHIES.find(a=>a.id==='trophy_abc_1')!;assert.equal(isEarned(p,trophy),false);
- const mastered={...p,completedLevels:[getLevelsForArea('abc')[0].id]};assert.equal(isEarned(mastered,trophy),true);
- assert.equal(chapterUnlocked(p,INTERACTIVE_STORIES.length-1),true);assert.equal(normalizeRewardProgress(p).sessionsByArea.abc,50);
+ for(let i=0;i<100;i++)p=tick(p,i,i%2?'abc':'numeros');
+ assert.equal(areaProgress(p,'abc'),50);assert.equal(areaProgress(p,'numeros'),50);
+ const item=WARDROBE.find(a=>a.id==='mission_letters_math')!;
+ assert.equal(isEarned(p,item),false);
+ const mastered={...p,completedLevels:getLevelsForArea('abc').slice(0,3).map(l=>l.id)};
+ assert.equal(isEarned(mastered,item),true);
+ assert.equal(chapterUnlocked(p,INTERACTIVE_STORIES.length-1),true);
 });
-test('every world has six achievable clothes and two furniture items; earned rewards and room persist after normalization',()=>{
- for(const id of ALL_WORLD_IDS){assert.equal(WARDROBE.filter(a=>a.world===id).length,6);const items=FURNITURE.filter(a=>a.world===id);assert.equal(items.length,2);let p=normalizeProfile(createDefaultProfile());const a=items[0];const after={...p,collectibles:{...p.collectibles,[id]:1}};p={...after,rewardProgress:finishRewardProgress(p,after,'abc')};assert.equal(isEarned(p,a),true);p.rewardProgress!.room[a.slot]=a.id;assert.equal(normalizeProfile(p).rewardProgress!.room[a.slot],a.id);}
+test('every world retains six garments and two furniture items',()=>{
+ for(const id of ALL_WORLD_IDS){assert.equal(WARDROBE.filter(a=>a.world===id).length,6);assert.equal(FURNITURE.filter(a=>a.world===id).length,2);}
 });
-
- test('purchases cost a few available stars, preserve cumulative achievements, and cannot charge twice',async()=>{const {buyPrize,starBalance,SHOP_WEARABLES,isEarned}=await import('./motivation');let p=normalizeProfile({...createDefaultProfile(),totalStarsEarned:5});const item=SHOP_WEARABLES[0];assert.equal(isEarned(p,item),false);p={...p,rewardProgress:buyPrize(p,item.id)};assert.equal(starBalance(p),3);assert.equal(p.totalStarsEarned,5);assert.equal(isEarned(p,item),true);assert.equal(buyPrize(p,item.id).spentStars,2);assert.equal(starBalance(normalizeProfile(p)),3);assert.equal(buyPrize({...p,totalStarsEarned:2},SHOP_WEARABLES[1].id).earnedIds.includes(SHOP_WEARABLES[1].id),false);assert.equal(equipWearable(p,item.id).customWardrobe,true);});
-
- test('new themed garments require learning, not recreational sessions or historical treasures',async()=>{const {isLearningRewardArea,learningWorldProgress}=await import('./motivation');let p=normalizeProfile({...createDefaultProfile(),collectibles:{...createDefaultProfile().collectibles,hadas:30}});const prize=WARDROBE.find(a=>a.id==='atelier_hadas_0')!;assert.equal(isEarned(p,prize),false);for(const area of ['memorama','rompecabezas','logica'] as const){assert.equal(isLearningRewardArea(area),false);for(let i=0;i<5;i++)p={...p,rewardProgress:finishRewardProgress(p,p,area,undefined,'hadas')};}assert.equal(learningWorldProgress(p,'hadas'),0);assert.equal(isEarned(p,prize),false);for(let i=1;i<=3;i++){p={...p,rewardProgress:finishRewardProgress(p,p,'abc',undefined,'hadas')};assert.equal(isEarned(p,prize),i>=3);}assert.equal(learningWorldProgress(normalizeProfile(p),'hadas'),3);assert.equal(isEarned(normalizeProfile(p),prize),true);});
-
+test('shop costs more and never charges twice',()=>{
+ let p=normalizeProfile({...createDefaultProfile(),totalStarsEarned:50});const item=SHOP_WEARABLES[0];
+ p={...p,rewardProgress:buyPrize(p,item.id)};assert.equal(starBalance(p),35);assert.equal(isEarned(p,item),true);
+ assert.equal(buyPrize(p,item.id).spentStars,15);assert.equal(starBalance(normalizeProfile(p)),35);
+});
+test('recreation cannot mint credit, repetitive mastered practice diminishes, and spaced review counts',()=>{
+ let p=normalizeProfile(createDefaultProfile());const levelId=getLevelsForArea('abc')[0].id;
+ p={...p,completedLevels:[levelId]};
+ for(let i=0;i<5;i++)p=tick(p,i,'memorama');
+ assert.equal(rewardEconomy(p).byWorld.hadas??0,0);
+ const session={area:'abc' as const,totalItems:6,autonomousAccuracy:100,timestamp:1700000000000,gameType:'test',levelId};
+ for(const [i,expected] of [4,1,1,1,0].entries()){const credit=learningCredit(p,{...session,timestamp:session.timestamp+i*1000});assert.equal(credit.units,expected);p={...p,rewardProgress:finishRewardProgress(p,p,'abc',undefined,'hadas',credit)};}
+ const review=learningCredit(p,{...session,timestamp:session.timestamp+3*86400000});assert.equal(review.units,4);assert.equal(review.review,true);
+});
+test('parent relock persists, removes equipped item, requires fresh credit, and preserves academic progress',()=>{
+ let p=normalizeProfile(createDefaultProfile());p=tick(tick(p,1),2);
+ const item=WARDROBE.find(a=>a.id==='wear_hadas_0')!;p={...p,rewardProgress:equipWearable(p,item.id)};
+ const stars=p.totalStarsEarned,levels=p.completedLevels;
+ p=relockWearables(p,[item.id]);assert.equal(isEarned(p,item),false);assert.equal(p.rewardProgress?.wardrobe[item.slot],undefined);
+ p=normalizeProfile(p);assert.equal(isEarned(p,item),false);assert.equal(progressForPrize(p,item).value,0);
+ assert.equal(p.totalStarsEarned,stars);assert.deepEqual(p.completedLevels,levels);
+ p=tick(p,3);assert.equal(isEarned(p,item),false);p=tick(p,4);assert.equal(isEarned(p,item),true);
+ p=relockWearables(p,[item.id]);p=relockWearables(p,[item.id],true);assert.equal(isEarned(p,item),true);
+ p={...p,rewardProgress:setRewardPace(p,'coleccionista')};assert.equal(isEarned(p,item),true);
+});
+test('relocked purchased item cannot be immediately bought again, even with stars',()=>{
+ let p=normalizeProfile({...createDefaultProfile(),totalStarsEarned:100});const item=SHOP_WEARABLES[0];
+ p={...p,rewardProgress:buyPrize(p,item.id)};p=relockWearables(p,[item.id]);
+ assert.equal(isEarned(p,item),false);assert.equal(buyPrize(p,item.id).spentStars,15);
+ for(let i=1;i<=4;i++)p=tick(p,i);
+ p={...p,rewardProgress:buyPrize(p,item.id)};assert.equal(isEarned(p,item),true);assert.equal(p.rewardProgress?.spentStars,30);
+});
 test('reload cannot convert recreational ratings into spendable stars',()=>{const p=createDefaultProfile();p.totalStarsEarned=0;p.areaStars={memorama:3,rompecabezas:3,logica:3};p.levelStars={[getLevelsForArea('memorama')[0].id]:3};p.sessions=[{id:'test-game',timestamp:1,area:'memorama',gameType:'memory',worldId:'hadas',stars:3,autonomousAccuracy:100,totalItems:6,durationSec:20}];const restored=normalizeProfile(p);assert.equal(restored.totalStarsEarned,0);assert.equal(restored.areaStars.memorama,3);assert.equal(restored.sessions.length,1);});
+
+test('reload preserves actual earned stars even when repeated session ratings are higher',()=>{let p=normalizeProfile(createDefaultProfile());p.totalStarsEarned=1;p.areaStars={abc:3};assert.equal(normalizeProfile(p).totalStarsEarned,1);});

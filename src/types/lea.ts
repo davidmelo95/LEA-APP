@@ -549,7 +549,20 @@ export interface WorldRotationSettings {
 export type WardrobeSlot = 'head'|'face'|'clothes'|'back'|'neck'|'hand';
 export type RoomSlot = 'bed'|'rug'|'window'|'plant'|'shelf'|'lamp'|'toy'|'wall';
 export type WardrobeSelection = Partial<Record<WardrobeSlot,{id:string;color:0|1|2}>>;
+export type RewardPace = 'rapido'|'equilibrado'|'extendido'|'coleccionista';
+export interface RewardEconomy {
+  version: 2;
+  pace: RewardPace;
+  /** Four units = one full learning session; integers avoid rounding drift. */
+  byWorld: Partial<Record<WorldId,number>>;
+  byArea: Partial<Record<AreaId,number>>;
+  scopes: Record<string,{lastAt:number;day:number;count:number;lastAccuracy?:number}>;
+  reviews: number;
+  /** Fresh learning required after a parent voluntarily relocks a garment. */
+  relocked: Record<string,number>;
+}
 export interface RewardProgress {
+  economy?: RewardEconomy;
   sessionsByArea: Partial<Record<AreaId,number>>;
   /** Lifetime learning sessions by world; separate from recreational activity. */
   learningByWorld?: Partial<Record<WorldId,number>>;

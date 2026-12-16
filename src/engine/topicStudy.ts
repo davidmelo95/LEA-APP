@@ -1,6 +1,7 @@
 import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
 import {ALL_AREAS,ADVENTURE_LEVELS,type AdventureLevel,type LevelParams} from '../data/levels';
 import {TRACE_GUIDES} from '../data/strokes';
+import {WRITING_EXERCISES,type WritingMode} from '../data/writingPractice';
 import {evaluateLevelContentEvidence,masteryEvidenceId} from './adaptive';
 import type {AreaId,ConcreteDifficulty,Profile,TopicStudyProgress} from '../types/lea';
 
@@ -23,6 +24,7 @@ export interface StudyStep {id:string;label:string;level:AdventureLevel; evidenc
 export interface StudyTopic {id:string;group:StudyGroup;title:string;sample:string;art:string;steps:StudyStep[]}
 const topics:StudyTopic[]=[];
 const step=(id:string,label:string,area:AreaId,mechanic:string,difficulty:ConcreteDifficulty,params:LevelParams,evidence=true):StudyStep=>({id,label,evidence,level:{id:'study_'+id,area,stageNumber:0,title:label,description:label,objective:label,difficulty,mechanic,skillId:ALL_AREAS.find(a=>a.id===area)!.skillId,prerequisites:[],params}});
+const textStep=(mode:WritingMode,ids:string[],difficulty:ConcreteDifficulty)=>step('write_'+mode,mode==='word'?'Escribe palabras':mode==='blank'?'Completa la oración':'Escribe la oración','escritura','writeText',difficulty,{writingMode:mode,targetItemIds:ids,strictStudyTargets:true});
 const traceStep=(ids:string[],category:NonNullable<LevelParams['writingCategory']>,difficulty:ConcreteDifficulty=3)=>step('trace','Escribe con tu dedo','escritura','trace',difficulty,{writingCategory:category,targetItemIds:ids,strictStudyTargets:true});
 for(const [family,entries] of Object.entries(SYLLABLE_FAMILIES)){
  const ids=entries.map(s=>s.syllable),difficulty=Math.max(...entries.map(s=>s.tier)) as ConcreteDifficulty;
@@ -30,6 +32,7 @@ for(const [family,entries] of Object.entries(SYLLABLE_FAMILIES)){
  const steps=[step('listen','Escucha y elige','mono','monoListen',difficulty,params),step('bubbles','Atrapa la sílaba','mono','monoBubbles',difficulty,params),step('complete','Completa la sílaba','mono','monoComplete',difficulty,params)];
  const traces=TRACE_GUIDES.filter(g=>g.category==='silabas'&&ids.includes(g.label.toLowerCase())).map(g=>g.id);
  if(traces.length)steps.push(traceStep(traces,'silabas',difficulty));
+ const written=WRITING_EXERCISES.filter(x=>x.mode==='word'&&x.families.length===1&&x.families[0]===family&&x.difficulty<=Math.max(2,difficulty)).map(x=>x.id);if(written.length)steps.push(textStep('word',written,difficulty));
  const words=getWordsForFamilies([family]);
  if(words.length)steps.push(step('words','Construye palabras','silabas','buildWord',difficulty,{allowedFamilies:[family],targetItemIds:words.map(w=>w.id),strictStudyTargets:true}));
  topics.push({id:'family:'+family,group:'familias',title:'Familia '+family,sample:ids.join(' · '),art:entries[0].artKey,steps});
@@ -83,6 +86,7 @@ for(const w of DECODABLE_WORDS.filter(w=>!w.requiredFamilies.length||getWordsFor
  const label=w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
  const guide=TRACE_GUIDES.find(g=>g.category==='palabras'&&g.label===label);
  if(guide)steps.push(traceStep([guide.id],'palabras',w.tier));
+ const written=WRITING_EXERCISES.find(x=>x.id==='write_word_'+w.id);if(written)steps.push(textStep('word',[written.id],w.tier));
  topics.push({id:'word:'+w.id,group:'palabras',title:w.word,sample:w.syllables.join(' · '),art:w.artKey,steps});
 }
 const writingTitles:Record<string,string>={trazos:'Trazos suaves',figuras:'Figuras',vocales:'Vocales',numeros:'Números escritos',letras:'Letras escritas',silabas:'Sílabas escritas',palabras:'Palabras escritas'};
@@ -93,6 +97,7 @@ for(const [category,title] of Object.entries(writingTitles)){
   if(ids.length)topics.push({id:'writing:'+category+':'+d,group:'escritura',title:title+' · '+d,sample:guides.slice(0,5).map(g=>g.label).join(' · '),art:'escritura',steps:[traceStep(ids,category as NonNullable<LevelParams['writingCategory']>,d)]});
  }
 }
+for(const mode of ['word','blank','sentence'] as const){for(const difficulty of [1,2,3,4,5] as const){const exercises=WRITING_EXERCISES.filter(x=>x.mode===mode&&x.difficulty===difficulty);if(exercises.length)topics.push({id:'writing:text:'+mode+':'+difficulty,group:'escritura',title:(mode==='word'?'Escribe palabras':mode==='blank'?'Completa oraciones':'Escribe oraciones')+' · '+difficulty,sample:mode==='word'?'ma · me · mi':mode==='blank'?'Mi ___ me ___':'Escucha y escribe',art:'escritura',steps:[textStep(mode,exercises.map(x=>x.id),difficulty)]});}}
 for(const [kind,title] of [['rhyme','Rimas'],['initialSound','Sonido inicial'],['syllableCount','Contar sílabas']] as const){
  const ids=PHONOLOGICAL_EXERCISES.filter(e=>e.kind===kind).map(e=>e.id);
  if(ids.length)topics.push({id:'sound:'+kind,group:'sonidos',title,sample:'Escucha y encuentra',art:'gato',steps:[step('sound',title,'abc','phonological',3,{phonologicalKind:kind,targetItemIds:ids,strictStudyTargets:true})]});

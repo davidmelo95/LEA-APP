@@ -89,7 +89,7 @@ export function normalizeProfile(raw: Profile): Profile {
   const derivedLevelStars = Object.entries(levelStars).filter(([id])=>!recreationalLevels.has(id)).reduce((acc, [,n]) => acc + (Number(n) || 0), 0);
   const minStars = Math.max(derivedSessionStars, derivedAreaStars, derivedLevelStars);
   const totalStarsEarned =
-    typeof raw.totalStarsEarned === 'number' ? Math.max(raw.totalStarsEarned, minStars) : minStars;
+    raw.rewardProgress?.economy?.version===2 ? Math.max(0,Number(raw.totalStarsEarned)||0) : typeof raw.totalStarsEarned === 'number' ? Math.max(raw.totalStarsEarned, minStars) : minStars;
 
   const hasExistingProgress =
     sessions.length > 0 ||

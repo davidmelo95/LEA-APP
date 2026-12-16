@@ -362,7 +362,7 @@ test('Trazos: cada guía de las siete categorías es realizable, incluidas palab
  for(const guide of TRACE_GUIDES){
   const pages=tracePracticePages(guide);
   assert.equal(pages.flatMap(p=>p.strokes).length,guide.strokes.length,guide.id);
-  if(guide.category==='palabras'||guide.category==='silabas')assert.equal(pages.length,Array.from(guide.label).length,guide.id);
+  assert.equal(pages.length,1,guide.id+' guía completa en una sola hoja');assert.equal(pages[0].label,guide.label);
   for(const page of pages)for(const stroke of page.strokes){
    const pts=sampleTraceStroke(stroke,3);assert.ok(pts.length>=2,guide.id);
    for(const p of pts)assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100,guide.id);

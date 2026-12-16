@@ -1,9 +1,10 @@
-import type {AreaId,Profile,RewardProgress,RoomSlot,WardrobeSlot,WardrobeSelection,WorldId,WorldObjectKind} from '../types/lea';
+import type {AreaId,Profile,RewardProgress,RoomSlot,WardrobeSlot,WardrobeSelection,WorldId,WorldObjectKind,RewardEconomy,RewardPace,SessionRecord} from '../types/lea';
 import {ALL_AREAS,getLevelsForArea} from './levels';
 import {WORLD_LIST,WORLDS} from './worlds';
 import {getWorldRewards} from './rewardsCatalog';
 import {INTERACTIVE_STORIES} from './stories';
 import {THEMED_WEARABLES} from './themedWardrobe';
+import {STUDY_TOPICS,getStudyTopic,getTopicStatus} from '../engine/topicStudy';
 import {originalDesign} from './originalWardrobeDesigns';
 
 /** Games retain their own performance record but cannot mint reward currency or treasures. */
@@ -67,14 +68,14 @@ export const TROPHIES:Prize[]=[
 ];
 export const STICKER_COLLECTIONS=Array.from({length:16},(_,i)=>{const pair=WORLD_LIST.slice(i*2,i*2+2);return {id:'stickers_'+i,name:pair.map(w=>w.shortName).join(' y '),stickers:pair.flatMap(w=>[0,1].map(j=>({id:'sticker_'+w.id+'_'+j,name:getWorldRewards(w.id)[j?3:0].name,world:w.id,art:getWorldRewards(w.id)[j?3:0].objectKind,rule:{kind:'world' as const,world:w.id,n:j?4:1}})))}});
 export const SHOP_WEARABLES:Wearable[]= ([
- {id:'shop_rose',name:'Corona de rosas',slot:'head',shape:'flower',color:'#d98da4',rule:{kind:'free'},price:2},
- {id:'shop_glasses',name:'Gafas de colores',slot:'face',shape:'heart',color:'#9fc9df',rule:{kind:'free'},price:2},
- {id:'shop_coat',name:'Chaqueta de paseo',slot:'clothes',shape:'jacket',color:'#e5b975',rule:{kind:'free'},price:3},
- {id:'shop_dragon',name:'Alas de dragón celestes',slot:'back',shape:'dragon',color:'#8db4d0',rule:{kind:'free'},price:4},
- {id:'shop_ribbon',name:'Pañuelo de estrellas',slot:'neck',shape:'bandana',color:'#c3a1de',rule:{kind:'free'},price:2},
- {id:'shop_lamp',name:'Farol de paseo',slot:'hand',shape:'lantern',color:'#e6c17c',rule:{kind:'free'},price:3}
+ {id:'shop_rose',name:'Corona de rosas',slot:'head',shape:'flower',color:'#d98da4',rule:{kind:'free'},price:15},
+ {id:'shop_glasses',name:'Gafas de colores',slot:'face',shape:'heart',color:'#9fc9df',rule:{kind:'free'},price:25},
+ {id:'shop_coat',name:'Chaqueta de paseo',slot:'clothes',shape:'jacket',color:'#e5b975',rule:{kind:'free'},price:40},
+ {id:'shop_dragon',name:'Alas de dragón celestes',slot:'back',shape:'dragon',color:'#8db4d0',rule:{kind:'free'},price:100},
+ {id:'shop_ribbon',name:'Pañuelo de estrellas',slot:'neck',shape:'bandana',color:'#c3a1de',rule:{kind:'free'},price:25},
+ {id:'shop_lamp',name:'Farol de paseo',slot:'hand',shape:'lantern',color:'#e6c17c',rule:{kind:'free'},price:65}
 ] satisfies Wearable[]).map(refreshOriginal);
-export const SHOP_FURNITURE:Furniture[]=ROOM_SLOTS.map((s,i)=>({id:'shop_room_'+s.id,name:s.name+' de colores',slot:s.id,color:['#a2c9d7','#d9a7c3','#aed1ad','#e4bd80'][i%4],world:'hadas',rule:{kind:'free'},price:2+i%3}));
+export const SHOP_FURNITURE:Furniture[]=ROOM_SLOTS.map((s,i)=>({id:'shop_room_'+s.id,name:s.name+' de colores',slot:s.id,color:['#a2c9d7','#d9a7c3','#aed1ad','#e4bd80'][i%4],world:'hadas',rule:{kind:'free'},price:[15,25,40,65][i%4]}));
 export const ALL_WEARABLES=[...WARDROBE,...SHOP_WEARABLES];
 export const ALL_FURNITURE=[...FURNITURE,...SHOP_FURNITURE];
 const PRIZES:Prize[]=[...ALL_WEARABLES,...ALL_FURNITURE,...TROPHIES,...STICKER_COLLECTIONS.flatMap(c=>c.stickers)];
@@ -104,12 +105,131 @@ export function progressFor(p:Profile,r:Rule):{value:number;target:number;label:
  case 'stories':return {value:new Set(p.rewardProgress?.storyIds??[]).size,target:r.n,label:'Termina '+r.n+' cuentos distintos'};
  }
 }
-export function isEarned(p:Profile,item:Prize){if(p.rewardProgress?.earnedIds?.includes(item.id))return true;if(item.price!==undefined)return false;const legacyItem=WARDROBE.find(a=>a.id===item.id)?.legacy;if(legacyItem&&((p.unlockedAccessories??[]) as string[]).includes(legacyItem))return true;const v=progressFor(p,item.rule);return v.value>=v.target}
+function legacyEarned(p:Profile,item:Prize){if(p.rewardProgress?.earnedIds?.includes(item.id))return true;if(item.price!==undefined)return false;const legacyItem=WARDROBE.find(a=>a.id===item.id)?.legacy;if(legacyItem&&((p.unlockedAccessories??[]) as string[]).includes(legacyItem))return true;const v=progressFor(p,item.rule);return v.value>=v.target}
+
+export const REWARD_PACES:Record<RewardPace,{label:string;thresholds:readonly number[]}>={
+ rapido:{label:'Rápido',thresholds:[1,3,5,8,12,20]},
+ equilibrado:{label:'Equilibrado',thresholds:[2,4,8,12,20,30]},
+ extendido:{label:'Extendido',thresholds:[2,6,12,20,35,50]},
+ coleccionista:{label:'Coleccionista',thresholds:[3,10,20,35,60,90]}
+};
+export const RARITIES=['Común','Poco común','Raro','Épico','Legendario','Mítico'] as const;
+const emptyEconomy=():RewardEconomy=>({version:2,pace:'extendido',byWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,0])),byArea:Object.fromEntries(ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).map(a=>[a.id,0])),scopes:{},reviews:0,relocked:{}});
+const units=(x:unknown)=>nonnegative(x);
+export function rewardEconomy(p:Profile):RewardEconomy{
+ const e=p.rewardProgress?.economy;if(e?.version!==2)return emptyEconomy();
+ return {version:2,pace:Object.prototype.hasOwnProperty.call(REWARD_PACES,e.pace)?e.pace:'extendido',byWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,units(e.byWorld?.[w.id])])),byArea:Object.fromEntries(ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).map(a=>[a.id,units(e.byArea?.[a.id])])),scopes:Object.fromEntries(Object.entries(e.scopes??{}).filter(([k,v])=>k.length<=250&&v&&Number.isFinite(v.lastAt)&&Number.isFinite(v.day)&&Number.isFinite(v.count)).sort((a,b)=>b[1].lastAt-a[1].lastAt).slice(0,512)),reviews:units(e.reviews),relocked:Object.fromEntries(Object.entries(e.relocked??{}).filter(([id,n])=>ALL_WEARABLES.some(a=>a.id===id)&&Number.isFinite(n)&&n>=0))};
+}
+const currentEconomy=(p:Profile)=>p.rewardProgress?.economy??emptyEconomy();
+const allUnits=(e:RewardEconomy)=>Object.values(e.byArea??{}).reduce((n,v)=>n+units(v),0);
+const worldUnits=(e:RewardEconomy,id:WorldId)=>units(e.byWorld[id]);
+const itemWorld=(item:Prize)=>(item as Wearable).world;
+const itemUnits=(e:RewardEconomy,item:Prize)=>itemWorld(item)?worldUnits(e,itemWorld(item)!):allUnits(e);
+export function wearableRarity(item:Prize):number{
+ if(item.id.startsWith('wear_'))return item.id.endsWith('_0')?0:2;
+ if(item.id.startsWith('atelier_'))return [1,3,4,5][Number(item.id.split('_').slice(-1)[0])]??0;
+ if(item.price!==undefined)return item.price>=100?4:item.price>=65?3:item.price>=40?2:item.price>=25?1:0;
+ if(item.rule.kind==='stars')return Math.min(4,Math.floor(item.rule.n/9));
+ if(item.rule.kind==='mission'||item.rule.kind==='mastered')return 3;
+ return 0;
+}
+const academicMastered=(p:Profile,area?:AreaId)=>{const ids=new Set(p.completedLevels??[]);return ALL_AREAS.filter(a=>isLearningRewardArea(a.id)&&(!area||area===a.id)).reduce((n,a)=>n+getLevelsForArea(a.id).filter(l=>ids.has(l.id)).length,0)};
+const masteredTopics=(p:Profile)=>STUDY_TOPICS.filter(t=>t.steps.some(s=>isLearningRewardArea(s.level.area))&&p.topicStudy?.[t.id]&&getTopicStatus(t,p).ready).length;
+const educationalMastery=(p:Profile)=>academicMastered(p)+masteredTopics(p);
+const masteredItems=(p:Profile,category:string)=>Object.values(p.itemMastery??{}).filter(i=>i.category===category&&i.mastery>=85&&i.firstTryCorrect>=2).length;
+const activeAreas=(e:RewardEconomy)=>Object.values(e.byArea).filter(n=>units(n)>=8).length;
+const goal=(value:number,target:number,label:string)=>({value:Math.min(value,target),target,label});
+function missionEvidence(p:Profile,id:string):{value:number;target:number;label:string}{
+ const e=currentEconomy(p),m=MISSIONS.find(x=>x.id===id);
+ if(!m)return goal(0,1,'Misión educativa');
+ const pairs=m.areas.map(a=>Math.min(4,units(e.byArea[a])/4));
+ const base=goal(pairs.reduce((a,b)=>a+b,0),8,'Practica ambas materias (4 sesiones válidas cada una)');
+ if(base.value<base.target)return base;
+ switch(id){
+ case 'letters_math':return goal(academicMastered(p,'abc'),3,'Domina 3 niveles de letras');
+ case 'write_read':return goal(masteredItems(p,'word'),20,'Domina 20 palabras');
+ case 'story_puzzle':return goal(new Set(p.rewardProgress?.storyIds??[]).size,Math.min(15,INTERACTIVE_STORIES.length),'Completa cuentos distintos');
+ case 'add_sub':return goal(academicMastered(p,'sumas')+academicMastered(p,'restas'),6,'Domina 6 niveles de sumas y restas');
+ case 'memory_logic':return goal(e.reviews,5,'Realiza 5 repasos espaciados con éxito');
+ case 'syllable_story':return goal(masteredTopics(p),20,'Domina 20 temas de estudio');
+ case 'numbers_write':return goal(masteredItems(p,'number'),20,'Domina 20 números');
+ case 'words_memory':return goal(masteredItems(p,'word'),100,'Domina 100 palabras');
+ default:return base;
+ }
+}
+export function progressForPrize(p:Profile,item:Prize){
+ if(!p.rewardProgress?.economy)return progressFor(p,item.rule);
+ const e=currentEconomy(p),r=item.rule,thresholds=REWARD_PACES[e.pace].thresholds;
+ const reset=e.relocked[item.id],rarity=wearableRarity(item),world=itemWorld(item);
+ const v=itemUnits(e,item),fresh=reset===undefined?v:Math.max(0,v-reset);
+ const sessions=(n:number,label='sesiones de aprendizaje válidas')=>goal(Math.floor(fresh/4*100)/100,n,n+' '+label);
+ if(item.price!==undefined)return reset===undefined?goal(1,1,'Disponible en la tienda'):sessions(4,'sesiones nuevas antes de volver a comprar');
+ if(reset!==undefined&&!world){
+  const index=WARDROBE.filter(a=>!a.world&&a.rule.kind===r.kind).findIndex(a=>a.id===item.id);
+  const gate=sessions(r.kind==='free'?2+Math.max(0,index)*2:Math.max(4,thresholds[rarity])+Math.max(0,index)*2,'sesiones nuevas para recuperar esta prenda');
+  if(gate.value<gate.target||r.kind==='free'||r.kind==='stars')return gate;
+ }
+ if(item.id.startsWith('wear_')||item.id.startsWith('atelier_')){
+  const q=sessions(thresholds[rarity],'sesiones válidas en '+WORLDS[world!].shortName);
+  if(q.value<q.target)return q;
+  if(rarity===3)return goal(educationalMastery(p),3,'Domina 3 niveles o temas educativos');
+  if(rarity===4){const a=goal(activeAreas(e),3,'Practica 3 materias diferentes');if(a.value<a.target)return a;return goal(MISSIONS.filter(m=>{const v=missionEvidence(p,m.id);return v.value>=v.target;}).length,1,'Completa una misión educativa');}
+  if(rarity===5){const a=goal(educationalMastery(p),10,'Domina 10 niveles o temas educativos');return a.value<a.target?a:goal(e.reviews,5,'Realiza 5 repasos espaciados con éxito');}
+  return q;
+ }
+ if(item.id.startsWith('room_'))return sessions(thresholds[item.id.endsWith('_0')?1:3],'sesiones válidas en '+WORLDS[world!].shortName);
+ if(item.id.startsWith('sticker_'))return sessions(thresholds[item.id.endsWith('_0')?0:2],'sesiones válidas en '+WORLDS[world!].shortName);
+ if(r.kind==='stars')return goal(nonnegative(p.totalStarsEarned),Math.max(12,r.n*5),'Estrellas acumuladas');
+ if(r.kind==='mission')return missionEvidence(p,r.mission);
+ if(r.kind==='mastered')return goal(academicMastered(p,r.area),item.id.startsWith('learn_')?3:r.n,'Niveles educativos dominados');
+ if(r.kind==='sessions')return goal(Math.floor((r.area?units(e.byArea[r.area]):allUnits(e))/4),r.n,'Sesiones válidas');
+ if(r.kind==='variety')return goal(activeAreas(e),Math.min(r.n,ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).length),'Materias educativas practicadas');
+ return progressFor(p,r);
+}
+export function isEarned(p:Profile,item:Prize){
+ if(!p.rewardProgress?.economy)return legacyEarned(p,item);
+ if(p.rewardProgress.earnedIds.includes(item.id))return true;
+ if(item.price!==undefined)return false;
+ const v=progressForPrize(p,item);return v.value>=v.target;
+}
+export function setRewardPace(p:Profile,pace:RewardPace):RewardProgress{
+ const rp=normalizeRewardProgress(p);return normalizeRewardProgress({...p,rewardProgress:{...rp,economy:{...rp.economy!,pace}}});
+}
+export function relockWearables(p:Profile,ids:string[],restore=false):Profile{
+ const rp=normalizeRewardProgress(p),e=rp.economy!;
+ const chosen=ALL_WEARABLES.filter(a=>ids.includes(a.id)&&(restore?Object.prototype.hasOwnProperty.call(e.relocked,a.id):isEarned({...p,rewardProgress:rp},a)));
+ for(const item of chosen){
+  if(restore){delete e.relocked[item.id];rp.earnedIds=[...new Set([...rp.earnedIds,item.id])];continue;}
+  e.relocked[item.id]=itemUnits(e,item);rp.earnedIds=rp.earnedIds.filter(id=>id!==item.id);
+  if(rp.wardrobe[item.slot]?.id===item.id)delete rp.wardrobe[item.slot];
+ }
+ const legacyIds=new Set(chosen.filter(x=>x.legacy).map(x=>x.legacy));
+ return {...p,rewardProgress:rp,accessoryId:!restore&&legacyIds.has(p.accessoryId)?'none':p.accessoryId,unlockedAccessories:restore?p.unlockedAccessories:p.unlockedAccessories.filter(id=>!legacyIds.has(id)),updatedAt:Date.now()};
+}
+export interface LearningCredit {units:number;key:string;at:number;day:number;count:number;review:boolean;accuracy:number}
+export function learningCredit(p:Profile,s:Pick<SessionRecord,'area'|'totalItems'|'autonomousAccuracy'|'timestamp'|'levelId'|'studyTopicId'|'studyStepId'|'gameType'|'monoMode'|'mathChallenge'|'assessment'>):LearningCredit{
+ const e=currentEconomy(p),at=s.timestamp,day=Math.floor(at/86400000);
+ const key=JSON.stringify([s.area,s.studyTopicId??'',s.studyStepId??'',s.levelId??'',s.monoMode?.type??'',s.monoMode?.value??'',s.mathChallenge?.max??0,s.area==='escritura'?s.gameType:'']);
+ const prev=e.scopes[key],count=prev?.day===day?prev.count+1:1;
+ const spaced=Boolean(prev&&at-prev.lastAt>=172800000),weak=s.autonomousAccuracy<85||(prev?.lastAccuracy??100)<85;
+ const topic=getStudyTopic(s.studyTopicId);
+ const mastered=Boolean((s.levelId&&p.completedLevels?.includes(s.levelId))||(topic&&getTopicStatus(topic,p).ready));
+ const credit=!isLearningRewardArea(s.area)||s.totalItems<=0?0:!prev||spaced?4:weak&&count<=3?4:count<=2&&!mastered?4:count<=4?1:0;
+ return {units:credit,key,at,day,count,accuracy:s.autonomousAccuracy,review:credit===4&&spaced&&s.autonomousAccuracy>=80&&s.assessment!==false};
+}
+export function earnsWorldTreasure(p:Profile,world:WorldId,credit:LearningCredit){
+ const e=currentEconomy(p),step=REWARD_PACES[e.pace].thresholds[1]*4;
+ const before=worldUnits(e,world);return credit.units>0&&Math.floor((before+credit.units)/step)>Math.floor(before/step);
+}
+
 export function normalizeRewardProgress(p:Profile):RewardProgress {
  const raw=p.rewardProgress;const allowed=new Set(PRIZES.map(p=>p.id));
  const rp:RewardProgress={learningByWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,learningWorldProgress(p,w.id)])),sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
+ if(!raw?.economy){const legacyProfile={...p,rewardProgress:rp};rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>legacyEarned(legacyProfile,a)).map(a=>a.id)])];}
+ rp.economy=rewardEconomy(p);
  const merged={...p,rewardProgress:rp};
  rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>isEarned(merged,a)).map(a=>a.id)])];
+ for(const id of rp.earnedIds)delete rp.economy.relocked[id];
  const w=raw?.wardrobe??{};for(const slot of SLOTS){const selected=w[slot.id];const item=ALL_WEARABLES.find(a=>a.id===selected?.id&&a.slot===slot.id);if(selected&&item&&isEarned(merged,item))rp.wardrobe[slot.id]={id:item.id,color:selected.color===1||selected.color===2?selected.color:0}}
  if(!raw){const item=legacy.find(a=>a.legacy===p.accessoryId||(p.accessoryId==='estrella'&&a.legacy==='medalla'));if(item){rp.earnedIds=[...new Set([...rp.earnedIds,item.id])];rp.wardrobe[item.slot]={id:item.id,color:0};rp.customWardrobe=true}}
  for(const slot of ROOM_SLOTS){const item=ALL_FURNITURE.find(a=>a.id===raw?.room?.[slot.id]&&a.slot===slot.id);if(item&&isEarned(merged,item))rp.room[slot.id]=item.id}
@@ -117,12 +237,16 @@ export function normalizeRewardProgress(p:Profile):RewardProgress {
  if(WARDROBE.some(a=>a.id===raw?.goalId&&!isEarned(merged,a)))rp.goalId=raw?.goalId;
  return rp;
 }
-export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,storyId?:string,studyWorld?:WorldId):RewardProgress {
+export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,storyId?:string,studyWorld?:WorldId,credit?:LearningCredit):RewardProgress {
  const old=normalizeRewardProgress(before);
  const next={...old,learningByWorld:studyWorld&&isLearningRewardArea(area)?{...old.learningByWorld,[studyWorld]:learningWorldProgress(before,studyWorld)+1}:old.learningByWorld,sessionsByArea:{...old.sessionsByArea,[area]:areaProgress(before,area)+1},storyIds:[...new Set([...old.storyIds,...(storyId?[storyId]:[])])]};
+ if(studyWorld&&credit&&credit.units>0&&isLearningRewardArea(area)){
+  const e=old.economy!;e.byArea[area]=units(e.byArea[area])+credit.units;e.byWorld[studyWorld]=worldUnits(e,studyWorld)+credit.units;
+  e.scopes[credit.key]={lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};if(credit.review)e.reviews++;
+ }else if(credit&&studyWorld&&isLearningRewardArea(area)&&old.economy!.scopes[credit.key]){const prev=old.economy!.scopes[credit.key];old.economy!.scopes[credit.key]={...prev,lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};}
  return normalizeRewardProgress({...after,rewardProgress:next});
 }
-export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressFor(p,a.rule),y=progressFor(p,b.rule);return y.value/y.target-x.value/x.target})[0]}
+export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressForPrize(p,a),y=progressForPrize(p,b);return y.value/y.target-x.value/x.target})[0]}
 export function equipWearable(p:Profile,id:string,color:0|1|2=0):RewardProgress {
  const rp=normalizeRewardProgress(p);const item=ALL_WEARABLES.find(a=>a.id===id);if(item&&isEarned({...p,rewardProgress:rp},item)){rp.wardrobe={...rp.wardrobe,[item.slot]:{id,color}};rp.customWardrobe=true;}return rp;
 }
@@ -130,4 +254,4 @@ export function wearableColor(item:Wearable,color:0|1|2){return color===1?'#b4a1
 export function chapterUnlocked(p:Profile,index:number){return index===0||(p.rewardProgress?.storyIds??[]).includes(INTERACTIVE_STORIES[index-1]?.id)||['abc','mono','silabas','cuentos'].reduce((n,a)=>n+areaProgress(p,a as AreaId),0)>=index*2}
 
 export function starBalance(p:Profile){return Math.max(0,nonnegative(p.totalStarsEarned)-nonnegative(p.rewardProgress?.spentStars))}
-export function buyPrize(p:Profile,id:string):RewardProgress{const rp=normalizeRewardProgress(p);const item=PRIZES.find(x=>x.id===id);if(!item||item.price===undefined||isEarned({...p,rewardProgress:rp},item)||starBalance({...p,rewardProgress:rp})<item.price)return rp;rp.spentStars=(rp.spentStars??0)+item.price;rp.earnedIds=[...new Set([...rp.earnedIds,id])];return rp;}
+export function buyPrize(p:Profile,id:string):RewardProgress{const rp=normalizeRewardProgress(p);const item=PRIZES.find(x=>x.id===id);if(!item||item.price===undefined||isEarned({...p,rewardProgress:rp},item)||starBalance({...p,rewardProgress:rp})<item.price||progressForPrize({...p,rewardProgress:rp},item).value<progressForPrize({...p,rewardProgress:rp},item).target)return rp;rp.spentStars=(rp.spentStars??0)+item.price;rp.earnedIds=[...new Set([...rp.earnedIds,id])];delete rp.economy!.relocked[id];return rp;}
