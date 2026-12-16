@@ -154,7 +154,7 @@ export const DISTINCT_VARIANTS:Record<string,OriginalDesign>={
   "atelier_reinoDragones_1": [
     "face",
     "Gafas de sol tropical",
-    "M-37 -9Q-24 -19 -8 -10L-4 -3 -13 12 -31 9Z M4 -3L8 -10Q24 -19 37 -9L31 9 -13 12 13 12Z",
+    "M-37 -9Q-24 -19 -8 -10L-4 -3 -13 12 -31 9Z M4 -3L8 -10Q24 -19 37 -9L31 9 13 12Z M-4 -3H4",
     "M-32 -6L-21 -12M21 -12L32 -6M-4 -3H4"
   ],
   "atelier_heroes_0": [
@@ -444,5 +444,23 @@ export const DISTINCT_VARIANTS:Record<string,OriginalDesign>={
     "Antifaz de las letras",
     "M-38 -13L-28 -17 -7 -10 0 -3 7 -10 28 -17 38 -13 31 12 12 16 0 7 -12 16 -31 12Z",
     "M-26 4L-19 -9 -12 4M-23 -1H-15M15 -8V6H22Q30 4 22 -1Q28 -7 15 -8Z"
+  ],
+  "atelier_trueno_0": [
+    "head",
+    "Corona de relámpagos",
+    "M-34 8L-30 -6 -19 0 -24 -21 -9 -13 0 -37 6 -17 21 -25 16 -5 32 -13 34 8Z",
+    "M-25 3H25M-4 -16L-10 -5H0L-5 5 11 -9H3L7 -20"
+  ],
+  "atelier_monstruos_2": [
+    "clothes",
+    "Suéter de monstruo suave",
+    "M-27 -16Q-16 -20 0 -10Q16 -20 27 -16L36 0 24 8 28 22Q20 29 12 23Q4 30 -4 23Q-12 30 -20 23Q-28 29 -28 22L-24 8 -36 0Z",
+    "M-21 -6L-16 2M21 -6L16 2M-12 8Q-12 1 -6 1Q0 1 0 8Q0 15 -6 15Q-12 15 -12 8M3 8Q3 1 9 1Q15 1 15 8Q15 15 9 15Q3 15 3 8M-7 19Q0 24 7 19"
+  ],
+  "learn_math": [
+    "clothes",
+    "Chaqueta de los números",
+    "M-27 -16L-12 -10 0 1 12 -10 27 -16 36 0 24 8 28 24H-28L-24 8 -36 0Z",
+    "M-12 -10L-5 5 0 1 5 5 12 -10M0 5V24M-19 5H-6V19H-19ZM6 5H19V19H6ZM-15 9H-12V16M10 9Q17 6 17 11L10 16H17"
   ]
 };
