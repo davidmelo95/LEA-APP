@@ -516,6 +516,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
   const [selectedPiece, setSelectedPiece] = useState<number | null>(() => puzzleSpec.shuffledIndices[0] ?? null);
   const [trayPage, setTrayPage] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
+  const [zoomBoard,setZoomBoard]=useState(false);
   const [mistakes, setMistakes] = useState(0);
   const [usedHint, setUsedHint] = useState(false);
   const [wrongSlot, setWrongSlot] = useState<number | null>(null);
@@ -532,6 +533,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     setSelectedPiece(fresh.shuffledIndices[0] ?? null);
     setTrayPage(0);
     setShowPreview(false);
+    setZoomBoard(false);
     setMistakes(0);
     setUsedHint(false);
     setHintSlot(null);
@@ -642,10 +644,11 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
     >
       {/* Unified Split-Image Board */}
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5">
-        <div className="flex w-full max-w-[540px] shrink-0 items-center justify-between gap-2 px-1">
+        <div className="lea-puzzle-toolbar flex w-full max-w-[680px] shrink-0 items-center justify-between gap-2 px-1">
           <span className="lea-podium rounded-full px-3 py-0.5 text-xs font-extrabold text-slate-800">
             Piezas: {placedCount} / {total}
           </span>
+          {total>=16&&<button type="button" className="lea-puzzle-zoom-toggle" aria-pressed={zoomBoard} onClick={()=>setZoomBoard(v=>!v)} aria-label={zoomBoard?"Ver tablero completo":"Ampliar tablero"}>{zoomBoard?"Ver completo":"Ampliar"} <span aria-hidden="true">{zoomBoard?"−":"+"}</span></button>}
           <button
             type="button"
             disabled={!canRequestVisual(learningAids)}
@@ -663,7 +666,7 @@ export const PuzzleGame: React.FC<PuzzleProps> = ({
           </button>
         </div>
 
-        <div className="lea-puzzle-board-slot relative flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="lea-puzzle-board-slot relative flex min-h-0 w-full flex-1 items-center justify-center" data-puzzle-zoom={zoomBoard?"true":"false"} style={{"--lea-puzzle-zoom-width":Math.ceil(Math.max(cols,rows*1.5)*46+12)+"px"} as React.CSSProperties}>
           <div
             className="lea-puzzle-board relative grid aspect-[3/2] max-h-full w-full max-w-[540px] overflow-hidden rounded-2xl border-4 border-white/95 bg-slate-900/15 shadow-2xl"
             style={{
