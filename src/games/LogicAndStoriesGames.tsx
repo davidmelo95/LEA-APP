@@ -329,7 +329,7 @@ export const LogicGame: React.FC<LogicProps> = ({
         <div className="lea-podium rounded-full px-4 py-1 text-xs font-extrabold text-slate-800 sm:text-sm">
           Toca en orden: {pickedSeqIds.length} / {round.orderItems.length}
         </div>
-        <div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="lea-order-grid grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
           {round.orderItems.map((it) => {
             const done = pickedSeqIds.includes(it.id);
             const isNext = it.value === nextExpected;
@@ -653,7 +653,7 @@ export const LogicGame: React.FC<LogicProps> = ({
         Escuchar el orden otra vez
       </button>
 
-      <div className="flex w-full max-w-2xl flex-col gap-2.5 sm:flex-row sm:justify-center">
+      <div className="lea-sound-sequence-options grid w-full max-w-2xl gap-2">
         {(round.soundSeqOptions ?? []).map((opt) => (
           <button
             key={opt.id}
@@ -672,7 +672,7 @@ export const LogicGame: React.FC<LogicProps> = ({
           >
             {opt.items.map((it, idx) => (
               <div key={idx} className="flex items-center gap-1">
-                <EduIllustration artKey={it.artKey} size={fit.isUltraCompactHeight ? 34 : 44} />
+                <EduIllustration artKey={it.artKey} size={fit.isUltraCompactHeight ? 28 : 44} />
                 {idx < opt.items.length - 1 && (
                   <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                 )}
