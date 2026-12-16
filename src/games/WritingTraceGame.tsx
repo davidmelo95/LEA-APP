@@ -164,7 +164,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     setPageIndex(0);setProgressPct(0);setCompleted(false);setFeedback('');stopDemo();
     onCompanionMood('idle');
     onPromptChange(multi>1?`Traza ${trace!.label} completo. Sigue el punto verde.`:'Sigue el camino desde el punto verde.');
-    const items=[{text:trace!.spokenText+'. Toca el punto verde y sigue el camino.'}];
+    const items=trace!.category==='numeros'&&trace!.label.length===2?[{text:trace!.spokenText,clipFile:trace!.clipFile,contentType:'number' as const}]:[{text:trace!.spokenText}];
     audioEngine.setLastPrompt(items);void audioEngine.playSequence(items);redrawCanvas();
     return ()=>{if(advanceTimer.current!==null)window.clearTimeout(advanceTimer.current);advanceTimer.current=null;if(demoTimer.current!==null)window.clearInterval(demoTimer.current);demoTimer.current=null};
     // eslint-disable-next-line react-hooks/exhaustive-deps
