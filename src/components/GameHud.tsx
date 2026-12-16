@@ -2,7 +2,7 @@ import { nextWearable, progressForPrize, WARDROBE } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
-import { Lightbulb, RotateCcw } from 'lucide-react';
+import { Lightbulb, RotateCcw, ArrowLeft, House, Pencil, ArrowRight } from 'lucide-react';
 import { ListenSpeakerIcon } from '../art/CategoryIcons';
 import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldObjectArt } from '../art/WorldObjectArt';
@@ -198,6 +198,8 @@ interface ResultProps {
   nextLevelTitle?: string;
   onNextLevel?: () => void;
   onPlayAgain: () => void;
+  onReturnActivity?: () => void;
+  tracePractice?: boolean;
   onHome: () => void;
 }
 
@@ -220,6 +222,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   nextLevelTitle,
   onNextLevel,
   onPlayAgain,
+  onReturnActivity,tracePractice=false,
   onHome,
 }) => {
   const world = WORLDS[worldId] ?? WORLDS.hadas;
@@ -270,7 +273,8 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         {announcement.starHeadline}
       </h2>
 
-      {/* Circular reward showcase */}
+      {/* Reward and caption stay together, companion has its own center column. */}
+      <div className="lea-result-prize-group">
       <div
         className="lea-result-reward animate-lea-pop flex h-[152px] w-[152px] items-center justify-center rounded-full p-5 shadow-xs"
         style={{ backgroundColor: '#fffdf7' }}
@@ -278,7 +282,6 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         {learningRewards?<WorldObjectArt kind={rewardArtKind} size={108} />:<span className="text-5xl" aria-hidden="true">★</span>}
       </div>
 
-      {showCompanion&&<div className="lea-result-companion w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
       {/* Reward name & world subtitle */}
       <div
         className="lea-result-summary max-w-xs rounded-xl px-4 py-2.5"
@@ -291,6 +294,8 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         {!learningRewards&&<p className="mt-1 text-xs">Las prendas y estrellas de la tienda se ganan aprendiendo. ¡Sigue practicando!</p>}
       </div>
 
+      </div>
+      {showCompanion&&<div className="lea-result-companion w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
       {newGift?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-earned-wearable"><WearableIcon item={newGift}/><div className="flex-1 text-left"><strong>¡Nueva prenda! {newGift.name}</strong><span className="block text-xs">{(newWearableIds?.length??1)>1?'Y '+((newWearableIds?.length??1)-1)+' más · ':''}Ya está en tu vestidor.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
       {/* Primary & secondary actions */}
       <div className="lea-result-actions mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
@@ -302,7 +307,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
             className="lea-resume-btn justify-center text-center"
           >
             <b className="text-base font-extrabold">
-              {nextLevelTitle ? `${nextLevelTitle} →` : 'Continuar mi aventura →'}
+              {tracePractice?<span className="flex items-center justify-center gap-2"><Pencil size={25}/><span>{nextLevelTitle||'Seguir trazando'}</span><ArrowRight size={20}/></span>:nextLevelTitle ? `${nextLevelTitle} →` : 'Continuar mi aventura →'}
             </b>
           </button>
         )}
@@ -324,9 +329,10 @@ export const SessionResultCard: React.FC<ResultProps> = ({
             onClick={onHome}
             className="lea-resume-btn justify-center !py-3 text-center"
           >
-            <b className="text-sm font-extrabold">Inicio</b>
+            <House size={19}/><b className="text-sm font-extrabold">Inicio</b>
           </button>
         </div>
+        {onReturnActivity&&<button type="button" data-testid="result-back-activity-btn" onClick={onReturnActivity} className="lea-resume-btn justify-center text-center"><ArrowLeft size={21}/><b>Más actividades</b></button>}
       </div>
     </div>
   );

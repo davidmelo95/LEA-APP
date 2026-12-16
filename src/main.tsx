@@ -5,6 +5,15 @@ import App from './App';
 import { LandscapeGate } from './components/LandscapeGate';
 import './index.css';
 
+// The educational surface behaves like an app, not a selectable web document.
+const isEditable=(target:EventTarget|null)=>target instanceof Element&&Boolean(target.closest('input,textarea,[contenteditable="true"]'));
+document.addEventListener('contextmenu',event=>event.preventDefault(),{capture:true});
+document.addEventListener('selectstart',event=>{if(!isEditable(event.target))event.preventDefault();},{capture:true});
+document.addEventListener('dragstart',event=>{
+  const target=event.target;
+  if(target instanceof Element&&target.closest('img,a,svg')&&!target.closest('[draggable="true"]')&&!isEditable(target))event.preventDefault();
+},{capture:true});
+
 // Register Service Worker safely for offline PWA support
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   try {

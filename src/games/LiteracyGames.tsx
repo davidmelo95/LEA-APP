@@ -748,9 +748,9 @@ export const LiteracyGames: React.FC<Props> = ({
         <span className="text-3xl font-black text-slate-800">{target.syllable.toUpperCase()}</span>
         <button type="button" className="lea-audio-pill" aria-label="Escuchar la sílaba" onClick={()=>void audioEngine.playSequence([{clipFile:target.clipFile,text:target.syllable,contentType:'syllable'}])}><Volume2/></button>
       </div>}
-      {(sound||complete)&&example&&<div className="flex shrink-0 flex-col items-center gap-1.5" data-practice-example={example.id}>
-        <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={compactArt}/><span className="lea-picture-label">{example.word}</span><span className="lea-audio-pill"><Volume2/></span></button>
-        {complete?<div className="lea-cloud-banner flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
+      {(sound||complete)&&example&&<div className="lea-mono-example flex flex-col items-center gap-1.5" data-practice-example={example.id}>
+        <button type="button" aria-label={'Escuchar '+example.word} className="lea-tile-3d flex flex-col items-center justify-center gap-1 rounded-2xl p-2" onClick={()=>void audioEngine.playSequence([{text:example.word,contentType:'word'}])}><EduIllustration artKey={example.artKey} size={complete?(fit.useTwoColumn?112:140):compactArt}/>{!complete&&<span className="lea-picture-label">{example.word}</span>}<span className="lea-audio-pill"><Volume2/></span></button>
+        {complete?<div className="lea-mono-incomplete lea-cloud-banner flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
           {example.syllables.map((syllable,index)=><span key={index} className={`flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xl font-black ${index===example.position?'border-2 border-dashed border-purple-400 bg-purple-50 text-purple-600':'bg-slate-100 text-slate-800'}`}>{index===example.position?(goodKey?syllable.toUpperCase():'?'):syllable.toUpperCase()}</span>)}
         </div>:<div className="flex flex-col items-center gap-1"><div className="flex gap-1" aria-label={describePosition(example)}>{example.syllables.map((_,index)=><span key={index} className={`h-5 w-7 rounded-md border-2 ${index===example.position?'border-violet-500 bg-violet-200':'border-slate-300 bg-white/80'}`}/>)}</div><span className="rounded-xl bg-white/90 px-3 py-1 text-xs font-bold text-slate-700">{describePosition(example)}</span></div>}
       </div>}
@@ -899,7 +899,7 @@ export const LiteracyGames: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="lea-literacy-choices lea-build-word-choices flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {tiles.map((t) => {
             const used = usedTileIds.includes(t.id);
             const isBad = badKey === String(t.id);

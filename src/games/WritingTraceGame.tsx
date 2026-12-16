@@ -1,7 +1,7 @@
 import { DEFAULT_AIDS,canRequestVisual,canRequestAid } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eraser, Eye, SkipForward } from 'lucide-react';
+import { Eraser, Eye, Pencil, ArrowRight } from 'lucide-react';
 import { TRACE_GUIDES, TraceCategory, TraceGuide, sampleTraceStroke, advancePracticeSegment, tracePracticePages, TracePoint } from '../data/strokes';
 import { LevelParams } from '../data/levels';
 import { WORLDS } from '../data/worlds';
@@ -33,7 +33,7 @@ interface Props {
   ) => void;
 }
 
-const INK_COLORS = ['#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c'];
+const INK_COLORS = ['#0284c7', '#e11d48', '#16a34a', '#9333ea', '#ea580c', 'rainbow'];
 
 interface DrawnSegment {
   color: string;
@@ -65,6 +65,7 @@ export const WritingTraceGame: React.FC<Props> = ({
   const drawnSegmentsRef=useRef<DrawnSegment[]>([]);
   const roundTraceRef=useRef<Map<number,TraceGuide>>(new Map());
   const lastPoint=useRef<TracePoint|null>(null);
+  const lastSparkle=useRef(0);
   const advanceTimer=useRef<number|null>(null);
   const feedbackEpoch=useRef(0);
   const demoTimer=useRef<number|null>(null);
@@ -139,10 +140,21 @@ export const WritingTraceGame: React.FC<Props> = ({
     });
     for(const seg of drawnSegmentsRef.current){
       if(seg.page!==cursor.page||!seg.points.length)continue;
-      ctx.strokeStyle=seg.color;ctx.lineWidth=11*Math.min(1,3/multi);ctx.beginPath();
+      if(seg.color==='rainbow'){
+        const gradient=ctx.createLinearGradient(0,0,W,H);
+        ['#ee7191','#f5ad58','#e0c74d','#53b98a','#4eade2','#a27cde'].forEach((c,i,a)=>gradient.addColorStop(i/(a.length-1),c));
+        ctx.strokeStyle=gradient;
+      }else ctx.strokeStyle=seg.color;
+      ctx.lineWidth=11*Math.min(1,3/multi);ctx.beginPath();
       seg.points.forEach((p,i)=>i?ctx.lineTo(p.nx*W,p.ny*H):ctx.moveTo(p.nx*W,p.ny*H));
       if(seg.points.length===1){const p=seg.points[0];ctx.lineTo(p.nx*W+.4,p.ny*H+.4)}
       ctx.stroke();
+      // Sparse little star glints along the actual ink, not on the untouched guide.
+      let last=seg.points[0];
+      seg.points.forEach((p,i)=>{if(i===0||!last||Math.hypot((p.nx-last.nx)*W,(p.ny-last.ny)*H)<23)return;last=p;const x=p.nx*W,y=p.ny*H-8;
+        ctx.fillStyle=i%2?'#fff5c9':'#fff';ctx.strokeStyle='#d7a64f';ctx.lineWidth=.7;
+        ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+1.3,y-1.3);ctx.lineTo(x+4,y);ctx.lineTo(x+1.3,y+1.3);ctx.lineTo(x,y+4);ctx.lineTo(x-1.3,y+1.3);ctx.lineTo(x-4,y);ctx.lineTo(x-1.3,y-1.3);ctx.closePath();ctx.fill();ctx.stroke();
+      });
     }
     const pts=checkpoints[cursor.page]?.[cursor.stroke];
     if(pts&&cursor.point<pts.length){
@@ -248,6 +260,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     if(pointerRef.current!==e.pointerId||completionRef.current)return;
     const p=position(e),seg=drawnSegmentsRef.current[drawnSegmentsRef.current.length-1];
     accept(p);seg?.points.push({nx:p.x/100,ny:p.y/100});redrawCanvas();
+    if(performance.now()-lastSparkle.current>90){lastSparkle.current=performance.now();emitEffect({x:e.clientX,y:e.clientY,style:'trail',color:'#f6d477',count:2,label:'✦'});}
   };
   const endGesture=(e:React.PointerEvent<HTMLCanvasElement>,cancel=false)=>{
     if(pointerRef.current!==e.pointerId)return;
@@ -325,8 +338,9 @@ export const WritingTraceGame: React.FC<Props> = ({
                   audioEngine.playSfx('pop');
                   setInkColor(c);
                 }}
-                aria-label={`Color de trazo ${c}`}
-                style={{ backgroundColor: c }}
+                aria-label={c==='rainbow'?'Color arcoíris':`Color de trazo ${c}`}
+                aria-pressed={inkColor===c}
+                style={c==='rainbow'?{background:'conic-gradient(#ee7191,#f5ad58,#f4d85e,#53b98a,#4eade2,#a27cde,#ee7191)'}:{backgroundColor:c}}
                 className={`lea-trace-ink rounded-full border-3 border-white shadow transition-transform ${
                   inkColor === c ? 'scale-115 ring-3 ring-amber-400' : ''
                 }`}
@@ -369,8 +383,7 @@ export const WritingTraceGame: React.FC<Props> = ({
             onClick={handleManualPracticeNext}
             className="lea-btn-tactile flex min-h-12 items-center gap-1.5 rounded-2xl bg-[#e6d8ee] px-3.5 text-xs sm:text-sm font-black text-[#63516f]"
           >
-            <SkipForward className="h-4 w-4" />
-            Siguiente
+            <Pencil className="h-5 w-5 shrink-0" /><span>Otro trazo</span><ArrowRight className="h-4 w-4 shrink-0"/>
           </button>
         </div>
       </div>

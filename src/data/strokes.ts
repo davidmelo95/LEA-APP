@@ -27,8 +27,15 @@ export interface TraceGuide {
 /**
  * Helper to lay out multi-character syllable/word traces cleanly side-by-side in 0..100 coordinates.
  */
-function combineLetterStrokes(letterStrokes: TracePoint[][][]): TracePoint[][] {
+function combineLetterStrokes(letterStrokes: TracePoint[][][], tight=false): TracePoint[][] {
   const count = letterStrokes.length;
+  if(tight){
+    // Optical spacing by actual ink bounds, including the naturally narrow digit 1.
+    const boxes=letterStrokes.map(strokes=>{const xs=strokes.flat().map(p=>p.x);return {strokes,min:Math.min(...xs),width:Math.max(...xs)-Math.min(...xs)};});
+    const scale=.70,gap=7,total=boxes.reduce((n,b)=>n+b.width*scale,0)+gap*(boxes.length-1);
+    let left=(100-total)/2;
+    return boxes.flatMap(b=>{const x=left;left+=b.width*scale+gap;return b.strokes.map(stroke=>stroke.map(p=>({x:x+(p.x-b.min)*scale,y:12+p.y*.76})));});
+  }
   const padding = 6;
   const gap = 4;
   const slotW = (100 - padding * 2 - gap * (count - 1)) / count;
@@ -39,7 +46,7 @@ function combineLetterStrokes(letterStrokes: TracePoint[][][]): TracePoint[][] {
     strokes.forEach((s) => {
       out.push(
         s.map((pt) => ({
-          x: Math.round(offsetX + (pt.x / 100) * slotW),
+          x: Math.round(offsetX + (pt.x/100) * slotW),
           y: Math.round(12 + (pt.y / 100) * 76),
         })),
       );
@@ -468,7 +475,7 @@ const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2
 const digits=new Map(BASE_TRACE_GUIDES.filter(g=>g.category==='numeros').map(g=>[g.label,g.strokes]));
 export const TWO_DIGIT_GUIDES:TraceGuide[]=Array.from({length:90},(_,i)=>{
  const n=i+10,label=String(n);
- return {id:'num_'+n,label,spokenText:numberToSpanish(n),clipFile:'num_'+n+'.mp3',category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!))};
+ return {id:'num_'+n,label,spokenText:numberToSpanish(n),clipFile:'num_'+n+'.mp3',category:'numeros',difficulty:n<=20?2:n<=39?3:n<=69?4:5,strokes:combineLetterStrokes(Array.from(label,c=>digits.get(c)!),true)};
 });
 export const TRACE_GUIDES:TraceGuide[]=[...BASE_TRACE_GUIDES,...TWO_DIGIT_GUIDES,...new Map([...addedSyllables,...addedWords].map(g=>[g.id,g])).values()];
 
