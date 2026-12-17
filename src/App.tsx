@@ -300,6 +300,7 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
+  const ambientPetRef=useRef<HTMLDivElement>(null);
   const [offerVoices,setOfferVoices]=useState(false);
   const voiceOfferChecked=useRef(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
@@ -378,7 +379,33 @@ export function App() {
     };
   }, [loaded, router.view.kind, activeProfile.id]);
 
-  // The installed manifest supplies fullscreen; avoid the browser's requestFullscreen exit notice.
+  // Pick a clear foreground patch in each actual rendered SVG world, rather than
+  // using one fixed corner for all 32 compositions. Avoid named actors and props.
+  useEffect(()=>{
+    if(router.view.kind!=='play'||!activeProfile.accessibility.showCompanion)return;
+    let frame=0;
+    const place=()=>{const pet=ambientPetRef.current,stage=pet?.parentElement;if(!pet||!stage)return;const bounds=stage.getBoundingClientRect(),scene=stage.parentElement?.querySelector('[data-scene-world]');if(!scene)return;
+      const obstacles=Array.from(scene.querySelectorAll('[data-organic-touch],[data-landscape-prop],[data-organic-anchor]:not([data-organic-anchor="terrain"]) > g')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>8&&b.height>8&&b.width<bounds.width*.65&&b.height<bounds.height*.9);
+      const w=Math.min(108,Math.max(48,bounds.width*.09)),h=w*1.12,pad=8;
+      const preferred=activeWorldId==='deseos'?[.43,.48,.35,.55,.08,.83]:[.035,.86,.15,.73,.30,.60,.46];
+      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:bounds.height-h-bounds.height*bottom})));
+      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+h+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
+      const best=candidates.map((p,i)=>({...p,score:obstacles.reduce((sum,b)=>sum+overlap(p.x,p.y,b),0)+i*.01})).sort((a,b)=>a.score-b.score)[0];
+      if(!best)return;pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';pet.style.width=w+'px';pet.style.visibility=best.score>w*h*.18?'hidden':'visible';
+    };
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place)};
+    schedule();window.addEventListener('resize',schedule);const observer=new ResizeObserver(schedule);if(ambientPetRef.current?.parentElement)observer.observe(ambientPetRef.current.parentElement);
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);observer.disconnect()};
+  },[router.view.kind,activeWorldId,activeProfile.accessibility.showCompanion,activeProfile.companionId]);
+  // Installed WebAPKs and browsers differ: restore immersive mode on the first
+  // genuine gesture if the manifest has not already made the window fullscreen.
+  useEffect(()=>{
+    const installed=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches;
+    if(!installed||!document.documentElement.requestFullscreen)return;
+    const enter=(event:PointerEvent)=>{if((event.target as HTMLElement)?.closest?.('input,textarea,select,[role="dialog"]'))return;if(!document.fullscreenElement&&!window.matchMedia('(display-mode: fullscreen)').matches)void document.documentElement.requestFullscreen().catch(()=>{});window.removeEventListener('pointerup',enter);};
+    window.addEventListener('pointerup',enter);
+    return()=>window.removeEventListener('pointerup',enter);
+  },[]);
   // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
   useEffect(() => {
     const unlock = () => { musicEngine.unlockAndStart(); if(router.view.kind==='play'&&audioEngine.wasAutoplayBlocked())void audioEngine.replayPrompt(); };
@@ -1447,7 +1474,7 @@ export function App() {
         (isPlayingScreen && activePlayMeta?.gameFamily === 'writing')
       }
     >
-      {isPlayingScreen && activeProfile.accessibility.showCompanion && <div className="lea-ambient-pet" aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
+      {isPlayingScreen && activeProfile.accessibility.showCompanion && <div ref={ambientPetRef} className="lea-ambient-pet" data-pet-world={activeWorldId} aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
       {offerVoices&&router.view.kind==='home'&&<InitialVoiceOffer onClose={()=>setOfferVoices(false)}/>}
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (

@@ -16,6 +16,9 @@ export function LandscapeGate({ children }: { children: React.ReactNode }) {
 
   const enterLandscape = async () => {
     try {
+      if (!document.fullscreenElement && !window.matchMedia('(display-mode: fullscreen)').matches && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
       const orientation = screen.orientation as LockableOrientation | undefined;
       if (orientation?.lock) await orientation.lock('landscape');
     } catch {

@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { writeLauncherAssets } from './scripts/launcher-assets.mjs';
+
+writeLauncherAssets();
 
 export default defineConfig({
   base: './',
@@ -20,11 +23,11 @@ export default defineConfig({
         'icon.svg',
         'icon-maskable.svg',
         'icon-monochrome.svg',
-        'apple-touch-icon.png',
-        'pwa-192x192.png',
-        'pwa-512x512.png',
-        'pwa-maskable-512x512.png',
-        'pwa-monochrome-512x512.png',
+        'lea-apple-touch.png',
+        'lea-launcher-192.png',
+        'lea-launcher-512.png',
+        'lea-launcher-maskable-512.png',
+        'lea-launcher-monochrome-512.png',
       ],
       manifest: {
         id: './',
@@ -40,25 +43,25 @@ export default defineConfig({
         lang: 'es-MX',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: 'lea-launcher-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'lea-launcher-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-maskable-512x512.png',
+            src: 'lea-launcher-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: 'pwa-monochrome-512x512.png',
+            src: 'lea-launcher-monochrome-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'monochrome',
