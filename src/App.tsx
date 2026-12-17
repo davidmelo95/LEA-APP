@@ -367,13 +367,7 @@ export function App() {
     };
   }, [loaded, router.view.kind, activeProfile.id]);
 
-  useEffect(()=>{
-    const installed=window.matchMedia('(display-mode: standalone)').matches;
-    if(!installed||!document.documentElement.requestFullscreen||document.fullscreenElement)return;
-    const enter=()=>{if(!document.fullscreenElement)void document.documentElement.requestFullscreen().catch(()=>{});};
-    window.addEventListener('pointerup',enter,{once:true});
-    return ()=>window.removeEventListener('pointerup',enter);
-  },[]);
+  // The installed manifest supplies fullscreen; avoid the browser's requestFullscreen exit notice.
   // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
   useEffect(() => {
     const unlock = () => musicEngine.unlockAndStart();
@@ -1032,6 +1026,8 @@ export function App() {
             persistDb(nextDb);
             const prof = nextDb.profiles.find((p) => p.id === profileId);
             if (prof) {
+              audioEngine.stopAll();
+              audioEngine.configure(prof.audio);
               const pick = selectNextWorld(prof.worldRotation);
               setActiveWorldId(pick.nextWorldId);
             }
@@ -1043,6 +1039,8 @@ export function App() {
               profiles: [...db.profiles, newProf],
             };
             persistDb(nextDb);
+            audioEngine.stopAll();
+            audioEngine.configure(newProf.audio);
             const pick = selectNextWorld(newProf.worldRotation);
             setActiveWorldId(pick.nextWorldId);
           }}
@@ -1431,13 +1429,14 @@ export function App() {
   return (
     <WorldStage
       worldId={activeWorldId}
-      gameplayMode={isPlayingScreen}
+      gameplayMode={isPlayingScreen || Boolean(sessionResult)}
       reducedMotion={activeProfile.accessibility.reducedMotion}
       quietAmbient={
         activeProfile.accessibility.quietAmbient ||
         (isPlayingScreen && activePlayMeta?.gameFamily === 'writing')
       }
     >
+      {isPlayingScreen && activeProfile.accessibility.showCompanion && <div className="lea-ambient-pet" aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
         <div
