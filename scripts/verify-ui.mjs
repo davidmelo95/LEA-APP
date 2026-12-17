@@ -521,6 +521,7 @@ try{
   assert.equal(manifest.theme_color,'#000000');
   assert.equal(manifest.background_color,'#000000');
   assert.equal(manifest.orientation,'landscape');assert.equal(manifest.display,'fullscreen');
+  for(const icon of manifest.icons){assert.match(icon.src,/lea-launcher/);const png=await page.evaluate(async src=>{const bytes=new Uint8Array(await (await fetch(src)).arrayBuffer());return {magic:Array.from(bytes.slice(0,8)),hasTransparency:new TextDecoder().decode(bytes).includes('tRNS')}},icon.src);assert.deepEqual(png.magic,[137,80,78,71,13,10,26,10]);if(icon.purpose==='monochrome')assert.ok(png.hasTransparency,'Monochrome icon must have a transparent mask');}
   assert.equal(await page.locator('.lea-system-inset').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
  });
  await check('Tarjetas: palabra visible, botón de escucha separado y controles dentro de pantalla',async()=>{
@@ -600,6 +601,19 @@ try{
    }
   }
   assert.equal(await stage.getAttribute('data-trace-progress'),'100');
+ });
+ await check('Laberinto: arrastre continuo, paredes y tesoro',async()=>{
+  await page.setViewportSize({width:1024,height:600});await home();await page.locator('[data-home-category="games"]').click();await page.locator('[data-category-item="logica"]').click();await page.locator('[data-activity-card="maze"]').click();
+  const board=page.locator('.lea-maze-board');await board.waitFor();
+  const cells=await board.locator('[data-maze-cell]').evaluateAll(nodes=>nodes.map(n=>({id:Number(n.dataset.mazeCell),links:n.dataset.mazeOpen.split(',').filter(Boolean).map(Number),x:n.getBoundingClientRect().x+n.getBoundingClientRect().width/2,y:n.getBoundingClientRect().y+n.getBoundingClientRect().height/2})));
+  const goal=cells.length-1,queue=[[0]],seen=new Set([0]);let path;
+  while(queue.length){const p=queue.shift(),last=p.at(-1);if(last===goal){path=p;break}for(const n of cells[last].links){if(!seen.has(n)){seen.add(n);queue.push([...p,n])}}}
+  assert.ok(path&&path.length>2);assert.equal(seen.size<=cells.length,true);
+  await page.mouse.move(cells[0].x,cells[0].y);await page.mouse.down();
+  for(const id of path.slice(1))await page.mouse.move(cells[id].x,cells[id].y,{steps:5});
+  await page.mouse.up();await board.locator('[data-maze-cell="'+goal+'"][data-maze-current="true"]').waitFor();
+  await page.screenshot({path:'ui-audit/laberinto-arrastre.png'});
+  await page.setViewportSize({width:844,height:390});
  });
  await check('Trazos de dos cifras y escritura de oraciones en espacios',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Números del 10 al 99',exact:true}).click();
