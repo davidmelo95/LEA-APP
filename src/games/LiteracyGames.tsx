@@ -159,19 +159,14 @@ export const LiteracyGames: React.FC<Props> = ({
 
 
   // Deduplication scoped by curriculum area so alternating mechanics in a session never repeat the same syllable/letter/word
-  const areaBucket = kind.startsWith('mono')
-    ? 'mono'
-    : kind.startsWith('abc')
-      ? 'abc'
-      : kind;
-  const dedupScopeKey = `${areaBucket}_${monoMode.type}_${monoMode.value ?? ''}_${difficulty}_${levelParams?.allowedFamilies?.join(',') ?? ''}`;
+  const dedupScopeKey = `${monoMode.type}_${monoMode.value ?? ''}_${difficulty}_${levelParams?.allowedFamilies?.join(',') ?? ''}`;
   const prevScopeRef = useRef(dedupScopeKey);
   if (prevScopeRef.current !== dedupScopeKey) {
     resetSessionHistory(sessionHistoryRef.current);
     practiceExamplesRef.current=[];
     roundCacheRef.current.clear();
     prevScopeRef.current = dedupScopeKey;
-  } else if (roundNumber === 1 && !roundCacheRef.current.has(`${kind}_r1`)) {
+  } else if (roundNumber === 1 && roundCacheRef.current.size === 0) {
     resetSessionHistory(sessionHistoryRef.current);
     practiceExamplesRef.current=[];
     roundCacheRef.current.clear();
