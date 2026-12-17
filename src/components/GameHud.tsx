@@ -2,6 +2,7 @@ import { nextWearable, progressForPrize, WARDROBE } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Lightbulb, RotateCcw, ArrowLeft, House, Pencil, ArrowRight } from 'lucide-react';
 import { ListenSpeakerIcon } from '../art/CategoryIcons';
 import { ThematicCompanion } from '../art/ThematicCompanion';
@@ -203,7 +204,7 @@ interface ResultProps {
   onHome: () => void;
 }
 
-const CONFETTI_COLORS = ['#e7b34d', '#d98ab9', '#88b995', '#87aed6', '#b79bd5', '#f1c76e'];
+const CONFETTI_COLORS = ['#e7b34d', '#d98ab9', '#88b995', '#87aed6', '#b79bd5', '#f1c76e', '#e2a38b'];
 
 /**
  * Approved Fantasía contemporánea Session Celebration Screen:
@@ -238,25 +239,26 @@ export const SessionResultCard: React.FC<ResultProps> = ({
       data-testid="session-result-card"
       className="lea-result-layout relative mx-auto flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
     >
-      {!reducedMotion && (
-        <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
-          {Array.from({ length: 22 }, (_, i) => (
+      {!reducedMotion && typeof document !== 'undefined' && createPortal(
+        <div className="lea-session-confetti pointer-events-none fixed inset-0 overflow-hidden" data-testid="session-confetti" aria-hidden="true" style={{ zIndex: 100, pointerEvents: 'none' }}>
+          {Array.from({ length: 52 }, (_, i) => (
             <span
               key={i}
               className="lea-confetti-piece absolute rounded-sm"
               style={{
-                left: `${(i * 4.5 + 2) % 96}%`,
+                left: `${(i * 23.7 + 2) % 96}%`,
                 top: '-24px',
                 width: 9 + (i % 3) * 3,
                 height: 11 + (i % 2) * 4,
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-                animation: `lea-confetti-fall ${2.2 + (i % 5) * 0.35}s linear ${(i % 6) * 0.12}s forwards`,
+                animation: `lea-confetti-fall ${2.7 + (i % 5) * 0.35}s linear ${(i % 11) * 0.11}s both`,
               }}
             />
           ))}
-        </div>
+        </div>, document.body
       )}
 
+      <div className="lea-result-celebration" data-testid="result-celebration">
       <div className="lea-result-stars animate-lea-pop flex justify-center gap-2" aria-label={announcement.starHeadline}>
         {[1,2,3].map(idx=><svg key={idx} viewBox="0 0 120 120" width="62" height="62" aria-hidden="true" style={{opacity:idx<=stars?1:.28}}>
           <path d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z" fill={idx<=stars?'#f4c957':'#d1c8ba'} stroke="#fff4cc" strokeWidth="4" strokeLinejoin="round"/>
@@ -272,6 +274,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
       >
         {announcement.starHeadline}
       </h2>
+      </div>
 
       {/* Reward and caption stay together, companion has its own center column. */}
       <div className="lea-result-prize-group">
