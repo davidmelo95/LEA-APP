@@ -67,7 +67,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
         data-testid="hud-back"
         className="lea-iconbtn lea-back-large text-2xl font-bold leading-none"
       >
-        ‹
+        <ArrowLeft size={34} strokeWidth={3} aria-hidden="true"/>
       </button>{showHomeBtn&&<button type="button" data-testid="hud-home" aria-label="Ir a Inicio" className="lea-iconbtn lea-activity-home" onClick={onHome}><svg viewBox="0 0 40 40" width="31" height="31" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="3" fill="#8d7a8c" opacity=".15"/><path d="M8 18L20 8 32 18V33Q20 36 8 33Z" fill="#f1d9b5" stroke="#bda18b" strokeWidth="1.5"/><path d="M4 18L18 5Q20 3 22 5L36 18Q37 20 34 22L20 10 6 22Q3 20 4 18Z" fill="#c4a5d0" stroke="#aa8db7" strokeWidth="1.5" strokeLinejoin="round"/><path d="M16 34V24Q20 19 24 24V34Z" fill="#a7c6ae" stroke="#91ae9a" strokeWidth="1.3"/><circle cx="22" cy="28" r="1" fill="#e9c98e"/><rect x="10.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><rect x="24.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><path d="M18 7L6 18" stroke="#e8d5ed" strokeWidth="2" strokeLinecap="round"/></svg></button>}</div>
 
       <div className="min-w-0 flex-1 text-center">
@@ -241,18 +241,19 @@ export const SessionResultCard: React.FC<ResultProps> = ({
     >
       {typeof document !== 'undefined' && createPortal(
         <div className="lea-session-confetti pointer-events-none fixed inset-0 overflow-hidden" data-testid="session-confetti" aria-hidden="true" style={{ zIndex: 100, pointerEvents: 'none' }}>
-          {Array.from({ length: reducedMotion ? 24 : 64 }, (_, i) => (
+          {Array.from({ length: reducedMotion ? 24 : stars===3 ? 148 : 84 }, (_, i) => (
             <span
               key={i}
               className="lea-confetti-piece absolute rounded-sm"
               style={{
-                left: `${(i * 23.7 + 2) % 96}%`,
-                top: `${reducedMotion ? 8 + (i * 17 % 78) : 4 + (i % 7) * 7}%`,
+                left: reducedMotion ? `${(i * 23.7 + 2) % 96}%` : `${[24,76,50][i%3]}%`,
+                top: `${reducedMotion ? 8 + (i * 17 % 78) : [42,48,25][i%3]}%`,
+                ...(!reducedMotion?{'--confetti-x':`${Math.cos(i*2.399963)* (18+i%39)}vw`,'--confetti-y':`${Math.sin(i*2.399963)*(24+i%34)}vh`,'--confetti-spin':`${180+(i%7)*95}deg`}:{}),
                 width: 9 + (i % 3) * 3,
                 height: 11 + (i % 2) * 4,
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
                 opacity: reducedMotion ? .65 : undefined,
-                animation: reducedMotion ? 'none' : `lea-celebration-rain ${3.6 + (i % 5) * .35}s linear ${(i % 9) * .14}s both`,
+                animation: reducedMotion ? 'none' : `lea-confetti-explosion ${3.4 + (i % 5) * .27}s cubic-bezier(.12,.65,.35,1) ${(i % 11) * .045}s both`,
               }}
             />
           ))}
@@ -261,9 +262,10 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 
       <div className="lea-result-celebration" data-testid="result-celebration">
       <div className="lea-result-stars animate-lea-pop flex justify-center gap-2" aria-label={announcement.starHeadline}>
-        {[1,2,3].map(idx=><svg key={idx} viewBox="0 0 120 120" width="62" height="62" aria-hidden="true" style={{opacity:idx<=stars?1:.28}}>
-          <path d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z" fill={idx<=stars?'#f4c957':'#d1c8ba'} stroke="#fff4cc" strokeWidth="4" strokeLinejoin="round"/>
+        {[1,2,3].map(idx=><svg key={idx} viewBox="0 0 120 120" width="62" height="62" aria-hidden="true" data-earned={idx<=stars} style={{opacity:idx<=stars?1:.28,animationDelay:`${idx*.13}s`}}>
+          <path d="M56 10Q60 2 64 10L78 39 110 43Q119 44 112 51L88 73 94 104Q96 113 88 109L60 94 32 109Q24 113 26 104L32 73 8 51Q1 44 10 43L42 39Z" fill={idx<=stars?'#ffd35b':'#d1c8ba'} stroke="#fff4cc" strokeWidth="4" strokeLinejoin="round"/>
           <path d="M60 15L72 43 99 47 76 66 81 92 60 80 39 92 44 66 21 47 48 43Z" fill="none" stroke="#fff4ba" strokeWidth="2" opacity=".7"/>
+          {idx<=stars&&<g className="lea-star-glints" fill="#fffbe7"><path d="M98 9L101 18 110 21 101 24 98 33 95 24 86 21 95 18Z"/><path d="M18 74L20 80 27 82 20 84 18 91 16 84 9 82 16 80Z"/></g>}
           <path d="M40 42Q46 28 52 28" fill="none" stroke="#fff9e7" strokeWidth="5" strokeLinecap="round"/>
         </svg>)}
       </div>
