@@ -65,7 +65,7 @@ export const ChildTopBar: React.FC<TopBarProps> = ({
         onClick={handleBackClick}
         aria-label="Regresar"
         data-testid="hud-back"
-        className="lea-iconbtn text-2xl font-bold leading-none"
+        className="lea-iconbtn lea-back-large text-2xl font-bold leading-none"
       >
         ‹
       </button>{showHomeBtn&&<button type="button" data-testid="hud-home" aria-label="Ir a Inicio" className="lea-iconbtn lea-activity-home" onClick={onHome}><svg viewBox="0 0 40 40" width="31" height="31" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="3" fill="#8d7a8c" opacity=".15"/><path d="M8 18L20 8 32 18V33Q20 36 8 33Z" fill="#f1d9b5" stroke="#bda18b" strokeWidth="1.5"/><path d="M4 18L18 5Q20 3 22 5L36 18Q37 20 34 22L20 10 6 22Q3 20 4 18Z" fill="#c4a5d0" stroke="#aa8db7" strokeWidth="1.5" strokeLinejoin="round"/><path d="M16 34V24Q20 19 24 24V34Z" fill="#a7c6ae" stroke="#91ae9a" strokeWidth="1.3"/><circle cx="22" cy="28" r="1" fill="#e9c98e"/><rect x="10.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><rect x="24.5" y="22" width="5" height="6" rx="1.5" fill="#b3d1db"/><path d="M18 7L6 18" stroke="#e8d5ed" strokeWidth="2" strokeLinecap="round"/></svg></button>}</div>
@@ -239,23 +239,24 @@ export const SessionResultCard: React.FC<ResultProps> = ({
       data-testid="session-result-card"
       className="lea-result-layout relative mx-auto flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 py-4 text-center"
     >
-      {!reducedMotion && typeof document !== 'undefined' && createPortal(
+      {typeof document !== 'undefined' && createPortal(
         <div className="lea-session-confetti pointer-events-none fixed inset-0 overflow-hidden" data-testid="session-confetti" aria-hidden="true" style={{ zIndex: 100, pointerEvents: 'none' }}>
-          {Array.from({ length: 52 }, (_, i) => (
+          {Array.from({ length: reducedMotion ? 24 : 64 }, (_, i) => (
             <span
               key={i}
               className="lea-confetti-piece absolute rounded-sm"
               style={{
                 left: `${(i * 23.7 + 2) % 96}%`,
-                top: '-24px',
+                top: `${reducedMotion ? 8 + (i * 17 % 78) : 4 + (i % 7) * 7}%`,
                 width: 9 + (i % 3) * 3,
                 height: 11 + (i % 2) * 4,
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-                animation: `lea-confetti-fall ${2.7 + (i % 5) * 0.35}s linear ${(i % 11) * 0.11}s both`,
+                opacity: reducedMotion ? .65 : undefined,
+                animation: reducedMotion ? 'none' : `lea-celebration-rain ${3.6 + (i % 5) * .35}s linear ${(i % 9) * .14}s both`,
               }}
             />
           ))}
-        </div>, document.body
+        </div>, document.fullscreenElement ?? document.body
       )}
 
       <div className="lea-result-celebration" data-testid="result-celebration">
