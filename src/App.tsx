@@ -45,6 +45,7 @@ import { InteractiveStoryGame, LogicPatternGame } from './games/LogicAndStoriesG
 import { OfflineIndicator } from './pwa/OfflineIndicator';
 import { audioEngine, buildStarRewardAnnouncement } from './audio/audioEngine';
 import { musicEngine } from './audio/musicEngine';
+import { VOICE_PACK_LIST } from './audio/voiceCatalog';
 import {
   AdventureLevel,
   ALL_AREAS,
@@ -287,11 +288,20 @@ function getQueryOverride(): { skipOnboarding: boolean; worldId?: WorldId } {
   return { skipOnboarding, worldId };
 }
 
+function InitialVoiceOffer({onClose}:{onClose:()=>void}){
+ const [busy,setBusy]=useState(false),[status,setStatus]=useState(''),[selected,setSelected]=useState<string[]>(VOICE_PACK_LIST.map(p=>p.id));
+ const abort=useRef<AbortController|null>(null);
+ useEffect(()=>()=>abort.current?.abort(),[]);
+ const download=async()=>{const ctrl=new AbortController();abort.current=ctrl;setBusy(true);let complete=true;try{for(const pack of VOICE_PACK_LIST.filter(p=>selected.includes(p.id))){if(ctrl.signal.aborted){complete=false;break;}const r=await audioEngine.downloadVoicePackOffline(pack.id,(n,total)=>setStatus(pack.shortLabel+': '+n+'/'+total),ctrl.signal);if(r.aborted||r.failed||r.cached!==r.total||r.quotaExceeded)complete=false;}if(complete){setStatus('¡Voces listas para jugar sin internet!');onClose();}else setStatus('Descarga incompleta. Puedes continuar después desde Zona de Padres.');}catch{setStatus('No se pudo completar la descarga. Inténtalo después desde Zona de Padres.');}finally{setBusy(false)}};
+ return <div className="lea-voice-offer" role="dialog" aria-modal="true" aria-label="Descargar voces"><section><h2 className="text-xl font-black">¿Descargamos las voces de LEA?</h2><p className="text-sm mt-2">Así podrás escuchar las instrucciones aunque no tengas internet. Puedes elegir una o ambas voces.</p><div className="my-3 flex flex-wrap gap-3">{VOICE_PACK_LIST.map(p=><label key={p.id} className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(p.id)} disabled={busy} onChange={e=>setSelected(old=>e.target.checked?[...old,p.id]:old.filter(id=>id!==p.id))}/>{p.shortLabel} (~{p.approxSizeMb} MB)</label>)}</div>{status&&<p role="status" className="text-sm mb-2">{status}</p>}<div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!selected.length} onClick={()=>void download()}>Descargar voces</button><button type="button" onClick={()=>{abort.current?.abort();onClose()}}>{busy?'Cancelar y jugar':'Ahora no'}</button></div></section></div>
+}
 export function App() {
   const [db, setDb] = useState<LeaDatabase>(() => createInitialDatabase(null));
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showAdultGate, setShowAdultGate] = useState(false);
+  const [offerVoices,setOfferVoices]=useState(false);
+  const voiceOfferChecked=useRef(false);
   const [activeWorldId, setActiveWorldId] = useState<WorldId>('hadas');
   const manualWorldSettingsRef=useRef(false);
   const [previewWorldId, setPreviewWorldId] = useState<WorldId | null>(null);
@@ -346,6 +356,7 @@ export function App() {
   const recommendedPlan=useMemo(()=>getGuidedRecommendation(activeProfile),[activeProfile]);
   const recommendedLevel=recommendedPlan.level;
 
+  useEffect(()=>{if(!loaded||router.view.kind!=='home'||voiceOfferChecked.current||getQueryOverride().skipOnboarding)return;voiceOfferChecked.current=true;try{if(localStorage.getItem('lea_voice_offer_v1'))return;localStorage.setItem('lea_voice_offer_v1','shown');}catch{}void audioEngine.getAllOfflineVoiceCounts().then(counts=>{if(VOICE_PACK_LIST.some(p=>counts[p.id]<p.recordedClipsCount))setOfferVoices(true)}).catch(()=>setOfferVoices(true));},[loaded,router.view.kind]);
   // Attempt audio automatically, then retry after a genuine user gesture (Android autoplay policy).
   useEffect(() => {
     if (!loaded || router.view.kind !== 'home') return;
@@ -370,11 +381,11 @@ export function App() {
   // The installed manifest supplies fullscreen; avoid the browser's requestFullscreen exit notice.
   // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
   useEffect(() => {
-    const unlock = () => musicEngine.unlockAndStart();
+    const unlock = () => { musicEngine.unlockAndStart(); if(router.view.kind==='play'&&audioEngine.wasAutoplayBlocked())void audioEngine.replayPrompt(); };
     window.addEventListener('pointerup',unlock,{passive:true});
     window.addEventListener('keydown',unlock);
     return () => { window.removeEventListener('pointerup',unlock); window.removeEventListener('keydown',unlock); };
-  }, []);
+  }, [router.view.kind]);
 
   // Load persisted database, request persistent storage, clean legacy caches, and open OnboardingWizard if new profile
   useEffect(() => {
@@ -1437,6 +1448,7 @@ export function App() {
       }
     >
       {isPlayingScreen && activeProfile.accessibility.showCompanion && <div className="lea-ambient-pet" aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
+      {offerVoices&&router.view.kind==='home'&&<InitialVoiceOffer onClose={()=>setOfferVoices(false)}/>}
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
         <div
