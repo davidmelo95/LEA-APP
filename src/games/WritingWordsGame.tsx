@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Check,Delete,Eye,Hand,Keyboard,Volume2} from 'lucide-react';
+import {Check,Eraser,Trash2,Eye,Hand,Keyboard,Volume2} from 'lucide-react';
 import {EduIllustration} from '../art/EduIllustration';
 import {audioEngine} from '../audio/audioEngine';
 import {canRequestVisual,DEFAULT_AIDS} from '../engine/learningAids';
@@ -50,10 +50,10 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   }
   if(exercise.missing.some(i=>!result[i]?.trim())){setFeedback('Completa todos los espacios.');return;}
   if(!writingAnswersMatch(exercise,result)){if(method==='finger'){const mismatches=exercise.missing.flatMap(i=>Array.from(exercise.words[i]).flatMap((expected,j)=>normalizeWritingAnswer(Array.from(result[i]??'')[j]??'')===normalizeWritingAnswer(expected)?[]:[i+':'+j]));setUncertain(mismatches);}if(!automatic){failed.current=true;onAttemptLog(false,exercise.id,false,undefined,assisted.current);}setFeedback('Casi. Escucha otra vez y revisa lo que escribiste.');onCompanionMood('encourage');return;}
-  finished.current=true;setDone(true);setFeedback('¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('pop');
+  finished.current=true;setDone(true);setFeedback('¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('reward');
   const firstTry=!failed.current&&!assisted.current;onAttemptLog(true,exercise.id,firstTry,undefined,assisted.current);
-  const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current;
-  const advance=()=>{if(roundEpoch!==epoch.current)return;timer.current=window.setTimeout(()=>{if(roundEpoch===epoch.current)onRoundComplete({itemId:exercise.id,firstTry,assisted:wasAssisted,responseMs})},250)};
+  const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current,celebratedAt=Date.now();
+  const advance=()=>{if(roundEpoch!==epoch.current)return;timer.current=window.setTimeout(()=>{if(roundEpoch===epoch.current)onRoundComplete({itemId:exercise.id,firstTry,assisted:wasAssisted,responseMs})},Math.max(350,2100-(Date.now()-celebratedAt)))};
   void audioEngine.playFeedbackSequence([{text:'¡Muy bien!'}]).then(advance,advance);
  };
  useEffect(()=>{
@@ -69,19 +69,19 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
    <div className="lea-writing-method flex flex-wrap gap-2 text-sm"><button type="button" aria-pressed={method==='finger'} className={'rounded-xl px-3 py-2 font-bold '+(method==='finger'?'bg-indigo-200':'bg-slate-100')} onClick={()=>{setMethod('finger');setFeedback('')}}><Hand className="mr-1 inline" size={16}/>Con el dedo</button><button type="button" aria-pressed={method==='keyboard'} className={'rounded-xl px-3 py-2 font-bold '+(method==='keyboard'?'bg-indigo-200':'bg-slate-100')} onClick={()=>{setMethod('keyboard');setFeedback('')}}><Keyboard className="mr-1 inline" size={16}/>Teclado</button></div>
    {exercise.art&&difficulty<=2&&<div className="lea-writing-art flex justify-center"><EduIllustration artKey={exercise.art} size={66}/></div>}
    {method==='finger'&&<p className="lea-writing-tip text-xs text-slate-600">Escribe una letra en cada cuadro. Se revisa automáticamente al terminar. No necesitas poner acentos.</p>}
-   <div className="lea-writing-paper flex flex-wrap items-center justify-center rounded-2xl border border-indigo-100 bg-white/80" data-writing-sentence>
+   <div className="lea-writing-paper flex flex-wrap items-center justify-center rounded-2xl border border-indigo-100 bg-white/80" data-writing-sentence data-writing-success={done}>
     {exercise.words.map((word,i)=>exercise.missing.includes(i)?<div key={i} data-writing-blank={i} className="max-w-full rounded-xl border-b-2 border-indigo-400 bg-indigo-50/60 p-1">
      {hint&&<div className="text-center text-xs font-bold text-indigo-700">{word}</div>}
      <div className="lea-writing-word flex max-w-full flex-wrap items-center gap-1">
       {method==='finger'?Array.from(word).map((_,j)=>{const k=i+':'+j;const needs=uncertain.includes(k);return <div key={j} className="lea-writing-cell" data-uncertain={needs} data-verified={verified.includes(k)&&!needs}>
        {corrections[k]!==undefined?<input aria-label={'Corregir letra '+(j+1)+' de palabra '+(i+1)} maxLength={1} autoCapitalize="off" autoComplete="off" value={corrections[k]} disabled={done} onChange={e=>{setCorrections(a=>({...a,[k]:e.target.value}));setFeedback('')}} className="lea-writing-ink lea-writing-letter-input"/>:<InkCell label={'Espacio '+(i+1)+', letra '+(j+1)} value={ink[k]??[]} onDrawing={setDrawing} onChange={v=>{setInk(old=>({...old,[k]:v}));setUncertain(a=>a.filter(x=>x!==k));setFeedback('')}} disabled={done}/>}
-       <div className="lea-writing-cell-tools"><button type="button" aria-label={'Borrar letra '+(j+1)+' de palabra '+(i+1)} disabled={done} onClick={()=>{setInk(a=>({...a,[k]:[]}));setCorrections(a=>{const b={...a};delete b[k];return b});setUncertain(a=>a.filter(x=>x!==k));setFeedback('')}}><Delete size={16}/></button>{needs&&<button type="button" aria-label={'Usar teclado para letra '+(j+1)} disabled={done} onClick={()=>setCorrections(a=>({...a,[k]:''}))}><Keyboard size={17}/></button>}</div>
+       <div className="lea-writing-cell-tools"><button type="button" aria-label={'Borrar letra '+(j+1)+' de palabra '+(i+1)} disabled={done} onClick={()=>{setInk(a=>({...a,[k]:[]}));setCorrections(a=>{const b={...a};delete b[k];return b});setUncertain(a=>a.filter(x=>x!==k));setFeedback('')}}><Eraser size={16}/></button>{needs&&<button type="button" aria-label={'Usar teclado para letra '+(j+1)} disabled={done} onClick={()=>setCorrections(a=>({...a,[k]:''}))}><Keyboard size={17}/></button>}</div>
       </div>}):<input aria-label={'Escribe palabra '+(i+1)} autoComplete="off" autoCapitalize="off" spellCheck={false} value={answers[i]??''} disabled={done} maxLength={Math.max(12,word.length+3)} onChange={e=>{setAnswers(a=>({...a,[i]:e.target.value}));setFeedback('')}} className="min-h-12 max-w-full rounded-lg border border-indigo-200 bg-white px-2 text-center text-lg font-bold text-slate-800" style={{width:Math.max(80,word.length*22)+'px'}}/>}
-      <button type="button" onClick={()=>erase(i)} disabled={done} aria-label={'Borrar palabra '+(i+1)} className="rounded-lg bg-white p-2 text-slate-600"><Delete size={17}/></button>
+      <button type="button" onClick={()=>erase(i)} disabled={done} aria-label={'Borrar palabra '+(i+1)} className="rounded-lg bg-white p-2 text-slate-600"><Trash2 size={17}/></button>
      </div>
     </div>:<span key={i} className="lea-writing-fixed-word font-black text-slate-800">{word}</span>)}
    </div>
-   <div role="status" className="min-h-6 text-center text-sm font-bold text-indigo-800">{feedback}</div>
+   <div role="status" className={"min-h-6 text-center font-bold "+(done?"lea-writing-success-message text-lg text-emerald-800":"text-sm text-indigo-800")}>{done&&<Check className="inline mr-1" size={22}/>} {feedback}</div>
    <div className="lea-writing-actions flex flex-wrap justify-center gap-2"><button type="button" disabled={!canRequestVisual(learningAids)||done} onClick={reveal} className="rounded-xl bg-sky-100 px-3 py-3 font-bold text-sky-900"><Eye className="inline mr-1" size={18}/>Ver ayuda</button><button type="button" disabled={done} onClick={()=>check()} className="rounded-xl bg-emerald-600 px-4 py-3 font-black text-white"><Check className="inline mr-1" size={18}/>Revisar</button><button type="button" disabled={done} onClick={()=>{if(finished.current)return;finished.current=true;assisted.current=true;onAttemptLog(false,exercise.id,false,undefined,true);onRoundComplete({itemId:exercise.id,firstTry:false,assisted:true,responseMs:Date.now()-start.current})}} className="rounded-xl bg-slate-100 px-3 py-3 text-sm font-bold">Practicar después</button></div>
   </section>
  </div>
