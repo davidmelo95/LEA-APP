@@ -1226,7 +1226,7 @@ export function generateLogicRound(
     return {
       kind: 'differences',
       itemId: `logic_diff_${base.artKey}_${extra.artKey}`,
-      promptText: 'Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!',
+      promptText: 'Encuentra las diferencias entre las dos escenas.',
       diffCards: shuffle(diffCards, rng),
     };
   }
@@ -1301,7 +1301,7 @@ export function generateLogicRound(
     return {
       kind: 'maze',
       itemId: `logic_maze_${goal.artKey}_${roundIndex}`,
-      promptText: `Sigue el camino con tus ojos: ¿cuál llega hasta ${goal.word}?`,
+      promptText: 'Recorre el laberinto hasta llegar al tesoro.',
       mazePaths: paths,
       mazeGoalArt: goal.artKey,
     };

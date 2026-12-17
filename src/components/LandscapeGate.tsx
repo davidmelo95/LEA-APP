@@ -16,9 +16,6 @@ export function LandscapeGate({ children }: { children: React.ReactNode }) {
 
   const enterLandscape = async () => {
     try {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen();
-      }
       const orientation = screen.orientation as LockableOrientation | undefined;
       if (orientation?.lock) await orientation.lock('landscape');
     } catch {
@@ -41,7 +38,7 @@ export function LandscapeGate({ children }: { children: React.ReactNode }) {
       </svg>
       <h1 id="lea-rotate-title">¡Gira tu dispositivo!</h1>
       <p>Una gran aventura te espera en horizontal.</p>
-      {document.fullscreenEnabled && <button type="button" onClick={enterLandscape}>Jugar en horizontal</button>}
+      {<button type="button" onClick={enterLandscape}>Jugar en horizontal</button>}
       {message && <p role="status">{message}</p>}
     </section>}
   </>;

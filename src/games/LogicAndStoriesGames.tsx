@@ -1,6 +1,6 @@
 import { DEFAULT_AIDS,visualHint,canRequestAid,extraAudio } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
 import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { EduIllustration } from '../art/EduIllustration';
@@ -91,6 +91,48 @@ const ShapeSvg: React.FC<{
       );
   }
 };
+
+
+type PuzzleTap = (id:string,e:React.MouseEvent<HTMLButtonElement>)=>void;
+function seededLogic(seed:string){
+ let s=2166136261;for(const ch of seed)s=Math.imul(s^ch.charCodeAt(0),16777619);
+ return ()=>{s=(Math.imul(s,1664525)+1013904223)|0;return (s>>>0)/4294967296};
+}
+// Perfect maze: randomized depth-first carving produces connected cells and no cycles.
+function buildMaze(rows:number,cols:number,seed:string){
+ const rng=seededLogic(seed),walls=Array.from({length:rows*cols},()=>[true,true,true,true]),seen=new Set([0]),stack=[0];
+ const neighbor=(id:number,d:number)=>{const y=Math.floor(id/cols),x=id%cols;const ny=y+[-1,0,1,0][d],nx=x+[0,1,0,-1][d];return ny>=0&&ny<rows&&nx>=0&&nx<cols?ny*cols+nx:-1};
+ while(stack.length){const id=stack[stack.length-1],opts=[0,1,2,3].filter(d=>neighbor(id,d)>=0&&!seen.has(neighbor(id,d)));if(!opts.length){stack.pop();continue}const d=opts[Math.floor(rng()*opts.length)],n=neighbor(id,d);walls[id][d]=false;walls[n][(d+2)%4]=false;seen.add(n);stack.push(n)}
+ const links=(id:number)=>[0,1,2,3].filter(d=>!walls[id][d]).map(d=>neighbor(id,d));
+ const route=(start:number)=>{const todo=[[start]],visited=new Set([start]);while(todo.length){const p=todo.shift()!,last=p[p.length-1];if(last===rows*cols-1)return p;for(const n of links(last))if(!visited.has(n)){visited.add(n);todo.push([...p,n])}}return []};
+ return {walls,links,route};
+}
+function RealMaze({seed,difficulty,goalArt,showHint,locked,complete}:{seed:string;difficulty:ConcreteDifficulty;goalArt:string;showHint:boolean;locked:boolean;complete:PuzzleTap}){
+ const rows=difficulty<=2?4:difficulty===3?5:6,cols=rows+2;
+ const maze=useMemo(()=>buildMaze(rows,cols,seed),[rows,cols,seed]);const [trail,setTrail]=useState([0]);const [message,setMessage]=useState('Toca una casilla vecina para avanzar.');
+ const current=trail[trail.length-1],goal=rows*cols-1,hint=maze.route(current)[1];
+ const advance=(id:number,e:React.MouseEvent<HTMLButtonElement>)=>{if(locked||id===current)return;if(!maze.links(current).includes(id)){setMessage('Busca una salida sin cruzar las paredes.');return}const old=trail.indexOf(id);setTrail(old>=0?trail.slice(0,old+1):[...trail,id]);setMessage('¡Sigue el camino!');if(id===goal)complete('maze_goal',e)};
+ return <div className="lea-real-maze" data-game-stage="logica" data-logic-kind="maze" data-logic-layout="maze"><div className="lea-maze-status"><span>Guía al explorador hasta el tesoro</span><span role="status">{message}</span></div><div className="lea-maze-board" style={{gridTemplateColumns:'repeat('+cols+',minmax(0,1fr))',gridTemplateRows:'repeat('+rows+',minmax(0,1fr))',aspectRatio:cols+'/'+rows}}>{maze.walls.map((wall,id)=><button key={id} type="button" aria-label={'Casilla '+(Math.floor(id/cols)+1)+', '+(id%cols+1)+(id===goal?', tesoro':'')} data-maze-cell={id} data-maze-current={current===id} data-maze-open={maze.links(id).join(',')} onClick={e=>advance(id,e)} style={{borderTopColor:wall[0]?'#769581':'transparent',borderRightColor:wall[1]?'#769581':'transparent',borderBottomColor:wall[2]?'#769581':'transparent',borderLeftColor:wall[3]?'#769581':'transparent',background:trail.includes(id)?'#f4df9f':showHint&&id===hint?'#c9e6bc':'#fff8e9'}}>{current===id?<span className="lea-maze-player" aria-hidden="true">🐾</span>:id===goal?<EduIllustration artKey={goalArt} size={38}/>:trail.includes(id)?<span className="lea-maze-footprint" aria-hidden="true"/>:null}</button>)}</div></div>;
+}
+const DIFF_REGIONS=[{x:19,y:30,label:'árbol'},{x:54,y:39,label:'casa'},{x:78,y:18,label:'cielo'},{x:77,y:72,label:'estanque'},{x:23,y:76,label:'flores'},{x:49,y:83,label:'camino'}];
+function DifferenceScene({changes,variant,second}:{changes:Set<number>;variant:number;second:boolean}){
+ const changed=(i:number)=>second&&changes.has(i);
+ const sky=['#d9e9ef','#e5dcef','#f6e2ce'][variant%3],land=['#b7d4a8','#b5ccba','#d3d7a0'][variant%3];
+ return <svg viewBox="0 0 320 205" aria-hidden="true" className="lea-diff-art"><rect width="320" height="205" fill={sky}/><path d="M0 97Q52 61 110 98T222 87T320 97V205H0Z" fill="#c9d9c0"/><path d="M0 119Q85 96 165 120T320 116V205H0Z" fill={land}/>
+ <circle cx="251" cy="32" r={changed(2)?13:20} fill="#f1cb81"/><path d="M16 23Q25 12 39 19Q52 7 68 21Q84 17 92 29Q82 37 18 33Z" fill="#fff8e7"/>
+ <path d="M52 112L57 58H70L76 112Z" fill="#b58b69"/><path d="M25 66Q9 40 32 30Q38 9 60 22Q83 9 96 31Q119 47 99 70Q78 92 51 76Q31 87 25 66Z" fill="#7da992"/>{(changed(0)?[47,79]:[47,79,65]).map((x,i)=><circle key={x} cx={x} cy={43+i*9} r="5" fill="#dd8f85"/>)}
+ <path d="M132 77H211V128H132Z" fill="#f5ddbd" stroke="#bc9c87" strokeWidth="2"/><path d="M120 79L170 39 221 79Z" fill={changed(1)?'#84aeb3':'#c29baf'} stroke="#9d8799" strokeWidth="2"/><rect x="163" y="98" width="18" height="30" rx="4" fill="#a78a79"/><rect x="140" y="85" width="15" height="15" rx="2" fill="#c1dbe5"/><rect x="190" y="85" width="15" height="15" rx="2" fill="#c1dbe5"/>
+ <path d="M168 128Q165 146 151 162Q135 182 129 205H182Q174 178 181 160Q182 143 177 128Z" fill="#e9ceae"/>
+ <ellipse cx="246" cy="151" rx="54" ry="29" fill="#9fcdd5"/><path d="M205 150Q232 157 261 150M239 167Q259 172 279 163" fill="none" stroke="#d9eff0" strokeWidth="2" strokeLinecap="round"/><g transform={'translate('+(changed(3)?264:235)+' 143)'}><ellipse rx="12" ry="7" fill="#eac67b"/><circle cx="8" cy="-8" r="6" fill="#eac67b"/><path d="M14-8L22-5 14-3Z" fill="#d79970"/><circle cx="10" cy="-9" r="1.3" fill="#63585c"/></g>
+ {[44,71,92].map((x,i)=><g key={x} transform={'translate('+x+' '+(157+i%2*13)+')'}><path d="M0 10V-8M0 4L-7-1" stroke="#719c79" strokeWidth="3" strokeLinecap="round"/>{[0,1,2,3,4].map(p=><ellipse key={p} cx="0" cy="-6" rx="4.6" ry="7" transform={'rotate('+p*72+' 0 -6)'} fill={changed(4)?'#b0a4d5':'#e4a4ae'}/>)}<circle cy="-6" r="3.5" fill="#f2d58a"/></g>)}
+ <g transform="translate(150 176)"><ellipse rx="16" ry="4" fill="#c3b89e" opacity=".5"/><path d="M-9 1V-7H9V1Z" fill="#ac9884"/><path d="M-16-7Q-16-20 0-20Q16-20 16-7Z" fill={changed(5)?'#a8bddb':'#da9c83'}/><circle cx="-6" cy="-12" r="2" fill="#fff0d8"/><circle cx="5" cy="-15" r="2.5" fill="#fff0d8"/></g></svg>;
+}
+function RealDifferences({seed,difficulty,locked,showHint,complete,fail}:{seed:string;difficulty:ConcreteDifficulty;locked:boolean;showHint:boolean;complete:PuzzleTap;fail:PuzzleTap}){
+ const count=difficulty<=2?2:difficulty<=3?3:4;const rng=useMemo(()=>seededLogic(seed),[seed]);const puzzle=useMemo(()=>({variant:Math.floor(rng()*3),changes:new Set(shuffle([0,1,2,3,4,5],rng).slice(0,count))}),[rng,count]);const [found,setFound]=useState<number[]>([]);
+ const select=(idx:number,e:React.MouseEvent<HTMLButtonElement>)=>{if(locked||found.includes(idx))return;if(!puzzle.changes.has(idx)){fail('difference_'+idx,e);return}const next=[...found,idx];setFound(next);audioEngine.playSfx('pop');if(next.length===count)complete('differences_complete',e)};
+ const hint=[...puzzle.changes].find(i=>!found.includes(i));
+ return <div className="lea-real-differences" data-game-stage="logica" data-logic-kind="differences" data-logic-layout="differences"><div className="lea-diff-count" role="status">Encuentra {count} diferencias · {found.length}/{count}</div><div className="lea-diff-pair">{[false,true].map(second=><div className="lea-diff-scene" key={String(second)} aria-label={second?'Segunda escena':'Primera escena'}><DifferenceScene changes={puzzle.changes} variant={puzzle.variant} second={second}/>{DIFF_REGIONS.map((r,i)=><button key={i} type="button" aria-label={'Comparar '+r.label} data-difference-region={i} data-found={found.includes(i)} data-hint={showHint&&hint===i} onClick={e=>select(i,e)} style={{left:r.x+'%',top:r.y+'%'}}>{found.includes(i)?'✓':''}</button>)}</div>)}</div></div>;
+}
 
 export const LogicGame: React.FC<LogicProps> = ({
   worldId,
@@ -423,78 +465,14 @@ export const LogicGame: React.FC<LogicProps> = ({
     );
   }
 
-  /* 6. DIFFERENCES */
-  if (round.kind === 'differences' && round.diffCards) {
-    return (
-      <div
-        className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 sm:grid-cols-4"
-        data-game-stage="logica" data-logic-layout="differences"
-        data-logic-kind="differences"
-      >
-        {round.diffCards.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            data-answer-option={c.id}
-            onClick={(e) => judge(c.id, c.isDifferent, e)}
-            className={`lea-tile-3d relative flex flex-col h-full max-h-48 min-h-28 items-center justify-center rounded-3xl p-3 ${
-              goodId === c.id
-                ? 'bg-emerald-500'
-                : badId === c.id
-                  ? 'animate-lea-shake bg-rose-100'
-                  : showHint && c.isDifferent
-                    ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                    : 'bg-white/92'
-            }`}
-          >
-            <EduIllustration artKey={c.baseArt} size={fit.isUltraCompactHeight ? 44 : 60} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[c.baseArt]?.word}</span>
-            {c.extraArt && (
-              <span className="absolute right-2.5 top-2.5 rounded-full bg-amber-100 p-1 shadow">
-                <EduIllustration artKey={c.extraArt} size={26} />
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-    );
+  /* 6. Compare two actual illustrated scenes. */
+  if(round.kind==='differences'){
+    return <RealDifferences key={roundNumber+round.itemId} seed={round.itemId+roundNumber} difficulty={difficulty} locked={locked} showHint={showHint} complete={completeRound} fail={failAttempt}/>;
   }
-
-  /* 7. HIDDEN OBJECTS */
-  if (round.kind === 'hidden' && round.hiddenTarget && round.hiddenField) {
-    return (
-      <div
-        className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-hidden px-1"
-        data-game-stage="logica" data-logic-layout="hidden"
-        data-logic-kind="hidden"
-      >
-        <div className="lea-podium flex items-center gap-2.5 rounded-full px-4 py-1.5">
-          <span className="text-xs font-extrabold text-slate-700 sm:text-sm">Busca:</span>
-          <EduIllustration artKey={round.hiddenTarget.artKey} size={34} />
-          <span className="text-sm font-extrabold text-indigo-900">{round.hiddenTarget.label}</span>
-        </div>
-        <div className="grid w-full max-w-2xl flex-1 grid-cols-3 items-center gap-2 sm:grid-cols-4">
-          {round.hiddenField.map((cell) => (
-            <button
-              key={cell.id}
-              type="button"
-              data-answer-option={cell.id}
-              onClick={(e) => judge(cell.id, cell.isTarget, e)}
-              className={`lea-tile-3d flex flex-col h-full max-h-32 min-h-18 items-center justify-center rounded-2xl p-2 ${
-                goodId === cell.id
-                  ? 'bg-emerald-500'
-                  : badId === cell.id
-                    ? 'animate-lea-shake bg-rose-100'
-                    : showHint && cell.isTarget
-                      ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                      : 'bg-white/85'
-              }`}
-            >
-              <EduIllustration artKey={cell.artKey} size={fit.isUltraCompactHeight ? 30 : 44} /><span className="lea-picture-label">{ILLUSTRATION_CATALOG[cell.artKey]?.word}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
+  /* 7. Search freely distributed objects in the living world. */
+  if(round.kind==='hidden'&&round.hiddenTarget&&round.hiddenField){
+    const locations=[[12,24],[37,15],[66,25],[87,18],[20,76],[43,65],[70,78],[88,62]];
+    return <div className="lea-hidden-game" data-game-stage="logica" data-logic-kind="hidden" data-logic-layout="hidden"><div className="lea-hidden-target"><span>Busca:</span><EduIllustration artKey={round.hiddenTarget.artKey} size={72}/><strong>{round.hiddenTarget.label}</strong></div><div className="lea-hidden-field">{round.hiddenField.map((cell,i)=><button key={cell.id} type="button" data-answer-option={cell.id} aria-label={ILLUSTRATION_CATALOG[cell.artKey]?.word??cell.artKey} data-highlight={goodId===cell.id||showHint&&cell.isTarget} data-wrong={badId===cell.id} onClick={e=>judge(cell.id,cell.isTarget,e)} style={{left:locations[i][0]+'%',top:locations[i][1]+'%'}}><EduIllustration artKey={cell.artKey} size={64}/></button>)}</div></div>;
   }
 
   /* 8. SHADOWS */
@@ -511,7 +489,7 @@ export const LogicGame: React.FC<LogicProps> = ({
       >
         <div className="lea-podium flex flex-col items-center justify-center rounded-3xl p-4 sm:p-6">
           <div style={{ filter: 'brightness(0) contrast(1.2)', opacity: 0.85 }}>
-            <EduIllustration artKey={round.shadowTarget.artKey} size={fit.isUltraCompactHeight ? 64 : 88} />
+            <EduIllustration artKey={round.shadowTarget.artKey} size={fit.isUltraCompactHeight ? 90 : 128} />
           </div>
         </div>
         <div className="lea-dock-tray flex flex-wrap justify-center gap-2.5 rounded-3xl p-2.5">
@@ -531,7 +509,7 @@ export const LogicGame: React.FC<LogicProps> = ({
                       : 'bg-white'
               }`}
             >
-              <EduIllustration artKey={opt.artKey} size={fit.isUltraCompactHeight ? 42 : 54} />
+              <EduIllustration artKey={opt.artKey} size={fit.isUltraCompactHeight ? 60 : 82} />
               <span className="text-xs font-extrabold">{opt.label}</span>
             </button>
           ))}
@@ -576,65 +554,9 @@ export const LogicGame: React.FC<LogicProps> = ({
     );
   }
 
-  /* 10. MAZE (VISUAL PATH TRACING) */
-  if (round.kind === 'maze' && round.mazePaths && round.mazeGoalArt) {
-    const winIndex = round.mazePaths.findIndex((p) => p.reachesGoal);
-    const goalY = 30 + winIndex * 60;
-    return (
-      <div
-        className="lea-open-stage flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden px-1"
-        data-game-stage="logica" data-logic-layout="maze"
-        data-logic-kind="maze"
-      >
-        <div className="lea-podium flex w-full max-w-xl items-center justify-between gap-2 rounded-3xl p-3 sm:p-4">
-          <div className="flex flex-col gap-2">
-            {round.mazePaths.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                data-answer-option={p.id}
-                onClick={(e) => judge(p.id, p.reachesGoal, e)}
-                className={`lea-tile-3d flex min-h-12 items-center gap-2 rounded-2xl px-3 py-1.5 text-xs font-extrabold sm:text-sm ${
-                  goodId === p.id
-                    ? 'bg-emerald-500 text-white'
-                    : badId === p.id
-                      ? 'animate-lea-shake bg-rose-100'
-                      : showHint && p.reachesGoal
-                        ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                        : 'bg-white text-slate-800'
-                }`}
-              >
-                <span className="h-4 w-4 rounded-full" style={{ background: p.color }} />
-                <EduIllustration artKey={p.artKey} size={26} />
-              </button>
-            ))}
-          </div>
-
-          <svg viewBox="0 0 220 180" className="h-32 flex-1 sm:h-40" aria-hidden="true">
-            {round.mazePaths.map((p, idx) => {
-              const startY = 30 + idx * 60;
-              const endY = p.reachesGoal ? goalY : idx === 0 ? 155 : 22;
-              const midX = 80 + idx * 24;
-              const turns=difficulty>=4?3:1;
-              const bend=idx===1?20:idx===0?42:138;
-              const d=turns===3?`M 8 ${startY} C 42 ${startY}, 48 ${bend}, 78 ${bend} S 112 ${180-bend}, 138 ${180-bend} S 173 ${endY}, ${p.reachesGoal?205:174} ${endY}`:`M 8 ${startY} C ${midX} ${startY}, ${midX-20} ${endY}, ${p.reachesGoal?205:174} ${endY}`;
-              return (
-                <g key={p.id}>
-                  <path d={d} fill="none" stroke={p.color} strokeWidth="7" strokeLinecap="round" />
-                  {!p.reachesGoal && (
-                    <circle cx="174" cy={endY} r="6" fill="#94a3b8" />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-amber-50 p-2 shadow">
-            <EduIllustration artKey={round.mazeGoalArt} size={fit.isUltraCompactHeight ? 42 : 56} />
-          </div>
-        </div>
-      </div>
-    );
+  /* 10. Navigate a real connected maze with walls and dead ends. */
+  if(round.kind==='maze'&&round.mazeGoalArt){
+    return <RealMaze key={roundNumber+round.itemId} seed={round.itemId+roundNumber} difficulty={difficulty} goalArt={round.mazeGoalArt} showHint={showHint} locked={locked} complete={completeRound}/>;
   }
 
   /* 11. SOUND SEQUENCE */

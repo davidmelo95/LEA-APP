@@ -102,12 +102,12 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+      className="lea-adult-gate fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Acceso para padres y madres"
     >
-      <div className="lea-card w-full max-w-md p-6">
+      <div className="lea-card w-full max-w-lg p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
             <Lock className="h-6 w-6" />
@@ -147,7 +147,7 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
             <input
               id="adult-math-input"
               type="number"
-              inputMode="numeric"
+              inputMode="none"
               value={mathAnswer}
               onChange={(e) => {
                 setMathAnswer(e.target.value);
@@ -163,6 +163,7 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
               Entrar
             </button>
           </form>
+          <div className="lea-parent-keypad" aria-label="Teclado numérico">{[1,2,3,4,5,6,7,8,9,0].map(n=><button type="button" key={n} onClick={()=>{setMathAnswer(v=>(v+String(n)).slice(0,3));setMathError(false)}}>{n}</button>)}<button type="button" aria-label="Borrar número" onClick={()=>setMathAnswer(v=>v.slice(0,-1))}>⌫</button></div>
           {mathError && (
             <p className="text-xs font-semibold text-rose-600">
               Intenta de nuevo con el resultado correcto.
@@ -561,7 +562,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                     <div key={area.id} className="rounded-2xl border border-slate-200 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <div className="text-base font-bold text-slate-900">{area.title}</div>
+                          <div className="break-words text-base font-bold text-slate-900">{area.title}</div>
                           <div className="text-xs text-slate-500">
                             Nivel adaptativo: {sk?.level ?? 1} / 5 · Sesiones: {sk?.sessionsCompleted ?? 0}
                           </div>
@@ -638,9 +639,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onSwitchProfile(p.id)}
-                        className="flex flex-1 items-center gap-3 text-left"
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       >
-                        <div className="w-14"><ThematicCompanion worldId="hadas" companionId={p.companionId} accessory={p.accessoryId} outfitId={p.outfitId} decorative reducedMotion /></div>
+                        <div className="lea-profile-pet w-14 shrink-0"><ThematicCompanion worldId="hadas" companionId={p.companionId} accessory={p.accessoryId} outfitId={p.outfitId} decorative reducedMotion /></div>
                         <div>
                           <div className="text-base font-bold text-slate-900">
                             {p.name} {isCurrent && <span className="text-xs text-indigo-600">(Activo)</span>}
