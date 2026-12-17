@@ -378,7 +378,15 @@ export function App() {
     };
   }, [loaded, router.view.kind, activeProfile.id]);
 
-  // The installed manifest supplies fullscreen; avoid the browser's requestFullscreen exit notice.
+  // Installed WebAPKs and browsers differ: restore immersive mode on the first
+  // genuine gesture if the manifest has not already made the window fullscreen.
+  useEffect(()=>{
+    const installed=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches;
+    if(!installed||!document.documentElement.requestFullscreen)return;
+    const enter=(event:PointerEvent)=>{if((event.target as HTMLElement)?.closest?.('input,textarea,select,[role="dialog"]'))return;if(!document.fullscreenElement&&!window.matchMedia('(display-mode: fullscreen)').matches)void document.documentElement.requestFullscreen().catch(()=>{});window.removeEventListener('pointerup',enter);};
+    window.addEventListener('pointerup',enter);
+    return()=>window.removeEventListener('pointerup',enter);
+  },[]);
   // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
   useEffect(() => {
     const unlock = () => { musicEngine.unlockAndStart(); if(router.view.kind==='play'&&audioEngine.wasAutoplayBlocked())void audioEngine.replayPrompt(); };
@@ -1447,7 +1455,7 @@ export function App() {
         (isPlayingScreen && activePlayMeta?.gameFamily === 'writing')
       }
     >
-      {isPlayingScreen && activeProfile.accessibility.showCompanion && <div className="lea-ambient-pet" aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
+      {isPlayingScreen && activeProfile.accessibility.showCompanion && <div className="lea-ambient-pet" data-pet-world={activeWorldId} aria-hidden="true"><ThematicCompanion worldId={activeWorldId} companionId={activeProfile.companionId} accessory={activeProfile.accessoryId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} mood={companionMood} decorative reducedMotion={activeProfile.accessibility.reducedMotion}/></div>}
       {offerVoices&&router.view.kind==='home'&&<InitialVoiceOffer onClose={()=>setOfferVoices(false)}/>}
       {/* ==================== APPROVED HOME SCREEN (FANTASÍA CONTEMPORÁNEA) ==================== */}
       {router.view.kind === 'home' && (
