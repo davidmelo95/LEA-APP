@@ -418,6 +418,29 @@ try{
   }
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Configuración inicial real: cabecera y pie siempre visibles, cuatro pasos en teléfono',async()=>{
+  for(const [width,height] of [[568,320],[640,360],[844,390],[890,400],[915,412]]){
+   const fresh=await browser.newContext({viewport:{width,height},deviceScaleFactor:1.5,isMobile:true,hasTouch:true});
+   const p=await fresh.newPage();
+   try{
+    await p.goto(base+'/?world=hadas');
+    const wizard=p.getByTestId('onboarding-wizard');await wizard.waitFor();
+    for(let step=1;step<=4;step++){
+     await p.locator('[data-onboarding-step="'+step+'"]').waitFor();
+     const g=await wizard.evaluate(root=>{
+      const rect=n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};
+      const head=root.querySelector('.lea-onboarding-header'),body=root.querySelector('.lea-onboarding-body'),foot=root.querySelector('.lea-onboarding-footer');
+      return {head:rect(head),body:rect(body),foot:rect(foot),scroll:document.documentElement.scrollHeight,innerHeight,innerWidth,bodyScroll:body.scrollHeight,bodyHeight:body.clientHeight};
+     });
+     assert.ok(g.head.top>=-1&&g.foot.bottom<=height+1&&g.body.height>70&&g.head.bottom<=g.body.top+1&&g.body.bottom<=g.foot.top+1&&g.scroll<=height+2,JSON.stringify({width,height,step,...g}));
+     await p.screenshot({path:'ui-audit/onboarding-'+step+'-'+width+'x'+height+'.png'});
+     if(step<4)await p.getByTestId('onboarding-next').click();else await p.getByTestId('onboarding-finish').click();
+    }
+    await p.getByTestId('home-screen').waitFor();
+    await p.screenshot({path:'ui-audit/onboarding-home-'+width+'x'+height+'.png'});
+   }finally{await fresh.close();}
+  }
+ });
  await check('Responsividad móvil real: Inicio, categorías, actividades y seis puertas sin recorte',async()=>{
   const phoneSizes=[[568,320],[640,360],[667,375],[844,390],[915,412]];
   const cases=[];report.compactNavigation=cases;
