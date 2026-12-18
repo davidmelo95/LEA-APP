@@ -1,3 +1,5 @@
+import { CloudBackupPanel } from './CloudBackupPanel';
+import type { CloudBackupController } from '../cloud/useCloudBackup';
 import { AUDIO_AID_LABELS,VISUAL_AID_LABELS,getLearningAids,normalizeLearningAids } from '../engine/learningAids';
 import { LearningItemLabel } from '../art/LearningItemLabel';
 import { starBalance, ALL_WEARABLES, SLOTS, REWARD_PACES, RARITIES, isEarned, rewardEconomy, setRewardPace, relockWearables, wearableRarity, progressForPrize } from '../data/motivation';
@@ -185,6 +187,7 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
 
 interface ParentPanelProps {
   db: LeaDatabase;
+  cloudBackup: CloudBackupController;
   activeProfile: Profile;
   saveError?: string | null;
   onUpdateProfile: (updater: (p: Profile) => Profile) => void;
@@ -209,6 +212,7 @@ const DIFF_LABELS: Record<DifficultyMode, string> = {
 
 export const ParentPanel: React.FC<ParentPanelProps> = ({
   db,
+  cloudBackup,
   activeProfile,
   saveError,
   onUpdateProfile,
@@ -1242,6 +1246,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
           </div>
         )}
         {tab==='respaldo'&&(<div className="space-y-5">
+            <CloudBackupPanel cloud={cloudBackup}/>
             <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2">
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-slate-900">Instalar LEA</h2>
