@@ -1,5 +1,7 @@
 import type { LeaDatabase } from '../types/lea';
 import { snapshotDigest } from './snapshotParts';
+import { WARDROBE } from '../data/motivation';
+const FREE_JOIN_PRIZES=new Set(WARDROBE.filter(item=>item.rule.kind==='free').map(item=>item.id));
 export type SyncBase={localHash:string;remoteDigest:string;revision:number};
 export type RemoteHead={digest:string;localRevision:number};
 export type SyncDecision='initialize'|'idle'|'upload'|'download'|'conflict';
@@ -23,4 +25,23 @@ export function planSync(localHash:string,remote:RemoteHead|null,base:SyncBase|n
   if(localChanged)return 'upload';
   if(remoteChanged)return 'download';
   return 'idle';
+}
+
+// A fresh installation may join the shared profile without a conflict dialog.
+// Be deliberately conservative: even one recorded attempt, purchase, earned item,
+// or second profile requires the adult to choose. The caller archives before replacing.
+export function canJoinSharedAutomatically(db:LeaDatabase):boolean {
+  if(db.legacyMigrated||db.legacyBackup||db.profiles.length!==1)return false;
+  const p=db.profiles[0],rp=p.rewardProgress,e=rp?.economy;
+  const nonempty=(v:object|undefined)=>Object.keys(v??{}).length>0;
+  const positive=(v:Record<string,number>|undefined)=>Object.values(v??{}).some(n=>n!==0);
+  return !p.sessions?.length&&!p.recentAttempts?.length&&!p.completedLevels?.length&&!p.practicedLevels?.length
+    &&!nonempty(p.skills)&&!nonempty(p.itemMastery)&&!nonempty(p.topicStudy)
+    &&!nonempty(p.areaStars)&&!nonempty(p.levelStars)&&!nonempty(p.levelBestAccuracy)
+    &&!nonempty(p.advancedMathSuccesses)&&!(p.totalStarsEarned??0)&&!positive(p.collectibles)
+    &&!p.unlockedRewardIds?.length&&!(p.unlockedAccessories??[]).some(id=>id!=='none')
+    &&!(rp?.spentStars??0)&&!rp?.storyIds?.length&&!positive(rp?.sessionsByArea)&&!positive(rp?.learningByWorld)
+    &&!nonempty(rp?.wardrobe)&&!nonempty(rp?.room)&&!nonempty(rp?.roomPositions)
+    &&!(rp?.earnedIds??[]).some(id=>!FREE_JOIN_PRIZES.has(id))
+    &&!positive(e?.byArea)&&!positive(e?.byWorld)&&!nonempty(e?.scopes)&&!nonempty(e?.relocked)&&!(e?.reviews??0);
 }
