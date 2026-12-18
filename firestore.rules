@@ -9,10 +9,12 @@ service cloud.firestore {
       allow read: if owns(uid);
       function validBackup() {
         return installation.matches('^[a-zA-Z0-9-]{16,64}$')
-          && request.resource.data.keys().hasOnly(['payload', 'localRevision', 'savedAt'])
-          && request.resource.data.keys().hasAll(['payload', 'localRevision', 'savedAt'])
-          && request.resource.data.payload is string
-          && request.resource.data.payload.size() <= 750000
+          && request.resource.data.keys().hasOnly(['digest', 'partCount', 'localRevision', 'savedAt'])
+          && request.resource.data.keys().hasAll(['digest', 'partCount', 'localRevision', 'savedAt'])
+          && request.resource.data.digest is string
+          && request.resource.data.digest.matches('^[0-9a-f]{64}$')
+          && request.resource.data.partCount is int
+          && request.resource.data.partCount >= 1 && request.resource.data.partCount <= 12
           && request.resource.data.localRevision is int
           && request.resource.data.localRevision > 0
           && request.resource.data.savedAt == request.time;
@@ -21,6 +23,18 @@ service cloud.firestore {
       allow update: if owns(uid) && validBackup()
         && request.resource.data.localRevision > resource.data.localRevision;
       allow delete: if owns(uid);
+      match /parts/{part} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid)
+          && part.matches('^([0-9]|1[01])$')
+          && request.resource.data.keys().hasOnly(['payload','digest','index'])
+          && request.resource.data.keys().hasAll(['payload','digest','index'])
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 540000
+          && request.resource.data.index is int
+          && request.resource.data.index >= 0 && request.resource.data.index < 12
+          && request.resource.data.digest == getAfter(/databases/$(database)/documents/leaAccounts/$(uid)/deviceBackups/$(installation)).data.digest;
+      }
     }
   }
 }
