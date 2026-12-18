@@ -1,6 +1,6 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
+import { finishRewardProgress, normalizeRewardProgress, newlyEarnedPrizes, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
@@ -134,7 +134,8 @@ interface SessionResultState {
   isNewReward: boolean;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
-  newWearableIds?: string[];
+  newPrizeIds?: string[];
+  creditedStars?: number;
 }
 
 function buildPlayMetaFromLevel(level: AdventureLevel): ActivePlayMeta {
@@ -495,7 +496,7 @@ export function App() {
     if(!result.ok)throw new Error(result.error??'No se pudo guardar el progreso recuperado.');
     return stamped;
   },[router.getCurrentView]);
-  const cloudBackup=useCloudBackup(db,loaded,router.view.kind==='parent',applyCloudRemote);
+  const cloudBackup=useCloudBackup(db,loaded,router.view.kind==='parent',(router.view.kind==='home'||router.view.kind==='parent')&&!sessionResult,applyCloudRemote);
 
   const updateActiveProfile = useCallback(
     (updater: (p: Profile) => Profile) => {
@@ -904,7 +905,8 @@ export function App() {
         isNewReward: pickedReward?.isNew ?? false,
         lastMeta: meta,
         continuation,
-        newWearableIds:learningReward?WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id):[],
+        newPrizeIds:newlyEarnedPrizes(activeProfile,updatedProfileSnapshot).map(a=>a.id),
+        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(activeProfile.totalStarsEarned??0)),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -2331,7 +2333,8 @@ export function App() {
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
           learningRewards={isLearningRewardArea(sessionResult.area)}
-          newWearableIds={sessionResult.newWearableIds}
+          newPrizeIds={sessionResult.newPrizeIds}
+          creditedStars={sessionResult.creditedStars}
           onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
