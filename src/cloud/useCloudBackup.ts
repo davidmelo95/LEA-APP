@@ -31,6 +31,8 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
   const [syncConsent,setSyncConsent]=useState(()=>read(SYNC_KEY));
   const [syncStatus,setSyncStatus]=useState('Sin sincronización entre dispositivos');
   const [conflict,setConflict]=useState(false);
+  const conflictFingerprint=useRef('');
+  const blockedByTab=useRef(false);
   const baseRef=useRef<{uid:string;base:SyncBase|null}|null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('Sin respaldo en la nube');
@@ -63,6 +65,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       lastUploaded.current = null;
       receipt.current = null;
       baseRef.current=null;
+      conflictFingerprint.current='';
       setConflict(false);
       setSyncStatus(account?'Sincronización pendiente':'Sin sesión de Google');
       setStatus(account ? 'Cuenta conectada' : 'Sin sesión de Google');
@@ -76,6 +79,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       if (event.key === SYNC_KEY || event.key === null) setSyncConsent(read(SYNC_KEY));
       if(event.key?.startsWith('lea_cloud_base_v1_')&&baseRef.current&&event.key==='lea_cloud_base_v1_'+baseRef.current.uid) {
         // Another tab has advanced the baseline. Stop this tab instead of reinterpreting stale progress.
+        blockedByTab.current=true;
         setConflict(true);setSyncStatus('Otra pestaña sincronizó. Cierra esta pestaña y vuelve a abrir LEA.');
         try{localStorage.removeItem(SYNC_KEY);}catch{}
         setSyncConsent(null);
@@ -95,7 +99,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
     localStorage.setItem('lea_cloud_base_v1_'+uid,JSON.stringify(base));
     baseRef.current={uid,base};
   },[]);
-  const syncAllowed=useCallback((uid:string)=>activeUid.current===uid&&read(CONSENT_KEY)===uid&&read(SYNC_KEY)===uid,[]);
+  const syncAllowed=useCallback((uid:string)=>!blockedByTab.current&&activeUid.current===uid&&read(CONSENT_KEY)===uid&&read(SYNC_KEY)===uid,[]);
   const syncShared=useCallback(async(uid:string,local:LeaDatabase)=>{
     if(!client||!syncAllowed(uid))return;
     try{
@@ -105,6 +109,8 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       if(!syncAllowed(uid)||latest.current!==local)return;
       const decision=planSync(hash,remote,base);
       if(decision==='conflict'){
+        const fingerprint=hash+':'+(remote?.digest??'missing')+':'+(remote?.localRevision??0);
+        if(conflictFingerprint.current===fingerprint){setConflict(true);return;}
         // Matching semantic contents can safely establish a common baseline, even after reinstall.
         const copy=remote?await client.readCopy(uid,client.SHARED_ID):null;
         if(!syncAllowed(uid)||latest.current!==local)return;
@@ -113,6 +119,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
           recordBase(uid,{localHash:hash,remoteDigest:copy.digest,revision:copy.localRevision});
           setConflict(false);setSyncStatus('Dispositivos sincronizados');return;
         }
+        conflictFingerprint.current=fingerprint;
         setConflict(true);setSyncStatus('Hay avances diferentes. Se conservaron las copias; un adulto debe elegir cómo continuar.');return;
       }
       if(decision==='idle'){setConflict(false);setSyncStatus('Dispositivos sincronizados');return;}
@@ -214,6 +221,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
   }
   function enableSync(){
     if(!user||!enabled)return;
+    if(blockedByTab.current){setSyncStatus('Cierra esta pestaña y vuelve a abrir LEA antes de activar la sincronización.');return;}
     try{localStorage.setItem(SYNC_KEY,user.uid);setSyncConsent(user.uid);setSyncStatus('Comprobando avances compartidos…');}
     catch(e){setSyncStatus(message(e));}
   }
@@ -243,6 +251,30 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
     }catch(e){if(syncAllowed(uid))setSyncStatus(message(e));}
     finally{inFlight.current=false;setBusy(false);}
   }
+  async function useLocalCopy(){
+    if(!client||!user||!syncEnabled||inFlight.current||!parentOpen)return;
+    const uid=user.uid,local=latest.current;
+    inFlight.current=true;setBusy(true);
+    try{
+      const copy=await client.readCopy(uid,client.SHARED_ID);
+      if(!syncAllowed(uid)||latest.current!==local)return;
+      if(copy) {
+        // Never replace another device's shared progress until its prior copy is archived.
+        await client.uploadCopy(uid,crypto.randomUUID(),{payload:copy.payload,localRevision:Math.max(1,copy.localRevision)},null,()=>syncAllowed(uid));
+      }
+      if(!syncAllowed(uid)||latest.current!==local)throw new Error('Los avances cambiaron durante la recuperación; intenta de nuevo.');
+      const next=encodeCloudBackup(local);
+      next.localRevision=Math.max(Date.now(),(copy?.localRevision??0)+1);
+      const digest=await snapshotDigest(next.payload);
+      const hash=await progressHash(local);
+      if(!syncAllowed(uid)||latest.current!==local)return;
+      const revision=await client.uploadCopy(uid,client.SHARED_ID,next,copy?.localRevision??null,()=>syncAllowed(uid));
+      if(!syncAllowed(uid))return;
+      recordBase(uid,{localHash:hash,remoteDigest:digest,revision});
+      conflictFingerprint.current='';setConflict(false);setSyncStatus('Avances locales compartidos; la copia anterior quedó archivada si existía.');
+    }catch(e){if(syncAllowed(uid))setSyncStatus(message(e));}
+    finally{inFlight.current=false;setBusy(false);}
+  }
   async function refreshCopies() {
     if (!user || !client || busy) return;
     const uid = user.uid;
@@ -253,6 +285,6 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
     } catch(e) {if(activeUid.current===uid)setStatus(message(e));}
     finally {setBusy(false);}
   }
-  return {ready:Boolean(client),user,enabled,busy,status,copies,lastSaved,signIn,signOut,enable,disable,backupNow,refreshCopies,syncEnabled,syncStatus,conflict,enableSync,disableSync,useSharedCopy};
+  return {ready:Boolean(client),user,enabled,busy,status,copies,lastSaved,signIn,signOut,enable,disable,backupNow,refreshCopies,syncEnabled,syncStatus,conflict,enableSync,disableSync,useSharedCopy,useLocalCopy};
 }
 export type CloudBackupController = ReturnType<typeof useCloudBackup>;
