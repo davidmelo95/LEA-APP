@@ -29,15 +29,17 @@ export type CloudCopy = BackupRecord & { id: string; savedAt: number };
 function assertAccount(uid: string) {
   if (auth().currentUser?.uid !== uid) throw new Error('La cuenta de Google cambió.');
 }
-export async function uploadCopy(uid: string, installation: string, next: BackupRecord) {
+export async function uploadCopy(uid: string, installation: string, next: BackupRecord, expectedRevision: number | null, stillAllowed: () => boolean) {
   assertAccount(uid);
   const ref = doc(store(), 'leaAccounts', uid, 'deviceBackups', installation);
   return runTransaction(store(), async tx => {
     assertAccount(uid);
+    if (!stillAllowed()) throw new Error('Respaldo automático pausado.');
     const old = await tx.get(ref);
     const previous = old.exists() ? old.data() as BackupRecord : undefined;
-    const action = backupDecision(previous, next);
+    const action = backupDecision(previous, next, expectedRevision);
     if (action === 'conflict') throw new Error('Hay un respaldo más reciente de este dispositivo. Descárgalo antes de continuar.');
+    if (!stillAllowed()) throw new Error('Respaldo automático pausado.');
     if (action === 'write') tx.set(ref, { ...next, savedAt: serverTimestamp() });
     return action;
   });
