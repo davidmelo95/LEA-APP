@@ -33,6 +33,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
   const activeUid = useRef<string | null>(null);
   const inFlight = useRef(false);
   const lastUploaded = useRef<{uid:string;payload:string}|null>(null);
+  const receipt = useRef<{key:string;revision:number|null}|null>(null);
   const enabled = Boolean(user && consent === user.uid);
   const shouldLoad = parentOpen || Boolean(consent);
 
@@ -51,6 +52,7 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       setCopies([]);
       setLastSaved(null);
       lastUploaded.current = null;
+      receipt.current = null;
       setStatus(account ? 'Cuenta conectada' : 'Sin sesión de Google');
     }, error => setStatus(message(error)));
     return () => {activeUid.current=null;unsubscribe();};
@@ -73,7 +75,16 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       const next = encodeCloudBackup(latest.current);
       if (!force && lastUploaded.current?.uid === uid && lastUploaded.current.payload === next.payload) return;
       setStatus('Guardando respaldo…');
-      await client.uploadCopy(uid, installation(), next);
+      const id = installation();
+      const key = 'lea_cloud_receipt_v1_'+uid+'_'+id;
+      if (receipt.current?.key !== key) {
+        const value = read(key);
+        const parsed = value === null ? null : Number(value);
+        receipt.current = {key,revision:parsed!==null&&Number.isSafeInteger(parsed)&&parsed>0?parsed:null};
+      }
+      await client.uploadCopy(uid, id, next, receipt.current.revision, ()=>activeUid.current===uid&&read(CONSENT_KEY)===uid);
+      receipt.current = {key,revision:next.localRevision};
+      try {localStorage.setItem(key,String(next.localRevision));} catch {/* a future reload must reconcile before writing */}
       if (activeUid.current !== uid || read(CONSENT_KEY) !== uid) return;
       lastUploaded.current = {uid,payload:next.payload};
       setLastSaved(Date.now());
