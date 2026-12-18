@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backupDecision, encodeCloudBackup, MAX_BACKUP_BYTES } from './backupPolicy';
+import { backupDecision, encodeCloudBackup } from './backupPolicy';
 import type { LeaDatabase } from '../types/lea';
 const snapshot = (localRevision: number, payload: string) => ({localRevision,payload});
 test('first device backup and newer revisions can be written', () => {
@@ -13,7 +13,7 @@ test('unchanged snapshots do not consume writes; old or equal conflicting revisi
   assert.equal(backupDecision(snapshot(2,'a'),snapshot(2,'b')),'conflict');
 });
 test('backup size uses UTF-8 bytes and fails instead of truncating progress', () => {
-  assert.throws(()=>encodeCloudBackup({updatedAt:1,profiles:[{name:'ñ'.repeat(MAX_BACKUP_BYTES)}]} as unknown as LeaDatabase),/límite/);
+  assert.throws(()=>encodeCloudBackup({updatedAt:1,profiles:[{name:'ñ'.repeat(3_100_000)}]} as unknown as LeaDatabase),/grande/);
   assert.throws(()=>encodeCloudBackup({} as LeaDatabase),/revisión/);
   assert.equal(encodeCloudBackup({updatedAt:1} as LeaDatabase).localRevision,1);
 });
