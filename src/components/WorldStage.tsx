@@ -83,6 +83,7 @@ export const WorldStage: React.FC<Props> = ({
 
       {/* Foreground Game / Navigation Content */}
       <div
+        data-lea-foreground={gameplayMode ? 'game' : 'navigation'}
         className={`relative z-10 mx-auto flex w-full flex-col ${
           gameplayMode
             ? 'lea-gameplay-content min-h-0 min-w-0 flex-1 overflow-hidden px-3 py-2.5 sm:px-6 sm:py-4'

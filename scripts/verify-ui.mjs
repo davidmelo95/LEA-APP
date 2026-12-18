@@ -46,6 +46,17 @@ try{
     await page.waitForFunction(previous=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==previous,progress,{timeout:12000});
    }
    await page.getByTestId('result-continue-btn').waitFor();
+   const result=page.getByTestId('session-result-card');
+   for(const [width,height] of [[568,320],[844,390],[1280,800]]){
+    await page.setViewportSize({width,height});
+    const starBG=await result.locator('.lea-result-stars').evaluate(n=>getComputedStyle(n).backgroundColor);
+    assert.equal(starBG,'rgb(255, 253, 247)');
+    assert.equal(await result.locator('.lea-result-stars svg').count(),3);
+    const buttons=await result.locator('.lea-result-actions button').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom}}));
+    assert.ok(buttons.every(b=>b.x>=0&&b.y>=0&&b.r<=width+2&&b.b<=height+2),JSON.stringify(buttons));
+    await page.screenshot({path:'ui-audit/responsive-recompensa-'+width+'x'+height+'.png'});
+   }
+   await page.setViewportSize({width:844,height:390});
    const profile=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId)});
    assert.equal(profile.topicStudy['family:M'].sessions,1);assert.equal(profile.sessions.at(-1).studyTopicId,'family:M');
    assert.ok(['ma','me','mi','mo','mu'].some(id=>profile.itemMastery[id]?.area==='mono'));
@@ -407,6 +418,75 @@ try{
   }
   await page.setViewportSize({width:844,height:390});
  });
+ await check('Configuración inicial real: cabecera y pie siempre visibles, cuatro pasos en teléfono',async()=>{
+  for(const [width,height] of [[568,320],[640,360],[844,390],[890,400],[915,412]]){
+   const fresh=await browser.newContext({viewport:{width,height},deviceScaleFactor:1.5,isMobile:true,hasTouch:true});
+   const p=await fresh.newPage();
+   try{
+    await p.goto(base+'/?world=hadas');
+    const wizard=p.getByTestId('onboarding-wizard');await wizard.waitFor();
+    for(let step=1;step<=4;step++){
+     await p.locator('[data-onboarding-step="'+step+'"]').waitFor();
+     const g=await wizard.evaluate(root=>{
+      const rect=n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};
+      const head=root.querySelector('.lea-onboarding-header'),body=root.querySelector('.lea-onboarding-body'),foot=root.querySelector('.lea-onboarding-footer');
+      return {head:rect(head),body:rect(body),foot:rect(foot),scroll:document.documentElement.scrollHeight,innerHeight,innerWidth,bodyScroll:body.scrollHeight,bodyHeight:body.clientHeight};
+     });
+     assert.ok(g.head.top>=-1&&g.foot.bottom<=height+1&&g.body.height>70&&g.head.bottom<=g.body.top+1&&g.body.bottom<=g.foot.top+1&&g.scroll<=height+2,JSON.stringify({width,height,step,...g}));
+     await p.screenshot({path:'ui-audit/onboarding-'+step+'-'+width+'x'+height+'.png'});
+     if(step<4)await p.getByTestId('onboarding-next').click();else await p.getByTestId('onboarding-finish').click();
+    }
+    await p.getByTestId('home-screen').waitFor();
+    await p.screenshot({path:'ui-audit/onboarding-home-'+width+'x'+height+'.png'});
+   }finally{await fresh.close();}
+  }
+ });
+ await check('Responsividad móvil real: Inicio, categorías, actividades y seis puertas sin recorte',async()=>{
+  const phoneSizes=[[568,320],[640,360],[667,375],[844,390],[915,412]];
+  const cases=[];report.compactNavigation=cases;
+  const ensure=async(name,selector,width,height,{nav=true,strict=true}={})=>{
+   const frame=page.locator('[data-lea-foreground="navigation"]');
+   const bounds=await frame.evaluate((root,{selector,nav,strict})=>{
+    const bar=nav?root.querySelector('nav.lea-bottom-nav'):null,limit=bar?bar.getBoundingClientRect().top:innerHeight;
+    const nodes=[...root.querySelectorAll(selector)];
+    const clipped=nodes.flatMap(n=>{const b=n.getBoundingClientRect();return b.width<=0||b.height<=0||b.left<-2||b.right>innerWidth+2||(strict&&(b.top<-2||b.bottom>limit+3))?[{label:n.getAttribute('aria-label')||n.textContent?.trim().slice(0,60),x:b.x,y:b.y,w:b.width,h:b.height,limit}]:[]});
+    const overlaps=[];
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+     if(nodes[i].contains(nodes[j])||nodes[j].contains(nodes[i]))continue;
+     const a=nodes[i].getBoundingClientRect(),b=nodes[j].getBoundingClientRect();
+     if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)overlaps.push([nodes[i].textContent?.trim().slice(0,40),nodes[j].textContent?.trim().slice(0,40)]);
+    }
+    return {count:nodes.length,clipped,overlaps,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,viewportWidth:innerWidth};
+   },{selector,nav,strict});
+   const entry={name,width,height,...bounds};cases.push(entry);
+   assert.ok(bounds.count>0,JSON.stringify(entry));assert.ok(bounds.scrollWidth<=width+2,JSON.stringify(entry));
+   assert.deepEqual(bounds.clipped,[],JSON.stringify(entry));assert.deepEqual(bounds.overlaps,[],JSON.stringify(entry));
+   if(strict)assert.ok(bounds.scrollHeight<=height+4,JSON.stringify(entry));
+  };
+  for(const [width,height] of phoneSizes){
+   await page.setViewportSize({width,height});await home();
+   await ensure('inicio','[data-testid="home-primary-cta"],[data-testid="open-study-hub"],[data-home-category]',width,height);
+   await page.screenshot({path:'ui-audit/responsive-inicio-'+width+'x'+height+'.png'});
+   for(const group of ['reading','writing','math','games']){
+    await home();await page.locator('[data-home-category="'+group+'"]').click();
+    await ensure(group,'.lea-activity-card',width,height);
+    await page.screenshot({path:'ui-audit/responsive-'+group+'-'+width+'x'+height+'.png'});
+   }
+   for(const [group,item] of [['reading','abc'],['games','memorama'],['games','rompecabezas'],['games','logica']]){
+    await home();await page.locator('[data-home-category="'+group+'"]').click();await page.locator('[data-category-item="'+item+'"]').click();
+    await ensure(item,'.lea-activity-card',width,height,{nav:false});
+    await page.screenshot({path:'ui-audit/responsive-'+item+'-'+width+'x'+height+'.png'});
+   }
+   await home();await page.getByTestId('open-rewards-album').click();
+   await ensure('tesoros','[data-album-tab]',width,height);
+   await page.screenshot({path:'ui-audit/responsive-tesoros-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1024,height:768});await home();
+  assert.equal(await page.locator('[data-world-id]').evaluate(n=>getComputedStyle(n).getPropertyValue('--lea-mobile-gap').trim()),'','Las reglas compactas no deben modificar tablet');
+  await page.setViewportSize({width:1280,height:800});await home();
+  assert.equal(await page.locator('[data-world-id]').evaluate(n=>getComputedStyle(n).getPropertyValue('--lea-mobile-gap').trim()),'','Las reglas compactas no deben modificar escritorio');
+  await page.setViewportSize({width:844,height:390});await home();
+ });
  await check('Orientación horizontal: pantalla de giro, actividad conservada y sin fondo vertical',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();const id=await stage.getAttribute('data-trace-id');
@@ -622,13 +702,48 @@ try{
   await page.screenshot({path:'ui-audit/trazo-dos-cifras.png'});
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Completa oraciones',exact:true}).click();
   const stage=page.locator('[data-game-stage="writing-text"]');await stage.waitFor();assert.ok(await stage.locator('[data-writing-blank]').count());assert.ok(await stage.locator('svg[role="img"]').count());
-  const cell=stage.locator('.lea-writing-ink').first();const size=await cell.boundingBox();assert.ok(size&&size.width>=64&&size.height>=72,JSON.stringify(size));
+  const cell=stage.locator('.lea-writing-ink').first();const size=await cell.boundingBox();assert.ok(size&&size.width>=46&&size.height>=48&&size.width<=84,JSON.stringify(size));
   await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok(await stage.locator('[data-uncertain="true"]').count());
   await stage.getByRole('button',{name:/Usar teclado para letra/}).first().click();assert.ok(await stage.locator('.lea-writing-letter-input').count());
   await stage.getByRole('button',{name:'Teclado',exact:true}).click();
   const first=stage.locator('input').first();await first.fill('ZZZZ');await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok((await stage.getByRole('status').innerText()).length);
   if(await stage.getByRole('button',{name:'Ver ayuda',exact:true}).isEnabled()){await stage.getByRole('button',{name:'Ver ayuda',exact:true}).click();const blanks=stage.locator('[data-writing-blank]');for(let i=0;i<await blanks.count();i++){const b=blanks.nth(i);await b.locator('input').fill((await b.locator('div.text-center').innerText()).toLowerCase());}await stage.getByRole('button',{name:'Revisar',exact:true}).click();await stage.getByText('¡Muy bien escrito!',{exact:true}).waitFor();}
   await page.screenshot({path:'ui-audit/escritura-oraciones.png'});
+ });
+ await check('Capturas de teléfono: dictado completo, sílabas proporcionadas y editores sin scroll de página',async()=>{
+  const dimensions=async(selector)=>page.locator(selector).evaluate(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height,clientHeight:n.clientHeight,scrollHeight:n.scrollHeight,clientWidth:n.clientWidth,scrollWidth:n.scrollWidth}});
+  for(const [width,height] of [[568,320],[640,360],[890,400],[915,412]]){
+   await page.setViewportSize({width,height});await home();
+   await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Escribe oraciones',exact:true}).click();
+   const writing=page.locator('[data-game-stage="writing-text"]');await writing.waitFor();
+   await page.waitForTimeout(180);
+   const paper=await dimensions('.lea-writing-paper');
+   const cells=await writing.locator('.lea-writing-ink').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}}));
+   assert.ok(cells.length>0&&cells.every(b=>b.w>=45&&b.w<=85&&b.x>=paper.x-1&&b.r<=paper.r+1&&b.y>=paper.y-1&&b.b<=paper.b+1),JSON.stringify({width,height,paper,cells}));
+   assert.ok(paper.scrollHeight<=paper.clientHeight+4,JSON.stringify({width,height,paper}));
+   await page.screenshot({path:'ui-audit/dictado-ajustado-'+width+'x'+height+'.png'});
+   await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
+   const build=page.locator('[data-game-stage="buildWord"]');await build.waitFor();const stageBox=await dimensions('[data-game-stage="buildWord"]');
+   const answers=await build.locator('.lea-build-word-choices > button').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}}));
+   assert.ok(answers.length>0&&answers.every(b=>b.w<=100&&b.h<=72&&b.x>=stageBox.x-1&&b.r<=stageBox.r+1&&b.y>=stageBox.y-1&&b.b<=stageBox.b+1),JSON.stringify({width,height,stageBox,answers}));
+   await page.screenshot({path:'ui-audit/silabas-ajustadas-'+width+'x'+height+'.png'});
+   for(const room of ['casita','vestidor']){
+    await home();await page.getByTestId('open-rewards-album').click();await page.locator('[data-album-tab="'+room+'"]').click();
+    const editor=page.locator('.lea-collection-editor');await editor.waitFor();
+    const preview=await dimensions('.lea-editor-preview'),catalog=await dimensions('.lea-editor-catalog'),rail=await dimensions('.lea-catalog-rail > .lea-collection-item-grid');
+    assert.ok(preview.y>=0&&preview.b<=height+2&&catalog.y>=0&&catalog.b<=height+2&&rail.h>=52,JSON.stringify({room,width,height,preview,catalog,rail}));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'La pantalla de edición requiere scroll');
+    const pager=editor.getByRole('button',{name:room==='casita'?'Siguiente: Decoraciones':'Siguiente: Prendas'});
+    assert.ok(await pager.isVisible());
+    if(rail.scrollWidth>rail.clientWidth+2){await pager.click();await page.waitForTimeout(400);assert.ok(await editor.locator('.lea-catalog-rail > .lea-collection-item-grid').evaluate(n=>n.scrollLeft>0),'No avanzó catálogo')}
+    await page.screenshot({path:'ui-audit/'+room+'-ajustado-'+width+'x'+height+'.png'});
+   }
+  }
+  await page.setViewportSize({width:1280,height:800});await home();await page.getByTestId('open-rewards-album').click();await page.locator('[data-album-tab="vestidor"]').click();
+  assert.equal(await page.locator('.lea-catalog-rail').evaluate(n=>getComputedStyle(n).display),'contents');
+  assert.equal(await page.locator('.lea-catalog-pager').evaluate(n=>getComputedStyle(n).display),'none');
+  assert.ok(await page.locator('.lea-outfit-gallery').isVisible());
+  await page.setViewportSize({width:844,height:390});await home();
  });
  await check('Trazos: controles y papel completos al girar a tablet',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
@@ -754,7 +869,7 @@ try{
  await check('Vestidor ampliado: seis prendas combinadas, colores y persistencia',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   await page.getByTestId('wardrobe-expanded').waitFor();assert.equal(await page.locator('[data-wardrobe-slot]').count(),6);
-  for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();}
+  for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();const close=page.getByRole('button',{name:'Cerrar detalles de prenda'});if(await close.isVisible())await close.click();}
   const db=await page.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));const p=db.profiles.find(p=>p.id===db.activeProfileId);
   assert.equal(Object.keys(p.rewardProgress.wardrobe).length,6);
   assert.equal(await page.locator('.lea-live-dressing [data-wearable-fitted]').count(),6);
@@ -1034,7 +1149,7 @@ try{
   await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
  });
 
- await check('Auditoría de las once áreas y los 165 niveles en seis resoluciones',async()=>{
+ await check('Auditoría de las once áreas y los 165 niveles en seis resoluciones horizontales reales',async()=>{
   await page.setViewportSize({width:844,height:390});await home();
   const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
   const cases=[];report.responsiveLevels=cases;
@@ -1049,9 +1164,12 @@ try{
      for(let i=0;i<Math.floor((n-1)/3);i++)await page.getByRole('button',{name:'Siguiente etapa'}).click();
      await page.getByRole('button',{name:'Jugar nivel '+n,exact:true}).click();
      const stage=page.getByTestId('active-gameplay-stage');await stage.waitFor();
-     for(const [width,height] of [[320,568],[360,640],[412,915],[568,320],[844,390],[1280,800]]){
+     for(const [width,height] of [[568,320],[640,360],[667,375],[844,390],[915,412],[1280,800]]){
       await page.setViewportSize({width,height});await page.waitForTimeout(80);
+      assert.ok(await stage.isVisible(),`Actividad invisible en ${width}x${height}`);
+      assert.equal(await page.getByTestId("rotate-screen").count(),0);
       const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});const intentionalScroll=n=>{for(let a=n.parentElement;a&&a!==root;a=a.parentElement){const s=getComputedStyle(a);if(['auto','scroll'].includes(s.overflowY)&&a.scrollHeight>a.clientHeight+3)return a;}return null};
+      if(!controls.length)throw Error("Auditoría sin controles visibles");
       const label=n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.trim().slice(0,40)||n.tagName;
       const visible=controls.filter(n=>!intentionalScroll(n)&&!n.closest('[data-testid="magical-star-stage"],[data-testid="magical-bubble-stage"]'));
       const answerControls=visible.filter(n=>n.matches('button[data-answer-option]'));

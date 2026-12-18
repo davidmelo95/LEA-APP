@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { LandscapeGate } from './components/LandscapeGate';
 import './index.css';
+import './responsive.css';
 
 // The educational surface behaves like an app, not a selectable web document.
 const isEditable=(target:EventTarget|null)=>target instanceof Element&&Boolean(target.closest('input,textarea,[contenteditable="true"]'));

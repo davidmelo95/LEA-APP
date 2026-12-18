@@ -146,11 +146,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   return (
     <div
       data-testid="onboarding-wizard"
+      data-onboarding-step={step}
       className="min-h-dvh w-full flex flex-col items-center justify-center p-2 sm:p-5 overflow-y-auto"
     >
-      <div className="lea-card w-full max-w-3xl p-4 sm:p-6 flex flex-col gap-4">
+      <div className="lea-onboarding-card lea-card w-full max-w-3xl p-4 sm:p-6 flex flex-col gap-4">
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="lea-onboarding-header flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <LeaLogo variant="compact" className="h-11 w-auto" />
             <div>
@@ -187,7 +188,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         </div>
 
         {/* Step progress bar */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="lea-onboarding-progress grid grid-cols-4 gap-2">
           {[1, 2, 3, 4].map((s) => (
             <div
               key={s}
@@ -197,15 +198,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           ))}
         </div>
 
+        <div key={step} className="lea-onboarding-body">
         {/* STEP 1: Name, Age & Optional Style */}
         {step === 1 && (
-          <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center">
-            <div className="flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
+          <div className="lea-onboarding-profile grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center">
+            <div className="lea-onboarding-mascot flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
               <ThematicCompanion worldId="hadas" companionId={companionId} mood="happy" reducedMotion={reducedMotion} />
               <span className="mt-1 text-xs font-extrabold text-[#463356]">¡Hola, {name || 'amigo'}!</span>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="lea-onboarding-fields flex flex-col gap-3">
               <div>
                 <label htmlFor="onb-name" className="block text-sm font-extrabold text-slate-700 mb-1">
                   Nombre de la niña o niño
@@ -279,7 +281,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         {/* STEP 2: Worlds & Favorites */}
         {step === 2 && (
-          <div className="flex flex-col gap-3">
+          <div className="lea-onboarding-worlds flex flex-col gap-3">
             <div className="flex flex-wrap gap-2">
               {[
                 { id: 'nina' as const, label: 'Fantasía y Hadas (14)' },
@@ -309,7 +311,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               Toca los mundos que te gusten. En modo personalizado, solo se usarán los que selecciones.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="lea-onboarding-world-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {worldCandidates.map((wid) => {
                 const w = WORLDS[wid];
                 const selected = favorites.includes(wid);
@@ -343,13 +345,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         {/* STEP 3: Companion + 2 Official Voices */}
         {step === 3 && (
-          <div className="flex flex-col gap-4">
+          <div className="lea-onboarding-pets flex flex-col gap-4">
             <PetPicker key={genderPref} selected={companionId} onSelect={setCompanionId} group={genderPref}/>
             <div>
               <div className="text-sm font-extrabold text-slate-700 mb-2">
                 Elige la voz en español latinoamericano (toca para escuchar)
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="lea-onboarding-voices grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {VOICE_PACK_LIST.map((vp) => {
                   const active = voiceId === vp.id;
                   return (
@@ -387,7 +389,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         {/* STEP 4: Difficulty, Priorities & Session Length */}
         {step === 4 && (
-          <div className="flex flex-col gap-3.5">
+          <div className="lea-onboarding-preferences flex flex-col gap-3.5">
             <div>
               <div className="text-sm font-extrabold text-slate-700 mb-1.5">Dificultad inicial</div>
               <div className="flex flex-wrap gap-2">
@@ -483,8 +485,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           </div>
         )}
 
+        </div>
         {/* Footer navigation */}
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div className="lea-onboarding-footer flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
           {step > 1 ? (
             <button
               type="button"

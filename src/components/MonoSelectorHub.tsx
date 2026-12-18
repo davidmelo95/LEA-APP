@@ -103,7 +103,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
         <h3 className="mb-2.5 text-lg font-bold text-slate-800 drop-shadow-xs">
           Familias principales (con voz natural grabada)
         </h3>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="lea-mono-families grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {CORE_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#8b5cf6';
@@ -178,7 +178,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
         <h3 className="mb-2.5 text-lg font-bold text-slate-800 drop-shadow-xs">
           Nuevas familias y sílabas avanzadas
         </h3>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="lea-mono-families grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {EXPANDED_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#6366f1';
