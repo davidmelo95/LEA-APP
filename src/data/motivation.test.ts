@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,areaProgress,nextWearable,chapterUnlocked,missionProgress,learningCredit,relockWearables,progressForPrize,setRewardPace,rewardEconomy,SHOP_WEARABLES,buyPrize,starBalance} from './motivation';
+import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,areaProgress,nextWearable,chapterUnlocked,missionProgress,learningCredit,relockWearables,progressForPrize,setRewardPace,rewardEconomy,SHOP_WEARABLES,buyPrize,starBalance,newlyEarnedPrizes} from './motivation';
 import {createDefaultProfile,normalizeProfile} from '../storage/storage';
 import {ALL_WORLD_IDS} from './worlds';
 import {getLevelsForArea} from './levels';
@@ -83,3 +83,41 @@ test('relocked purchased item cannot be immediately bought again, even with star
 test('reload cannot convert recreational ratings into spendable stars',()=>{const p=createDefaultProfile();p.totalStarsEarned=0;p.areaStars={memorama:3,rompecabezas:3,logica:3};p.levelStars={[getLevelsForArea('memorama')[0].id]:3};p.sessions=[{id:'test-game',timestamp:1,area:'memorama',gameType:'memory',worldId:'hadas',stars:3,autonomousAccuracy:100,totalItems:6,durationSec:20}];const restored=normalizeProfile(p);assert.equal(restored.totalStarsEarned,0);assert.equal(restored.areaStars.memorama,3);assert.equal(restored.sessions.length,1);});
 
 test('reload preserves actual earned stars even when repeated session ratings are higher',()=>{let p=normalizeProfile(createDefaultProfile());p.totalStarsEarned=1;p.areaStars={abc:3};assert.equal(normalizeProfile(p).totalStarsEarned,1);});
+
+test('first academic trophy and successive wardrobe, stamp and furniture rewards are persisted',()=>{
+ let p=normalizeProfile(createDefaultProfile());
+ const first=TROPHIES.find(t=>t.id==='trophy_first')!;
+ const sticker=STICKER_COLLECTIONS.flatMap(c=>c.stickers).find(s=>s.id==='sticker_hadas_0')!;
+ const garment=WARDROBE.find(w=>w.id==='wear_hadas_0')!;
+ const furniture=FURNITURE.find(w=>w.id==='room_hadas_0')!;
+ const before=p;
+ p=tick(p,1);
+ assert.equal(isEarned(p,first),true);
+ assert.ok(p.rewardProgress?.earnedIds.includes(first.id));
+ assert.ok(newlyEarnedPrizes(before,p).some(t=>t.id===first.id));
+ assert.equal(isEarned(p,sticker),false);
+ assert.equal(isEarned(p,furniture),false);
+ p=tick(p,2);
+ assert.equal(isEarned(p,sticker),true);
+ assert.equal(isEarned(p,garment),true);
+ for(let i=3;i<=6;i++)p=tick(p,i);
+ assert.equal(isEarned(p,furniture),true);
+ const restored=normalizeProfile(JSON.parse(JSON.stringify(p)));
+ for(const item of [first,sticker,garment,furniture]){
+  assert.ok(restored.rewardProgress?.earnedIds.includes(item.id),item.id);
+  assert.equal(isEarned(restored,item),true);
+ }
+ assert.equal(starBalance(restored),starBalance(p));
+ assert.deepEqual(newlyEarnedPrizes(p,restored),[]);
+});
+test('recreational level trophies recognize completed boards without minting educational credit',()=>{
+ const p=normalizeProfile(createDefaultProfile());
+ const first=TROPHIES.find(t=>t.id==='trophy_memorama_1')!;
+ const after={...p,completedLevels:[getLevelsForArea('memorama')[0].id]};
+ const next={...after,rewardProgress:finishRewardProgress(p,after,'memorama')};
+ assert.equal(isEarned(next,first),true);
+ assert.ok(next.rewardProgress.earnedIds.includes(first.id));
+ assert.equal(starBalance(next),0);
+ assert.equal(isEarned(next,TROPHIES.find(t=>t.id==='trophy_first')!),false);
+ assert.equal(rewardEconomy(next).byWorld.hadas,0);
+});
