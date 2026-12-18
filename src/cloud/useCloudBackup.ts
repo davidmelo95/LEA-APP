@@ -3,7 +3,7 @@ import type { LeaDatabase } from '../types/lea';
 import { BACKUP_INTERVAL_MS, encodeCloudBackup } from './backupPolicy';
 import type { CloudCopy } from './firebaseClient';
 import type { User } from 'firebase/auth';
-import { planSync, progressHash, type SyncBase } from './syncPolicy';
+import { canJoinSharedAutomatically, planSync, progressHash, type SyncBase } from './syncPolicy';
 import { snapshotDigest } from './snapshotParts';
 import { parseBackupJson } from '../storage/storage';
 
@@ -24,7 +24,7 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : 'No se pudo conectar con Firebase.';
 }
 
-export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boolean, applyRemote:(incoming:LeaDatabase,expected:LeaDatabase)=>Promise<LeaDatabase|null>) {
+export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boolean, safeView: boolean, applyRemote:(incoming:LeaDatabase,expected:LeaDatabase)=>Promise<LeaDatabase|null>) {
   const [client, setClient] = useState<typeof import('./firebaseClient') | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [consent, setConsent] = useState(() => read(CONSENT_KEY));
@@ -119,6 +119,19 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
           recordBase(uid,{localHash:hash,remoteDigest:copy.digest,revision:copy.localRevision});
           setConflict(false);setSyncStatus('Dispositivos sincronizados');return;
         }
+        if(copy&&parsed?.ok&&!base&&canJoinSharedAutomatically(local)){
+          // Preserve even the initial setup/preferences, then join the existing shared profile.
+          // Recheck both sides after the network write; never replace progress that appeared meanwhile.
+          if(!safeView){setSyncStatus('Hay avances compartidos; se recuperarán al volver a Inicio.');return;}
+          await client.uploadCopy(uid,crypto.randomUUID(),encodeCloudBackup(local),null,()=>syncAllowed(uid));
+          const head=await client.readCopyHead(uid,client.SHARED_ID);
+          if(!head||head.digest!==copy.digest||head.localRevision!==copy.localRevision||!syncAllowed(uid)||latest.current!==local)return;
+          const restored=await applyRemote(parsed.data,local);
+          if(!restored){setSyncStatus('Hay avances nuevos; se aplicarán al volver a Inicio.');return;}
+          if(!syncAllowed(uid))return;
+          recordBase(uid,{localHash:await progressHash(restored),remoteDigest:copy.digest,revision:copy.localRevision});
+          conflictFingerprint.current='';setConflict(false);setSyncStatus('Avances compartidos recuperados; configuración anterior archivada.');return;
+        }
         conflictFingerprint.current=fingerprint;
         setConflict(true);setSyncStatus('Hay avances diferentes. Se conservaron las copias; un adulto debe elegir cómo continuar.');return;
       }
@@ -143,19 +156,17 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       recordBase(uid,{localHash:await progressHash(restored),remoteDigest:copy.digest,revision:copy.localRevision});
       setConflict(false);setSyncStatus('Avances de otro dispositivo recuperados');
     }catch(e){if(syncAllowed(uid))setSyncStatus(message(e));}
-  },[client,applyRemote,getBase,recordBase,syncAllowed]);
+  },[client,applyRemote,getBase,recordBase,syncAllowed,safeView]);
 
   const backupNow = useCallback(async (force = true) => {
     if (!client || !loaded || !user || read(CONSENT_KEY) !== user.uid || activeUid.current !== user.uid || inFlight.current) return;
     if (!navigator.onLine) {setStatus('Sin internet; el progreso sigue guardado en este dispositivo.');return;}
     const uid = user.uid;
     inFlight.current = true;
+    const local=latest.current;
     try {
-      const local=latest.current;
       const next = encodeCloudBackup(local);
-      if (!force && lastUploaded.current?.uid === uid && lastUploaded.current.payload === next.payload) {
-        await syncShared(uid,local);return;
-      }
+      if (!force && lastUploaded.current?.uid === uid && lastUploaded.current.payload === next.payload) return;
       setStatus('Guardando respaldo…');
       const id = installation();
       const key = 'lea_cloud_receipt_v1_'+uid+'_'+id;
@@ -171,20 +182,34 @@ export function useCloudBackup(db: LeaDatabase, loaded: boolean, parentOpen: boo
       lastUploaded.current = {uid,payload:next.payload};
       setLastSaved(Date.now());
       setStatus('Respaldo actualizado');
-      await syncShared(uid,local);
     } catch (e) {
       if (activeUid.current === uid) setStatus(message(e));
-    } finally {inFlight.current=false;}
+    } finally {
+      // A stale receipt or failed device backup must not block shared progress.
+      try {if(activeUid.current===uid&&navigator.onLine)await syncShared(uid,latest.current);}
+      finally {inFlight.current=false;}
+    }
   },[client,loaded,user,syncShared]);
 
   useEffect(() => {
     if (!enabled || !loaded) return;
     const attempt = () => {void backupNow(false);};
     const timer = window.setInterval(attempt,BACKUP_INTERVAL_MS);
+    const visible=()=>{if(document.visibilityState==='visible')attempt();};
     window.addEventListener('online',attempt);
+    window.addEventListener('focus',attempt);
+    document.addEventListener('visibilitychange',visible);
     attempt();
-    return () => {window.clearInterval(timer);window.removeEventListener('online',attempt);};
+    return () => {window.clearInterval(timer);window.removeEventListener('online',attempt);window.removeEventListener('focus',attempt);document.removeEventListener('visibilitychange',visible);};
   },[enabled,loaded,backupNow,syncEnabled]);
+
+  // Promptly push completed sessions and pull when returning to a safe view.
+  // Coalesce successive local changes; retain the periodic retry as a fallback.
+  useEffect(()=>{
+    if(!enabled||!loaded||!syncEnabled||!safeView)return;
+    const timer=window.setTimeout(()=>void backupNow(false),1000);
+    return ()=>window.clearTimeout(timer);
+  },[db,enabled,loaded,syncEnabled,safeView,backupNow]);
 
   async function signIn() {
     if (!client || busy) return;
