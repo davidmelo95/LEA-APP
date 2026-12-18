@@ -629,3 +629,30 @@
   .lea-editor-catalog .lea-catalog-rail .lea-treasure-tile svg { height:20px; }
   .lea-editor-catalog .lea-catalog-rail .lea-treasure-tile strong { font-size:9px; }
 }
+
+/* Pager arrows use the sides, leaving all vertical room to the item cards. */
+@media (orientation: landscape) and (max-height: 599px), (orientation: landscape) and (max-height: 640px) and (min-aspect-ratio: 2/1) and (pointer: coarse) {
+  .lea-editor-catalog .lea-catalog-rail {
+    display:grid; grid-template-columns:24px minmax(0,1fr) 24px;
+    grid-template-rows:minmax(0,1fr); gap:3px;
+  }
+  .lea-editor-catalog .lea-catalog-rail > .lea-collection-item-grid { grid-column:2; grid-row:1; min-height:0; }
+  .lea-editor-catalog .lea-catalog-pager { display:contents; }
+  .lea-editor-catalog .lea-catalog-pager > span { display:none; }
+  .lea-editor-catalog .lea-catalog-pager > button {
+    width:24px; min-height:44px; height:min(100%,60px); align-self:center;
+    grid-row:1; border-radius:7px;
+  }
+  .lea-editor-catalog .lea-catalog-pager > button:first-child { grid-column:1; }
+  .lea-editor-catalog .lea-catalog-pager > button:last-child { grid-column:3; }
+  .lea-editor-catalog .lea-catalog-rail .lea-treasure-tile { justify-content:center; }
+  .lea-editor-catalog .lea-room-category-tab { min-height:34px; }
+}
+@media (orientation: landscape) and (max-height: 359px) {
+  .lea-editor-catalog .lea-room-category-tab { min-height:30px; }
+  .lea-editor-catalog .lea-room-items-label { display:none; }
+  .lea-editor-catalog .lea-catalog-title > span { font-size:9px; }
+}
+@media (min-height: 641px), (min-height:600px) and (pointer:fine), (min-height:600px) and (max-aspect-ratio: 199/100) {
+  .lea-editor-catalog .lea-catalog-filters > button { align-self:center; width:auto; max-width:100%; }
+}

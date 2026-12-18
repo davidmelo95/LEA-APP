@@ -710,6 +710,41 @@ try{
   if(await stage.getByRole('button',{name:'Ver ayuda',exact:true}).isEnabled()){await stage.getByRole('button',{name:'Ver ayuda',exact:true}).click();const blanks=stage.locator('[data-writing-blank]');for(let i=0;i<await blanks.count();i++){const b=blanks.nth(i);await b.locator('input').fill((await b.locator('div.text-center').innerText()).toLowerCase());}await stage.getByRole('button',{name:'Revisar',exact:true}).click();await stage.getByText('¡Muy bien escrito!',{exact:true}).waitFor();}
   await page.screenshot({path:'ui-audit/escritura-oraciones.png'});
  });
+ await check('Capturas de teléfono: dictado completo, sílabas proporcionadas y editores sin scroll de página',async()=>{
+  const dimensions=async(selector)=>page.locator(selector).evaluate(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height,clientHeight:n.clientHeight,scrollHeight:n.scrollHeight,clientWidth:n.clientWidth,scrollWidth:n.scrollWidth}});
+  for(const [width,height] of [[568,320],[640,360],[890,400],[915,412]]){
+   await page.setViewportSize({width,height});await home();
+   await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Escribe oraciones',exact:true}).click();
+   const writing=page.locator('[data-game-stage="writing-text"]');await writing.waitFor();
+   await page.waitForTimeout(180);
+   const paper=await dimensions('.lea-writing-paper');
+   const cells=await writing.locator('.lea-writing-ink').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}}));
+   assert.ok(cells.length>0&&cells.every(b=>b.w>=45&&b.w<=85&&b.x>=paper.x-1&&b.r<=paper.r+1&&b.y>=paper.y-1&&b.b<=paper.b+1),JSON.stringify({width,height,paper,cells}));
+   assert.ok(paper.scrollHeight<=paper.clientHeight+4,JSON.stringify({width,height,paper}));
+   await page.screenshot({path:'ui-audit/dictado-ajustado-'+width+'x'+height+'.png'});
+   await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
+   const build=page.locator('[data-game-stage="buildWord"]');await build.waitFor();const stageBox=await dimensions('[data-game-stage="buildWord"]');
+   const answers=await build.locator('.lea-build-word-choices > button').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}}));
+   assert.ok(answers.length>0&&answers.every(b=>b.w<=100&&b.h<=72&&b.x>=stageBox.x-1&&b.r<=stageBox.r+1&&b.y>=stageBox.y-1&&b.b<=stageBox.b+1),JSON.stringify({width,height,stageBox,answers}));
+   await page.screenshot({path:'ui-audit/silabas-ajustadas-'+width+'x'+height+'.png'});
+   for(const room of ['casita','vestidor']){
+    await home();await page.getByTestId('open-rewards-album').click();await page.locator('[data-album-tab="'+room+'"]').click();
+    const editor=page.locator('.lea-collection-editor');await editor.waitFor();
+    const preview=await dimensions('.lea-editor-preview'),catalog=await dimensions('.lea-editor-catalog'),rail=await dimensions('.lea-catalog-rail > .lea-collection-item-grid');
+    assert.ok(preview.y>=0&&preview.b<=height+2&&catalog.y>=0&&catalog.b<=height+2&&rail.h>=52,JSON.stringify({room,width,height,preview,catalog,rail}));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'La pantalla de edición requiere scroll');
+    const pager=editor.getByRole('button',{name:room==='casita'?'Siguiente: Decoraciones':'Siguiente: Prendas'});
+    assert.ok(await pager.isVisible());
+    if(rail.scrollWidth>rail.clientWidth+2){await pager.click();await page.waitForTimeout(400);assert.ok(await editor.locator('.lea-catalog-rail > .lea-collection-item-grid').evaluate(n=>n.scrollLeft>0),'No avanzó catálogo')}
+    await page.screenshot({path:'ui-audit/'+room+'-ajustado-'+width+'x'+height+'.png'});
+   }
+  }
+  await page.setViewportSize({width:1280,height:800});await home();await page.getByTestId('open-rewards-album').click();await page.locator('[data-album-tab="vestidor"]').click();
+  assert.equal(await page.locator('.lea-catalog-rail').evaluate(n=>getComputedStyle(n).display),'contents');
+  assert.equal(await page.locator('.lea-catalog-pager').evaluate(n=>getComputedStyle(n).display),'none');
+  assert.ok(await page.locator('.lea-outfit-gallery').isVisible());
+  await page.setViewportSize({width:844,height:390});await home();
+ });
  await check('Trazos: controles y papel completos al girar a tablet',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
   const stage=page.locator('[data-game-stage="escritura"]');await stage.waitFor();
