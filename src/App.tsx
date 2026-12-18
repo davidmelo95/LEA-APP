@@ -33,6 +33,7 @@ import { RewardsAlbum, ALBUM_LABELS } from './components/RewardsAlbum';
 import { MonoLaunchSelection, MonoSelectorHub } from './components/MonoSelectorHub';
 import { AdventureMap } from './components/AdventureMap';
 import { AdultGateModal, ParentPanel } from './components/ParentPanel';
+import { useCloudBackup } from './cloud/useCloudBackup';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { MathGameKind, NumbersAndMathGames, RoundOutcome } from './games/NumbersAndMathGames';
 import { LiteracyGameKind, LiteracyGames } from './games/LiteracyGames';
@@ -341,6 +342,8 @@ export function App() {
       setPendingExitTarget(target);
     },
   });
+
+  const cloudBackup = useCloudBackup(db, loaded, router.view.kind === 'parent');
 
   const activeProfile: Profile = useMemo(() => {
     return db.profiles.find((p) => p.id === db.activeProfileId) ?? db.profiles[0];
@@ -1056,6 +1059,7 @@ export function App() {
       <>
         <ParentPanel
           db={db}
+          cloudBackup={cloudBackup}
           activeProfile={activeProfile}
           saveError={saveError}
           onUpdateProfile={updateActiveProfile}
