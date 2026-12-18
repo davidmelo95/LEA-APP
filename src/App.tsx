@@ -343,8 +343,6 @@ export function App() {
     },
   });
 
-  const cloudBackup = useCloudBackup(db, loaded, router.view.kind === 'parent');
-
   const activeProfile: Profile = useMemo(() => {
     return db.profiles.find((p) => p.id === db.activeProfileId) ?? db.profiles[0];
   }, [db]);
@@ -481,6 +479,23 @@ export function App() {
         );
       });
   }, []);
+
+  const applyCloudRemote=useCallback(async(incoming:LeaDatabase,expected:LeaDatabase):Promise<LeaDatabase|null>=>{
+    const view=router.getCurrentView().kind;
+    if((view!=='home'&&view!=='parent')||dbRef.current!==expected)return null;
+    const request=++saveRequestRef.current;
+    const stamped={...incoming,updatedAt:Math.max(Date.now(),(expected.updatedAt??0)+1,incoming.updatedAt??0)};
+    // Update synchronously before any game can start with the old profile.
+    dbRef.current=stamped;setDb(stamped);
+    setPreviewWorldId(null);audioEngine.stopAll();
+    const prof=stamped.profiles.find(p=>p.id===stamped.activeProfileId)??stamped.profiles[0];
+    setActiveWorldId(selectNextWorld(prof.worldRotation).nextWorldId);
+    const result=await saveDatabase(stamped);
+    if(request===saveRequestRef.current)setSaveError(result.ok?null:result.error??'No se pudo guardar el progreso recuperado.');
+    if(!result.ok)throw new Error(result.error??'No se pudo guardar el progreso recuperado.');
+    return stamped;
+  },[router.getCurrentView]);
+  const cloudBackup=useCloudBackup(db,loaded,router.view.kind==='parent',applyCloudRemote);
 
   const updateActiveProfile = useCallback(
     (updater: (p: Profile) => Profile) => {
