@@ -17,9 +17,10 @@ export function encodeCloudBackup(db: LeaDatabase): BackupRecord {
   return { payload, localRevision };
 }
 
-export function backupDecision(previous: BackupRecord | undefined, next: BackupRecord): 'write' | 'unchanged' | 'conflict' {
-  if (!previous) return 'write';
+export function backupDecision(previous: BackupRecord | undefined, next: BackupRecord, expectedRevision?: number | null): 'write' | 'unchanged' | 'conflict' {
+  if (!previous) return expectedRevision == null ? 'write' : 'conflict';
   if (previous.payload === next.payload) return 'unchanged';
+  if (expectedRevision !== undefined && previous.localRevision !== expectedRevision) return 'conflict';
   // Never allow a stale tab to replace a newer snapshot of the same installation.
   return previous.localRevision >= next.localRevision ? 'conflict' : 'write';
 }
