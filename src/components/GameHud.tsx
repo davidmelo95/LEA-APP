@@ -1,4 +1,4 @@
-import { nextWearable, progressForPrize, WARDROBE } from '../data/motivation';
+import { nextWearable, progressForPrize, ALL_WEARABLES, ALL_FURNITURE, TROPHIES, STICKER_COLLECTIONS } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import type { Profile, WardrobeSelection } from '../types/lea';
 import React from 'react';
@@ -184,7 +184,8 @@ export const InstructionBanner: React.FC<PromptBannerProps> = ({
 interface ResultProps {
   rewardProfile?: Profile;
   learningRewards?: boolean;
-  newWearableIds?: string[];
+  newPrizeIds?: string[];
+  creditedStars?: number;
   onOpenRewards?:()=>void;
   stars: 1 | 2 | 3;
   worldId: WorldId;
@@ -213,7 +214,7 @@ const CONFETTI_COLORS = ['#e7b34d', '#d98ab9', '#88b995', '#87aed6', '#b79bd5', 
  */
 export const SessionResultCard: React.FC<ResultProps> = ({
   stars,
-  rewardProfile,onOpenRewards,newWearableIds,learningRewards=true,
+  rewardProfile,onOpenRewards,newPrizeIds,creditedStars,learningRewards=true,
   worldId,
   unlockedReward,
   isNewReward = true,
@@ -228,9 +229,14 @@ export const SessionResultCard: React.FC<ResultProps> = ({
 }) => {
   const world = WORLDS[worldId] ?? WORLDS.hadas;
   const announcement = buildStarRewardAnnouncement(stars, unlockedReward, isNewReward);
-  const rewardArtKind = unlockedReward?.objectKind ?? world.rewardObject;
-  const rewardTitle = unlockedReward?.name ?? world.rewardName;
-  const newGift=WARDROBE.find(a=>newWearableIds?.includes(a.id));
+  const rewardTitle = unlockedReward?.name;
+  const newId=newPrizeIds?.[0];
+  const newGift=ALL_WEARABLES.find(a=>a.id===newId);
+  const newTrophy=TROPHIES.find(a=>a.id===newId);
+  const newFurniture=ALL_FURNITURE.find(a=>a.id===newId);
+  const newSticker=STICKER_COLLECTIONS.flatMap(c=>c.stickers).find(a=>a.id===newId);
+  const newPrize=newTrophy??newGift??newFurniture??newSticker;
+  const newLabel=newTrophy?'¡Nuevo trofeo!':newGift?'¡Nueva prenda!':newFurniture?'¡Nuevo objeto para tu casita!':'¡Nueva estampita!';
   const nextGift=learningRewards&&rewardProfile?nextWearable(rewardProfile,worldId):undefined;
   const giftProgress=nextGift&&rewardProfile?progressForPrize(rewardProfile,nextGift):undefined;
 
@@ -285,7 +291,7 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         className="lea-result-reward animate-lea-pop flex h-[152px] w-[152px] items-center justify-center rounded-full p-5 shadow-xs"
         style={{ backgroundColor: '#fffdf7' }}
       >
-        {learningRewards?<WorldObjectArt kind={rewardArtKind} size={108} />:<span className="text-5xl" aria-hidden="true">★</span>}
+        {unlockedReward?<WorldObjectArt kind={unlockedReward.objectKind} size={108} />:<span className="text-5xl" aria-hidden="true">★</span>}
       </div>
 
       {/* Reward name & world subtitle */}
@@ -294,15 +300,16 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
       >
         <p className="text-base font-extrabold leading-snug">
-          {learningRewards?<>{isNewReward ? '¡Nuevo tesoro! ' : ''}{rewardTitle}</>:'¡Juego completado!'}
+          {learningRewards?(unlockedReward?<>{isNewReward?'¡Nuevo tesoro! ':'Ya tienes este tesoro: '}{rewardTitle}</>:'¡Actividad completada!'):'¡Juego completado!'}
         </p>
         <p className="mt-0.5 text-xs font-semibold text-[#595665]">{subtitle}</p>
+        {learningRewards&&creditedStars!==undefined&&creditedStars!==stars&&<p className="mt-1 text-xs">Estrellas añadidas a tu saldo: +{creditedStars}</p>}
         {!learningRewards&&<p className="mt-1 text-xs">Las prendas y estrellas de la tienda se ganan aprendiendo. ¡Sigue practicando!</p>}
       </div>
 
       </div>
       {showCompanion&&<div className="lea-result-companion w-20 shrink-0"><ThematicCompanion worldId={worldId} companionId={companionId} accessory={accessoryId} outfitId={outfitId} wardrobe={rewardProfile?.rewardProgress?.wardrobe} personalized={rewardProfile?.rewardProgress?.customWardrobe} mood="celebrate" decorative reducedMotion={reducedMotion}/></div>}
-      {newGift?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-earned-wearable"><WearableIcon item={newGift}/><div className="flex-1 text-left"><strong>¡Nueva prenda! {newGift.name}</strong><span className="block text-xs">{(newWearableIds?.length??1)>1?'Y '+((newWearableIds?.length??1)-1)+' más · ':''}Ya está en tu vestidor.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
+      {newPrize?<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid={newGift?'result-earned-wearable':'result-earned-prize'}>{newGift?<WearableIcon item={newGift}/>:newSticker?<WorldObjectArt kind={newSticker.art} size={40}/>:<span className="text-2xl" aria-hidden="true">{newTrophy?'🏆':'🎁'}</span>}<div className="flex-1 text-left"><strong>{newLabel} {newPrize.name}</strong><span className="block text-xs">{(newPrizeIds?.length??1)>1?'Y '+((newPrizeIds?.length??1)-1)+' más · ':''}Ya está en Mis tesoros.</span></div></button>:nextGift&&giftProgress&&<button type="button" onClick={onOpenRewards} className="lea-next-gift" data-testid="result-next-reward"><WearableIcon item={nextGift}/><div className="flex-1 text-left"><strong>Próximo regalo: {nextGift.name}</strong><span className="block text-xs">{giftProgress.label} · {Math.min(giftProgress.value,giftProgress.target)}/{giftProgress.target}</span><div className="lea-progress-track"><i style={{width:Math.min(100,giftProgress.value/giftProgress.target*100)+'%'}}/></div></div></button>}
       {/* Primary & secondary actions */}
       <div className="lea-result-actions mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
         {onNextLevel && (
