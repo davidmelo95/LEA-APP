@@ -17,7 +17,7 @@ test('no baseline and existing remote or deleted shared copy needs adult decisio
  assert.equal(planSync('a',null,base),'conflict');
 });
 test('storage timestamp is ignored, but changes in stars are not',async()=>{
- const db={updatedAt:1,profiles:[{totalStarsEarned:10,rewardProgress:{spentStars:2}}]} as LeaDatabase;
+ const db={updatedAt:1,profiles:[{totalStarsEarned:10,rewardProgress:{spentStars:2}}]} as unknown as LeaDatabase;
  assert.equal(await progressHash(db),await progressHash({...db,updatedAt:2}));
  assert.notEqual(await progressHash(db),await progressHash({...db,profiles:[{...db.profiles[0],totalStarsEarned:11}]}));
 });
