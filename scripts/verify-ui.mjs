@@ -1034,7 +1034,7 @@ try{
   await page.screenshot({path:'ui-audit/reto-hasta-100.png'});
  });
 
- await check('Auditoría de las once áreas y los 165 niveles en seis resoluciones',async()=>{
+ await check('Auditoría de las once áreas y los 165 niveles en seis resoluciones horizontales reales',async()=>{
   await page.setViewportSize({width:844,height:390});await home();
   const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
   const cases=[];report.responsiveLevels=cases;
@@ -1049,9 +1049,12 @@ try{
      for(let i=0;i<Math.floor((n-1)/3);i++)await page.getByRole('button',{name:'Siguiente etapa'}).click();
      await page.getByRole('button',{name:'Jugar nivel '+n,exact:true}).click();
      const stage=page.getByTestId('active-gameplay-stage');await stage.waitFor();
-     for(const [width,height] of [[320,568],[360,640],[412,915],[568,320],[844,390],[1280,800]]){
+     for(const [width,height] of [[568,320],[640,360],[667,375],[844,390],[915,412],[1280,800]]){
       await page.setViewportSize({width,height});await page.waitForTimeout(80);
+      assert.ok(await stage.isVisible(),`Actividad invisible en ${width}x${height}`);
+      assert.equal(await page.getByTestId("rotate-screen").count(),0);
       const geometry=await stage.evaluate(root=>{const rect=root.getBoundingClientRect();const controls=[...root.querySelectorAll('button:not(:disabled), canvas, [data-answer-option]')].filter(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[aria-hidden="true"]')});const intentionalScroll=n=>{for(let a=n.parentElement;a&&a!==root;a=a.parentElement){const s=getComputedStyle(a);if(['auto','scroll'].includes(s.overflowY)&&a.scrollHeight>a.clientHeight+3)return a;}return null};
+      if(!controls.length)throw Error("Auditoría sin controles visibles");
       const label=n=>n.getAttribute('aria-label')||n.getAttribute('data-answer-option')||n.textContent?.trim().slice(0,40)||n.tagName;
       const visible=controls.filter(n=>!intentionalScroll(n)&&!n.closest('[data-testid="magical-star-stage"],[data-testid="magical-bubble-stage"]'));
       const answerControls=visible.filter(n=>n.matches('button[data-answer-option]'));

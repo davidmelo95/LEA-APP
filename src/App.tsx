@@ -1436,7 +1436,7 @@ export function App() {
 
     return (
       <div className="lea-nav-content mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:max-w-2xl">
-        <div className="mb-3 flex items-center gap-3">
+        <div className="lea-category-menu-header mb-3 flex items-center gap-3">
           <button
             type="button"
             onClick={() => handleGoBack()}
@@ -1676,7 +1676,7 @@ export function App() {
 
       {/* ==================== MONOSÍLABOS HUB ==================== */}
       {router.view.kind === 'monoHub' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+        <div className="lea-mono-screen mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
             title="Monosílabos"
             worldId={activeWorldId}
