@@ -54,3 +54,41 @@ jobs:
           name: lea-auditoria-visual
           path: ui-audit/
           if-no-files-found: warn
+
+  responsive-regression:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compilar versión estable y candidata
+        run: |
+          (cd baseline && npm ci && npm run build)
+          (cd candidate && npm ci && npm run build)
+      - name: Instalar navegador
+        working-directory: candidate
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Comparar tablet y escritorio con main y reproducir tamaño de celular
+        run: |
+          (cd baseline && npm exec vite preview -- --host 127.0.0.1 --port 4174) > /tmp/lea-baseline.log 2>&1 &
+          (cd candidate && npm exec vite preview -- --host 127.0.0.1 --port 4175) > /tmp/lea-candidate.log 2>&1 &
+          cd candidate
+          node scripts/compare-responsive.mjs
+      - name: Capturas comparativas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lea-comparacion-responsiva
+          path: candidate/ui-regression/
+          if-no-files-found: warn
