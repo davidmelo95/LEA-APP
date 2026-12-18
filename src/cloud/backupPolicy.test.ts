@@ -17,3 +17,10 @@ test('backup size uses UTF-8 bytes and fails instead of truncating progress', ()
   assert.throws(()=>encodeCloudBackup({} as LeaDatabase),/revisión/);
   assert.equal(encodeCloudBackup({updatedAt:1} as LeaDatabase).localRevision,1);
 });
+
+test('a tab must possess the last acknowledged revision before replacing a copy', () => {
+  assert.equal(backupDecision(snapshot(2,'a'),snapshot(10,'b'),1),'conflict');
+  assert.equal(backupDecision(snapshot(2,'a'),snapshot(10,'b'),null),'conflict');
+  assert.equal(backupDecision(snapshot(2,'a'),snapshot(10,'b'),2),'write');
+  assert.equal(backupDecision(undefined,snapshot(10,'b'),2),'conflict');
+});
