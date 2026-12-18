@@ -22,10 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Instalar herramientas de prueba
         run: npm install --no-audit --no-fund --no-save --package-lock=false @firebase/rules-unit-testing@5 firebase-tools
       - name: Validar reglas en proyecto ficticio aislado
