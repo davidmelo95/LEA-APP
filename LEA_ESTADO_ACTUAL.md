@@ -150,4 +150,11 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 
 
 ## Validación de seguridad Firebase
-Se añade flujo Seguridad Firebase LEA con Java 21, Firebase Emulator Suite y proyecto ficticio demo-lea-rules. Cinco pruebas de reglas (cuentas distintas, anónimo y proveedor ajeno; revisiones, tipos, digest, fragmentos y rutas cerradas; lote de 12 fragmentos y limpieza). Se prepara configuración de emulador e índices y [guía de pruebas reales](LEA_FIREBASE_PRUEBAS.md). Sin acceso a consola Firebase o Netlify desde este entorno: no se publicaron reglas ni vista previa. Comprobar ambas CI del SHA final antes de conectar datos reales. Sigue pendiente fusión automática de avances divergentes.
+Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y proyecto ficticio demo-lea-rules. Cinco pruebas de reglas (cuentas distintas, anónimo y proveedor ajeno; revisiones, tipos, digest, fragmentos y rutas cerradas; lote de 12 fragmentos y limpieza). Se prepara configuración de emulador e índices y [guía de pruebas reales](LEA_FIREBASE_PRUEBAS.md). Sin acceso a consola Firebase o Netlify desde este entorno: no se publicaron reglas ni vista previa. Comprobar ambas CI del SHA final antes de conectar datos reales. Sigue pendiente fusión automática de avances divergentes.
+
+### Correcciones tras las primeras pruebas reales de Firebase
+- El propietario confirmó inicio de sesión Google y respaldo real. Reportó que el segundo dispositivo no recibía avances y dudas sobre premios. No se inspeccionaron datos privados de Firebase.
+- Una instalación sin evidencia de progreso puede recuperar la copia compartida automáticamente tras archivar su configuración. Perfiles con avances, compras o múltiples perfiles requieren decisión explícita; no se fusionan divergencias.
+- El motor reintenta al enfocar, recuperar conectividad o volver a Inicio/Padres; el fallo del respaldo individual no bloquea el intento de sincronización. Huella del progreso normalizada al comparar.
+- La celebración muestra solo premios realmente ganados, incluidos trofeos, muebles y estampitas, y distingue calificación de estrellas añadidas al saldo. Trofeos específicos de juegos reconocen niveles completados sin conceder moneda educativa.
+- Se agregaron pruebas de incorporación, normalización y persistencia de premios. Pendiente verificar CI y repetir las pruebas reales en dos dispositivos, conflictos y funcionamiento offline antes de aprobar fusión.
