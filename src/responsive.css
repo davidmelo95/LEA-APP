@@ -169,26 +169,30 @@
   .lea-activity-grid:not(:has(> :nth-child(5))) {
     --lea-menu-rows: 1;
     --lea-menu-card: clamp(104px, calc(var(--lea-menu-budget) - 12px), 184px);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), minmax(0, 210px)));
+    grid-template-columns: repeat(var(--lea-menu-cols), minmax(0, 1fr));
+    max-width: min(100%, calc(var(--lea-menu-cols) * 210px + (var(--lea-menu-cols) - 1) * var(--lea-mobile-gap)));
   }
+  .lea-activity-grid:has(> :first-child:last-child) { --lea-menu-cols: 1; }
+  .lea-activity-grid:has(> :nth-child(2):last-child) { --lea-menu-cols: 2; }
+  .lea-activity-grid:has(> :nth-child(3):last-child) { --lea-menu-cols: 3; }
   /* Fixed four columns when two rows are necessary, three rows for 9–12.
      Extra-long story catalogs retain normal scrolling rather than hiding cards. */
   .lea-activity-grid:has(> :nth-child(9)) { --lea-menu-rows: 3; }
-  .lea-activity-grid:has(> :nth-child(13)) { --lea-menu-rows: 3; }
+  .lea-category-menu-grid.lea-activity-grid:has(> :nth-child(9)):not(:has(> :nth-child(11))) { --lea-menu-cols: 5; --lea-menu-rows: 2; }
   .lea-activity-grid > .lea-activity-card { padding: 3px; border-radius: 13px; min-width: 0; overflow: hidden; }
   .lea-activity-grid .lea-activity-launch { flex: 1; min-height: 0; justify-content: stretch; }
   .lea-activity-grid .lea-activity-picture {
     width: 100%; flex: 1 1 auto; min-height: 28px;
-    height: max(28px, calc(var(--lea-menu-card) - 49px));
-    max-height: max(28px, calc(var(--lea-menu-card) - 49px));
+    height: max(28px, calc(var(--lea-menu-card) - 55px));
+    max-height: max(28px, calc(var(--lea-menu-card) - 55px));
     aspect-ratio: auto; border-radius: 9px;
   }
   .lea-activity-grid .lea-menu-illustration { display: block; width: 100%; height: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
   .lea-activity-grid .lea-activity-launch strong {
     flex: 1 0 auto; min-height: 44px; font-size: clamp(11px, 3.15dvh, 15px);
-    padding: 3px 43px 3px 3px; line-height: 1.12;
+    padding: 3px 46px 3px 3px; line-height: 1.12;
   }
-  .lea-activity-grid .lea-activity-speak { right: 3px; bottom: 3px; width: 40px; height: 40px; padding: 5px; }
+  .lea-activity-grid .lea-activity-speak { right: 3px; bottom: 3px; width: 44px; height: 44px; padding: 5px; }
   .lea-activity-screen:has(.lea-advanced-math) .lea-activity-grid { --lea-menu-card: clamp(88px, 34dvh, 160px); }
   .lea-activity-screen .lea-advanced-math { margin-top: 5px; padding: 6px; gap: 4px; }
 
@@ -231,7 +235,7 @@
   .lea-study-hub { gap: var(--lea-mobile-gap); padding-bottom: 6px; }
   .lea-study-intro, .lea-study-toolbar { padding: 5px 8px; gap: 6px; }
   .lea-study-group-grid, .lea-study-topic-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), minmax(0, 162px)));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 162px));
     gap: var(--lea-mobile-gap);
   }
   .lea-study-group-art, .lea-study-topic-art { min-height: 0; height: clamp(46px, 17dvh, 92px); aspect-ratio: auto; padding: 3px; }

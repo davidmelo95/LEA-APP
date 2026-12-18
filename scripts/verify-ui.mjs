@@ -46,6 +46,17 @@ try{
     await page.waitForFunction(previous=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==previous,progress,{timeout:12000});
    }
    await page.getByTestId('result-continue-btn').waitFor();
+   const result=page.getByTestId('session-result-card');
+   for(const [width,height] of [[568,320],[844,390],[1280,800]]){
+    await page.setViewportSize({width,height});
+    const starBG=await result.locator('.lea-result-stars').evaluate(n=>getComputedStyle(n).backgroundColor);
+    assert.equal(starBG,'rgb(255, 253, 247)');
+    assert.equal(await result.locator('.lea-result-stars svg').count(),3);
+    const buttons=await result.locator('.lea-result-actions button').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {x:b.left,y:b.top,r:b.right,b:b.bottom}}));
+    assert.ok(buttons.every(b=>b.x>=0&&b.y>=0&&b.r<=width+2&&b.b<=height+2),JSON.stringify(buttons));
+    await page.screenshot({path:'ui-audit/responsive-recompensa-'+width+'x'+height+'.png'});
+   }
+   await page.setViewportSize({width:844,height:390});
    const profile=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId)});
    assert.equal(profile.topicStudy['family:M'].sessions,1);assert.equal(profile.sessions.at(-1).studyTopicId,'family:M');
    assert.ok(['ma','me','mi','mo','mu'].some(id=>profile.itemMastery[id]?.area==='mono'));
@@ -406,6 +417,52 @@ try{
    await page.screenshot({path:'ui-audit/inicio-'+width+'x'+height+'.png'});
   }
   await page.setViewportSize({width:844,height:390});
+ });
+ await check('Responsividad móvil real: Inicio, categorías, actividades y seis puertas sin recorte',async()=>{
+  const phoneSizes=[[568,320],[640,360],[667,375],[844,390],[915,412]];
+  const cases=[];report.compactNavigation=cases;
+  const ensure=async(name,selector,width,height,{nav=true,strict=true}={})=>{
+   const frame=page.locator('[data-lea-foreground="navigation"]');
+   const bounds=await frame.evaluate((root,{selector,nav,strict})=>{
+    const bar=nav?root.querySelector('nav.lea-bottom-nav'):null,limit=bar?bar.getBoundingClientRect().top:innerHeight;
+    const nodes=[...root.querySelectorAll(selector)];
+    const clipped=nodes.flatMap(n=>{const b=n.getBoundingClientRect();return b.width<=0||b.height<=0||b.left<-2||b.right>innerWidth+2||(strict&&(b.top<-2||b.bottom>limit+3))?[{label:n.getAttribute('aria-label')||n.textContent?.trim().slice(0,60),x:b.x,y:b.y,w:b.width,h:b.height,limit}]:[]});
+    const overlaps=[];
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+     if(nodes[i].contains(nodes[j])||nodes[j].contains(nodes[i]))continue;
+     const a=nodes[i].getBoundingClientRect(),b=nodes[j].getBoundingClientRect();
+     if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)overlaps.push([nodes[i].textContent?.trim().slice(0,40),nodes[j].textContent?.trim().slice(0,40)]);
+    }
+    return {count:nodes.length,clipped,overlaps,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,viewportWidth:innerWidth};
+   },{selector,nav,strict});
+   const entry={name,width,height,...bounds};cases.push(entry);
+   assert.ok(bounds.count>0,JSON.stringify(entry));assert.ok(bounds.scrollWidth<=width+2,JSON.stringify(entry));
+   assert.deepEqual(bounds.clipped,[],JSON.stringify(entry));assert.deepEqual(bounds.overlaps,[],JSON.stringify(entry));
+   if(strict)assert.ok(bounds.scrollHeight<=height+4,JSON.stringify(entry));
+  };
+  for(const [width,height] of phoneSizes){
+   await page.setViewportSize({width,height});await home();
+   await ensure('inicio','[data-testid="home-primary-cta"],[data-testid="open-study-hub"],[data-home-category]',width,height);
+   await page.screenshot({path:'ui-audit/responsive-inicio-'+width+'x'+height+'.png'});
+   for(const group of ['reading','writing','math','games']){
+    await home();await page.locator('[data-home-category="'+group+'"]').click();
+    await ensure(group,'.lea-activity-card',width,height);
+    await page.screenshot({path:'ui-audit/responsive-'+group+'-'+width+'x'+height+'.png'});
+   }
+   for(const [group,item] of [['reading','abc'],['games','memorama'],['games','rompecabezas'],['games','logica']]){
+    await home();await page.locator('[data-home-category="'+group+'"]').click();await page.locator('[data-category-item="'+item+'"]').click();
+    await ensure(item,'.lea-activity-card',width,height,{nav:false});
+    await page.screenshot({path:'ui-audit/responsive-'+item+'-'+width+'x'+height+'.png'});
+   }
+   await home();await page.getByTestId('open-rewards-album').click();
+   await ensure('tesoros','[data-album-tab]',width,height);
+   await page.screenshot({path:'ui-audit/responsive-tesoros-'+width+'x'+height+'.png'});
+  }
+  await page.setViewportSize({width:1024,height:768});await home();
+  assert.equal(await page.locator('[data-world-id]').evaluate(n=>getComputedStyle(n).getPropertyValue('--lea-mobile-gap').trim()),'','Las reglas compactas no deben modificar tablet');
+  await page.setViewportSize({width:1280,height:800});await home();
+  assert.equal(await page.locator('[data-world-id]').evaluate(n=>getComputedStyle(n).getPropertyValue('--lea-mobile-gap').trim()),'','Las reglas compactas no deben modificar escritorio');
+  await page.setViewportSize({width:844,height:390});await home();
  });
  await check('Orientación horizontal: pantalla de giro, actividad conservada y sin fondo vertical',async()=>{
   await home();await page.locator('[data-home-category="writing"]').click();await click(/Trazos suaves/);
