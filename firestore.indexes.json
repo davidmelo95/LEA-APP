@@ -1,0 +1,20 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "payload",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "digest",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "deviceBackups",
+      "fieldPath": "digest",
+      "indexes": []
+    }
+  ]
+}
