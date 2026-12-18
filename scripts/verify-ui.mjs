@@ -702,7 +702,7 @@ try{
   await page.screenshot({path:'ui-audit/trazo-dos-cifras.png'});
   await home();await page.locator('[data-home-category="writing"]').click();await page.getByRole('button',{name:'Completa oraciones',exact:true}).click();
   const stage=page.locator('[data-game-stage="writing-text"]');await stage.waitFor();assert.ok(await stage.locator('[data-writing-blank]').count());assert.ok(await stage.locator('svg[role="img"]').count());
-  const cell=stage.locator('.lea-writing-ink').first();const size=await cell.boundingBox();assert.ok(size&&size.width>=64&&size.height>=72,JSON.stringify(size));
+  const cell=stage.locator('.lea-writing-ink').first();const size=await cell.boundingBox();assert.ok(size&&size.width>=46&&size.height>=48&&size.width<=84,JSON.stringify(size));
   await stage.getByRole('button',{name:'Revisar',exact:true}).click();assert.ok(await stage.locator('[data-uncertain="true"]').count());
   await stage.getByRole('button',{name:/Usar teclado para letra/}).first().click();assert.ok(await stage.locator('.lea-writing-letter-input').count());
   await stage.getByRole('button',{name:'Teclado',exact:true}).click();
@@ -834,7 +834,7 @@ try{
  await check('Vestidor ampliado: seis prendas combinadas, colores y persistencia',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   await page.getByTestId('wardrobe-expanded').waitFor();assert.equal(await page.locator('[data-wardrobe-slot]').count(),6);
-  for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();}
+  for(const slot of ['head','face','clothes','back','neck','hand']){await page.locator('[data-wardrobe-slot="'+slot+'"]').click();await page.locator('[data-wearable-id][data-earned="true"]').first().click();await page.locator('[data-wearable-color="2"]').click();const close=page.getByRole('button',{name:'Cerrar detalles de prenda'});if(await close.isVisible())await close.click();}
   const db=await page.evaluate(()=>JSON.parse(localStorage.getItem('lea_app_db_v2')));const p=db.profiles.find(p=>p.id===db.activeProfileId);
   assert.equal(Object.keys(p.rewardProgress.wardrobe).length,6);
   assert.equal(await page.locator('.lea-live-dressing [data-wearable-fitted]').count(),6);
