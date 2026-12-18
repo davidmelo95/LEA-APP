@@ -33,8 +33,9 @@ export function CloudBackupPanel({cloud}:{cloud:CloudBackupController}) {
       </div>}
       {cloud.enabled&&<div className="space-y-2 rounded-xl border border-indigo-100 p-3">
         <h3 className="font-bold">Continuar en otros dispositivos</h3>
-        <p className="text-sm">Usa la misma cuenta de Google. Si solo un dispositivo cambió, LEA actualiza el otro al volver a Inicio. Si ambos tienen avances distintos, conserva ambas copias y pide una decisión.</p>
+        <p className="text-sm">Usa la misma cuenta de Google y activa la sincronización en cada equipo. Un dispositivo nuevo sin avances recupera automáticamente la copia compartida al volver a Inicio (su configuración anterior queda archivada). Si ya tiene avances propios, LEA pide una decisión antes de sustituirlos.</p>
         {cloud.syncEnabled?<button type="button" className="rounded-xl border px-3 py-2 font-bold" onClick={cloud.disableSync}>Pausar sincronización</button>:<button type="button" className={buttonClass} onClick={cloud.enableSync}>Activar sincronización</button>}
+        {cloud.syncEnabled&&<button type="button" className="rounded-xl border px-3 py-2 font-bold" disabled={cloud.busy} onClick={()=>void cloud.backupNow(false)}>Comprobar sincronización ahora</button>}
         <p role="status" className="text-sm break-words">{cloud.syncStatus}</p>
         {cloud.syncEnabled&&cloud.conflict&&<div className="space-y-2 rounded-xl bg-amber-50 p-3">
           <p className="text-sm font-bold">Avances diferentes</p>
