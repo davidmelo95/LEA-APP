@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, doc, getDocsFromServer, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, getDocFromServer, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { type BackupRecord } from './backupPolicy';
 import { splitSnapshot, joinSnapshot, snapshotDigest, MAX_PARTS } from './snapshotParts';
 
@@ -46,6 +46,15 @@ export async function uploadCopy(uid: string, installation: string, next: Backup
     for(let i=parts.length;i<oldCount;i++)tx.delete(doc(ref,'parts',String(i)));
     return next.localRevision;
   });
+}
+export async function readCopyHead(uid:string,id:string):Promise<{digest:string;localRevision:number}|null>{
+  assertAccount(uid);
+  const snap=await getDocFromServer(copyRef(uid,id));
+  assertAccount(uid);
+  if(!snap.exists())return null;
+  const data=snap.data();
+  if(!Number.isSafeInteger(data.localRevision)||typeof data.digest!=='string')throw new Error('Copia compartida incompatible.');
+  return {digest:data.digest,localRevision:data.localRevision};
 }
 export async function readCopy(uid:string,id:string):Promise<CloudCopy|null>{
   assertAccount(uid);
