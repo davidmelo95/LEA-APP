@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /leaAccounts/{uid}/deviceBackups/{installation} {
+      allow read: if owns(uid);
+      function validBackup() {
+        return installation.matches('^[a-zA-Z0-9-]{16,64}$')
+          && request.resource.data.keys().hasOnly(['payload', 'localRevision', 'savedAt'])
+          && request.resource.data.keys().hasAll(['payload', 'localRevision', 'savedAt'])
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 750000
+          && request.resource.data.localRevision is int
+          && request.resource.data.localRevision > 0
+          && request.resource.data.savedAt == request.time;
+      }
+      allow create: if owns(uid) && validBackup();
+      allow update: if owns(uid) && validBackup()
+        && request.resource.data.localRevision > resource.data.localRevision;
+      allow delete: if owns(uid);
+    }
+  }
+}
