@@ -4,6 +4,7 @@ import {
   createInitialDatabase,
   migrateLegacyProgress,
   parseBackupJson,
+  serializeBackupJson,
   createDefaultProfile,
 } from './storage';
 import { ALL_WORLD_IDS } from '../data/worlds';
@@ -54,4 +55,30 @@ test('parseBackupJson validates valid exports, normalizes v2 profiles to v3 (12 
 
   const emptyProfiles = parseBackupJson(JSON.stringify({ version: 2, profiles: [] }));
   assert.equal(emptyProfiles.ok, false);
+});
+
+test('petPosition survives backup serialization round-trip and remains optional for legacy backups', () => {
+  const db = createInitialDatabase(null);
+  const withPet = {
+    ...db,
+    profiles: [
+      {
+        ...db.profiles[0],
+        rewardProgress: {
+          ...db.profiles[0].rewardProgress!,
+          petPosition: { x: 210.5, y: 142.2 },
+        },
+      },
+    ],
+  };
+  const roundTrip = parseBackupJson(serializeBackupJson(withPet));
+  assert.equal(roundTrip.ok, true);
+  if (roundTrip.ok) {
+    assert.deepEqual(roundTrip.data.profiles[0].rewardProgress?.petPosition, { x: 210.5, y: 142.2 });
+  }
+  const legacyParsed = parseBackupJson(serializeBackupJson(db));
+  assert.equal(legacyParsed.ok, true);
+  if (legacyParsed.ok) {
+    assert.equal(legacyParsed.data.profiles[0].rewardProgress?.petPosition, undefined);
+  }
 });

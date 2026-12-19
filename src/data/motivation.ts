@@ -230,6 +230,10 @@ export function earnsWorldTreasure(p:Profile,world:WorldId,credit:LearningCredit
  const before=worldUnits(e,world);return credit.units>0&&Math.floor((before+credit.units)/step)>Math.floor(before/step);
 }
 
+export const DEFAULT_PET_ROOM_POS={x:153,y:226};
+export const PET_ROOM_BOUNDS={maxX:306,maxY:240};
+const clampPetCoord=(val:number,max:number)=>Math.min(max,Math.max(0,Math.round(val*10)/10));
+
 export function normalizeRewardProgress(p:Profile):RewardProgress {
  const raw=p.rewardProgress;const allowed=new Set(PRIZES.map(p=>p.id));
  const rp:RewardProgress={learningByWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,learningWorldProgress(p,w.id)])),sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
@@ -242,6 +246,7 @@ export function normalizeRewardProgress(p:Profile):RewardProgress {
  if(!raw){const item=legacy.find(a=>a.legacy===p.accessoryId||(p.accessoryId==='estrella'&&a.legacy==='medalla'));if(item){rp.earnedIds=[...new Set([...rp.earnedIds,item.id])];rp.wardrobe[item.slot]={id:item.id,color:0};rp.customWardrobe=true}}
  for(const slot of ROOM_SLOTS){const item=ALL_FURNITURE.find(a=>a.id===raw?.room?.[slot.id]&&a.slot===slot.id);if(item&&isEarned(merged,item))rp.room[slot.id]=item.id}
  rp.roomPositions={};for(const slot of ROOM_SLOTS){const pos=raw?.roomPositions?.[slot.id];if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))rp.roomPositions[slot.id]={x:Math.min(360,Math.max(0,pos.x)),y:Math.min(300,Math.max(0,pos.y))};}
+ if(raw?.petPosition&&Number.isFinite(raw.petPosition.x)&&Number.isFinite(raw.petPosition.y))rp.petPosition={x:clampPetCoord(raw.petPosition.x,PET_ROOM_BOUNDS.maxX),y:clampPetCoord(raw.petPosition.y,PET_ROOM_BOUNDS.maxY)};
  if(WARDROBE.some(a=>a.id===raw?.goalId&&!isEarned(merged,a)))rp.goalId=raw?.goalId;
  return rp;
 }

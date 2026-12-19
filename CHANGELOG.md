@@ -195,3 +195,11 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Corregida la pantalla de finalización (`SessionResultCard` + `finishSession` con `dbRef.current`): SVG real por premio (trofeo, prenda, mueble, estampita, tesoro), selector multi-premio (`1/N`), `+N ★` y celebración de estrella cuando no hay desbloqueo nuevo, sin recorte en `568×320`.
 - Unificada altura exacta (`--lea-hud-btn-h`: `38–48 px`) en `Regresar`, `Inicio`, `Ayuda` y `Sonido`, con `Regresar` `1.48×` más ancho en las 8 resoluciones horizontales (`568×320`–`1920×1080`).
 - Validación local (Node `v22.23.5`): `lint`, `test` (`167/167`, +1 prueba multi-premio), `build` y auditoría `iter2-after-a` (`pageErrors=0`, `24` pantallas).
+
+
+## 2026-12-19 — Iteración 2 Bloque B: Tesoros, Vestidor 1:1 + selector y Casita con mascota libre (`fix/responsive-ui-audit`)
+- Tesoros con padding interno equilibrado (`8–12 px`, estable entre `1280` y `1920`) y pestañas de filtro en una sola fila.
+- Vestidor, Conjuntos y Casita con tarjetas cuadradas `1:1` sin leyendas visibles `"Ganado"`/`"Por ganar"`/`"Puesto"`/`"Colocado"`, diferenciación visual por opacidad, borde e iconos/precio `★`, y etiquetas `aria-label` accesibles.
+- Vestidor incorpora selector superior `Prendas individuales` | `Conjuntos temáticos` manteniendo la vista previa de mascota y sin conjuntos al final del listado de prendas.
+- Mascota arrastrable libremente en Casita (normal y ampliada) con `rewardProgress.petPosition` en espacio `360×300`, compatible con perfiles heredados y sincronización (`syncPolicy.ts`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `src/cloud/*.test.ts` (`12/12`), `build`, `iter2-after-b` (`pageErrors=0`, `33` pantallas) y prueba real de arrastre/recarga (`153,226 → 254,75 → 306,0 → 306,0`).

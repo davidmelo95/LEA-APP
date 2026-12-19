@@ -906,7 +906,7 @@ html,body,#root{overflow-x:clip}
 .lea-reduced-motion [class*="lea-motif-"],.lea-paused [class*="lea-motif-"]{animation:none!important}
 @media(orientation:landscape){.lea-theme-actor{max-width:12vh}.lea-revised-scene>svg{opacity:.97}}
 
-.lea-room-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #fff6e7;background:#6e5796d9;color:#fff;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;box-shadow:0 2px 5px #51426033}.lea-room-hotspot[aria-pressed=true]{background:#5c927b;outline:3px solid #f9e8b6}.lea-room-pet{pointer-events:none}
+.lea-room-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #fff6e7;background:#6e5796d9;color:#fff;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;box-shadow:0 2px 5px #51426033}.lea-room-hotspot[aria-pressed=true]{background:#5c927b;outline:3px solid #f9e8b6}
 
 .lea-live-room .lea-room-preview{width:min(100%,320px,42dvh);aspect-ratio:6/5}.lea-live-room .lea-room-preview>svg{height:100%;width:100%;max-height:none}.lea-room-hotspot{min-height:34px;min-width:34px}
 
@@ -1515,7 +1515,6 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-collection-editor .lea-live-room{align-self:start}
 .lea-collection-editor .lea-live-room .lea-room-preview{width:min(100%,calc((100dvh - 90px)*1.2));aspect-ratio:6/5;margin-inline:auto}
 .lea-room-preview{isolation:isolate}
-.lea-room-pet{pointer-events:none}
 .lea-draggable-room-object,.lea-draggable-furniture{touch-action:none;cursor:grab}
 .lea-draggable-room-object:active,.lea-draggable-furniture:active{cursor:grabbing}
 .lea-room-drag-ghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%);width:82px;filter:drop-shadow(0 5px 5px #68547755)}
@@ -2089,7 +2088,7 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 @media(orientation:landscape){.lea-result-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;max-width:min(94vw,900px);gap:clamp(4px,1.8dvh,12px) 22px;align-content:safe center;justify-items:center;padding:6px}.lea-result-layout>.lea-result-celebration{grid-column:1;grid-row:1;align-self:center}.lea-result-layout>.lea-result-prize-group{grid-column:1;grid-row:2/4}.lea-result-layout>.lea-result-companion{grid-column:2;grid-row:1;width:clamp(48px,15dvh,100px)}.lea-result-layout>.lea-next-gift{grid-column:2;grid-row:2;max-width:100%}.lea-result-layout>.lea-result-actions{grid-column:2;grid-row:3;max-width:min(100%,360px);margin:0}.lea-result-layout .lea-result-reward{width:clamp(60px,18dvh,130px);height:clamp(60px,18dvh,130px)}}
 .lea-back-large{width:clamp(45px,6vw,56px)!important;min-width:45px!important;height:clamp(44px,7dvh,54px)!important;font-size:36px!important}
 .lea-adult-gate{overscroll-behavior:contain;backdrop-filter:none!important;align-items:safe center}.lea-adult-gate .lea-card{max-height:100%;overflow-y:auto}.lea-parent-keypad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.lea-parent-keypad button{border-radius:9px;background:#e9e6f5;color:#39344b;font-weight:800;min-height:36px}.lea-profile-pet{overflow:hidden;width:56px;height:56px;display:flex;align-items:center;justify-content:center}.lea-profile-pet svg{max-width:100%;max-height:100%}
-.lea-ambient-pet{position:absolute;bottom:4%;left:0;pointer-events:none;width:clamp(58px,12vw,135px);opacity:.85;z-index:-1}.lea-gameplay-content{isolation:isolate}.lea-room-preview>svg{touch-action:none}.lea-room-pet{pointer-events:none!important}
+.lea-ambient-pet{position:absolute;bottom:4%;left:0;pointer-events:none;width:clamp(58px,12vw,135px);opacity:.85;z-index:-1}.lea-gameplay-content{isolation:isolate}.lea-room-preview>svg{touch-action:none}
 .lea-activity-body [data-game-stage="findNumber"] .lea-math-pill{font-size:clamp(52px,22cqh,108px)!important;min-width:clamp(90px,18vw,180px);min-height:clamp(64px,24cqh,145px)}
 @media(orientation:landscape){.lea-activity-body [data-game-stage="buildWord"]{justify-content:center!important;gap:clamp(8px,2vw,22px)!important}.lea-activity-body [data-game-stage="buildWord"]>.lea-word-model{flex:0 1 45%;gap:5px}.lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices{flex:0 1 48%;max-width:420px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lea-activity-body [data-game-stage="buildWord"]>.lea-build-word-choices>button{height:clamp(46px,25cqh,86px);font-size:clamp(25px,12cqh,44px);min-height:44px}}
 
@@ -2687,3 +2686,282 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 
 
 
+
+/* ==================== ITERACIÓN 2 · BLOQUE B: Tesoros, Vestidor 1:1 + Selector, Casita 1:1 + Mascota libre ==================== */
+/* Item 3: Tesoros con padding interno equilibrado (estable entre 1280 y 1920 mediante dvh) */
+#root [data-collection-room="tesoros"] .lea-treasure-display{
+ --treasure-tile:clamp(104px,21dvh,144px);
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root [data-collection-room="tesoros"] .lea-treasure-display{
+  --treasure-tile:clamp(98px,26dvh,122px);
+ }
+}
+#root [data-collection-room="tesoros"] .lea-treasure-controls .lea-collection-tabs{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:4px;
+}
+#root [data-collection-room="tesoros"] .lea-treasure-controls .lea-collection-tabs button{
+ padding:4px 4px;
+ font-size:clamp(10px,1.5dvh,12px);
+ white-space:nowrap;
+ min-width:0;
+}
+#root [data-collection-room="tesoros"] .lea-treasures-grid{
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--treasure-tile)),var(--treasure-tile)));
+ justify-content:center;
+ gap:clamp(7px,1.5dvh,12px);
+ padding:2px;
+}
+#root [data-collection-room="tesoros"] .lea-treasures-grid>.lea-treasure-tile.lea-world-treasure-tile{
+ box-sizing:border-box;
+ width:var(--treasure-tile);
+ min-height:calc(var(--treasure-tile) * 1.02);
+ padding:clamp(8px,1.8dvh,12px) clamp(8px,1.7dvh,11px);
+ gap:clamp(3px,.8dvh,5px);
+ justify-content:space-between;
+ align-items:center;
+ border-radius:16px;
+}
+#root [data-collection-room="tesoros"] .lea-world-treasure-art{
+ flex:1 1 auto;
+ display:grid;
+ place-items:center;
+ min-height:0;
+ width:100%;
+}
+#root [data-collection-room="tesoros"] .lea-world-treasure-art svg{
+ width:auto;
+ height:auto;
+ max-width:calc(var(--treasure-tile) * .54);
+ max-height:calc(var(--treasure-tile) * .46);
+}
+#root [data-collection-room="tesoros"] .lea-world-treasure-name{
+ font-size:clamp(10px,1.5dvh,12px);
+ line-height:1.15;
+ font-weight:800;
+ text-align:center;
+ display:-webkit-box;
+ -webkit-line-clamp:2;
+ -webkit-box-orient:vertical;
+ overflow:hidden;
+ max-width:100%;
+ overflow-wrap:break-word;
+ padding-inline:1px;
+}
+#root [data-collection-room="tesoros"] .lea-world-treasure-status{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ font-size:clamp(9px,1.25dvh,10.5px);
+ font-weight:800;
+ line-height:1.1;
+ padding:2px 6px;
+ border-radius:999px;
+ background:#ffffffa8;
+ white-space:nowrap;
+ max-width:100%;
+}
+
+/* Item 5: Selector compacto superior en Vestidor (Prendas individuales | Conjuntos temáticos) */
+#root .lea-approved-wardrobe .lea-wardrobe-view-switch{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:4px;
+ padding:3px;
+ border-radius:13px;
+ background:#eee4f5;
+ flex:none;
+}
+#root .lea-approved-wardrobe .lea-wardrobe-view-switch button{
+ border:0;
+ border-radius:10px;
+ min-height:32px;
+ padding:4px 6px;
+ font-size:clamp(11px,1.6dvh,13px);
+ font-weight:800;
+ line-height:1.12;
+ color:#58456c;
+ background:transparent;
+ transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+#root .lea-approved-wardrobe .lea-wardrobe-view-switch button[aria-pressed="true"]{
+ background:#fffdf7;
+ color:#462f60;
+ box-shadow:0 2px 0 #7b5f9b29,0 2px 8px #5d437718;
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-approved-wardrobe .lea-wardrobe-view-switch{padding:2px;gap:3px}
+ #root .lea-approved-wardrobe .lea-wardrobe-view-switch button{min-height:28px;padding:3px 5px;font-size:10.5px}
+}
+
+/* Item 4: Tarjetas cuadradas 1:1 en Vestidor, Conjuntos y Casita sin leyendas Ganado/Por ganar */
+#root .lea-approved-wardrobe,
+#root .lea-approved-house{
+ --collection-tile:clamp(68px,14.8dvh,100px);
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-approved-wardrobe,
+ #root .lea-approved-house{
+  --collection-tile:clamp(66px,20.5dvh,86px);
+ }
+}
+#root .lea-editor-catalog .lea-collection-item-grid,
+#root .lea-editor-catalog .lea-outfit-grid{
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--collection-tile)),var(--collection-tile)));
+ justify-content:center;
+ gap:clamp(5px,1.1dvh,9px);
+}
+#root .lea-editor-catalog .lea-collection-item-grid>.lea-square-tile,
+#root .lea-editor-catalog .lea-outfit-grid>.lea-square-tile{
+ box-sizing:border-box;
+ position:relative;
+ width:var(--collection-tile);
+ height:var(--collection-tile);
+ min-height:0;
+ aspect-ratio:1 / 1;
+ padding:6px 5px 5px;
+ gap:2px;
+ justify-content:space-between;
+ align-items:center;
+ border-radius:14px;
+ border:2px solid #ffffffc4;
+ overflow:hidden;
+}
+#root .lea-editor-catalog .lea-square-tile[data-state="locked"]{
+ opacity:.86;
+ border-style:dashed;
+ border-color:#c8bdd4;
+}
+#root .lea-editor-catalog .lea-square-tile[data-state="equipped"],
+#root .lea-editor-catalog .lea-square-tile[aria-pressed="true"]{
+ border-style:solid;
+ border-color:#7d55a7;
+ box-shadow:0 0 0 2px #d7c0f0,0 3px 8px #5f428024;
+}
+#root .lea-editor-catalog .lea-square-tile .lea-tile-art{
+ flex:1 1 auto;
+ min-height:0;
+ width:100%;
+ display:grid;
+ place-items:center;
+ padding-top:2px;
+}
+#root .lea-editor-catalog .lea-square-tile .lea-tile-art svg{
+ width:auto;
+ height:auto;
+ max-width:calc(var(--collection-tile) * .62);
+ max-height:calc(var(--collection-tile) * .54);
+}
+#root .lea-editor-catalog .lea-outfit-grid .lea-square-tile .lea-tile-art>*{
+ width:calc(var(--collection-tile) * .62);
+ height:calc(var(--collection-tile) * .62);
+ display:grid;
+ place-items:center;
+}
+#root .lea-editor-catalog .lea-outfit-grid .lea-square-tile .lea-tile-art svg{
+ width:100%;
+ height:100%;
+ max-width:100%;
+ max-height:100%;
+}
+#root .lea-editor-catalog .lea-square-tile .lea-tile-name{
+ flex:none;
+ font-size:clamp(9px,1.35dvh,10.5px);
+ line-height:1.1;
+ font-weight:800;
+ text-align:center;
+ color:#3c304d;
+ display:-webkit-box;
+ -webkit-line-clamp:2;
+ -webkit-box-orient:vertical;
+ overflow:hidden;
+ max-width:100%;
+ overflow-wrap:break-word;
+ padding-inline:1px;
+}
+#root .lea-tile-badge{
+ position:absolute;
+ top:3px;
+ right:3px;
+ width:18px;
+ height:18px;
+ border-radius:999px;
+ display:grid;
+ place-items:center;
+ z-index:2;
+ box-shadow:0 1px 3px #4b385c2b;
+ pointer-events:none;
+}
+#root .lea-tile-badge[data-state="equipped"]{background:#7a52a8;color:#fff}
+#root .lea-tile-badge[data-state="earned"]{background:#dff0df;color:#396f45;border:1px solid #96c49e}
+#root .lea-tile-badge[data-state="locked"]{background:#ece7f2;color:#786c88;border:1px solid #cfc4dc}
+#root .lea-tile-price{
+ position:absolute;
+ top:3px;
+ right:3px;
+ padding:1px 4px;
+ border-radius:999px;
+ background:#fff1c4;
+ color:#6c4f13;
+ border:1px solid #e7c768;
+ font-size:8.5px;
+ font-weight:900;
+ line-height:1.2;
+ white-space:nowrap;
+ z-index:2;
+ box-shadow:0 1px 3px #7a5c1c28;
+ pointer-events:none;
+}
+#root .lea-approved-wardrobe .lea-remove-tile svg{
+ width:auto!important;
+ max-width:calc(var(--collection-tile) * .48)!important;
+ max-height:calc(var(--collection-tile) * .48)!important;
+}
+#root .lea-approved-wardrobe .lea-outfit-gallery{
+ padding:6px 4px 4px;
+ gap:5px;
+ box-shadow:none;
+ background:transparent;
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-approved-wardrobe .lea-outfit-gallery>p{display:none}
+ #root .lea-approved-wardrobe .lea-outfit-gallery .lea-collection-tabs button{min-height:28px;padding:3px 10px;font-size:11px}
+}
+
+/* Item 6: Mascota libremente arrastrable en Mi casita (normal y ampliada) */
+#root .lea-approved-house .lea-room-pet{
+ position:absolute;
+ width:15%;
+ height:20%;
+ bottom:auto;
+ z-index:4;
+ touch-action:none;
+ cursor:grab;
+ display:grid;
+ place-items:center;
+ user-select:none;
+ border-radius:14px;
+ outline-offset:2px;
+ transition:filter .12s ease;
+}
+#root .lea-approved-house .lea-room-pet:focus-visible{
+ outline:2.5px dashed #7a52a8;
+ background:#ffffff38;
+}
+#root .lea-approved-house .lea-room-pet[data-dragging="true"]{
+ cursor:grabbing;
+ filter:drop-shadow(0 8px 10px #4f3a6642);
+ z-index:6;
+}
+#root .lea-approved-house .lea-room-pet .lea-mascot-svg{
+ width:100%;
+ height:100%;
+ max-height:100%;
+ pointer-events:none;
+}

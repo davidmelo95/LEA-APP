@@ -137,3 +137,13 @@ test('simultaneous trophy, sticker, garment and star credit persist cleanly acro
  assert.equal(starBalance(reloaded),starBalance(p));
  assert.deepEqual(newlyEarnedPrizes(p,reloaded),[]);
 });
+test('petPosition stays omitted on legacy profiles and clamps valid coordinates inside room bounds',()=>{
+ const base=normalizeProfile(createDefaultProfile());
+ assert.equal(base.rewardProgress?.petPosition,undefined);
+ const clamped=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:-40,y:999}}});
+ assert.deepEqual(clamped.rewardProgress?.petPosition,{x:0,y:240});
+ const saved=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:120.36,y:88.74}}});
+ assert.deepEqual(saved.rewardProgress?.petPosition,{x:120.4,y:88.7});
+ const invalid=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:Number.NaN,y:40}}});
+ assert.equal(invalid.rewardProgress?.petPosition,undefined);
+});

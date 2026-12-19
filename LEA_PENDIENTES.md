@@ -213,3 +213,5 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] Observaciones 2, 7, 13 (Bloque C): redistribución horizontal de Mi aventura, Monosílabos y Ajustes.
 - [ ] Observaciones 8, 10, 11, 12 (Bloque D): `Escribe/Traza la palabra`, cuadrícula dinámica de Memorama, estética de `Clasificar objetos` y cuadrícula equilibrada de `El diferente`.
 - [ ] Bloque E: actualización de `scripts/verify-ui.mjs`, suite completa, docs finales, push a PR #28 y revisión física + autorización antes de fusionar a `main`.
+
+- [x] Observaciones 3, 4, 5, 6 (Bloque B verificado localmente en `iter2-after-b` y arrastre real, pendiente aceptación física): padding en Tesoros, tarjetas cuadradas `1:1` sin leyendas `"Ganado"`/`"Por ganar"` en Vestidor/Conjuntos/Casita, selector superior `Prendas individuales` | `Conjuntos temáticos`, y mascota arrastrable libremente con persistencia `petPosition` (normal, ampliada, límites y recarga).
