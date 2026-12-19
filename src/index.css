@@ -2965,3 +2965,492 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  max-height:100%;
  pointer-events:none;
 }
+
+/* ==================== ITERACIÓN 2 · BLOQUE C: Mi aventura, Monosílabos y Ajustes ==================== */
+/* Item 2: Mi aventura horizontal de dos columnas con camino visual por etapas */
+#root .lea-adventure-redesign{
+ display:flex;
+ flex-direction:column;
+ gap:clamp(7px,1.6dvh,12px);
+ padding-bottom:calc(88px + var(--lea-safe-bottom));
+}
+#root .lea-adventure-eyebrow{
+ display:block;
+ font-size:clamp(9.5px,1.4dvh,11px);
+ font-weight:900;
+ color:#6a4f86;
+ text-transform:uppercase;
+ letter-spacing:.03em;
+ line-height:1.1;
+}
+#root .lea-adventure-hero-title{
+ font-size:clamp(14px,2.4dvh,19px);
+ font-weight:900;
+ line-height:1.15;
+ color:#38294a;
+}
+#root .lea-adventure-hero-sub{
+ font-size:clamp(10.5px,1.6dvh,12.5px);
+ line-height:1.2;
+ color:#534268;
+ margin:1px 0 0;
+}
+#root .lea-adventure-pill{
+ font-size:10.5px;
+ font-weight:900;
+ padding:2px 8px;
+ border-radius:999px;
+ background:#efe4f7;
+ color:#5a3f78;
+ white-space:nowrap;
+}
+#root .lea-adventure-workspace{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:clamp(7px,1.5dvh,12px);
+}
+#root .lea-adventure-left{
+ display:flex;
+ flex-direction:column;
+ gap:clamp(6px,1.3dvh,10px);
+ min-width:0;
+}
+#root .lea-adventure-paths{
+ padding:clamp(8px,1.6dvh,12px)!important;
+ gap:clamp(5px,1.1dvh,8px)!important;
+}
+#root .lea-adventure-groups{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:5px;
+}
+#root .lea-adventure-groups .lea-path-category{
+ padding:clamp(5px,1.1dvh,8px) 3px;
+ border-radius:12px;
+ gap:1px;
+ font-size:clamp(9.5px,1.4dvh,11.5px);
+}
+#root .lea-adventure-groups .lea-path-category svg{
+ width:clamp(24px,4.8dvh,36px);
+ height:clamp(24px,4.8dvh,36px);
+}
+#root .lea-adventure-groups .lea-path-category small{
+ font-size:9px;
+ opacity:.8;
+}
+#root .lea-adventure-area-tabs{
+ display:flex;
+ flex-wrap:wrap;
+ gap:4px;
+}
+#root .lea-adventure-area-tabs button{
+ flex:1 1 auto;
+ min-height:29px;
+ padding:3px 7px;
+ font-size:clamp(10px,1.45dvh,12px);
+ white-space:nowrap;
+}
+#root .lea-adventure-review{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ gap:8px!important;
+ padding:clamp(7px,1.4dvh,10px) 10px!important;
+}
+#root .lea-adventure-review-art{
+ width:34px!important;
+ height:34px!important;
+ flex:none;
+}
+#root .lea-adventure-stage-card{
+ padding:clamp(8px,1.6dvh,12px)!important;
+ gap:clamp(5px,1.1dvh,8px)!important;
+ display:flex;
+ flex-direction:column;
+}
+#root .lea-adventure-stage-head{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+#root .lea-adventure-stage-art{
+ width:clamp(32px,5.5dvh,42px)!important;
+ height:clamp(32px,5.5dvh,42px)!important;
+ flex:none;
+}
+#root .lea-adventure-stage-title{font-size:clamp(14px,2.2dvh,17px)}
+#root .lea-adventure-chapter-nav{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ flex:none;
+}
+#root .lea-adventure-chapter-nav button{
+ min-width:30px!important;
+ min-height:30px!important;
+ width:30px;
+ height:30px;
+ padding:0;
+}
+#root .lea-adventure-stage-dots{
+ display:flex;
+ gap:5px;
+ justify-content:center;
+ padding:1px 0;
+}
+#root .lea-adventure-stage-dots span{
+ height:5px;
+ width:18px;
+ border-radius:999px;
+ background:#ffffff99;
+ transition:width .18s ease,background .18s ease;
+}
+#root .lea-adventure-stage-dots span[data-done="true"]{background:#82ba8c}
+#root .lea-adventure-stage-dots span[data-active="true"]{width:30px;background:#7b55a8}
+#root .lea-adventure-stepping-path{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ padding-left:4px;
+}
+#root .lea-adventure-stepping-path::before{
+ content:"";
+ position:absolute;
+ left:22px;
+ top:18px;
+ bottom:18px;
+ width:3px;
+ border-radius:999px;
+ background:repeating-linear-gradient(to bottom,#ffffffcc 0 6px,transparent 6px 11px);
+ pointer-events:none;
+}
+#root .lea-stepping-stop{
+ position:relative;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:clamp(5px,1.2dvh,8px) 8px!important;
+ border-radius:14px;
+ background:#fffdf7e8;
+ border:1.5px solid #ffffff;
+ box-shadow:0 2px 0 #5b477018;
+}
+#root .lea-stepping-stop .lea-level-number{
+ width:32px;
+ height:32px;
+ min-width:32px;
+ font-size:13px;
+ z-index:1;
+ border:2px solid #fffdf7;
+}
+#root .lea-stepping-title{
+ font-size:clamp(11.5px,1.7dvh,13.5px);
+ line-height:1.15;
+ color:#3a2b4d;
+}
+#root .lea-stepping-status{
+ font-size:9.5px;
+ font-weight:800;
+ padding:1px 6px;
+ border-radius:999px;
+ background:#efe8f5;
+ color:#5e4c73;
+}
+#root .lea-stepping-status[data-status="mastered"]{background:#d9edd9;color:#2f683a}
+#root .lea-stepping-status[data-status="available"]{background:#e7daf7;color:#55357b}
+#root .lea-stepping-btn{
+ min-width:32px!important;
+ min-height:32px!important;
+ width:32px;
+ height:32px;
+ padding:0;
+}
+#root .lea-adventure-free-btn{
+ min-height:32px;
+ padding:4px 10px;
+ font-size:12px;
+ margin-top:auto;
+}
+#root .lea-adventure-extras{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:clamp(7px,1.5dvh,12px);
+}
+#root .lea-adventure-extra-card{
+ padding:clamp(8px,1.5dvh,12px)!important;
+ gap:6px!important;
+ display:flex;
+ flex-direction:column;
+}
+#root .lea-mission-art{width:38px;height:38px;flex:none;display:grid;place-items:center}
+#root .lea-mission-art svg{max-width:100%;max-height:100%;height:auto}
+#root .lea-mission-area-btn{min-height:28px;padding:3px 6px;font-size:10.5px;line-height:1.1}
+#root .lea-story-shelf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#root .lea-story-tile{min-height:0!important;padding:6px 5px!important;gap:2px!important;border-radius:12px}
+#root .lea-story-tile-title{font-size:10.5px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#root .lea-story-tile-status{font-size:9.5px;font-weight:800;opacity:.82}
+@media(orientation:landscape) and (min-width:520px){
+ #root .lea-adventure-workspace{
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  align-items:stretch;
+ }
+ #root .lea-adventure-extras{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+ }
+ #root .lea-adventure-hero{
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  padding:clamp(6px,1.3dvh,10px) clamp(10px,1.8vw,16px)!important;
+  gap:10px!important;
+ }
+ #root .lea-adventure-hero .lea-hero-art{width:46px;height:46px}
+ #root .lea-adventure-hero .lea-hero-art svg{width:38px;height:38px}
+ #root .lea-adventure-hero-actions{width:auto!important;flex:none;align-items:center}
+ #root .lea-adventure-hero-actions .lea-collection-primary{min-height:36px;padding:5px 12px;font-size:12.5px}
+ #root .lea-adventure-hero-actions .lea-collection-small{min-width:36px;min-height:36px;width:36px;height:36px}
+}
+@media(orientation:landscape) and (min-width:740px){
+ #root .lea-story-shelf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Item 7: Monosílabos compactos y multi-columna en móvil horizontal */
+#root .lea-mono-sentence-banner{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ padding:7px 10px!important;
+ margin-bottom:7px!important;
+}
+#root .lea-mono-sentence-heading strong{font-size:13px;line-height:1.15;color:#3f2f54}
+#root .lea-mono-sentence-heading p{font-size:10.5px;line-height:1.15;color:#625075;margin:0}
+#root .lea-mono-sentence-actions{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:5px;
+}
+#root .lea-mono-sentence-actions button{
+ min-height:32px;
+ padding:4px 8px;
+ font-size:10.5px;
+ line-height:1.12;
+}
+#root .lea-mono-hub{
+ display:flex;
+ flex-direction:column;
+ gap:clamp(8px,1.8dvh,14px);
+}
+#root .lea-mono-top-strip{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:6px;
+}
+#root .lea-mono-mode-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+}
+#root .lea-mono-mode{
+ min-height:clamp(58px,14dvh,88px)!important;
+ padding:5px 4px!important;
+ gap:3px!important;
+ font-size:clamp(10.5px,1.6dvh,13px)!important;
+ line-height:1.1!important;
+ border-radius:14px!important;
+}
+#root .lea-mono-mode-picture{
+ height:clamp(28px,7.5dvh,42px)!important;
+ font-size:clamp(14px,2.5dvh,20px)!important;
+ gap:4px!important;
+}
+#root .lea-mono-mode-picture svg{max-height:100%!important;width:auto!important}
+#root .lea-mono-mode-picture i{padding:2px 5px!important;font-size:12px!important}
+#root .lea-mono-mode-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#root .lea-mono-mixed-btn{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:8px 10px;
+ min-height:48px;
+}
+#root .lea-mono-mixed-icon{
+ width:34px;
+ height:34px;
+ border-radius:10px;
+ background:#ffffff3b;
+ display:grid;
+ place-items:center;
+ flex:none;
+}
+#root .lea-mono-mixed-title{font-size:clamp(12.5px,1.9dvh,16px);line-height:1.1}
+#root .lea-mono-mixed-sub{font-size:10px;opacity:.85;line-height:1.1}
+#root .lea-mono-mixed-play{
+ width:30px;
+ height:30px;
+ border-radius:10px;
+ background:#fff;
+ color:#8745b8;
+ display:grid;
+ place-items:center;
+ flex:none;
+}
+#root .lea-mono-section-title{
+ font-size:clamp(12.5px,1.9dvh,15px);
+ font-weight:900;
+ color:#382d47;
+ margin:0 0 6px;
+}
+#root .lea-mono-core-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));
+ gap:8px;
+}
+#root .lea-mono-exp-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));
+ gap:7px;
+}
+#root .lea-mono-family-card{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ padding:9px 10px!important;
+ border-radius:16px!important;
+}
+#root .lea-mono-family-compact{gap:6px;padding:8px 9px!important}
+#root .lea-mono-family-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+}
+#root .lea-mono-family-badge{
+ width:34px;
+ height:34px;
+ border-radius:10px;
+ display:grid;
+ place-items:center;
+ font-size:17px;
+ font-weight:900;
+ color:#fff;
+ flex:none;
+}
+#root .lea-mono-family-title{font-size:13.5px;font-weight:900;color:#2e243d;line-height:1.1}
+#root .lea-mono-family-meta{font-size:10px;font-weight:700;color:#665874;line-height:1.15}
+#root .lea-mono-play-btn{
+ display:inline-flex;
+ align-items:center;
+ gap:4px;
+ height:32px;
+ min-height:32px;
+ padding:0 9px;
+ border-radius:10px;
+ font-size:11.5px;
+ font-weight:900;
+ color:#fff;
+ flex:none;
+}
+#root .lea-mono-syll-grid{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:4px;
+}
+#root .lea-mono-syll-btn{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-height:38px;
+ padding:3px 2px;
+ border-radius:10px;
+ background:#f8f5fb;
+ color:#312640;
+ font-size:clamp(13px,1.9dvh,16px);
+ font-weight:800;
+ line-height:1.05;
+ border:1px solid #e5dceb;
+}
+@media(orientation:landscape) and (min-width:520px){
+ #root .lea-mono-sentence-banner{
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+ }
+ #root .lea-mono-sentence-heading{flex:1 1 auto;min-width:0}
+ #root .lea-mono-sentence-actions{flex:0 0 auto;display:flex;gap:5px}
+ #root .lea-mono-top-strip{
+  grid-template-columns:minmax(0,1.65fr) minmax(175px,.85fr);
+  align-items:stretch;
+  gap:8px;
+ }
+ #root .lea-mono-mixed-btn{flex-direction:row;padding:6px 10px}
+}
+
+/* Item 13: Ajustes (ParentPanel) con alta densidad y columnas desde 520px */
+#root .lea-parent-menu-grid{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:7px;
+}
+#root .lea-parent-option{
+ min-height:54px!important;
+ padding:8px 10px!important;
+ gap:9px!important;
+ border-radius:14px!important;
+}
+#root .lea-parent-option strong{font-size:13px;line-height:1.15}
+#root .lea-parent-option small{font-size:10.5px;line-height:1.15}
+#root .lea-parent-icon{
+ width:34px!important;
+ height:34px!important;
+ border-radius:10px!important;
+}
+#root .lea-parent-kpis{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;
+}
+#root .lea-parent-kpi{padding:8px 10px}
+#root .lea-parent-aid-selects{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+}
+#root .lea-parent-back-link{display:inline-flex;align-items:center;gap:4px;padding:2px 0;min-height:28px}
+@media(orientation:landscape) and (min-width:520px){
+ #root .lea-parent-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .lea-parent-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #root .lea-parent-aids-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #root .lea-parent-inner{padding:8px 12px!important}
+ #root .lea-parent-header{padding:7px 10px!important;margin-bottom:8px!important;gap:8px!important;border-radius:16px!important}
+ #root .lea-parent-overview{padding:7px 12px!important;gap:10px!important;border-radius:16px!important}
+}
+@media(orientation:landscape) and (min-width:720px){
+ #root .lea-parent-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (min-width:1024px){
+ #root .lea-parent-menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-parent-home{gap:6px}
+ #root .lea-parent-home>*{margin-top:0!important}
+ #root .lea-parent-menu-title{font-size:12px!important;line-height:1.1}
+ #root .lea-parent-overview>div:first-child{width:44px!important}
+ #root .lea-parent-option{min-height:46px!important;padding:6px 8px!important;gap:7px!important}
+ #root .lea-parent-icon{width:30px!important;height:30px!important}
+ #root .lea-parent-stack>section{padding:10px!important;border-radius:16px!important}
+ #root .lea-parent-card{padding:10px!important;border-radius:16px!important}
+ #root .lea-parent-sliders{gap:8px!important}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #root .lea-parent-inner{padding:5px 10px!important}
+ #root .lea-parent-header{padding:5px 8px!important;margin-bottom:5px!important}
+ #root .lea-parent-overview{padding:4px 10px!important;gap:8px!important}
+ #root .lea-parent-overview>div:first-child{width:38px!important}
+ #root .lea-parent-menu-grid{gap:5px}
+ #root .lea-parent-option{min-height:42px!important;padding:4px 8px!important}
+ #root .lea-parent-icon{width:28px!important;height:28px!important}
+}

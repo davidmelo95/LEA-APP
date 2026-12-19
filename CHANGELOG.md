@@ -203,3 +203,10 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Vestidor incorpora selector superior `Prendas individuales` | `Conjuntos temáticos` manteniendo la vista previa de mascota y sin conjuntos al final del listado de prendas.
 - Mascota arrastrable libremente en Casita (normal y ampliada) con `rewardProgress.petPosition` en espacio `360×300`, compatible con perfiles heredados y sincronización (`syncPolicy.ts`).
 - Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `src/cloud/*.test.ts` (`12/12`), `build`, `iter2-after-b` (`pageErrors=0`, `33` pantallas) y prueba real de arrastre/recarga (`153,226 → 254,75 → 306,0 → 306,0`).
+
+
+## 2026-12-19 — Iteración 2 Bloque C: Mi aventura, Monosílabos y Ajustes (`fix/responsive-ui-audit`)
+- Mi aventura redistribuido en 2 columnas horizontales con camino visual de etapas, `Repaso mágico` y extras (`Misiones mágicas` y `Biblioteca de aventuras`) en paralelo.
+- Monosílabos compacto: franja horizontal `Forma tus oraciones`, 3 modos + `¡De todo un poco!` en fila, y cuadrículas multi-columna de familias y sílabas.
+- Ajustes (`ParentPanel` / `CloudBackupPanel`) con mayor densidad móvil horizontal (`2/3/4` columnas, 4 KPIs en línea, ayudas auditiva/visual emparejadas, voces lado a lado y deslizadores `2×2`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `build` y auditoría `iter2-after-c` (`pageErrors=0`, `40` pantallas, `0` desbordamientos).
