@@ -109,9 +109,9 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
       aria-modal="true"
       aria-label="Acceso para padres y madres"
     >
-      <div className="lea-card w-full max-w-lg p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
+      <div className="lea-card lea-adult-gate-card w-full max-w-lg p-4">
+        <div className="lea-adult-gate-header flex items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
             <Lock className="h-6 w-6" />
           </div>
           <div>
@@ -120,63 +120,67 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
           </div>
         </div>
 
-        <div className="mt-5 space-y-4">
-          <button
-            type="button"
-            onPointerDown={startHold}
-            onPointerUp={cancelHold}
-            onPointerLeave={cancelHold}
-            onPointerCancel={cancelHold}
-            className="relative w-full overflow-hidden rounded-2xl bg-indigo-600 px-5 py-4 text-center text-base font-bold text-white shadow-md select-none active:scale-[0.99]"
-          >
-            <span
-              className="pointer-events-none absolute inset-y-0 left-0 bg-emerald-500/80 transition-[width] duration-75"
-              style={{ width: `${holdPct}%` }}
-            />
-            <span className="relative z-10">
-              Mantén presionado aquí 1 segundo para entrar
-            </span>
-          </button>
+        <div className="lea-adult-gate-body mt-5 space-y-4">
+          <div className="lea-adult-gate-hold space-y-3">
+            <button
+              type="button"
+              onPointerDown={startHold}
+              onPointerUp={cancelHold}
+              onPointerLeave={cancelHold}
+              onPointerCancel={cancelHold}
+              className="relative w-full overflow-hidden rounded-2xl bg-indigo-600 px-5 py-4 text-center text-base font-bold text-white shadow-md select-none active:scale-[0.99]"
+            >
+              <span
+                className="pointer-events-none absolute inset-y-0 left-0 bg-emerald-500/80 transition-[width] duration-75"
+                style={{ width: `${holdPct}%` }}
+              />
+              <span className="relative z-10">
+                Mantén presionado aquí 1 segundo para entrar
+              </span>
+            </button>
 
-          <div className="relative flex items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span className="bg-white px-3">o responde esta suma</span>
+            <div className="lea-adult-gate-divider relative flex items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-400">
+              <span className="bg-white px-3">o responde esta suma</span>
+            </div>
           </div>
 
-          <form onSubmit={handleMathSubmit} className="flex items-center gap-2">
-            <label htmlFor="adult-math-input" className="text-base font-bold text-slate-700">
-              ¿Cuánto es {challenge.a} + {challenge.b}?
-            </label>
-            <input
-              id="adult-math-input"
-              type="number"
-              inputMode="none"
-              value={mathAnswer}
-              onChange={(e) => {
-                setMathAnswer(e.target.value);
-                setMathError(false);
-              }}
-              className="w-20 rounded-xl border-2 border-slate-200 px-3 py-2 text-center text-lg font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
-              placeholder="?"
-            />
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
-            >
-              Entrar
-            </button>
-          </form>
-          <div className="lea-parent-keypad" aria-label="Teclado numérico">{[1,2,3,4,5,6,7,8,9,0].map(n=><button type="button" key={n} onClick={()=>{setMathAnswer(v=>(v+String(n)).slice(0,3));setMathError(false)}}>{n}</button>)}<button type="button" aria-label="Borrar número" onClick={()=>setMathAnswer(v=>v.slice(0,-1))}>⌫</button></div>
-          {mathError && (
-            <p className="text-xs font-semibold text-rose-600">
-              Intenta de nuevo con el resultado correcto.
-            </p>
-          )}
+          <div className="lea-adult-gate-math space-y-2">
+            <form onSubmit={handleMathSubmit} className="flex flex-wrap items-center gap-2">
+              <label htmlFor="adult-math-input" className="text-base font-bold text-slate-700">
+                ¿Cuánto es {challenge.a} + {challenge.b}?
+              </label>
+              <input
+                id="adult-math-input"
+                type="number"
+                inputMode="none"
+                value={mathAnswer}
+                onChange={(e) => {
+                  setMathAnswer(e.target.value);
+                  setMathError(false);
+                }}
+                className="w-20 rounded-xl border-2 border-slate-200 px-3 py-2 text-center text-lg font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                placeholder="?"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
+              >
+                Entrar
+              </button>
+            </form>
+            <div className="lea-parent-keypad" aria-label="Teclado numérico">{[1,2,3,4,5,6,7,8,9,0].map(n=><button type="button" key={n} onClick={()=>{setMathAnswer(v=>(v+String(n)).slice(0,3));setMathError(false)}}>{n}</button>)}<button type="button" aria-label="Borrar número" onClick={()=>setMathAnswer(v=>v.slice(0,-1))}>⌫</button></div>
+            {mathError && (
+              <p className="text-xs font-semibold text-rose-600">
+                Intenta de nuevo con el resultado correcto.
+              </p>
+            )}
+          </div>
         </div>
 
         <button
           type="button"
           onClick={onCancel}
-          className="mt-5 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200"
+          className="lea-adult-gate-cancel mt-5 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200"
         >
           Volver al juego
         </button>
@@ -375,9 +379,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
   return (
     <div className="lea-parent-shell min-h-dvh bg-[#f5f2ee] text-slate-800" data-testid="parent-redesign">
-      <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
+      <div className="lea-parent-inner mx-auto max-w-5xl px-4 py-5 sm:px-6">
         {/* Header */}
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
+        <header className="lea-parent-header mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -427,61 +431,61 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
           </div>
         )}
 
-        {tab==='inicio'&&<div className="space-y-4">
- <section className="lea-parent-overview"><div className="w-20 shrink-0"><ThematicCompanion worldId="hadas" companionId={activeProfile.companionId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} decorative reducedMotion/></div><div><h2 className="text-xl font-black">{activeProfile.name}</h2><p className="text-sm">{completedLevelsCount}/{ADVENTURE_LEVELS.length} niveles dominados</p><p className="text-sm">{starBalance(activeProfile)} estrellas disponibles · {activeProfile.sessionLength} ejercicios por sesión</p></div></section>
- <h2 className="text-lg font-black">¿Qué quieres ajustar?</h2>
- <nav className="grid gap-3 sm:grid-cols-2" aria-label="Secciones del panel de padres">
- {([{id:'progreso',label:'Progreso',desc:'Qué aprendió y qué conviene practicar',Icon:BarChart3},{id:'perfiles',label:'Perfiles',desc:'Nombre, edad y cuentas del dispositivo',Icon:User},{id:'aprendizaje',label:'Aprendizaje',desc:'Dificultad y duración de las actividades',Icon:Sliders},{id:'voz',label:'Voz y sonidos',desc:'Voz, volumen y audios sin internet',Icon:Volume2},{id:'mundos',label:'Escenarios',desc:'Elegir fantasía, aventuras o mundos específicos',Icon:Globe2},{id:'accesibilidad',label:'Accesibilidad',desc:'Animaciones, vibración y mascota',Icon:Sparkles},{id:'premios',label:'Premios y accesorios',desc:'Ritmo de premios y volver a bloquear prendas',Icon:Star},{id:'respaldo',label:'Instalación y respaldo',desc:'Instalar LEA, guardar o recuperar avances',Icon:HardDriveDownload}] as const).map(t=><button key={t.id} type="button" data-parent-tab={t.id} className="lea-parent-option" onClick={()=>{setTab(t.id);window.scrollTo(0,0)}}><span className="lea-parent-icon"><t.Icon size={25}/></span><span className="flex-1"><strong className="block">{t.label}</strong><small className="block text-slate-600">{t.desc}</small></span><span aria-hidden="true">›</span></button>)}
+        {tab==='inicio'&&<div className="lea-parent-home space-y-2.5">
+ <section className="lea-parent-overview"><div className="w-16 shrink-0"><ThematicCompanion worldId="hadas" companionId={activeProfile.companionId} outfitId={activeProfile.outfitId} wardrobe={activeProfile.rewardProgress?.wardrobe} personalized={activeProfile.rewardProgress?.customWardrobe} decorative reducedMotion/></div><div className="min-w-0 flex-1"><h2 className="text-lg font-black leading-tight">{activeProfile.name}</h2><p className="text-xs font-semibold text-[#574469]">{completedLevelsCount}/{ADVENTURE_LEVELS.length} niveles dominados · {starBalance(activeProfile)} ★ disponibles · {activeProfile.sessionLength} ejercicios/sesión</p></div></section>
+ <h2 className="lea-parent-menu-title text-sm font-black">¿Qué quieres ajustar?</h2>
+ <nav className="lea-parent-menu-grid" aria-label="Secciones del panel de padres">
+ {([{id:'progreso',label:'Progreso',desc:'Qué aprendió y qué repasar',Icon:BarChart3},{id:'perfiles',label:'Perfiles',desc:'Nombre, edad y perfiles',Icon:User},{id:'aprendizaje',label:'Aprendizaje',desc:'Dificultad y ayudas',Icon:Sliders},{id:'voz',label:'Voz y sonidos',desc:'Voz, volumen y offline',Icon:Volume2},{id:'mundos',label:'Escenarios',desc:'Fantasía, aventuras o fijos',Icon:Globe2},{id:'accesibilidad',label:'Accesibilidad',desc:'Animación, vibración y guía',Icon:Sparkles},{id:'premios',label:'Premios y accesorios',desc:'Ritmo y accesorios',Icon:Star},{id:'respaldo',label:'Instalación y respaldo',desc:'Instalar, nube y JSON',Icon:HardDriveDownload}] as const).map(t=><button key={t.id} type="button" data-parent-tab={t.id} className="lea-parent-option" onClick={()=>{setTab(t.id);window.scrollTo(0,0)}}><span className="lea-parent-icon"><t.Icon size={20}/></span><span className="min-w-0 flex-1"><strong className="block truncate">{t.label}</strong><small className="block truncate text-slate-600">{t.desc}</small></span><span aria-hidden="true" className="text-slate-400">›</span></button>)}
  </nav></div>}
-        {tab!=='inicio'&&<button type="button" className="mb-4 text-sm font-bold text-indigo-700" onClick={()=>{setTab('inicio');window.scrollTo(0,0)}}>← Todos los ajustes</button>}
+        {tab!=='inicio'&&<button type="button" className="lea-parent-back-link mb-2 text-xs font-bold text-indigo-700" onClick={()=>{setTab('inicio');window.scrollTo(0,0)}}>← Todos los ajustes</button>}
 
         {tab==='premios'&&<ParentRewards key={activeProfile.id} profile={activeProfile} onUpdate={onUpdateProfile}/>}
         {/* TAB 1: PROGRESO */}
         {tab === 'progreso' && (
-          <div className="space-y-5">
-            <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-3xl bg-white p-4 shadow-sm">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          <div className="lea-parent-stack space-y-3">
+            <section className="lea-parent-kpis">
+              <div className="lea-parent-kpi rounded-2xl bg-white shadow-sm">
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   Mapa de Aventuras
                 </div>
-                <div className="mt-1 text-2xl font-bold text-indigo-700 tabular-nums">
+                <div className="mt-0.5 text-xl font-bold text-indigo-700 tabular-nums">
                   {completedLevelsCount} / {ADVENTURE_LEVELS.length}
                 </div>
-                <div className="mt-1 text-xs font-semibold text-slate-600">
+                <div className="mt-0.5 text-[11px] font-semibold text-slate-600 truncate">
                   Siguiente: {nextRecommended.title}
                 </div>
               </div>
-              <div className="rounded-3xl bg-white p-4 shadow-sm">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              <div className="lea-parent-kpi rounded-2xl bg-white shadow-sm">
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   Estrellas totales
                 </div>
-                <div className="mt-1 text-2xl font-bold text-amber-600 tabular-nums">
+                <div className="mt-0.5 text-xl font-bold text-amber-600 tabular-nums">
                   {activeProfile.totalStarsEarned ?? 0}★
                 </div>
-                <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Ganadas en total · disponibles: {starBalance(activeProfile)}★
+                <div className="mt-0.5 text-[11px] font-semibold text-slate-600 truncate">
+                  Disponibles: {starBalance(activeProfile)}★
                 </div>
               </div>
-              <div className="rounded-3xl bg-white p-4 shadow-sm">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              <div className="lea-parent-kpi rounded-2xl bg-white shadow-sm">
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   Contenidos practicados
                 </div>
-                <div className="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">
+                <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">
                   {Object.keys(activeProfile.itemMastery ?? {}).length}
                 </div>
-                <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Letras, sílabas, palabras y números
+                <div className="mt-0.5 text-[11px] font-semibold text-slate-600 truncate">
+                  Letras, sílabas, palabras y núm.
                 </div>
               </div>
-              <div className="rounded-3xl bg-white p-4 shadow-sm">
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              <div className="lea-parent-kpi rounded-2xl bg-white shadow-sm">
+                <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   Para repasar
                 </div>
-                <div className="mt-1 text-2xl font-bold text-violet-700 tabular-nums">
+                <div className="mt-0.5 text-xl font-bold text-violet-700 tabular-nums">
                   {weakItems.length}
                 </div>
-                <div className="mt-1 text-xs font-semibold text-slate-600">
-                  Priorizados por el motor adaptativo
+                <div className="mt-0.5 text-[11px] font-semibold text-slate-600 truncate">
+                  Prioridad adaptativa
                 </div>
               </div>
             </section>
@@ -711,14 +715,14 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
           </div>
         )}
-        {tab==='aprendizaje'&&(<div className="space-y-5">
+        {tab==='aprendizaje'&&(<div className="lea-parent-stack space-y-3">
             {/* Difficulty, Session Mode & Unlock Controls */}
-            <section className="rounded-3xl bg-white p-5 shadow-sm">
-              <h2 className="mb-3 text-lg font-bold text-slate-900">
+            <section className="lea-parent-card rounded-2xl bg-white p-3.5 shadow-sm">
+              <h2 className="mb-2 text-base font-bold text-slate-900">
                 Ritmo de aprendizaje de {activeProfile.name}
               </h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1.5 block text-sm font-bold text-slate-700">
                     Modo de dificultad global
@@ -813,29 +817,30 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 </label>
               </div>
 
-              <section className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 sm:p-4" data-learning-aids>
-                <h3 className="font-bold text-slate-900">Ayudas por materia</h3>
-                <p className="mt-1 text-sm text-slate-600">Se guardan para {activeProfile.name} en todas las sesiones. No cambian el nivel de dificultad. Las instrucciones, los sonidos que forman parte del ejercicio y la felicitación al responder se conservan.</p>
-                <p className="mt-2 text-xs text-slate-600">En números y sumas, sin ayuda extra significa que la voz no cuenta por el niño. La guía visual reforzada puede mostrar el conteo acumulado. En escritura, incluso con ayudas mínimas se mantiene el modelo tenue necesario para trazar.</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <section className="lea-parent-card mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3" data-learning-aids>
+                <h3 className="text-sm font-bold text-slate-900">Ayudas por materia</h3>
+                <p className="mt-0.5 text-[11px] text-slate-600">Se guardan para {activeProfile.name} en todas las sesiones. No cambian la dificultad; en conteo sin ayuda no se lee el total y en escritura se conserva el modelo tenue.</p>
+                <div className="lea-parent-aids-grid mt-2 grid gap-2 sm:grid-cols-2">
                   {ALL_AREAS.map(area=>{
                     const aids=getLearningAids(activeProfile,area.id);
-                    return <div key={area.id} className="rounded-xl bg-white p-3" data-aid-area={area.id}>
-                      <h4 className="mb-2 text-sm font-bold text-slate-800">{area.title}</h4>
-                      <label className="mb-2 block text-xs font-semibold text-slate-600">Ayuda auditiva
-                        <select aria-label={'Ayuda auditiva para '+area.title} data-aid-audio={area.id} value={aids.audio} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800" onChange={e=>{const audio=e.target.value as typeof aids.audio;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),audio}},updatedAt:Date.now()}));}}>
-                          {Object.entries(AUDIO_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
-                        </select>
-                      </label>
-                      <label className="block text-xs font-semibold text-slate-600">Ayuda visual
-                        <select aria-label={'Ayuda visual para '+area.title} data-aid-visual={area.id} value={aids.visual} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800" onChange={e=>{const visual=e.target.value as typeof aids.visual;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),visual}},updatedAt:Date.now()}));}}>
-                          {Object.entries(VISUAL_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
-                        </select>
-                      </label>
+                    return <div key={area.id} className="lea-parent-aid-card rounded-xl bg-white p-2.5" data-aid-area={area.id}>
+                      <h4 className="mb-1.5 text-xs font-bold text-slate-800">{area.title}</h4>
+                      <div className="lea-parent-aid-selects">
+                        <label className="block text-[11px] font-semibold text-slate-600">Auditiva
+                          <select aria-label={'Ayuda auditiva para '+area.title} data-aid-audio={area.id} value={aids.audio} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800" onChange={e=>{const audio=e.target.value as typeof aids.audio;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),audio}},updatedAt:Date.now()}));}}>
+                            {Object.entries(AUDIO_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+                          </select>
+                        </label>
+                        <label className="block text-[11px] font-semibold text-slate-600">Visual
+                          <select aria-label={'Ayuda visual para '+area.title} data-aid-visual={area.id} value={aids.visual} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800" onChange={e=>{const visual=e.target.value as typeof aids.visual;onUpdateProfile(p=>({...p,learningAids:{...p.learningAids,[area.id]:{...getLearningAids(p,area.id),visual}},updatedAt:Date.now()}));}}>
+                            {Object.entries(VISUAL_AID_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+                          </select>
+                        </label>
+                      </div>
                     </div>;
                   })}
                 </div>
-                <button type="button" className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-700" onClick={()=>onUpdateProfile(p=>({...p,learningAids:normalizeLearningAids(undefined),updatedAt:Date.now()}))}>Restablecer ayudas recomendadas</button>
+                <button type="button" className="mt-2.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-indigo-700" onClick={()=>onUpdateProfile(p=>({...p,learningAids:normalizeLearningAids(undefined),updatedAt:Date.now()}))}>Restablecer ayudas recomendadas</button>
               </section>
 
               <details className="mt-5">
@@ -894,7 +899,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 <p className="text-xs">Descarga las locuciones pendientes del catálogo y las detectadas durante esta sesión. No contiene grabaciones ni datos de progreso.</p>
                 <button type="button" data-testid="export-missing-audio" className="mt-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white" onClick={()=>{const rows=audioEngine.exportMissingSpeech();const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LEA-audios-pendientes-Muse.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Descargar lista de audios pendientes</button>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="voice-selector-grid">
+              <div className="grid grid-cols-2 gap-2.5" data-testid="voice-selector-grid">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;
                   const cached = voiceCounts[pack.id] ?? 0;
@@ -1005,7 +1010,7 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
             </section>
 
             {/* Volume, Ambient Music & Rate Controls */}
-            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+            <section className="lea-parent-sliders grid grid-cols-2 gap-3 rounded-2xl bg-white p-3.5 shadow-sm lg:grid-cols-4">
               <div>
                 <label className="flex justify-between text-sm font-bold text-slate-700">
                   <span>Volumen de voz</span>
@@ -1245,9 +1250,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
           </div>
         )}
-        {tab==='respaldo'&&(<div className="space-y-5">
+        {tab==='respaldo'&&(<div className="lea-parent-stack space-y-3">
             <CloudBackupPanel cloud={cloudBackup}/>
-            <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:grid-cols-2">
+            <section className="lea-parent-card grid grid-cols-1 gap-3 rounded-2xl bg-white p-3.5 shadow-sm sm:grid-cols-2">
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-slate-900">Instalar LEA</h2>
                 <p className="text-xs text-slate-600">

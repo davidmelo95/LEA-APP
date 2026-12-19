@@ -42,7 +42,7 @@ export function canJoinSharedAutomatically(db:LeaDatabase):boolean {
     &&!nonempty(p.advancedMathSuccesses)&&!(p.totalStarsEarned??0)&&!positive(p.collectibles)
     &&!p.unlockedRewardIds?.length&&!(p.unlockedAccessories??[]).some(id=>id!=='none')
     &&!(rp?.spentStars??0)&&!rp?.storyIds?.length&&!positive(rp?.sessionsByArea)&&!positive(rp?.learningByWorld)
-    &&!nonempty(rp?.wardrobe)&&!nonempty(rp?.room)&&!nonempty(rp?.roomPositions)
+    &&!nonempty(rp?.wardrobe)&&!nonempty(rp?.room)&&!nonempty(rp?.roomPositions)&&!rp?.petPosition
     &&!(rp?.earnedIds??[]).some(id=>!FREE_JOIN_PRIZES.has(id))
     &&!positive(e?.byArea)&&!positive(e?.byWorld)&&!nonempty(e?.scopes)&&!nonempty(e?.relocked)&&!(e?.reviews??0);
 }

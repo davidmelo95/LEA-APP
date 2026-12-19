@@ -574,6 +574,8 @@ export interface RewardProgress {
   room: Partial<Record<RoomSlot,string>>;
   /** Room-space coordinates in the 360 × 300 illustration, independent of viewport. */
   roomPositions?: Partial<Record<RoomSlot,{x:number;y:number}>>;
+  /** Free pet coordinates in the 360 × 300 room illustration, independent of viewport. */
+  petPosition?: {x:number;y:number};
   goalId?: string;
 }
 

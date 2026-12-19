@@ -11,6 +11,8 @@ import { emitEffect } from '../engine/effectsBus';
 import { useViewportFit } from '../hooks/useViewportFit';
 import { CompanionMood, ConcreteDifficulty, ItemMastery, WorldId } from '../types/lea';
 import { RoundOutcome } from './NumbersAndMathGames';
+import { EduIllustration } from '../art/EduIllustration';
+import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 
 interface Props {
   category?: TraceCategory;
@@ -339,7 +341,14 @@ export const WritingTraceGame: React.FC<Props> = ({
       <div
         className="lea-dock-tray lea-trace-dock" data-trace-dock="true"
       >
-        <div className="lea-trace-model" aria-label={trace.label}>{pages.map((p,i)=><span key={i} data-state={i<pageIndex?"done":i===pageIndex?"active":"next"}>{p.label}</span>)}</div>
+        <div className="lea-trace-model-wrap">
+          {(() => {
+            const target = trace.label.trim().toLocaleLowerCase('es');
+            const artKey = Object.entries(ILLUSTRATION_CATALOG).find(([, v]) => v.word.toLocaleLowerCase('es') === target)?.[0];
+            return artKey ? <span className="lea-trace-art-badge" aria-hidden="true"><EduIllustration artKey={artKey} size={28} /></span> : null;
+          })()}
+          <div className="lea-trace-model" aria-label={trace.label}>{pages.map((p,i)=><span key={i} data-state={i<pageIndex?"done":i===pageIndex?"active":"next"}>{p.label}</span>)}</div>
+        </div>
         <div className="lea-trace-instruction"><span className="lea-trace-start-dot"/><strong>{feedback||"Sigue el camino"}</strong></div>
         <div className="lea-trace-ink-row">
           <div className="lea-trace-ink-colors">

@@ -40,3 +40,10 @@ test('hydration does not turn an unchanged profile into divergent progress',asyn
  assert.ok(parsed.ok);
  if(parsed.ok)assert.equal(await progressHash(fresh),await progressHash(parsed.data));
 });
+test('petPosition participates in progressHash and prevents silent shared join',async()=>{
+ const fresh=createInitialDatabase();
+ const p=normalizeProfile(fresh.profiles[0]);
+ const moved={...fresh,profiles:[{...p,rewardProgress:{...p.rewardProgress!,petPosition:{x:90,y:150}}}]};
+ assert.notEqual(await progressHash(fresh),await progressHash(moved));
+ assert.equal(canJoinSharedAutomatically(moved),false);
+});

@@ -26,28 +26,62 @@ export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onSt
  const review=getAdaptiveReviewItems(profile);
  const choose=(id:AreaId)=>{setArea(id);const levels=getLevelsForArea(id);const next=levels.find(l=>!done.has(l.id)&&isLevelUnlocked(l,profile.completedLevels??[],profile));setChapter(Math.floor(((next?.stageNumber??1)-1)/3));};
  const play=(l:AdventureLevel)=>{audioEngine.playSfx('sparkle');onPlayLevel(l)};
- return <div className="lea-collection space-y-3 pb-6" data-testid="adventure-redesign">
-  <section className="lea-collection-hero" style={{background:'#eee2f7'}}>
+ return <div className="lea-collection lea-adventure-redesign" data-testid="adventure-redesign">
+  <section className="lea-collection-hero lea-adventure-hero" style={{background:'#eee2f7'}}>
    <div className="lea-hero-art"><CategoryArtIcon kind={ART[recommended.area]}/><span className="lea-hero-sparkle">✦</span></div>
-   <div className="min-w-0 flex-1"><span className="text-xs font-black text-[#685080]">Tu siguiente aventura</span><h2 className="text-xl font-black leading-tight">{nextInfo.title}</h2><p className="text-sm font-bold">Nivel {recommended.stageNumber} · {recommended.title}</p><p className="mt-1 text-xs">{recommended.objective}</p></div>
-   <div className="flex w-full gap-2"><button type="button" aria-label="Escuchar objetivo del siguiente nivel" className="lea-collection-small" onClick={()=>audioEngine.playSequence([{text:`Siguiente aventura: ${nextInfo.title}, nivel ${recommended.stageNumber}. ${recommended.title}. ${recommended.objective}`}])}><Volume2 size={22}/></button><button type="button" className="lea-collection-primary flex-1" data-testid="play-recommended-level" onClick={()=>play(recommended)}><Play size={20} fill="currentColor"/> ¡A jugar!</button></div>
+   <div className="min-w-0 flex-1">
+    <span className="lea-adventure-eyebrow">Tu siguiente aventura</span>
+    <h2 className="lea-adventure-hero-title">{nextInfo.title} · Nivel {recommended.stageNumber}</h2>
+    <p className="lea-adventure-hero-sub"><strong>{recommended.title}</strong> — {recommended.objective}</p>
+   </div>
+   <div className="lea-adventure-hero-actions flex gap-2"><button type="button" aria-label="Escuchar objetivo del siguiente nivel" className="lea-collection-small" onClick={()=>audioEngine.playSequence([{text:`Siguiente aventura: ${nextInfo.title}, nivel ${recommended.stageNumber}. ${recommended.title}. ${recommended.objective}`}])}><Volume2 size={20}/></button><button type="button" className="lea-collection-primary" data-testid="play-recommended-level" onClick={()=>play(recommended)}><Play size={18} fill="currentColor"/> ¡A jugar!</button></div>
   </section>
-  <section className="lea-collection-panel"><div className="flex justify-between items-center gap-2"><h2 className="font-black">Mis caminos</h2><span className="text-xs font-bold">{done.size}/{ADVENTURE_LEVELS.length} dominados</span></div><div className="lea-progress-track"><i style={{width:Math.min(100,done.size/ADVENTURE_LEVELS.length*100)+'%'}}/></div>
-   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{HOME_CATEGORIES.map(c=><button key={c.id} type="button" data-adventure-group={c.id} aria-pressed={group===c.id} className="lea-path-category" style={{background:c.tileBg}} onClick={()=>{setGroup(c.id);choose(GROUPS[c.id][0]);audioEngine.playSfx('pop')}}><CategoryArtIcon kind={c.art}/><span>{c.label}</span><small>{GROUPS[c.id].reduce((n,a)=>n+getLevelsForArea(a).filter(l=>done.has(l.id)).length,0)}/{GROUPS[c.id].length*15}</small></button>)}</div>
-   <div className="lea-collection-tabs" role="tablist" aria-label="Áreas de aprendizaje">{GROUPS[group].map(id=><button key={id} role="tab" type="button" data-map-area={id} aria-selected={area===id} onClick={()=>choose(id)}>{ALL_AREAS.find(a=>a.id===id)?.title}</button>)}</div>
-  </section>
-  <section className="lea-collection-panel" style={{background:cat.tileBg}}>
-   <div className="flex items-center gap-2"><CategoryArtIcon kind={ART[area]} className="!w-12 !h-12"/><div className="flex-1"><h2 className="text-lg font-black">{areaInfo.title}</h2><p className="text-xs font-bold">{areaLevels.filter(l=>done.has(l.id)).length}/{areaLevels.length} {isCompletionBasedArea(area)?'completados':'dominados'}</p></div></div>
-   <div className="flex items-center justify-between gap-2"><button type="button" className="lea-collection-small" disabled={chapter===0} onClick={()=>setChapter(c=>c-1)} aria-label="Etapa anterior"><ChevronLeft/></button><strong className="text-sm">Etapa {chapter+1} de 5</strong><button type="button" className="lea-collection-small" disabled={chapter>=4} onClick={()=>setChapter(c=>c+1)} aria-label="Siguiente etapa"><ChevronRight/></button></div>
-   <div className="lea-level-path">{areaLevels.slice(chapter*3,chapter*3+3).map(l=>{const status=getLevelStatus(l,profile),unlocked=isLevelUnlocked(l,profile.completedLevels??[],profile);return <div key={l.id} data-level-card={l.id} data-level-status={status} className="lea-level-stop">
-    <span className="lea-level-number" style={{background:status==='mastered'?'#b3d6b8':unlocked?'#e1d0f0':'#e5e2e8'}}>{status==='mastered'?<Check size={23}/>:l.stageNumber}</span>
-    <div className="min-w-0 flex-1"><strong className="block text-sm">{l.title}</strong><span className="block text-xs text-[#62596c]">{isCompletionBasedArea(area)&&status==='mastered'?'Completado':STATUS[status]}</span><Stars count={profile.levelStars?.[l.id]??0}/></div>
-    <button type="button" className="lea-collection-small" aria-label={'Escuchar nivel '+l.stageNumber} onClick={()=>audioEngine.playSequence([{text:unlocked?`Nivel ${l.stageNumber}: ${l.title}. ${l.objective}`:`Nivel ${l.stageNumber} bloqueado. ${isCompletionBasedArea(area)?'Completa':'Domina'} primero el nivel ${l.stageNumber-1}.`}])}><Volume2 size={18}/></button>
-    <button type="button" disabled={!unlocked} aria-label={'Jugar nivel '+l.stageNumber} onClick={()=>play(l)} className="lea-collection-small" style={{background:unlocked?'#d9c7ed':'#efedf0'}}>{unlocked?<Play size={20} fill="currentColor"/>:<Lock size={18}/>}</button></div>})}</div>
-   <button type="button" className="lea-collection-secondary w-full" onClick={()=>onOpenFreePractice(area)}>Practicar libremente</button>
-  </section>
-  <section className="lea-collection-panel flex items-center gap-3 !bg-[#fff0d6]"><CategoryArtIcon kind="sounds" className="!w-14 !h-14"/><div className="flex-1"><h3 className="font-black">Repaso mágico</h3><p className="text-xs">{review.length?'Practica lo que más te ayuda hoy.':'Una aventura rápida para seguir aprendiendo.'}</p></div><button type="button" data-testid="adaptive-review-btn" className="lea-collection-small" aria-label="Practicar repaso" onClick={onStartAdaptiveReview}><RefreshCw size={22}/></button></section>
-  <MagicMissions profile={profile} onPractice={onOpenFreePractice}/>
-  <StoryShelf profile={profile} onStory={onStory}/>
+
+  <div className="lea-adventure-workspace">
+   <div className="lea-adventure-left">
+    <section className="lea-collection-panel lea-adventure-paths">
+     <div className="flex justify-between items-center gap-2"><h2 className="font-black text-sm">Mis caminos</h2><span className="lea-adventure-pill">{done.size}/{ADVENTURE_LEVELS.length} dominados</span></div>
+     <div className="lea-progress-track"><i style={{width:Math.min(100,done.size/ADVENTURE_LEVELS.length*100)+'%'}}/></div>
+     <div className="lea-adventure-groups">{HOME_CATEGORIES.map(c=><button key={c.id} type="button" data-adventure-group={c.id} aria-pressed={group===c.id} className="lea-path-category" style={{background:c.tileBg}} onClick={()=>{setGroup(c.id);choose(GROUPS[c.id][0]);audioEngine.playSfx('pop')}}><CategoryArtIcon kind={c.art}/><span>{c.label}</span><small>{GROUPS[c.id].reduce((n,a)=>n+getLevelsForArea(a).filter(l=>done.has(l.id)).length,0)}/{GROUPS[c.id].length*15}</small></button>)}</div>
+     <div className="lea-collection-tabs lea-adventure-area-tabs" role="tablist" aria-label="Áreas de aprendizaje">{GROUPS[group].map(id=><button key={id} role="tab" type="button" data-map-area={id} aria-selected={area===id} onClick={()=>choose(id)}>{ALL_AREAS.find(a=>a.id===id)?.title}</button>)}</div>
+    </section>
+
+    <section className="lea-collection-panel lea-adventure-review" style={{background:'#fff0d6'}}>
+     <CategoryArtIcon kind="sounds" className="lea-adventure-review-art"/>
+     <div className="min-w-0 flex-1"><h3 className="font-black text-sm">Repaso mágico</h3><p className="text-[11px] leading-tight text-[#5e5140]">{review.length?'Practica lo que más te ayuda hoy.':'Aventura rápida para seguir aprendiendo.'}</p></div>
+     <button type="button" data-testid="adaptive-review-btn" className="lea-collection-small" aria-label="Practicar repaso" onClick={onStartAdaptiveReview}><RefreshCw size={18}/></button>
+    </section>
+   </div>
+
+   <section className="lea-collection-panel lea-adventure-stage-card" style={{background:cat.tileBg}}>
+    <div className="lea-adventure-stage-head">
+     <CategoryArtIcon kind={ART[area]} className="lea-adventure-stage-art"/>
+     <div className="min-w-0 flex-1"><h2 className="font-black leading-tight lea-adventure-stage-title">{areaInfo.title}</h2><p className="text-[11px] font-bold text-[#4e4260]">{areaLevels.filter(l=>done.has(l.id)).length}/{areaLevels.length} {isCompletionBasedArea(area)?'completados':'dominados'}</p></div>
+     <div className="lea-adventure-chapter-nav">
+      <button type="button" className="lea-collection-small" disabled={chapter===0} onClick={()=>setChapter(c=>c-1)} aria-label="Etapa anterior"><ChevronLeft size={18}/></button>
+      <strong className="text-xs whitespace-nowrap">Etapa {chapter+1}/5</strong>
+      <button type="button" className="lea-collection-small" disabled={chapter>=4} onClick={()=>setChapter(c=>c+1)} aria-label="Siguiente etapa"><ChevronRight size={18}/></button>
+     </div>
+    </div>
+    <div className="lea-adventure-stage-dots" aria-hidden="true">{[0,1,2,3,4].map(i=><span key={i} data-active={chapter===i} data-done={areaLevels.slice(i*3,i*3+3).every(l=>done.has(l.id))}/>)}</div>
+    <div className="lea-level-path lea-adventure-stepping-path">{areaLevels.slice(chapter*3,chapter*3+3).map((l,idx)=>{const status=getLevelStatus(l,profile),unlocked=isLevelUnlocked(l,profile.completedLevels??[],profile);return <div key={l.id} data-level-card={l.id} data-level-status={status} data-step-index={idx} className="lea-level-stop lea-stepping-stop">
+     <span className="lea-level-number" style={{background:status==='mastered'?'#b3d6b8':unlocked?'#e1d0f0':'#e5e2e8'}}>{status==='mastered'?<Check size={20}/>:l.stageNumber}</span>
+     <div className="min-w-0 flex-1">
+      <strong className="block lea-stepping-title">{l.title}</strong>
+      <div className="flex items-center flex-wrap gap-1.5 mt-0.5"><span className="lea-stepping-status" data-status={status}>{isCompletionBasedArea(area)&&status==='mastered'?'Completado':STATUS[status]}</span><Stars count={profile.levelStars?.[l.id]??0}/></div>
+     </div>
+     <div className="flex items-center gap-1 shrink-0">
+      <button type="button" className="lea-collection-small lea-stepping-btn" aria-label={'Escuchar nivel '+l.stageNumber} onClick={()=>audioEngine.playSequence([{text:unlocked?`Nivel ${l.stageNumber}: ${l.title}. ${l.objective}`:`Nivel ${l.stageNumber} bloqueado. ${isCompletionBasedArea(area)?'Completa':'Domina'} primero el nivel ${l.stageNumber-1}.`}])}><Volume2 size={16}/></button>
+      <button type="button" disabled={!unlocked} aria-label={'Jugar nivel '+l.stageNumber} onClick={()=>play(l)} className="lea-collection-small lea-stepping-btn" style={{background:unlocked?'#d9c7ed':'#efedf0'}}>{unlocked?<Play size={17} fill="currentColor"/>:<Lock size={16}/>}</button>
+     </div>
+    </div>})}</div>
+    <button type="button" className="lea-collection-secondary lea-adventure-free-btn w-full" onClick={()=>onOpenFreePractice(area)}>Practicar libremente</button>
+   </section>
+  </div>
+
+  <div className="lea-adventure-extras">
+   <MagicMissions profile={profile} onPractice={onOpenFreePractice}/>
+   <StoryShelf profile={profile} onStory={onStory}/>
+  </div>
  </div>;
 };

@@ -193,8 +193,34 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] CI del nuevo SHA, reglas publicadas y pruebas con dos cuentas/dispositivos, conciliación automática de eventos divergentes, administración de archivos, pruebas físicas y publicación.
 
 ## Prioridad vigente de relevo a Antigravity — 18-12-2026
-- [ ] P0: resolver responsividad real de toda LEA, empezando por Vestidor, Casita y Trofeos; revisar también las otras salas, inicio, actividades, resultados y Padres. Ver requisitos, matriz de tamaños y criterios en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md).
-- [ ] P0: validar en tablet/PC y celular real sin recortes ni regresiones; no cerrar por mera CI.
+- [x] P0 (código y Chromium local completados en `fix/responsive-ui-audit`, pendiente CI Node 24 y aceptación física): resolver responsividad real de toda LEA sin degradar tablet/PC.
+  - [x] Bloque 1 (verificado en Chromium local, pendiente aceptación física): menú de colección y las seis salas (`vestidor`, `casita`, `logros`, `mascotas`, `tesoros`, `estampitas`) en `fix/responsive-ui-audit` (`f192065`).
+  - [x] Bloque 2 (verificado en Chromium local, altavoz de `StudyHub` reconfirmado en `after-b3`): Inicio, selector de mundos, submenús, `MonoSelectorHub`, `StudyHub`, `AdventureMap` (`e0f9fb6`).
+  - [x] Bloque 3 (verificado en Chromium local): actividades de juego (`.lea-ambient-pet`, estrellas flotantes, dock de trazos, celebración y modal de salida) (`5c4975d`).
+  - [x] Bloque 4 (verificado en Chromium local): puerta de adultos, Panel de Padres, Onboarding y pantalla de giro (`ba00501`).
+  - [x] Bloque 5 (verificado en Chromium local, Node `v22.23.5`): `scripts/verify-ui.mjs` alineado a horizontal (decisión A1) con nueva regresión, `min-height: 34px` restaurado en trazos, `90/90` comprobaciones (`990/990` casos) en lotes acotados por límite local de 600 s y auditoría `after-final` (`pageErrors=0`, 0 problemas reales).
+- [ ] P0: ejecutar CI de GitHub Actions en Node 24 sobre el SHA final, obtener aprobación visual del propietario y validar en celular/tablet Android real sin recortes ni regresiones; no fusionar a `main` sin autorización explícita.
 - [x] Propietario confirmó publicación de reglas Firestore, login Google y respaldo automático.
 - [ ] P1: repetir prueba multidispositivo después de correcciones, comprobar trofeos y demás premios, conflictos offline, retención y seguridad real. No borrar datos; exportar JSON antes.
-- [ ] Revisar CI exacta y despliegue posterior a la integración excepcional de relevo solicitada por el propietario.
+- [ ] Revisar despliegue posterior una vez que el propietario autorice fusionar `fix/responsive-ui-audit` a `main`.
+
+
+
+## Iteración 2 — observaciones tras prueba física móvil (19-12-2026)
+- [x] Observación 1 (verificada localmente en `iter2-after-a`, pendiente aceptación física): pantalla de finalización muestra SVG real del premio desbloqueado, nombre, insignia de categoría, estrellas acreditadas/saldo, selector multi-premio (`1/N`) y celebración de estrella cuando no hay artículo nuevo.
+- [x] Observación 9 (verificada localmente en `iter2-after-a`, pendiente aceptación física): `Regresar`, `Inicio`, `Ayuda` y `Sonido` comparten exactamente la misma altura en las 8 resoluciones horizontales (`0 px` diff) y `Regresar` es `1.48×` más ancho.
+- [ ] Observaciones 3, 4, 5, 6 (Bloque B): padding en Tesoros, tarjetas cuadradas `1:1` sin leyendas `"Ganado"`/`"Por ganar"` en Vestidor y Casita, selector superior `Prendas individuales` / `Conjuntos temáticos`, y mascota arrastrable libremente en Casita con persistencia.
+- [ ] Observaciones 2, 7, 13 (Bloque C): redistribución horizontal de Mi aventura, Monosílabos y Ajustes.
+- [ ] Observaciones 8, 10, 11, 12 (Bloque D): `Escribe/Traza la palabra`, cuadrícula dinámica de Memorama, estética de `Clasificar objetos` y cuadrícula equilibrada de `El diferente`.
+- [ ] Bloque E: actualización de `scripts/verify-ui.mjs`, suite completa, docs finales, push a PR #28 y revisión física + autorización antes de fusionar a `main`.
+
+- [x] Observaciones 3, 4, 5, 6 (Bloque B verificado localmente en `iter2-after-b` y arrastre real, pendiente aceptación física): padding en Tesoros, tarjetas cuadradas `1:1` sin leyendas `"Ganado"`/`"Por ganar"` en Vestidor/Conjuntos/Casita, selector superior `Prendas individuales` | `Conjuntos temáticos`, y mascota arrastrable libremente con persistencia `petPosition` (normal, ampliada, límites y recarga).
+
+- [x] Observaciones 2, 7, 13 (Bloque C verificado localmente en `iter2-after-c`, pendiente aceptación física): distribución horizontal compacta en Mi aventura (camino visual de etapas en 2 columnas), Monosílabos (franja superior + cuadrículas multi-columna) y Ajustes (`2/3/4` columnas, 4 KPIs, ayudas emparejadas y controles compactos).
+
+- [x] Observaciones 8, 10, 11, 12 (Bloque D verificado localmente en `iter2-after-d`, pendiente aceptación física): `Escribe/Traza la palabra` en 2 zonas con ilustración visible y celdas adaptativas, cuadrícula dinámica de Memorama (`computeMemoryGrid` para `4..24` cartas), `Clasificar objetos` estilo cuento con nidos pastel temáticos y `El diferente` en cuadrícula cuadrada equilibrada (`computeBalancedSquareGrid`).
+
+- [x] Bloque E (completado localmente en Node `v22.23.5`, pendiente CI Node 24 + aceptación física): `scripts/verify-ui.mjs` actualizado (selector Vestidor, `740×360` en `Diseños aprobados` y check `'Iteración 2'`), etiqueta restaurada `'Crear mi propia oración · '+creative.length` en `src/App.tsx:1736`, suite `lint`/`test` (`171/171`)/`src/cloud/*.test.ts` (`12/12`)/`build`/3 exportaciones/`verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos en 4 lotes, `0` errores, `0` 404) y documentación de continuidad actualizada.
+- [ ] Pendiente para cierre de Iteración 2: confirmar CI `Validación LEA` (Node 24) y `Seguridad Firebase LEA` sobre el SHA final en PR #28, revisión física en celular sobre el Deploy Preview de Netlify de las 13 observaciones, revalidación real multidispositivo en Firebase (incluida `petPosition`) y autorización explícita del propietario antes de fusionar a `main`.
+
+

@@ -387,13 +387,18 @@ export function App() {
     if(router.view.kind!=='play'||!activeProfile.accessibility.showCompanion)return;
     let frame=0;
     const place=()=>{const pet=ambientPetRef.current,stage=pet?.parentElement;if(!pet||!stage)return;const bounds=stage.getBoundingClientRect(),scene=stage.parentElement?.querySelector('[data-scene-world]');if(!scene)return;
+      if(bounds.height<380){pet.style.visibility='hidden';return;}
       const obstacles=Array.from(scene.querySelectorAll('[data-organic-touch],[data-landscape-prop],[data-organic-anchor]:not([data-organic-anchor="terrain"]) > g')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>8&&b.height>8&&b.width<bounds.width*.65&&b.height<bounds.height*.9);
-      const w=Math.min(108,Math.max(48,bounds.width*.09)),h=w*1.12,pad=8;
+      const w=Math.min(108,Math.max(48,bounds.width*.09)),pad=8;
+      pet.style.width=w+'px';
+      const realH=Math.max(w*1.18,pet.getBoundingClientRect().height||w*1.35);
       const preferred=activeWorldId==='deseos'?[.43,.48,.35,.55,.08,.83]:[.035,.86,.15,.73,.30,.60,.46];
-      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:bounds.height-h-bounds.height*bottom})));
-      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+h+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
+      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:Math.min(bounds.height-realH-pad,Math.max(pad,bounds.height-realH-bounds.height*bottom))})));
+      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+realH+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
       const best=candidates.map((p,i)=>({...p,score:obstacles.reduce((sum,b)=>sum+overlap(p.x,p.y,b),0)+i*.01})).sort((a,b)=>a.score-b.score)[0];
-      if(!best)return;pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';pet.style.width=w+'px';pet.style.visibility=best.score>w*h*.18?'hidden':'visible';
+      if(!best){pet.style.visibility='hidden';return;}
+      pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';
+      pet.style.visibility=(best.y<pad||best.y+realH>bounds.height-2||best.score>w*realH*.18)?'hidden':'visible';
     };
     const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place)};
     schedule();window.addEventListener('resize',schedule);const observer=new ResizeObserver(schedule);if(ambientPetRef.current?.parentElement)observer.observe(ambientPetRef.current.parentElement);
@@ -729,13 +734,14 @@ export function App() {
       const boardCompleted=isCompletionBasedArea(meta.area)&&totalItems>0;
       const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
+      const beforeProfile = dbRef.current.profiles.find((p) => p.id === dbRef.current.activeProfileId) ?? activeProfile;
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
-      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
-      const earnedTreasure=learningReward&&earnsWorldTreasure(activeProfile,worldUsed,credit);
-      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
+      const credit=learningCredit(beforeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
+      const earnedTreasure=learningReward&&earnsWorldTreasure(beforeProfile,worldUsed,credit);
+      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, beforeProfile.unlockedRewardIds ?? []) : null;
 
-      let updatedProfileSnapshot: Profile = activeProfile;
+      let updatedProfileSnapshot: Profile = beforeProfile;
       updateActiveProfile((p) => {
         const currentSkill =
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
@@ -905,8 +911,8 @@ export function App() {
         isNewReward: pickedReward?.isNew ?? false,
         lastMeta: meta,
         continuation,
-        newPrizeIds:newlyEarnedPrizes(activeProfile,updatedProfileSnapshot).map(a=>a.id),
-        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(activeProfile.totalStarsEarned??0)),
+        newPrizeIds:newlyEarnedPrizes(beforeProfile,updatedProfileSnapshot).map(a=>a.id),
+        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(beforeProfile.totalStarsEarned??0)),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -1620,17 +1626,23 @@ export function App() {
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => {setShowWorldPreview(false);router.closeOverlay();}} aria-label="Cerrar">×</button></header>
-            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
-            <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
-            <div className="lea-preview-list">
-              {Object.values(WORLDS).map((item) => (
-                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
-                  <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
-                  <strong>{item.name}</strong>
-                  {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
-                </button>
-              ))}
+            <div className="lea-preview-content">
+              <div className="lea-preview-prefs">
+                <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
+              </div>
+              <div className="lea-preview-worlds">
+                <div className="lea-preview-worlds-heading"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
+                <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
+                <div className="lea-preview-list">
+                  {Object.values(WORLDS).map((item) => (
+                    <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
+                      <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
+                      <strong>{item.name}</strong>
+                      {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -1721,7 +1733,7 @@ export function App() {
               </button>
             }
           />
-          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card mb-3 flex flex-col gap-2 p-3"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length+' combinaciones':'Aprende más sílabas para crear tus oraciones'}</button></section> })()}
+          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card lea-mono-sentence-banner"><div className="lea-mono-sentence-heading"><strong>Forma tus oraciones</strong><p>Con sílabas que ya dominas sin ayuda.</p></div><div className="lea-mono-sentence-actions"><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica sílabas para desbloquear'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length:'Aprende más sílabas para crear'}</button></div></section> })()}
           <MonoSelectorHub
             itemMastery={activeProfile.itemMastery}
             onStart={(sel: MonoLaunchSelection) => {
@@ -2335,7 +2347,7 @@ export function App() {
           learningRewards={isLearningRewardArea(sessionResult.area)}
           newPrizeIds={sessionResult.newPrizeIds}
           creditedStars={sessionResult.creditedStars}
-          onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
+          onOpenRewards={(section)=>{setSessionResult(null);router.navigate(section?{kind:'album',section}:{kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}

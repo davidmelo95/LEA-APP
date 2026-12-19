@@ -121,3 +121,29 @@ test('recreational level trophies recognize completed boards without minting edu
  assert.equal(isEarned(next,TROPHIES.find(t=>t.id==='trophy_first')!),false);
  assert.equal(rewardEconomy(next).byWorld.hadas,0);
 });
+test('simultaneous trophy, sticker, garment and star credit persist cleanly across reload',()=>{
+ let p=normalizeProfile(createDefaultProfile());
+ // Session 1 earns credit + trophy_first
+ p=tick(p,1);
+ const before=p;
+ // Session 2 in hadas earns sticker_hadas_0, wear_hadas_0 AND stars
+ p=tick(p,2);
+ const unlocked=newlyEarnedPrizes(before,p).map(x=>x.id);
+ assert.ok(unlocked.includes('sticker_hadas_0'));
+ assert.ok(unlocked.includes('wear_hadas_0'));
+ assert.ok(starBalance(p)>starBalance(before));
+ const reloaded=normalizeProfile(JSON.parse(JSON.stringify(p)));
+ for(const id of unlocked)assert.ok(reloaded.rewardProgress?.earnedIds.includes(id),id);
+ assert.equal(starBalance(reloaded),starBalance(p));
+ assert.deepEqual(newlyEarnedPrizes(p,reloaded),[]);
+});
+test('petPosition stays omitted on legacy profiles and clamps valid coordinates inside room bounds',()=>{
+ const base=normalizeProfile(createDefaultProfile());
+ assert.equal(base.rewardProgress?.petPosition,undefined);
+ const clamped=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:-40,y:999}}});
+ assert.deepEqual(clamped.rewardProgress?.petPosition,{x:0,y:240});
+ const saved=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:120.36,y:88.74}}});
+ assert.deepEqual(saved.rewardProgress?.petPosition,{x:120.4,y:88.7});
+ const invalid=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:Number.NaN,y:40}}});
+ assert.equal(invalid.rewardProgress?.petPosition,undefined);
+});
