@@ -4078,3 +4078,143 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
   max-width:min(1260px,100%);
  }
 }
+
+/* ==================== ITERACIÓN 3 · BLOQUE I: Ajustes (ParentPanel) alta densidad móvil ==================== */
+#root .lea-parent-grid-2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#root .lea-parent-grid-3{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#root .lea-parent-grid-4{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#root .lea-parent-profile-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#root .lea-parent-respaldo-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
+#root .lea-parent-wearable-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#root .lea-parent-muse-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+@media(orientation:landscape) and (min-width:520px){
+ #root .lea-parent-grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #root .lea-parent-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #root .lea-parent-grid-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #root .lea-parent-profile-form{grid-template-columns:minmax(0,1.7fr) minmax(72px,.7fr) minmax(0,1fr) auto;align-items:center;gap:6px}
+ #root .lea-parent-profile-form .lea-parent-form-note{grid-column:1/-1}
+ #root .lea-parent-respaldo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #root .lea-parent-wearable-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #root .lea-world-pref-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #root .lea-world-select-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #root .lea-parent-sliders{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+}
+@media(orientation:landscape) and (min-width:900px){
+ #root .lea-parent-wearable-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #root .lea-world-select-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #root .lea-parent-aids-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(orientation:landscape) and (min-width:1024px){
+ #root .lea-parent-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #root .lea-parent-inner{padding:5px 10px!important}
+ #root .lea-parent-header{
+  padding:4px 8px!important;
+  margin-bottom:6px!important;
+  min-height:0!important;
+  border-radius:12px!important;
+  gap:6px!important;
+ }
+ #root .lea-parent-header>div:first-child{gap:6px!important}
+ #root .lea-parent-header button{
+  height:30px!important;
+  min-height:30px!important;
+  padding:2px 9px!important;
+  font-size:11px!important;
+  border-radius:10px!important;
+ }
+ #root .lea-parent-header h1{font-size:14px!important;line-height:1.08!important}
+ #root .lea-parent-header p{font-size:9.5px!important;line-height:1.08!important}
+ #root .lea-parent-stack{gap:6px!important}
+ #root .lea-parent-stack>*{margin-top:0!important}
+ #root .lea-parent-card{
+  padding:8px 10px!important;
+  border-radius:14px!important;
+ }
+ #root .lea-parent-card h2{
+  font-size:13.5px!important;
+  line-height:1.15!important;
+  margin-bottom:3px!important;
+ }
+ #root .lea-parent-card h3{
+  font-size:12px!important;
+  line-height:1.15!important;
+  margin-bottom:2px!important;
+ }
+ #root .lea-parent-card>p,
+ #root .lea-parent-card .lea-world-prefs>p{
+  font-size:10.5px!important;
+  line-height:1.22!important;
+  margin-bottom:5px!important;
+ }
+ #root .lea-parent-subcard{
+  padding:6px 8px!important;
+  border-radius:11px!important;
+ }
+ #root .lea-parent-kpis{gap:5px!important}
+ #root .lea-parent-kpi{
+  padding:5px 7px!important;
+  border-radius:11px!important;
+ }
+ #root .lea-parent-kpi>div:first-child{font-size:8.5px!important;line-height:1.1!important}
+ #root .lea-parent-kpi>div:nth-child(2){font-size:16px!important;line-height:1.15!important;margin-top:1px!important}
+ #root .lea-parent-kpi>div:nth-child(3){font-size:9.5px!important;line-height:1.1!important;margin-top:1px!important}
+ #root .lea-parent-grid-2,
+ #root .lea-parent-grid-3,
+ #root .lea-parent-grid-4,
+ #root .lea-parent-respaldo-grid{gap:6px!important}
+ #root .lea-parent-card label.cursor-pointer,
+ #root .lea-parent-toggle{
+  padding:6px 8px!important;
+  border-radius:11px!important;
+  gap:6px!important;
+ }
+ #root .lea-parent-toggle .text-sm,
+ #root .lea-parent-card label.cursor-pointer .text-sm{font-size:11.5px!important;line-height:1.15!important}
+ #root .lea-parent-toggle .text-xs,
+ #root .lea-parent-card label.cursor-pointer .text-xs{font-size:9.8px!important;line-height:1.18!important}
+ #root .lea-parent-card input[type="text"],
+ #root .lea-parent-card input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+ #root .lea-parent-card select{
+  min-height:30px!important;
+  padding:3px 7px!important;
+  font-size:11px!important;
+  border-radius:9px!important;
+ }
+ #root .lea-parent-card button{
+  min-height:30px!important;
+  padding:4px 8px!important;
+  font-size:11px!important;
+  border-radius:10px!important;
+ }
+ #root .lea-parent-voice-card{
+  padding:7px 8px!important;
+  border-radius:12px!important;
+ }
+ #root .lea-parent-voice-card p{font-size:9.8px!important;line-height:1.18!important;margin-top:2px!important}
+ #root .lea-parent-sliders{padding:7px 10px!important;gap:8px!important}
+ #root .lea-parent-sliders label,
+ #root .lea-parent-sliders>div>div{font-size:10.5px!important;line-height:1.15!important}
+ #root .lea-parent-sliders p{font-size:9px!important;margin-top:1px!important}
+ #root .lea-parent-sliders input[type="range"]{margin-top:2px!important}
+ #root .lea-parent-muse-bar{padding:6px 8px!important;margin-top:6px!important}
+ #root .lea-parent-aid-card{padding:6px 7px!important;border-radius:10px!important}
+ #root .lea-parent-aid-card h4{margin-bottom:2px!important;font-size:11px!important}
+ #root .lea-parent-profile-form{padding:7px!important;margin-top:6px!important;gap:5px!important;border-radius:11px!important}
+ #root .lea-parent-profile-pet,
+ #root .lea-profile-pet{width:38px!important;height:38px!important}
+ #root .lea-parent-cloud-card{gap:4px!important}
+ #root .lea-parent-cloud-card>*{margin-top:0!important}
+ #root .lea-parent-respaldo-grid h2{margin-bottom:2px!important}
+ #root .lea-parent-respaldo-grid p{font-size:10px!important;line-height:1.2!important}
+ #root .lea-parent-respaldo-grid .space-y-3{gap:5px!important}
+ #root .lea-parent-respaldo-grid .space-y-3>*{margin-top:0!important}
+ #root .lea-parent-wearable-grid svg{max-height:44px!important}
+ #root .lea-world-prefs{gap:5px!important}
+ #root .lea-world-prefs>*{margin-top:0!important}
+ #root .lea-world-pref-grid button{min-height:32px!important;padding:3px 4px!important;font-size:10.5px!important}
+ #root .lea-world-rotate-row{min-height:30px!important;padding:3px 8px!important;font-size:11px!important}
+ #root .lea-parent-card details{margin-top:6px!important}
+ #root .lea-parent-card details summary{font-size:11.5px!important;margin-bottom:4px!important}
+}

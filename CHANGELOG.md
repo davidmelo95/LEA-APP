@@ -243,3 +243,8 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Padding y visibilidad móvil (`568×320` y `844×390`): `Estampitas` `0/16` recortes y fila 2 dentro del marco del libro; `Tesoros` pestañas `Todos`/`Fantasía`/`Aventuras` sin recorte; `Vestidor` filtros en una fila, detalle compacto y azulejo resaltado `inView: true` tras navegar desde la celebración.
 - Escritura tablet/PC sin regresiones en ninguna de las 8 resoluciones (`writingRegression: []`): `<canvas>` `754×628` (`1280×800`) y `860×717` (`1920×1080`); celdas de palabra `126×156` en `1024×768`–`1920×1080`.
 - Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`5.81s`, 49 precache), Chromium `verify-h.mjs` (`errors: []`).
+
+## 2026-12-19 — Iteración 3 Bloque I: optimización densa móvil de Ajustes (`fix/responsive-ui-audit`)
+- Eliminada fila duplicada `← Todos los ajustes` (fusionada en `<header>`, `44px → 38px`) y reemplazados quiebres `sm:` (`640px`) por cuadrículas semánticas desde `520px`.
+- Reducción de altura `scrollH` a `568×320`: `progreso` `-43%` (`2008→1142`), `perfiles` `-39%` (`525→320`), `aprendizaje` `-28%` (`1170→839`), `voz` `-44%` (`866→489`, `2/2` voces visibles), `mundos` `-33%` (`475→320`), `accesibilidad` `-33%` (`475→320`, `4/4` visibles), `premios` `-46%` (`1261→680`, `4/4` ritmos visibles), `respaldo` `-28%` (`617→446`). `0` overflow horizontal en las 8 resoluciones y sin regresiones en `1280×800`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`4.91s`, 49 precache), Chromium `verify-i.mjs` (`errors: []`).

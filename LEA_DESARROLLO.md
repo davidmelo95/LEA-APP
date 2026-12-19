@@ -354,3 +354,10 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/games/WritingWordsGame.tsx`: `isRoomyPaper = paperSize.w>=620 && paperSize.h>=240` eleva tope de celda de `96×114` a `126×156` sin alterar dimensiones móviles.
 - `src/index.css`: animaciones `lea-trophy-turn-next`/`prev` (respetando `reducedMotion`), compactación de Estampitas (`0/16` recortes y fila 2 completa dentro del libro en `568×320` y `844×390`), reparto de pestañas `Todos`/`Fantasía`/`Aventuras` en Tesoros (`clippedX: false`), filtros de 1 fila y detalle compacto en Vestidor (`inView: true`), y ampliación segura de escritura en tablet/PC (`writingRegression: []`).
 - Verificación local: `npm run lint`, `npm test` (`190/190`), `npm run build` (`5.81s`, 49 precache), Chromium `verify-h.mjs` (`errors: []`, capturas inspeccionadas en `iter3-after-h/`).
+
+### Iteración 3 · Bloque I (19 de diciembre de 2026)
+- `src/components/ParentPanel.tsx`: fusionado el botón `'Todos los ajustes'` en `<header>` (eliminada fila redundante), reordenada pestaña `voz` (`voice-selector-grid` primero, 4 sliders en fila, barra Muse debajo), y aplicadas clases semánticas `.lea-parent-stack`, `.lea-parent-card`, `.lea-parent-subcard`, `.lea-parent-grid-2`/`3`/`4`, `.lea-parent-profile-form`, `.lea-parent-respaldo-grid`, `.lea-parent-wearable-grid` y `.lea-parent-toggle` conservando intactos todos los `data-testid` y etiquetas accesibles.
+- `src/components/WorldPreferences.tsx`: `.lea-world-pref-grid` (`4` cols `>=520px`) y `.lea-world-select-grid` (`3/4` cols).
+- `src/components/CloudBackupPanel.tsx`: clase `.lea-parent-cloud-card` para emparejarse con Instalar/JSON.
+- `src/index.css`: reglas semánticas multi-columna desde `520px` y compactación bajo `@media(orientation:landscape) and (max-height:460px)` preservando amplitud en tablet/PC (`>=1024px`).
+- Verificación local: `lint`, `test` (`190/190`), `build` (`4.91s`, 49 precache), Chromium `verify-i.mjs` (`errors: []`, `maxOverflow: 0` en las 8 resoluciones × 9 vistas; capturas inspeccionadas en `568×320` y `1280×800`).
