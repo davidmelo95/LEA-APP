@@ -2366,3 +2366,88 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  #root .lea-approved-house .lea-room-category-tab svg{width:15px;height:15px}
 }
 
+/* Bloque 2: world preview modal, compact home-screen (<=350px height),
+   StudyHub, MonoSelectorHub, category submenus and AdventureMap. */
+.lea-preview-panel header button{min-width:40px;min-height:40px;flex:none}
+.lea-preview-content{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.lea-preview-prefs,.lea-preview-worlds{min-width:0;display:flex;flex-direction:column;gap:8px}
+.lea-preview-worlds-heading{border-top:1px solid #ded6e8;padding-top:10px}
+.lea-preview-worlds-heading h3{margin:0 0 2px}
+@media(orientation:landscape) and (min-width:540px){
+ .lea-preview-panel{width:min(100%,760px)}
+ .lea-preview-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.8vw,18px);overflow:hidden}
+ .lea-preview-prefs,.lea-preview-worlds{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin;scrollbar-color:#bba6cd #f0e9f3}
+ .lea-preview-worlds-heading{border-top:0;padding-top:0}
+ .lea-preview-list{flex:1 1 0;min-height:110px}
+}
+@media(orientation:landscape) and (min-width:540px) and (min-height:520px){
+ .lea-preview-panel{height:min(86dvh,620px)}
+}
+@media(orientation:landscape) and (max-height:450px){
+ .lea-preview-panel{padding:10px 12px;gap:6px;border-radius:18px}
+ .lea-preview-panel h2{font-size:17px}
+ .lea-preview-panel p{font-size:11px;line-height:1.25}
+ .lea-preview-panel header button{min-width:34px;min-height:34px;width:34px;height:34px}
+ .lea-preview-prefs,.lea-preview-worlds{gap:5px}
+ .lea-preview-auto{padding:7px 10px;font-size:12px;min-height:34px}
+ .lea-preview-list{gap:4px}
+ .lea-preview-list button{min-height:36px;padding:5px 8px;font-size:12px;gap:7px}
+ .lea-preview-list button>span:first-child{width:24px;height:24px;border-radius:7px}
+ .lea-preview-prefs button{min-height:34px;padding:6px 8px;font-size:12px}
+ .lea-preview-prefs label{min-height:34px;padding:6px 8px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ [data-testid="home-screen"]{gap:2px;padding-bottom:calc(54px + var(--lea-safe-bottom))}
+ [data-testid="home-screen"] header{min-height:0}
+ [data-testid="home-screen"] header .lea-iconbtn{width:38px;height:38px;min-width:38px;min-height:38px}
+ [data-testid="home-screen"] .lea-mascot-svg{width:clamp(50px,19dvh,64px);height:clamp(46px,17dvh,58px)}
+ [data-testid="home-screen"] .lea-greeting-bubble{padding:3px 8px}
+ [data-testid="home-screen"] .lea-greeting-title{font-size:16px;line-height:1.1}
+ [data-testid="home-screen"] .lea-greeting-sub{font-size:10px;line-height:1.1}
+ [data-testid="home-screen"] .lea-resume-btn{margin-top:3px;padding:4px 8px;gap:7px;min-height:40px}
+ [data-testid="home-screen"] .lea-play-box{width:32px;height:32px;border-radius:9px}
+ [data-testid="home-screen"] .lea-study-entry{margin-top:3px;min-height:34px;padding:3px 8px;gap:6px}
+ [data-testid="home-screen"] .lea-study-entry svg{width:22px;height:22px}
+ [data-testid="home-screen"] .lea-study-entry b{font-size:12px;line-height:1.1}
+ [data-testid="home-screen"] .lea-section-title{padding:3px 8px;font-size:12px;margin-bottom:4px}
+ [data-testid="home-screen"] .lea-category-tile{min-height:clamp(56px,20dvh,72px);padding:3px}
+ [data-testid="home-screen"] .lea-category-tile svg{width:30px;height:28px}
+}
+.lea-study-group strong,.lea-study-topic strong{padding-right:36px}
+.lea-study-topic .lea-study-listen{bottom:38px;right:6px;width:30px;height:30px}
+.lea-study-toolbar{flex-wrap:wrap}
+@media(max-width:519px){
+ .lea-study-toolbar input{max-width:100%;width:100%}
+}
+@media(orientation:landscape) and (min-width:520px){
+ .lea-adventure-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1.5vw,16px)}
+ .lea-adventure-hero-actions{width:auto!important;flex:none}
+ .lea-adventure-groups{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .lea-mono-sentence-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .lea-mono-sentence-banner{padding:7px 10px!important;gap:5px!important;margin-bottom:8px!important}
+ .lea-mono-sentence-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+ .lea-mono-sentence-actions button{min-height:34px;padding:4px 8px;font-size:11px;line-height:1.15}
+ .lea-mono-mode{min-height:76px;padding:5px 4px;font-size:12px}
+ .lea-mono-mode-picture{height:38px;font-size:18px}
+ .lea-mono-mode-picture svg{max-height:34px;width:auto}
+ .lea-adventure-hero{padding:7px 10px!important;gap:8px!important}
+ .lea-adventure-hero .lea-hero-art{width:54px;height:54px}
+ .lea-adventure-hero .lea-hero-art svg{width:44px;height:44px}
+ .lea-adventure-hero h2{font-size:16px!important}
+ .lea-adventure-hero p{font-size:11px!important;line-height:1.15}
+ .lea-adventure-hero-actions button{min-height:36px!important;padding:4px 10px!important;font-size:13px!important}
+ .lea-path-category{padding:5px 4px!important;gap:2px!important}
+ .lea-path-category svg{width:28px;height:28px}
+ .lea-study-intro,.lea-study-toolbar{padding:5px 9px;gap:8px}
+ .lea-study-intro h2,.lea-study-toolbar h2{font-size:15px;line-height:1.1}
+ .lea-study-intro p,.lea-study-toolbar p{font-size:11px;line-height:1.15}
+ .lea-study-toolbar input{padding:5px 8px;font-size:12px}
+ .lea-study-filters button{min-height:34px;padding:4px 10px;font-size:12px}
+ .lea-activity-grid,.lea-category-menu-grid.lea-activity-grid{--activity-width:clamp(132px,40dvh,172px);gap:6px}
+ .lea-activity-launch strong{min-height:36px;font-size:12px;line-height:1.12;padding:4px 36px 4px 5px}
+ .lea-activity-speak{width:32px;height:32px;right:5px;bottom:5px}
+}
+
+

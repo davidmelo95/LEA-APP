@@ -162,3 +162,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Vestidor, Trofeos, Mascotas, Tesoros, Estampitas y menú de colección ajustados en horizontal compacto sin alterar proporciones en tablet/escritorio ni datos/audio/Firebase.
 - Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y revisión visual de capturas en Chromium. Siguiente: Bloque 2 (Inicio, modales, submenús y Aventura).
 
+## 2026-12-19 — auditoría responsiva Bloque 2 (`fix/responsive-ui-audit`)
+- Selector de mundos (`world-preview-modal`) reorganizado en 2 columnas con scroll independiente sin desbordamiento en `568×320`/`640×360` y altura cómoda en escritorio.
+- Inicio en `568×320` despeja `.lea-bottom-nav` (+16 px) sin estilos por mundo; `MonoSelectorHub`, `StudyHub`, submenús y `AdventureMap` compactados en horizontal.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b2`. Siguiente: Bloque 3 (gameplay, celebraciones y modal de salida).
+
+

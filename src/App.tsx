@@ -1620,17 +1620,23 @@ export function App() {
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => {setShowWorldPreview(false);router.closeOverlay();}} aria-label="Cerrar">×</button></header>
-            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
-            <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
-            <div className="lea-preview-list">
-              {Object.values(WORLDS).map((item) => (
-                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
-                  <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
-                  <strong>{item.name}</strong>
-                  {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
-                </button>
-              ))}
+            <div className="lea-preview-content">
+              <div className="lea-preview-prefs">
+                <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
+              </div>
+              <div className="lea-preview-worlds">
+                <div className="lea-preview-worlds-heading"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
+                <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
+                <div className="lea-preview-list">
+                  {Object.values(WORLDS).map((item) => (
+                    <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
+                      <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
+                      <strong>{item.name}</strong>
+                      {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -1721,7 +1727,7 @@ export function App() {
               </button>
             }
           />
-          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card mb-3 flex flex-col gap-2 p-3"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length+' combinaciones':'Aprende más sílabas para crear tus oraciones'}</button></section> })()}
+          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card lea-mono-sentence-banner mb-3 flex flex-col gap-2 p-3"><div className="lea-mono-sentence-heading"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p></div><div className="lea-mono-sentence-actions flex flex-col gap-2"><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length+' combinaciones':'Aprende más sílabas para crear tus oraciones'}</button></div></section> })()}
           <MonoSelectorHub
             itemMastery={activeProfile.itemMastery}
             onStart={(sel: MonoLaunchSelection) => {

@@ -174,3 +174,10 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - Completado en código y verificado visualmente en Chromium (`568×320` a `1920×1080`): menú de colección sin solape con barra inferior; **Casita** con contenedor exacto `6:5` (`.lea-room-viewport`) sin franjas moradas ni mascota flotando, 8 pestañas sin recorte (`@container`), `Quitar decoración` visible y `catalogBodyH` 84/83/124/363/388/625 px; **Vestidor** compacto en horizontal con tarjetas visibles y filtros 1 fila desde 620 px; **Trofeos** en cuadrícula `2×2` (`568×320`/`640×360`) hasta `4×5` (`1280×800`) sin doble opacidad; **Mascotas** en 1 fila de 4 tarjetas; **Tesoros** con insignias `"Por descubrir"` sin cortes y paneles independientes; **Estampitas** con libro, índice 1–16 y paginación visibles en `568×320`.
 - Validación local (Node v22.23.5; CI usa Node 24): `npm run lint` (0 errores), `npm test` (166/166), `npm run build` exitoso. Pendientes Bloques 2–5, actualización de `scripts/verify-ui.mjs` y pruebas físicas en Android.
 
+## Auditoría responsiva — Bloque 2 (Inicio, selector de mundos, submenús y Aventura, 19-12-2026)
+- `world-preview-modal`: dos columnas con desplazamiento independiente en horizontal (`568×320` y `640×360` sin desbordamiento vertical; `height: min(86dvh, 620px)` en `>= 520px` alto para mostrar 7+ mundos en escritorio).
+- **Inicio** (`568×320`): `Estudiar por temas` despeja `.lea-bottom-nav` (+16 px) sin añadir estilos dependientes del mundo.
+- **`MonoSelectorHub`**, **`StudyHub`**, submenús de categoría y **`AdventureMap`**: banner de oraciones en 2 columnas, barra de búsqueda de estudio en 1 fila en horizontal `568×320`, héroe horizontal y 4 grupos de `AdventureMap` en 1 fila desde `520px`. Ajuste final del icono altavoz (`bottom: 38px`) en tarjetas de temas para no tocar los 6 puntos de dominio (por reconfirmar en captura del Bloque 3/final).
+- Validación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b2` verificadas en Chromium.
+
+
