@@ -189,3 +189,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 
 
 
+
+
+## 2026-12-19 — Iteración 2 Bloque A: premios en celebración y HUD unificado (`fix/responsive-ui-audit`)
+- Corregida la pantalla de finalización (`SessionResultCard` + `finishSession` con `dbRef.current`): SVG real por premio (trofeo, prenda, mueble, estampita, tesoro), selector multi-premio (`1/N`), `+N ★` y celebración de estrella cuando no hay desbloqueo nuevo, sin recorte en `568×320`.
+- Unificada altura exacta (`--lea-hud-btn-h`: `38–48 px`) en `Regresar`, `Inicio`, `Ayuda` y `Sonido`, con `Regresar` `1.48×` más ancho en las 8 resoluciones horizontales (`568×320`–`1920×1080`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`167/167`, +1 prueba multi-premio), `build` y auditoría `iter2-after-a` (`pageErrors=0`, `24` pantallas).

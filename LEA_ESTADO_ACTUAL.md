@@ -203,3 +203,10 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 
 
 
+
+
+## Iteración 2 · Bloque A — Premios en celebración y HUD unificado (19-12-2026)
+- Rama `fix/responsive-ui-audit` desde `1b4547c` (respaldo `backup/pre-iter2-2026-12-19`).
+- **Observación 1 (`src/App.tsx`, `src/components/GameHud.tsx`, `src/index.css`):** `finishSession` ahora lee `beforeProfile` síncronamente desde `dbRef.current` para evitar cierres obsoletos al calcular premios y estrellas acreditadas. `SessionResultCard` muestra ilustración SVG real (`WorldObjectArt`, `WearableIcon`, `FurnitureIcon`, `ResultTrophySvg` o `CelebrationStarEmblemSvg`), círculo dorado hero, insignia `+N ★`, saldo exacto, selector multi-premio (`1/N` con puntos y flechas), CTA `Ver N premios en Mis tesoros` hacia la sala correcta, y celebración con próximo regalo cuando no se desbloquea artículo nuevo.
+- **Observación 9 (`src/components/GameHud.tsx`, `src/index.css`):** eliminada regla previa `#root [data-hud-topbar] button[data-testid="hud-back"]` (línea `2108`) y unificada la barra `.lea-topbar-unified` con `--lea-hud-btn-h` (`38–48 px`): los 4 controles (`Regresar`, `Inicio`, `Ayuda`, `Sonido`) miden exactamente la misma altura (`0 px` diff en las 8 resoluciones horizontales `568×320`–`1920×1080`) y `Regresar` es `1.48×` más ancho.
+- **Verificación local (Node `v22.23.5`):** `npm run lint`, `npm test` (`167/167`, incluye prueba de persistencia multi-premio en `src/data/motivation.test.ts`), `npm run build` (`6.45s`) y `audit-iter2.mjs` Bloque A (`pageErrors=0`, `24` pantallas, `horizOverflow=false`, capturas `result-earned-trophy`, `result-multi`, `result-no-new` y `hud-sumas` revisadas visualmente sin recorte en `568×320`–`1280×800`).

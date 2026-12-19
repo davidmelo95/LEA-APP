@@ -734,13 +734,14 @@ export function App() {
       const boardCompleted=isCompletionBasedArea(meta.area)&&totalItems>0;
       const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
+      const beforeProfile = dbRef.current.profiles.find((p) => p.id === dbRef.current.activeProfileId) ?? activeProfile;
       // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
-      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
-      const earnedTreasure=learningReward&&earnsWorldTreasure(activeProfile,worldUsed,credit);
-      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
+      const credit=learningCredit(beforeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
+      const earnedTreasure=learningReward&&earnsWorldTreasure(beforeProfile,worldUsed,credit);
+      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, beforeProfile.unlockedRewardIds ?? []) : null;
 
-      let updatedProfileSnapshot: Profile = activeProfile;
+      let updatedProfileSnapshot: Profile = beforeProfile;
       updateActiveProfile((p) => {
         const currentSkill =
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
@@ -910,8 +911,8 @@ export function App() {
         isNewReward: pickedReward?.isNew ?? false,
         lastMeta: meta,
         continuation,
-        newPrizeIds:newlyEarnedPrizes(activeProfile,updatedProfileSnapshot).map(a=>a.id),
-        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(activeProfile.totalStarsEarned??0)),
+        newPrizeIds:newlyEarnedPrizes(beforeProfile,updatedProfileSnapshot).map(a=>a.id),
+        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(beforeProfile.totalStarsEarned??0)),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -2346,7 +2347,7 @@ export function App() {
           learningRewards={isLearningRewardArea(sessionResult.area)}
           newPrizeIds={sessionResult.newPrizeIds}
           creditedStars={sessionResult.creditedStars}
-          onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
+          onOpenRewards={(section)=>{setSessionResult(null);router.navigate(section?{kind:'album',section}:{kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}

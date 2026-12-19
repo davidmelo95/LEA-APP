@@ -204,3 +204,12 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] P1: repetir prueba multidispositivo después de correcciones, comprobar trofeos y demás premios, conflictos offline, retención y seguridad real. No borrar datos; exportar JSON antes.
 - [ ] Revisar despliegue posterior una vez que el propietario autorice fusionar `fix/responsive-ui-audit` a `main`.
 
+
+
+## Iteración 2 — observaciones tras prueba física móvil (19-12-2026)
+- [x] Observación 1 (verificada localmente en `iter2-after-a`, pendiente aceptación física): pantalla de finalización muestra SVG real del premio desbloqueado, nombre, insignia de categoría, estrellas acreditadas/saldo, selector multi-premio (`1/N`) y celebración de estrella cuando no hay artículo nuevo.
+- [x] Observación 9 (verificada localmente en `iter2-after-a`, pendiente aceptación física): `Regresar`, `Inicio`, `Ayuda` y `Sonido` comparten exactamente la misma altura en las 8 resoluciones horizontales (`0 px` diff) y `Regresar` es `1.48×` más ancho.
+- [ ] Observaciones 3, 4, 5, 6 (Bloque B): padding en Tesoros, tarjetas cuadradas `1:1` sin leyendas `"Ganado"`/`"Por ganar"` en Vestidor y Casita, selector superior `Prendas individuales` / `Conjuntos temáticos`, y mascota arrastrable libremente en Casita con persistencia.
+- [ ] Observaciones 2, 7, 13 (Bloque C): redistribución horizontal de Mi aventura, Monosílabos y Ajustes.
+- [ ] Observaciones 8, 10, 11, 12 (Bloque D): `Escribe/Traza la palabra`, cuadrícula dinámica de Memorama, estética de `Clasificar objetos` y cuadrícula equilibrada de `El diferente`.
+- [ ] Bloque E: actualización de `scripts/verify-ui.mjs`, suite completa, docs finales, push a PR #28 y revisión física + autorización antes de fusionar a `main`.

@@ -284,3 +284,11 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 
 
 
+
+
+## Iteración 2 · Bloque A — Celebración de recompensas y botones HUD (19-12-2026)
+- `src/App.tsx`: `finishSession` usa `dbRef.current` para obtener `beforeProfile` síncrono antes de acreditar estrellas y calcular `newlyEarnedPrizes`, y `onOpenRewards` acepta `section?: AlbumSection`.
+- `src/components/GameHud.tsx`: `ChildTopBar` adopta `.lea-topbar-unified`; `SessionResultCard` reemplaza el círculo genérico `★` por `earnedShowcase` (tesoros, trofeos, prendas, muebles y estampitas con su SVG real), `prizeIndex` multi-premio (`result-prize-prev`/`next`/`counter`), `ResultTrophySvg`, `CelebrationStarEmblemSvg`, `result-credited-stars` y CTA dirigida a la sala de colección.
+- `src/index.css`: eliminada colisión `#root [data-hud-topbar] button[data-testid="hud-back"]`, aplicadas reglas `#root` con `--lea-hud-btn-h` (`Regresar` `1.48×` ancho, misma altura exacta para los 4 botones) y estilos compactos para `result-multi` en `<= 430 px` y `<= 350 px` de alto.
+- `src/data/motivation.test.ts`: nueva prueba `'simultaneous trophy, sticker, garment and star credit persist cleanly across reload'`.
+- Evidencia local (Node `v22.23.5`): `lint`, `test` (`167/167`), `build` (`index-YkJc9QiT.css`, `index-BhPv0Cvv.js`) y `iter2-after-a` (`pageErrors=0`, `24` capturas; `hud-back/home/hint/audio` `38/40/40/43/44/48/48/48 px` con `hud-back` `56/59/59/63/65/71/71/71 px`).
