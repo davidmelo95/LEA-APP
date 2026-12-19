@@ -2114,3 +2114,122 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-maze-board{position:relative;touch-action:none;user-select:none}.lea-maze-board button{touch-action:none}.lea-maze-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.lea-maze-player{position:relative;z-index:2}
 .lea-ambient-pet{left:var(--pet-x,0%);bottom:var(--pet-bottom,3%);width:clamp(52px,9vw,108px)}.lea-ambient-pet[data-pet-world=deseos]{--pet-x:46%;--pet-bottom:0%}
 @media(prefers-reduced-motion:reduce){.lea-result-stars svg[data-earned=true],.lea-star-glints,.lea-writing-paper[data-writing-success=true],.lea-writing-success-message{animation:none!important;transform:none!important}}
+
+/* Approved reference layouts: exclusively wardrobe, house and trophies.
+   Keep all other collection rooms and the shared navigation unchanged. */
+#root [data-world-id]>div:has(>.lea-album-screen:is([data-collection-room="vestidor"],[data-collection-room="casita"],[data-collection-room="logros"])){
+ height:100dvh;min-height:0;max-width:min(100%,1760px);box-sizing:border-box;
+ padding-top:max(6px,var(--lea-safe-top));padding-bottom:max(8px,var(--lea-safe-bottom));
+}
+#root .lea-album-screen:is([data-collection-room="vestidor"],[data-collection-room="casita"],[data-collection-room="logros"]){
+ min-height:0;max-height:100%;padding-bottom:0;max-width:100%;
+}
+#root .lea-album-screen[data-collection-room="logros"]{max-width:1420px}
+#root .lea-album-screen:is([data-collection-room="vestidor"],[data-collection-room="casita"],[data-collection-room="logros"])>.lea-collection{
+ flex:1;min-height:0;padding-bottom:0;
+}
+#root :is(.lea-approved-wardrobe,.lea-approved-house){
+ flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ align-items:stretch;gap:clamp(8px,1.4vw,16px);
+}
+#root .lea-approved-wardrobe{grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr)}
+#root :is(.lea-approved-wardrobe,.lea-approved-house)>.lea-editor-preview{
+ position:relative;top:auto;height:100%;max-height:100%;min-height:0;width:100%;margin:0;
+ display:flex;flex-direction:column;align-self:stretch;padding:clamp(4px,.8dvh,9px);box-sizing:border-box;
+}
+#root :is(.lea-approved-wardrobe,.lea-approved-house)>.lea-editor-catalog{
+ height:100%;min-height:0;box-sizing:border-box;gap:clamp(4px,.9dvh,9px);
+ padding:clamp(6px,1.4dvh,16px);
+}
+#root :is(.lea-approved-wardrobe,.lea-approved-house)>.lea-editor-catalog>*{flex-shrink:0}
+#root .lea-approved-wardrobe .lea-dressing-room{
+ flex:1;min-height:0;height:auto;max-height:none;aspect-ratio:auto;
+}
+#root .lea-approved-wardrobe .lea-dressing-slots{min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));align-items:center;align-content:stretch}
+#root .lea-approved-wardrobe .lea-dressing-slots .lea-illustrated-slot{
+ min-height:40px;max-height:100%;max-width:clamp(60px,9vw,126px);padding:3px;
+}
+#root .lea-approved-wardrobe .lea-dressing-slots .lea-illustrated-slot svg{height:clamp(23px,6dvh,54px);max-width:100%}
+#root .lea-approved-wardrobe .lea-dressing-character{padding-top:8%;min-height:0;max-height:100%}
+#root .lea-approved-wardrobe .lea-dressing-character>div{max-width:min(100%,calc(100dvh - 155px),340px)}
+#root .lea-approved-wardrobe .lea-dressing-mode{flex:none}
+#root .lea-approved-wardrobe .lea-wardrobe-filters{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1.2fr);align-items:stretch;gap:5px}
+#root .lea-wardrobe-filters>*{min-width:0}
+#root .lea-wardrobe-filters button,#root .lea-wardrobe-world-filter select{
+ width:100%;height:100%;min-height:38px;padding:4px 6px;font-size:clamp(11px,1.55dvh,14px);line-height:1.2;
+ border-radius:10px;font-weight:800;background:#eee5f5;color:#4c3d62;
+}
+#root .lea-wardrobe-filters button[aria-pressed=true]{background:#d4e6d1;outline:2px solid #7f9e83;outline-offset:-2px}
+#root .lea-wardrobe-world-filter{display:block;min-width:0}
+#root :is(.lea-approved-wardrobe,.lea-approved-house)>.lea-editor-catalog>:is(.lea-wardrobe-catalog-body,.lea-house-catalog-body){
+ flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bba6cd #f0e9f3;
+ padding:2px 4px 4px 2px;display:flex;flex-direction:column;gap:7px;
+}
+#root :is(.lea-wardrobe-catalog-body,.lea-house-catalog-body)>*{flex:none}
+#root .lea-approved-wardrobe .lea-outfit-gallery{padding-top:8px}
+#root .lea-approved-house .lea-live-room{justify-content:flex-start}
+#root .lea-approved-house .lea-room-toolbar{flex:none}
+#root .lea-approved-house .lea-live-room .lea-room-preview{
+ flex:1 1 0;min-height:0;height:auto;max-height:none;width:100%;max-width:none;margin:0;
+ aspect-ratio:auto;display:flex;align-items:center;justify-content:center;background:#efdef4;
+}
+#root .lea-approved-house .lea-room-preview>svg{width:100%;height:100%;max-height:100%;display:block}
+#root .lea-approved-house .lea-room-pet{width:12%;left:30%;bottom:5%}
+#root .lea-approved-house[data-expanded=true]{grid-template-columns:minmax(0,1fr)}
+#root .lea-approved-house[data-expanded=true] .lea-live-room{width:min(100%,calc((100dvh - 100px)*1.2));margin:0 auto}
+#root .lea-house-catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#root .lea-house-catalog-heading>*{min-width:0}
+#root .lea-house-catalog-heading button{font-size:clamp(11px,1.5dvh,14px);min-height:36px;padding:5px 8px}
+#root .lea-approved-house .lea-room-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#root .lea-approved-house .lea-room-category-tab{
+ min-height:44px;height:clamp(44px,7dvh,68px);flex-direction:row;gap:4px;
+ font-size:clamp(11px,1.65dvh,15px);border-radius:11px;padding:3px;
+ color:#49335e;border-color:#d9c5df;line-height:1.1;
+}
+#root .lea-approved-house .lea-room-category-tab svg{width:clamp(24px,4.5dvh,42px);height:auto;flex:none;max-width:42%}
+#root .lea-approved-house .lea-room-category-tab[aria-pressed=true]{color:white;background:#725a98;border-color:#614883;box-shadow:0 2px 0 #513b70}
+#root .lea-approved-house .lea-room-items-label{padding-top:4px;margin-top:0}
+#root .lea-approved-house .lea-room-catalog>.lea-collection-secondary{margin-top:auto;min-height:36px}
+#root [data-collection-room="logros"] [data-testid="learning-trophies"]{
+ flex:1;min-height:0;gap:clamp(5px,1dvh,10px);padding:clamp(8px,1.6dvh,18px);
+}
+#root [data-collection-room="logros"] .lea-trophy-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#root [data-collection-room="logros"] .lea-trophy-heading>*{min-width:0}
+#root [data-collection-room="logros"] .lea-trophy-vitrine{
+ flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:clamp(4px,.8dvh,10px);
+ padding:clamp(5px,1dvh,14px);border-width:4px;align-content:stretch;
+}
+#root [data-collection-room="logros"] .lea-trophy-vitrine .lea-trophy-card{
+ min-height:0;margin:0;display:flex;flex-direction:row;justify-content:center;align-items:center;
+ padding:clamp(3px,.9dvh,9px);gap:5px;border:1px solid #d1b296;border-radius:12px;box-shadow:none;
+}
+#root [data-collection-room="logros"] .lea-trophy-card>svg{flex:none;width:clamp(29px,5.5dvh,58px);height:auto;max-width:30%}
+#root [data-collection-room="logros"] .lea-trophy-details{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#root [data-collection-room="logros"] .lea-trophy-details strong{font-size:clamp(11px,1.65dvh,15px);line-height:1.15}
+#root [data-collection-room="logros"] .lea-trophy-details .lea-progress-track{width:100%}
+#root [data-collection-room="logros"] [data-testid="learning-trophies"]>div:last-child{flex:none;justify-content:center;gap:18px}
+@media(orientation:portrait){
+ #root :is(.lea-approved-wardrobe,.lea-approved-house){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,42%) minmax(0,1fr);gap:6px}
+ #root .lea-approved-wardrobe .lea-dressing-character{padding:0}
+ #root .lea-approved-wardrobe .lea-dressing-character>div{max-width:min(100%,calc(32dvh - 55px))}
+ #root .lea-approved-wardrobe .lea-dressing-mode button{min-height:36px}
+ #root .lea-approved-wardrobe .lea-dressing-slots .lea-illustrated-slot svg{height:clamp(20px,4dvh,38px)}
+ #root .lea-approved-house[data-expanded=true]{grid-template-rows:minmax(0,1fr)}
+ #root .lea-approved-house .lea-room-category-tab{height:44px;min-height:44px;gap:2px}
+ #root .lea-approved-house .lea-room-category-tab svg{width:23px}
+ #root .lea-approved-house .lea-room-catalog{overflow:auto}
+ #root .lea-approved-house .lea-house-catalog-body{min-height:100px}
+ #root .lea-approved-wardrobe .lea-wardrobe-catalog-body{min-height:65px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-approved-wardrobe .lea-wardrobe-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .lea-wardrobe-world-filter{grid-column:1/-1}
+ #root .lea-wardrobe-filters button,#root .lea-wardrobe-world-filter select{min-height:30px;padding:3px 5px}
+ #root .lea-approved-wardrobe .lea-dressing-mode button{min-height:36px}
+ #root .lea-approved-wardrobe .lea-dressing-slots .lea-illustrated-slot svg{height:25px}
+ #root .lea-approved-house .lea-room-category-tab{height:38px;min-height:38px}
+ #root .lea-approved-house .lea-room-category-tab svg{width:25px}
+ #root .lea-approved-house .lea-room-catalog{overflow:auto}
+ #root .lea-approved-house .lea-house-catalog-body{min-height:82px}
+ #root .lea-approved-house .lea-room-catalog>.lea-collection-secondary{min-height:30px}
+}
