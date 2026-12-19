@@ -16,7 +16,7 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 - Estrellas históricas totalStarsEarned independientes del saldo (resta spentStars). Tienda opcional limitada a 2–4 estrellas, sin dinero real, sin doble cobro, sin gasto obligatorio ni penalización. Conservar desbloqueos gratuitos.
 - Área inferior negra por Anexo K. No prometer que una PWA controla universalmente la barra nativa Android; probar físicamente.
 - Continuación de sesión conserva el contenido/familia/sílaba seleccionados; no saltar de área por recomendación global. Práctica guiada con evidencia de dominio y frases que usan sílabas aprendidas; práctica libre sigue disponible. Variedad y dificultad deben medirse, no inferirse de cantidad de juegos.
-- Nube opcional con Google/Firebase autorizada como objetivo por Anexo L, con seguridad por cuenta y consentimiento adulto; no exigir conexión ni pago ni configurar facturación. La implementación/configuración sigue pendiente.
+- Nube opcional con Google/Firebase autorizada como objetivo por Anexo L, con seguridad por cuenta y consentimiento adulto; no exigir conexión ni pago ni configurar facturación. La implementación está presente; quedan pruebas físicas y conciliación de avances divergentes.
 - Anexo M: medir variedad dentro de cada tema y sílaba, no sólo total; distinguir banco oral del decodificable, usar límites silábicos reales y no mostrar escritura futura, preservar historia y repetir debilidades sin monotonía. Consultar ui-audit/cobertura-pedagogica.json de CI.
 - Anexo N: variedad dentro del objetivo en lógica, memorama, escritura, rompecabezas y cuentos; resultados únicos en memoria matemática, sílaba inicial real, conservar 165 niveles y premios históricos. 8 cuentos adicionales opcionales.
 - Anexo O: apoyos visual y auditivo independientes por perfil y materia, no por sesión. Sin ayuda extra no quitar estímulo/instrucción esencial; conteo sin voz ni total acumulativo por omisión, apoyo explícito registrado como asistido. Respetar ajustes del adulto y migración.
@@ -35,3 +35,6 @@ Aprobadas por el propietario el 13 de diciembre de 2026. Aplican a todo el repos
 
 ## Si se cambia de IA
 Abrir este repositorio (con acceso autorizado), leer este archivo y el estado actual, contrastar main y PR activos. Continuar el pendiente acordado sin reconstruir LEA desde cero. Si no hay acceso a GitHub, solicitar copia de los archivos o el repositorio. No depender de memoria de conversaciones.
+
+## Relevo vigente (18-12-2026)
+Leer primero [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md). Prevalece sobre indicaciones históricas de nube pendiente o en pausa: Firebase opcional ya implementado, reglas publicadas según propietario, sincronización física no confirmada. Prioridad P0: corregir responsividad con DOM real y capturas, sin alterar arte, datos ni pedagogía. La autorización del propietario para integrar PR #27 con validación visual pendiente es excepcional para el relevo; no autoriza futuros merges sin validación y aprobación. No restaurar el rediseño global rechazado 30138c7b.
