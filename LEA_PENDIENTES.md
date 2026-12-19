@@ -220,3 +220,7 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 
 - [x] Observaciones 8, 10, 11, 12 (Bloque D verificado localmente en `iter2-after-d`, pendiente aceptación física): `Escribe/Traza la palabra` en 2 zonas con ilustración visible y celdas adaptativas, cuadrícula dinámica de Memorama (`computeMemoryGrid` para `4..24` cartas), `Clasificar objetos` estilo cuento con nidos pastel temáticos y `El diferente` en cuadrícula cuadrada equilibrada (`computeBalancedSquareGrid`).
 
+- [x] Bloque E (completado localmente en Node `v22.23.5`, pendiente CI Node 24 + aceptación física): `scripts/verify-ui.mjs` actualizado (selector Vestidor, `740×360` en `Diseños aprobados` y check `'Iteración 2'`), etiqueta restaurada `'Crear mi propia oración · '+creative.length` en `src/App.tsx:1736`, suite `lint`/`test` (`171/171`)/`src/cloud/*.test.ts` (`12/12`)/`build`/3 exportaciones/`verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos en 4 lotes, `0` errores, `0` 404) y documentación de continuidad actualizada.
+- [ ] Pendiente para cierre de Iteración 2: confirmar CI `Validación LEA` (Node 24) y `Seguridad Firebase LEA` sobre el SHA final en PR #28, revisión física en celular sobre el Deploy Preview de Netlify de las 13 observaciones, revalidación real multidispositivo en Firebase (incluida `petPosition`) y autorización explícita del propietario antes de fusionar a `main`.
+
+

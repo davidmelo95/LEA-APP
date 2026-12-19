@@ -319,3 +319,13 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/index.css`: retiradas dos reglas previas `.lea-writing-art{display:none}` y añadidos los estilos de Bloque D.
 - Evidencia local (Node `v22.23.5`): `lint`, `test` (`171/171`), `build` (`4.14s`, `index-BfD31GRU.css`, `index-DvwMdUMm.js`) y `iter2-after-d` (`pageErrors=0`, `52` pantallas, `ISSUES: []`).
 
+
+## Iteración 2 · Bloque E — Actualización de `scripts/verify-ui.mjs`, etiqueta restaurada y verificación integral (19-12-2026)
+- `src/App.tsx:1736`: restaurada etiqueta `'Crear mi propia oración · '+creative.length` (antes `'Crear oración · '+creative.length+' comb.'`), recuperando la coincidencia con `getByRole('button', { name: /Crear mi propia oración/ })` detectada por `partA2`.
+- `scripts/verify-ui.mjs`:
+  - Actualizado el bloque de Vestidor (`Tesoros: colecciones, mascotas, vestidor y persistencia`): comprueba vista inicial `items` (`49` prendas, `1` `[data-outfit-option="auto"]`), cambia a `outfits` (`33` opciones, `0` prendas, `.lea-live-dressing` visible) y regresa a `items`.
+  - Añadido `[740,360]` a `Diseños aprobados` (8 resoluciones horizontales completas).
+  - Nuevo check `'Iteración 2: premios en celebración, HUD unificado, tarjetas 1:1, mascota libre y juegos adaptativos'`: completa `MonoSelectorHub` → `Escucha y elige` → familia `M` (con `fixedMechanicMode=true` restaurado en `finally` para fijar `monoListen` durante las 6 rondas), verifica SVG real + `+N ★` + persistencia tras recarga, alturas HUD idénticas y `Regresar` ancho (`568×320`, `740×360`, `844×390`, `1280×800`), padding horizontal de Tesoros (`>= 7 px`), tarjetas `1:1` sin leyendas visibles y con `aria-label` en Vestidor/Conjuntos/Casita, arrastre de mascota (normal, ampliada acotada `0..306 × 0..240`, recarga y redimensionamiento), ilustración visible en `WritingWordsGame` (`568×320`), Memorama dinámico lv 10 (`12`) y lv 15 (`24`), estructura de `Clasificar` (`1` nido, `>=2` Polaroids, `1` bandeja, `>=2` tarjetas) y fichas cuadradas de `El diferente` (`logica` lv 3).
+- Evidencia local (Node `v22.23.5`, build `index-BOkMDuFU.css`, `index-nmftcNvX.js`): `lint`, `test` (`171/171`), `src/cloud/*.test.ts` (`12/12`), `export-practice-coverage.ts`, `export-visual-audit.ts` (`617`/`500`/`628`, `0` faltantes), `export-muse-pending.ts` (`0` pendientes), y `verify-ui.mjs` en 4 lotes: `partA1` (`54/54`, previo al cambio de una línea en `src/App.tsx:1736`), `partA2` (`36/36`), `partB` (`450/450`, `0` avisos) y `partC` (`540/540`, `4` avisos esperados por `zoomVerified` en `rompecabezas` 25/36 piezas a `568×320`) = `92/92` comprobaciones y `990/990` casos (`0` errores, `0` 404). Sin `firebase` CLI local (reglas delegadas a CI `Seguridad Firebase LEA`).
+
+

@@ -737,11 +737,18 @@ try{
   await page.locator('[data-avatar-option="leonLeo"]').click();
   await page.goBack();await page.getByTestId('collection-menu').waitFor();
   await page.locator('[data-album-tab="vestidor"]').click();
+  assert.equal(await page.locator('[data-wardrobe-view="items"]').getAttribute('aria-pressed'),'true');
   assert.ok(await page.locator('[data-outfit-option="auto"]').count());
-  assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
-  assert.equal(await page.locator('[data-outfit-option]').count(),33);
+  assert.equal(await page.locator('[data-outfit-option]').count(),1);
   assert.equal(await page.locator('[data-wardrobe-slot] svg').count(),6);
   assert.equal(await page.locator('[data-wearable-id]').count(),49);
+  await page.locator('[data-wardrobe-view="outfits"]').click();
+  assert.equal(await page.locator('[data-wardrobe-view="outfits"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-wearable-id]').count(),0);
+  assert.ok(await page.locator('[data-outfit-option]:disabled').count()>0);
+  assert.equal(await page.locator('[data-outfit-option]').count(),33);
+  assert.ok(await page.locator('.lea-live-dressing').isVisible());
+  await page.locator('[data-wardrobe-view="items"]').click();
   await page.screenshot({path:'ui-audit/vestidor.png'});
   await home();
   assert.equal(await page.locator('[data-pet-id]').getAttribute('data-pet-id'),'leonLeo');
@@ -889,7 +896,7 @@ try{
  });
  await check('Diseños aprobados: vestidor, casita y trofeos dentro del área visible',async()=>{
   try {
-   for(const [width,height] of [[568,320],[640,360],[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
+   for(const [width,height] of [[568,320],[640,360],[740,360],[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
     for(const section of ['vestidor','casita','logros']){
      await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
@@ -1001,6 +1008,133 @@ try{
    await page.setViewportSize({width:568,height:320});await page.waitForTimeout(140);
    const td=await page.locator('.lea-trace-dock').evaluate(el=>({ch:el.clientHeight,sh:el.scrollHeight}));
    assert.ok(td.sh<=td.ch+3,'trace-dock 568x320 '+JSON.stringify(td));
+  }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2')},original);await page.setViewportSize({width:844,height:390});await home();}
+ });
+ await check('Iteración 2: premios en celebración, HUD unificado, tarjetas 1:1, mascota libre y juegos adaptativos',async()=>{
+  const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
+  try{
+   // 1. Real session completion -> ResultCard SVG art, +N stars badge, persistence after reload.
+   await page.setViewportSize({width:568,height:320});
+   await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.fixedMechanicMode=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db));});
+   await home();
+   const beforeEarned=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress?.earnedIds??[];});
+   await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+   await click(/^Escucha y elige$/);await page.locator('[data-mono-family="M"]').click();
+   await page.getByTestId('active-gameplay-stage').waitFor();
+   // 9. Unified HUD topbar heights across 4 representative horizontal viewports.
+   for(const [width,height] of [[568,320],[740,360],[844,390],[1280,800]]){
+    await page.setViewportSize({width,height});await page.waitForTimeout(100);
+    const hud=await page.evaluate(()=>{
+     const ids=['hud-back','hud-home','hud-hint','hud-audio'];
+     const rects={};
+     for(const id of ids){const el=document.querySelector('[data-testid="'+id+'"]');if(el){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0)rects[id]={w:r.width,h:r.height};}}
+     return rects;
+    });
+    const heights=Object.values(hud).map(r=>r.h);
+    assert.ok(heights.length>=3&&hud['hud-back']&&hud['hud-home'],'HUD incompleto '+JSON.stringify(hud));
+    assert.ok(Math.max(...heights)-Math.min(...heights)<=1,'Alturas HUD desiguales '+width+'x'+height+' '+JSON.stringify(hud));
+    assert.ok(hud['hud-back'].w>=hud['hud-home'].w*1.35,'Regresar debe ser más ancho '+width+'x'+height+' '+JSON.stringify(hud));
+   }
+   await page.setViewportSize({width:568,height:320});
+   for(let i=0;i<20;i++){
+    if(await page.getByTestId('result-continue-btn').count())break;
+    const progress=await page.locator('[data-hud-progress]').getAttribute('aria-label');
+    const exercise=page.locator('[data-target-syllable]').first();await exercise.waitFor();const target=await exercise.getAttribute('data-target-syllable');
+    await exercise.locator('[data-answer-option="'+target+'"]').first().click();
+    await page.waitForFunction(previous=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==previous,progress,{timeout:12000});
+   }
+   await page.getByTestId('result-celebration').waitFor();
+   assert.ok(await page.locator('[data-result-reward-kind]').getAttribute('data-result-reward-kind'));
+   assert.ok(await page.locator('.lea-result-reward svg').count()>=1);
+   const credit=await page.getByTestId('result-credited-stars').innerText();
+   assert.match(credit,/^\+\d+ ★$/);
+   const afterEarned=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress?.earnedIds??[];});
+   assert.ok(afterEarned.length>=beforeEarned.length);
+   await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
+   const reloadedEarned=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress?.earnedIds??[];});
+   assert.deepEqual(reloadedEarned,afterEarned,'Premios persistieron tras recargar');
+
+   // 3, 4, 5. Tesoros padding, Vestidor/Conjuntos/Casita 1:1 tiles without visible status labels.
+   await page.setViewportSize({width:568,height:320});await home();
+   await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="tesoros"]').click();await page.locator('[data-album-section="tesoros"]').waitFor();
+   const trPad=await page.locator('.lea-world-treasure-tile').first().evaluate(el=>{const s=getComputedStyle(el);return {l:parseFloat(s.paddingLeft),r:parseFloat(s.paddingRight)};});
+   assert.ok(trPad.l>=7&&trPad.r>=7,'Padding horizontal insuficiente en Tesoros '+JSON.stringify(trPad));
+   await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+   const checkSquares=async(selector,label)=>{
+    const items=await page.locator(selector).evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height,text:(n.innerText||'').trim(),aria:n.getAttribute('aria-label')||''};}));
+    assert.ok(items.length>0,label+' vacío');
+    assert.ok(items.every(i=>Math.abs(i.w-i.h)<=2),label+' no es 1:1 '+JSON.stringify(items.slice(0,3)));
+    assert.ok(items.every(i=>!/\b(Ganado|Por ganar|Puesto|Colocado)\b/i.test(i.text)),label+' conserva leyenda de estado '+JSON.stringify(items.filter(i=>/\b(Ganado|Por ganar|Puesto|Colocado)\b/i.test(i.text)).slice(0,3)));
+    assert.ok(items.every(i=>i.aria.length>0),label+' sin aria-label');
+   };
+   await page.locator('[data-album-tab="vestidor"]').click();await page.locator('[data-album-section="vestidor"]').waitFor();
+   await checkSquares('[data-wearable-id]','vestidor-items');
+   await page.locator('[data-wardrobe-view="outfits"]').click();await page.locator('.lea-outfit-grid').waitFor();
+   await checkSquares('.lea-outfit-grid > button','vestidor-outfits');
+   assert.ok(await page.locator('.lea-live-dressing').isVisible());
+   await page.locator('[data-wardrobe-view="items"]').click();
+   await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+
+   // 6. Casita 1:1 tiles + draggable pet (normal, expanded clamp, reload & resize).
+   await page.setViewportSize({width:1280,height:800});
+   await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();
+   await checkSquares('[data-furniture-id]','casita-items');
+   const pet=page.locator('[data-room-pet="true"]');
+   const readPet=async()=>({x:Number(await pet.getAttribute('data-pet-x')),y:Number(await pet.getAttribute('data-pet-y'))});
+   const initialPet=await readPet();
+   const roomBox=await page.locator('.lea-room-preview > svg').boundingBox();
+   const petBox=await pet.boundingBox();assert.ok(roomBox&&petBox);
+   await page.mouse.move(petBox.x+petBox.width/2,petBox.y+petBox.height/2);await page.mouse.down();
+   await page.mouse.move(roomBox.x+roomBox.width*.70,roomBox.y+roomBox.height*.28,{steps:10});await page.mouse.up();
+   await page.waitForTimeout(80);
+   const movedPet=await readPet();
+   assert.ok(Math.abs(movedPet.x-initialPet.x)>15||Math.abs(movedPet.y-initialPet.y)>15,'Mascota no se movió '+JSON.stringify({initialPet,movedPet}));
+   await page.getByRole('button',{name:'Ampliar casita'}).click();await page.waitForTimeout(80);
+   const expRoom=await page.locator('.lea-room-preview > svg').boundingBox();
+   const expPet=await pet.boundingBox();assert.ok(expRoom&&expPet);
+   await page.mouse.move(expPet.x+expPet.width/2,expPet.y+expPet.height/2);await page.mouse.down();
+   await page.mouse.move(expRoom.x+expRoom.width+40,expRoom.y-30,{steps:10});await page.mouse.up();
+   await page.waitForTimeout(80);
+   const clampedPet=await readPet();
+   assert.ok(clampedPet.x>=0&&clampedPet.x<=306&&clampedPet.y>=0&&clampedPet.y<=240,'Mascota fuera de límites '+JSON.stringify(clampedPet));
+   await page.getByRole('button',{name:'Volver al catálogo'}).click();
+   await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
+   await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();
+   assert.deepEqual(await readPet(),clampedPet,'Posición de mascota no persistió tras recargar');
+   await page.setViewportSize({width:640,height:360});await page.waitForTimeout(80);
+   assert.deepEqual(await readPet(),clampedPet,'Posición de mascota cambió al redimensionar');
+
+   // 8, 10, 11, 12. Writing illustration visible, dynamic Memorama (12/24), Classify nest, OddOne square.
+   await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.parentUnlockAllLevels=true;p.fixedMechanicMode=true;p.accessibility.reducedMotion=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db));});
+   await page.setViewportSize({width:568,height:320});await home();
+   await page.getByTestId('open-study-hub').click();await page.locator('[data-study-group="escritura"]').click();
+   await page.locator('[data-study-topic="writing:text:word:1"]').click();
+   await page.locator('[data-game-stage="writing-text"]').waitFor();await page.waitForTimeout(100);
+   const artBox=await page.locator('.lea-writing-art svg').first().boundingBox();
+   assert.ok(artBox&&artBox.width>0&&artBox.height>0,'Ilustración oculta en Escribe la palabra 568x320 '+JSON.stringify(artBox));
+   const openLv=async(group,area,n)=>{
+    await home();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();
+    await page.locator('[data-adventure-group="'+group+'"]').click();await page.locator('[data-map-area="'+area+'"]').click();
+    for(let i=0;i<Math.floor((n-1)/3);i++)await page.getByRole('button',{name:'Siguiente etapa'}).click();
+    await page.getByRole('button',{name:'Jugar nivel '+n,exact:true}).click();
+    await page.getByTestId('active-gameplay-stage').waitFor();await page.waitForTimeout(120);
+   };
+   for(const lv of [10,15]){
+    await openLv('games','memorama',lv);
+    const cards=await page.locator('.lea-memory-board [data-answer-option]').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height,right:r.right,bottom:r.bottom};}));
+    const expected=lv===10?12:24;
+    assert.equal(cards.length,expected,'Memorama lv '+lv+' cartas');
+    assert.ok(cards.every(c=>c.w/c.h>=0.7&&c.w/c.h<=1.42&&c.right<=570&&c.bottom<=322),'Memorama lv '+lv+' desbalanceado/recortado '+JSON.stringify(cards[0]));
+   }
+   await openLv('games','logica',6);
+   assert.equal(await page.locator('.lea-classify-nest').count(),1,'Falta nido en Clasificar');
+   assert.ok(await page.locator('.lea-classify-polaroid').count()>=2,'Faltan ejemplos Polaroid en Clasificar');
+   assert.equal(await page.locator('.lea-classify-tray').count(),1,'Falta bandeja en Clasificar');
+   assert.ok(await page.locator('.lea-classify-card').count()>=2,'Faltan tarjetas de opción en Clasificar');
+   await openLv('games','logica',3);
+   const oddTiles=await page.locator('.lea-odd-one-tile').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height,right:r.right,bottom:r.bottom};}));
+   assert.ok(oddTiles.length>=4&&oddTiles.every(t=>Math.abs(t.w-t.h)<=2&&t.right<=570&&t.bottom<=322),'El diferente no es cuadrado o recorta '+JSON.stringify(oddTiles));
   }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2')},original);await page.setViewportSize({width:844,height:390});await home();}
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{

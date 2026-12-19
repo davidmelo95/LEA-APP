@@ -209,3 +209,13 @@ CI del diseño global rechazado 30138c7b falló en navegador (50433440804); fue 
 - **Hallazgo adicional detectado por la matriz de 165 niveles (`partB`):** 30 avisos `smallTargets: ["trace_done"]` en `escritura` (`568×320` y `844×390`) introducidos al bajar `.lea-trace-actions button` a `30px` en Bloque 3. Corregido en Bloque 5 (`min-height: 34px`).
 - **Después (`after-final` + `verify-ui.mjs`):** `pageErrors=0`, `issues=8` (únicamente borde CSS de `4 px` + `1 px` redondeo en `room-casita`, sin franjas moradas reales). Suite local (Node `v22.23.5`, lotes de ≤600 s): `90/90` comprobaciones y `990/990` casos (`0` fallos, `0` errores, `0` 404). Pendiente CI Node 24 sobre el SHA final, revisión visual del propietario y pruebas físicas en Android y Firebase.
 
+## Auditoría Iteración 2 `fix/responsive-ui-audit` (19-12-2026)
+- **Hallazgos resueltos durante la verificación:**
+  1. `SessionResultCard` (`54ceb4a`): eliminación de cierre obsoleto leyendo `dbRef.current`, SVG real por premio desbloqueado, switcher multi-premio y compactación en `<= 430 px` / `<= 350 px` para evitar recorte inferior en `568×320`.
+  2. HUD unificado (`54ceb4a`): eliminada regla `#root [data-hud-topbar] button[data-testid="hud-back"]` heredada que rompía la igualdad de altura.
+  3. Vestidor (`cdb36f6`): corregido colapso `0×0` del SVG `ThematicCompanion` dentro de `.lea-outfit-grid` y retiradas 3 reglas `pointer-events: none` que impedían arrastrar la mascota en Casita.
+  4. `WritingWordsGame` (`861d4a0`): retiradas dos reglas `.lea-writing-art{display:none}` y acotadas celdas adaptativas (`minW = 64` en `>= 430 px`) para mantener compatibilidad con `verify-ui.mjs:625`.
+  5. `Composición creativa` (Bloque E, `partA2`): detectado recorte del texto `'Crear oración · N comb.'` en `src/App.tsx:1736` respecto al selector `/Crear mi propia oración/`; restaurado a `'Crear mi propia oración · '+creative.length`.
+- **Resultados finales locales (Node `v22.23.5`):** `lint` (`0` errores), `test` (`171/171`), `src/cloud/*.test.ts` (`12/12`), `build` (`5.45s`), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse) y `verify-ui.mjs` en 4 lotes (`partA1` `54/54` previo a `src/App.tsx:1736`, `partA2` `36/36`, `partB` `450/450`, `partC` `540/540` = `92/92` comprobaciones y `990/990` casos, `0` fallos, `0` errores, `0` 404; únicos 4 avisos esperados en `rompecabezas` 25/36 piezas a `568×320` aprobados por `zoomVerified`). Sin `firebase` CLI local (reglas validadas por CI `Seguridad Firebase LEA`).
+
+

@@ -218,3 +218,11 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - `Clasificar objetos` renovado con nidos pastel temáticos del mundo activo, tarjetas estilo Polaroid inclinadas, ranura `?`/emparejada y bandeja táctil.
 - Validación local (Node `v22.23.5`): `lint`, `test` (`171/171`), `build` (`4.14s`) y auditoría `iter2-after-d` (`pageErrors=0`, `52` pantallas, `ISSUES: []`).
 
+
+## 2026-12-19 — Iteración 2 Bloque E: cobertura `verify-ui.mjs`, etiqueta restaurada y cierre documental (`fix/responsive-ui-audit`)
+- Restaurada la etiqueta `'Crear mi propia oración · '+creative.length` en `src/App.tsx:1736` tras detectarse en `partA2`.
+- Actualizado `scripts/verify-ui.mjs`: aserciones del selector superior de Vestidor (`Prendas individuales` | `Conjuntos temáticos`), `[740,360]` en `Diseños aprobados` y nuevo check integral `'Iteración 2: premios en celebración, HUD unificado, tarjetas 1:1, mascota libre y juegos adaptativos'`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`171/171`), `src/cloud/*.test.ts` (`12/12`), `build` (`5.45s`), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse) y `verify-ui.mjs` en 4 lotes (`partA1` `54/54` previo a `src/App.tsx:1736`, `partA2` `36/36`, `partB` `450/450`, `partC` `540/540` = `92/92` comprobaciones y `990/990` casos, `0` errores, `0` 404). Sin `firebase` CLI local (reglas delegadas a CI `Seguridad Firebase LEA`).
+- Actualizados todos los documentos de continuidad afectados (`LEA_ESPECIFICACION.md`, `LEA_RELEVO_ANTIGRAVITY.md`, `LEA_ESTADO_ACTUAL.md`, `LEA_DESARROLLO.md`, `LEA_CUMPLIMIENTO.md`, `LEA_AUDITORIA_CIERRE.md`, `LEA_PENDIENTES.md` y `CHANGELOG.md`). Sin fusión a `main`.
+
+
