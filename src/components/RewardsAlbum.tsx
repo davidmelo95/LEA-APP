@@ -51,13 +51,25 @@ export const RewardsAlbum:React.FC<Props>=({section:tab,focus,onOpenSection:setT
   setHighlightedId(focus.itemId);
   if(highlightTimerRef.current!==null)window.clearTimeout(highlightTimerRef.current);
   highlightTimerRef.current=window.setTimeout(()=>setHighlightedId(null),3500);
-  const frame=window.requestAnimationFrame(()=>{
+  let frame2:number|null=null;
+  let scrollTimer:number|null=null;
+  const scrollToHighlight=()=>{
    const el=document.querySelector('[data-reward-highlight="true"]');
    if(el&&'scrollIntoView' in el){
     el.scrollIntoView({behavior:profile.accessibility.reducedMotion?'auto':'smooth',block:'center',inline:'nearest'});
    }
+  };
+  const frame=window.requestAnimationFrame(()=>{
+   frame2=window.requestAnimationFrame(()=>{
+    scrollToHighlight();
+    scrollTimer=window.setTimeout(scrollToHighlight,90);
+   });
   });
-  return ()=>{window.cancelAnimationFrame(frame);};
+  return ()=>{
+   window.cancelAnimationFrame(frame);
+   if(frame2!==null)window.cancelAnimationFrame(frame2);
+   if(scrollTimer!==null)window.clearTimeout(scrollTimer);
+  };
  },[focus,profile.accessibility.reducedMotion]);
  useEffect(()=>()=>{if(highlightTimerRef.current!==null)window.clearTimeout(highlightTimerRef.current)},[]);
  const outfitsSection=<section className="lea-collection-panel lea-outfit-gallery">

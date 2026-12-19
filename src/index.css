@@ -3909,3 +3909,172 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-reduced-motion [data-reward-highlight="true"]{
  animation:none!important;
 }
+
+/* Iteración 3 · Bloque H: gestos en Trofeos, padding móvil, Estampitas sin recorte y escritura tablet */
+@keyframes lea-trophy-turn-next{
+ from{opacity:.78;transform:translateX(14px)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes lea-trophy-turn-prev{
+ from{opacity:.78;transform:translateX(-14px)}
+ to{opacity:1;transform:translateX(0)}
+}
+.lea-trophy-vitrine{
+ touch-action:pan-y;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.lea-trophy-vitrine[data-page-turn="next"] .lea-trophy-card{
+ animation:lea-trophy-turn-next .2s ease-out both;
+}
+.lea-trophy-vitrine[data-page-turn="prev"] .lea-trophy-card{
+ animation:lea-trophy-turn-prev .2s ease-out both;
+}
+.lea-trophy-vitrine[data-reduced-motion="true"] .lea-trophy-card{
+ animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .lea-trophy-vitrine .lea-trophy-card{animation:none!important}
+}
+.lea-trophy-swipe-hint{
+ display:inline-block;
+ margin-left:8px;
+ font-size:10px;
+ font-weight:700;
+ color:#7b6690;
+ vertical-align:middle;
+}
+@media(orientation:landscape) and (max-height:430px){
+ /* Obs. 2: Estampitas sin recorte vertical y con aire interno */
+ #root [data-collection-room="estampitas"] .lea-sticker-album-large{
+  padding:5px 8px!important;
+  gap:3px!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-sticker-index{gap:2px!important}
+ #root [data-collection-room="estampitas"] .lea-sticker-index button{
+  min-height:22px!important;
+  height:25px!important;
+  aspect-ratio:auto!important;
+  padding:1px 2px!important;
+  font-size:8.5px!important;
+  border-width:1.5px!important;
+  border-radius:8px!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-sticker-index button svg{height:14px!important}
+ #root [data-collection-room="estampitas"] .lea-sticker-spread{
+  padding:0!important;
+  border-width:3px!important;
+  box-shadow:0 2px 0 #c5a986,0 4px 0 #a189bb!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-leaf{
+  padding:3px 4px!important;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:2px;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-collection h4{
+  margin:1px 0 2px!important;
+  font-size:9.5px!important;
+  line-height:1.1!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-stamps{gap:3px!important}
+ #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker{
+  aspect-ratio:auto!important;
+  min-height:0!important;
+  padding:3px 4px!important;
+  gap:1px!important;
+  border-width:1.5px!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker svg{
+  width:clamp(16px,5.4dvh,24px)!important;
+  height:auto!important;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker strong{
+  font-size:7.8px!important;
+  line-height:1.02!important;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+ }
+ #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker span{
+  font-size:8px!important;
+  line-height:1.05!important;
+  padding:0 3px!important;
+ }
+ #root [data-collection-room="estampitas"] [data-testid="sticker-album"]>div:last-child button{
+  min-height:26px!important;
+  height:26px!important;
+  padding:1px 10px!important;
+ }
+
+ /* Obs. 2: Tesoros sidebar con padding y botones equilibrados */
+ #root [data-collection-room="tesoros"] .lea-treasure-sidebar .lea-collection-panel{
+  padding:7px 9px!important;
+  gap:5px!important;
+ }
+ #root [data-collection-room="tesoros"] .lea-treasure-sidebar .lea-collection-secondary{
+  padding:4px 8px!important;
+  font-size:10.5px!important;
+  line-height:1.15!important;
+  min-height:28px!important;
+ }
+ #root [data-collection-room="tesoros"] .lea-treasure-controls .lea-collection-tabs{
+  grid-template-columns:minmax(0,.82fr) minmax(0,1fr) minmax(0,1.18fr)!important;
+  gap:3px!important;
+ }
+ #root [data-collection-room="tesoros"] .lea-treasure-controls .lea-collection-tabs button{
+  padding:2px 3px!important;
+  font-size:10px!important;
+ }
+
+ /* Obs. 2: Vestidor filtros en una fila y barra de detalle compacta para mantener visibles los azulejos resaltados */
+ #root .lea-approved-wardrobe .lea-wardrobe-filters{
+  grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.15fr)!important;
+  gap:3px!important;
+ }
+ #root .lea-wardrobe-world-filter{grid-column:auto!important}
+ #root .lea-wardrobe-detail{
+  padding:5px 8px!important;
+  font-size:11.5px!important;
+  margin-bottom:4px!important;
+  border-radius:12px!important;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 8px;
+ }
+ #root .lea-wardrobe-detail>p{margin:0!important;font-size:10px!important}
+ #root .lea-wardrobe-detail .lea-wardrobe-color-hint{display:none!important}
+ #root .lea-wardrobe-detail>div{margin-top:0!important;gap:5px!important}
+ #root .lea-wardrobe-detail .lea-color-choice{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+
+ /* Obs. 2: Trofeos y tarjetas móviles con buen margen interno */
+ #root [data-collection-room="logros"] .lea-collection-panel{padding:6px 10px!important}
+ #root [data-collection-room="logros"] .lea-trophy-vitrine{padding:5px!important;gap:5px!important}
+ #root [data-collection-room="logros"] .lea-trophy-vitrine .lea-trophy-card{padding:5px 9px!important;gap:6px!important}
+ .lea-trophy-swipe-hint{font-size:9px;margin-left:5px}
+}
+@media(orientation:landscape) and (min-width:960px) and (min-height:620px){
+ /* Obs. 6: mejor aprovechamiento en tablet/PC sin reducir ninguna caja de escritura */
+ #root .lea-writing-card.lea-writing-split{
+  max-height:min(100%,590px);
+  margin-block:auto;
+ }
+ #root .lea-writing-card.lea-writing-split .lea-writing-art svg{
+  width:clamp(84px,11vw,122px)!important;
+  height:auto!important;
+ }
+}
+@media(orientation:landscape) and (min-width:1024px) and (min-height:680px){
+ #root .lea-trace-paper{
+  width:min(100cqw,120cqh,860px);
+ }
+}
+@media(orientation:landscape) and (min-width:1200px) and (min-height:700px){
+ #root .lea-gameplay-content{
+  max-width:min(1260px,100%);
+ }
+}

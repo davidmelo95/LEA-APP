@@ -237,3 +237,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Dispensador equilibrado (`grantSessionReward`): 1 coleccionable nuevo por sesión educativa elegible (`6+` = 1/sesión, `1..5`/4 = 1 cada 2 sesiones, juegos excluidos, méritos simultáneos en `pendingMeritIds`, idempotencia por `sessionId`, agotamiento sin duplicados, estrellas intactas).
 - Celebración sin tarjeta duplicada: eliminada `.lea-next-gift`; la tarjeta izquierda `.lea-result-prize-card` navega directamente al destino exacto (Vestidor/Conjuntos/Casita/Estampitas/Trofeos/Tesoros) con resaltado dorado temporal (`3.5s`).
 - 16/16 pruebas obligatorias añadidas (`motivation.test.ts`, `storage.test.ts`, `syncPolicy.test.ts`). Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` OK y capturas reales en Chromium (`568×320` y `1280×800`).
+
+## 2026-12-19 — Iteración 3 Bloque H: gestos en Trofeos, padding móvil y escritura en tablet (`fix/responsive-ui-audit`)
+- Trofeos: deslizamiento horizontal táctil/ratón con `turnTo`, clamp en bordes, toque seguro en tarjetas y respeto a `reducedMotion` (`data-reduced-motion="true"`, `animationName: none`).
+- Padding y visibilidad móvil (`568×320` y `844×390`): `Estampitas` `0/16` recortes y fila 2 dentro del marco del libro; `Tesoros` pestañas `Todos`/`Fantasía`/`Aventuras` sin recorte; `Vestidor` filtros en una fila, detalle compacto y azulejo resaltado `inView: true` tras navegar desde la celebración.
+- Escritura tablet/PC sin regresiones en ninguna de las 8 resoluciones (`writingRegression: []`): `<canvas>` `754×628` (`1280×800`) y `860×717` (`1920×1080`); celdas de palabra `126×156` en `1024×768`–`1920×1080`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`5.81s`, 49 precache), Chromium `verify-h.mjs` (`errors: []`).

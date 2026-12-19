@@ -81,8 +81,9 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
  const rawCellW=Math.floor((availW-(longestLen-1)*5)/longestLen);
  const minW=paperSize.w<430?48:64;
  const minH=paperSize.h<120?58:72;
- const cellW=Math.max(minW,Math.min(96,rawCellW));
- const cellH=Math.max(minH,Math.min(114,availH-36-(hint?16:0)));
+ const isRoomyPaper=paperSize.w>=620&&paperSize.h>=240;
+ const cellW=Math.max(minW,Math.min(isRoomyPaper?126:96,rawCellW));
+ const cellH=Math.max(minH,Math.min(isRoomyPaper?156:114,availH-36-(hint?16:0)));
  return <div data-game-stage="writing-text" data-writing-exercise={exercise.id} className="lea-open-stage flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-hidden p-1.5">
   <section className="lea-writing-card lea-writing-split lea-card w-full max-w-4xl bg-[#fffdf7]">
    <aside className="lea-writing-rail">
