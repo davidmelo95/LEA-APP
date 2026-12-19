@@ -158,3 +158,10 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - El motor reintenta al enfocar, recuperar conectividad o volver a Inicio/Padres; el fallo del respaldo individual no bloquea el intento de sincronización. Huella del progreso normalizada al comparar.
 - La celebración muestra solo premios realmente ganados, incluidos trofeos, muebles y estampitas, y distingue calificación de estrellas añadidas al saldo. Trofeos específicos de juegos reconocen niveles completados sin conceder moneda educativa.
 - Se agregaron pruebas de incorporación, normalización y persistencia de premios. Pendiente verificar CI y repetir las pruebas reales en dos dispositivos, conflictos y funcionamiento offline antes de aprobar fusión.
+
+### Diseños de Vestidor, Casita y Trofeos aprobados mediante referencias visuales
+- Cambios aislados a estas tres salas; sin modificar menú, Tesoros, Mascotas, Estampitas, actividades ni Firebase.
+- Vestidor: filtros agrupados, escenario y catálogo de altura acotada, desplazamiento dentro del catálogo.
+- Casita: paneles iguales en horizontal, categorías ilustradas compactas, muebles reducidos y suelo ampliado. Conserva las coordenadas de decoraciones guardadas en el mismo sistema 360×300; no se modifica el esquema de datos.
+- Trofeos: tarjetas horizontales y páginas adaptadas al viewport; se conserva la colección completa y el filtro de ganados.
+- Auditoría de navegador ampliada para verificar las tres salas a seis resoluciones, igualdad de paneles de Casita, límites de pantalla y acceso a todos los trofeos. Pendiente validación de CI y aceptación visual antes de fusionar a main.
