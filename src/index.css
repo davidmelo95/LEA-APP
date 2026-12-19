@@ -3980,14 +3980,17 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  }
  #root [data-collection-room="estampitas"] .lea-book-stamps{gap:3px!important}
  #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker{
-  aspect-ratio:auto!important;
+  aspect-ratio:.96!important;
+  width:100%;
+  max-width:clamp(54px,17.6dvh,69px);
+  justify-self:center;
   min-height:0!important;
-  padding:3px 4px!important;
+  padding:3px 3px!important;
   gap:1px!important;
   border-width:1.5px!important;
  }
  #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker svg{
-  width:clamp(16px,5.4dvh,24px)!important;
+  width:clamp(15px,5.2dvh,24px)!important;
   height:auto!important;
  }
  #root [data-collection-room="estampitas"] .lea-book-stamps .lea-sticker strong{

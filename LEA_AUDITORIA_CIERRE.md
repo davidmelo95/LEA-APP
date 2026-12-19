@@ -219,3 +219,14 @@ CI del diseño global rechazado 30138c7b falló en navegador (50433440804); fue 
 - **Resultados finales locales (Node `v22.23.5`):** `lint` (`0` errores), `test` (`171/171`), `src/cloud/*.test.ts` (`12/12`), `build` (`5.45s`), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse) y `verify-ui.mjs` en 4 lotes (`partA1` `54/54` previo a `src/App.tsx:1736`, `partA2` `36/36`, `partB` `450/450`, `partC` `540/540` = `92/92` comprobaciones y `990/990` casos, `0` fallos, `0` errores, `0` 404; únicos 4 avisos esperados en `rompecabezas` 25/36 piezas a `568×320` aprobados por `zoomVerified`). Sin `firebase` CLI local (reglas validadas por CI `Seguridad Firebase LEA`).
 
 
+
+## Auditoría Iteración 3 `fix/responsive-ui-audit` (19-12-2026)
+- **Fallos CI `50518530634` (`2aab9dd`) resueltos:**
+  1. `scripts/verify-ui.mjs:937` (`rotate-screen` detached) -> verificado `OK` en `partA1`.
+  2. `escritura` lv 5 y 8 en `844×390` (`smallTargets: ["trace_done"]`) -> verificado `smallTargets: []`, `ok: true` en `partC`.
+- **Hallazgos adicionales detectados y cerrados en Bloque J:**
+  1. `Colección: proporciones estables al ampliar el ancho` (`partA1`): `aspect-ratio: auto` dejaba `1.24 > 1.05` en `Estampitas` `640×360` -> restaurado `aspect-ratio: .96!important` con `max-width: clamp(54px, 17.6dvh, 69px)` (verificado `OK` en `verify-ui.mjs` y visualmente en `568×320` y `640×360`).
+  2. `Iteración 2` en lote aislado (`partA2`): faltaba `await home()` antes de `localStorage.getItem` -> corregido y verificado `OK`.
+  3. `Iteración 3` check: aislado `completedLevels: []` / `dispenser` de `Composición creativa`, excluidos `start_*` gratuitos al contar coleccionables nuevos, y espera determinista con `[data-answer-option="odd_target"]`.
+  4. `ParentPanel > Voz` en `568×320`: `audioNotice` encima de `voice-selector-grid` podía empujar las 2 voces fuera de `320px` tras actividad previa -> movido debajo de `voice-selector-grid` (verificado `2/2` voces visibles e `Iteración 3` `OK`).
+- **Resultados finales locales (Node `v22.23.5`):** `lint` (0), `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` (`7.24s`, `49` precache), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse), `verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos en lotes acotados, `0` errores, `0` 404). Sin `firebase` CLI local.

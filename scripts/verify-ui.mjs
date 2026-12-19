@@ -1013,6 +1013,7 @@ try{
   }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2')},original);await page.setViewportSize({width:844,height:390});await home();}
  });
  await check('Iteración 2: premios en celebración, HUD unificado, tarjetas 1:1, mascota libre y juegos adaptativos',async()=>{
+  await home();
   const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
   try{
    // 1. Real session completion -> ResultCard SVG art, +N stars badge, persistence after reload.
@@ -1327,6 +1328,170 @@ try{
    report.layoutWarnings=cases.filter(c=>c.overlaps?.length||c.smallTargets?.length).map(c=>({area:c.area,level:c.level,width:c.width,height:c.height,overlaps:c.overlaps,smallTargets:c.smallTargets}));
    const failures=cases.filter(c=>!c.ok);assert.equal(failures.length,0,JSON.stringify(failures.slice(0,12)));
   }finally{await page.evaluate(raw=>localStorage.setItem('lea_app_db_v2',raw),original);await page.setViewportSize({width:844,height:390});await home()}
+ });
+ await check('Iteración 3: gestos en Trofeos, recompensa única con navegación directa, audio sin silencios, variedad en El diferente y Ajustes compactos',async()=>{
+  const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
+  try{
+   await page.setViewportSize({width:568,height:320});
+   const resetProfile=async(patch)=>{
+    await page.evaluate(pPatch=>{
+     const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));
+     const p=db.profiles.find(x=>x.id===db.activeProfileId);
+     Object.assign(p,pPatch);
+     p.parentUnlockAllLevels=true;
+     p.fixedMechanicMode=true;
+     p.updatedAt=Date.now()+10000;
+     db.updatedAt=p.updatedAt;
+     localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
+    },patch);
+    await home();
+   };
+   const readRp=()=>page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(x=>x.id===db.activeProfileId).rewardProgress??{};});
+   const playMonoSession=async()=>{
+    await page.locator('[data-home-category="reading"]').click();
+    await page.locator('[data-category-item="mono"]').click();
+    await page.getByRole('button',{name:/^Escucha y elige$/}).click();
+    await page.locator('[data-mono-family="M"]').click();
+    await page.getByTestId('active-gameplay-stage').waitFor();
+    for(let i=0;i<16;i++){
+     if(await page.getByTestId('result-continue-btn').count())break;
+     const progress=await page.locator('[data-hud-progress]').getAttribute('aria-label');
+     const ex=page.locator('[data-target-syllable]').first();await ex.waitFor();
+     const target=await ex.getAttribute('data-target-syllable');
+     await ex.locator('[data-answer-option="'+target+'"]').first().click();
+     await page.waitForFunction(prev=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==prev,progress,{timeout:12000});
+    }
+    await page.getByTestId('result-celebration').waitFor();
+   };
+
+   // 1. Trofeos swipe gestures, tap safety, boundary clamps, and reducedMotion
+   await resetProfile({accessibility:{reducedMotion:false,quietAmbient:false,showCompanion:true,vibrationEnabled:false}});
+   await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+   await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="logros"]').click();
+   await page.getByTestId('learning-trophies').waitFor();
+   const vitrine=page.locator('.lea-trophy-vitrine');
+   const vbox=await vitrine.boundingBox();
+   const swipeVitrine=async(dx,dy,pointerType='touch')=>{
+    await page.evaluate(({x,y,dx,dy,pointerType})=>{
+     const el=document.querySelector('.lea-trophy-vitrine');
+     el.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,isPrimary:true,pointerType,button:0,clientX:x,clientY:y,bubbles:true}));
+     el.dispatchEvent(new PointerEvent('pointerup',{pointerId:1,isPrimary:true,pointerType,button:0,clientX:x+dx,clientY:y+dy,bubbles:true}));
+    },{x:vbox.x+vbox.width/2,y:vbox.y+vbox.height/2,dx,dy,pointerType});
+    await page.waitForTimeout(180);
+   };
+   assert.equal(await vitrine.getAttribute('data-trophy-page'),'1');
+   await swipeVitrine(90,0,'touch');assert.equal(await vitrine.getAttribute('data-trophy-page'),'1','Clamp inicio Trofeos');
+   await swipeVitrine(8,3,'touch');assert.equal(await vitrine.getAttribute('data-trophy-page'),'1','Toque no cambia página');
+   await swipeVitrine(-90,0,'touch');assert.equal(await vitrine.getAttribute('data-trophy-page'),'2','Swipe izquierda avanza');
+   assert.equal(await vitrine.getAttribute('data-page-turn'),'next');
+   await swipeVitrine(90,0,'mouse');assert.equal(await vitrine.getAttribute('data-trophy-page'),'1','Swipe derecha mouse regresa');
+   assert.equal(await vitrine.getAttribute('data-page-turn'),'prev');
+   const nextBtn=page.getByRole('button',{name:'Siguiente'});
+   for(let i=0;i<25&&!(await nextBtn.isDisabled());i++)await nextBtn.click();
+   const lastPage=await vitrine.getAttribute('data-trophy-page');
+   await swipeVitrine(-90,0,'touch');assert.equal(await vitrine.getAttribute('data-trophy-page'),lastPage,'Clamp final Trofeos');
+
+   // 2. Estampitas 0 internal clipping & row-2 fits + Tesoros tabs no clipping at 568x320
+   await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="estampitas"]').click();
+   await page.locator('[data-collection-room="estampitas"]').waitFor();
+   await page.waitForTimeout(160);
+   const est=await page.evaluate(()=>{
+    const book=document.querySelector('[data-collection-room="estampitas"] .lea-book-wide');
+    const bBot=book.getBoundingClientRect().bottom-parseFloat(getComputedStyle(book).borderBottomWidth||'0');
+    const cards=[...document.querySelectorAll('[data-collection-room="estampitas"] .lea-book-stamps .lea-sticker')];
+    return {count:cards.length,clipped:cards.filter(el=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1).length,maxBot:Math.max(...cards.map(el=>el.getBoundingClientRect().bottom)),bBot};
+   });
+   assert.ok(est.count>0&&est.clipped===0&&est.maxBot<=est.bBot+2,'Estampitas recortadas '+JSON.stringify(est));
+   await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="tesoros"]').click();await page.locator('[data-album-section="tesoros"]').waitFor();
+   const trClip=await page.locator('[data-collection-room="tesoros"] .lea-treasure-controls .lea-collection-tabs button').evaluateAll(bs=>bs.filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent));
+   assert.equal(trClip.length,0,'Pestañas Tesoros recortadas '+JSON.stringify(trClip));
+
+   // 3. 6-round session: exact 1 new collectible, 0 .lea-next-gift, single clickable card navigates + inView highlight + reload persistence
+   await page.evaluate(()=>{
+    const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));
+    const p=db.profiles.find(x=>x.id===db.activeProfileId);
+    p.completedLevels=[];
+    p.rewardProgress={...(p.rewardProgress??{}),earnedIds:p.rewardProgress?.earnedIds??[],dispenser:{shortSessionProgress:0,recentCategories:[],pendingMeritIds:[]}};
+    p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;
+    localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
+   });
+   await resetProfile({sessionLength:6});
+   const rp0=await readRp();
+   const earned0=new Set(rp0.earnedIds??[]);
+   await playMonoSession();
+   assert.equal(await page.locator('.lea-next-gift').count(),0,'No debe existir .lea-next-gift duplicada');
+   const prizeCard=page.locator('button.lea-result-prize-card');
+   await prizeCard.waitFor();
+   const rpAfter6=await readRp();
+   const gained6=(rpAfter6.earnedIds??[]).filter(id=>!earned0.has(id)&&!id.startsWith('start_'));
+   assert.equal(gained6.length,1,'Sesión de 6 debe otorgar exactamente 1 premio nuevo '+JSON.stringify(gained6));
+   await prizeCard.click();
+   await page.waitForTimeout(550);
+   const hl=await page.evaluate(()=>{const el=document.querySelector('[data-reward-highlight="true"]');if(!el)return null;const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,inView:r.top>=0&&r.bottom<=window.innerHeight+1};});
+   assert.ok(hl&&hl.inView,'Premio resaltado debe quedar visible '+JSON.stringify(hl));
+   await page.goto(base+'/?autostart=1');await page.getByTestId('home-screen').waitFor();
+   assert.deepEqual((await readRp()).earnedIds,rpAfter6.earnedIds,'Recompensa no debe duplicarse al recargar');
+
+   // 4. 4-round session cadence: 1st gives 0 + short-session-progress hint, 2nd gives exact 1 new collectible
+   await resetProfile({sessionLength:4});
+   const earnedBefore4=new Set((await readRp()).earnedIds??[]);
+   await playMonoSession();
+   await page.getByTestId('short-session-progress').waitFor();
+   const earnedAfter4a=(await readRp()).earnedIds??[];
+   assert.equal(earnedAfter4a.filter(id=>!earnedBefore4.has(id)&&!id.startsWith('start_')).length,0,'1ra sesión de 4 no debe otorgar coleccionable');
+   await resetProfile({sessionLength:4});
+   await playMonoSession();
+   const earnedAfter4b=(await readRp()).earnedIds??[];
+   assert.equal(earnedAfter4b.filter(id=>!earnedBefore4.has(id)&&!id.startsWith('start_')).length,1,'2da sesión de 4 debe otorgar exactamente 1 coleccionable');
+
+   // 5. oddOne variety trait attribute present & distinct traits across completed game session; game excluded from guaranteed collectible
+   await resetProfile({sessionLength:4});
+   const beforeGameEarned=new Set((await readRp()).earnedIds??[]);
+   await home();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();
+   await page.locator('[data-adventure-group="games"]').click();await page.locator('[data-map-area="logica"]').click();
+   await page.getByRole('button',{name:'Jugar nivel 3',exact:true}).click();
+   await page.getByTestId('active-gameplay-stage').waitFor();
+   const traitsSeen=[];
+   for(let r=0;r<8;r++){
+    if(await page.getByTestId('result-continue-btn').count())break;
+    const prog=await page.locator('[data-hud-progress]').getAttribute('aria-label');
+    const targetTile=page.locator('.lea-odd-one-tile[data-answer-option="odd_target"]');
+    await targetTile.waitFor();
+    const tr=await targetTile.getAttribute('data-odd-trait');
+    if(tr)traitsSeen.push(tr);
+    await targetTile.click();
+    await page.waitForFunction(prev=>!!document.querySelector('[data-testid="result-continue-btn"]')||document.querySelector('[data-hud-progress]')?.getAttribute('aria-label')!==prev,prog,{timeout:12000});
+   }
+   await page.getByTestId('result-celebration').waitFor({timeout:12000});
+   assert.ok(traitsSeen.length>=3&&new Set(traitsSeen).size>=2,'El diferente debe alternar rasgos '+JSON.stringify(traitsSeen));
+   assert.equal(((await readRp()).earnedIds??[]).filter(id=>!beforeGameEarned.has(id)&&!id.startsWith('start_')).length,0,'Juego no debe otorgar premio garantizado');
+
+   // 6. ParentPanel compact density at 568x320: 8/8 tabs, 2/2 voices, 4/4 accessibility toggles, 0 overflow, Muse export present
+   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
+   const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+   const nums=(await gate.locator('label[for="adult-math-input"]').innerText()).match(/\d+/g).map(Number);
+   await gate.locator('#adult-math-input').fill(String(nums[0]+nums[1]));await gate.getByRole('button',{name:'Entrar',exact:true}).click();
+   await page.getByTestId('parent-redesign').waitFor();
+   const inViewCheck=async sel=>page.locator(sel).evaluateAll(els=>els.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=window.innerHeight+1;}).length);
+   assert.equal(await inViewCheck('[data-parent-tab]'),8,'8/8 pestañas visibles en Ajustes 568x320');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth),0);
+   await page.locator('[data-parent-tab="voz"]').click();await page.waitForTimeout(120);
+   assert.equal(await inViewCheck('[data-voice-card]'),2,'2/2 voces oficiales visibles en 568x320');
+   assert.equal(await page.getByTestId('export-missing-audio').count(),1);
+   await page.getByRole('button',{name:'Todos los ajustes'}).click();
+   await page.locator('[data-parent-tab="accesibilidad"]').click();await page.waitForTimeout(120);
+   assert.equal(await inViewCheck('[data-testid="parent-redesign"] input[type="checkbox"]'),4,'4/4 interruptores accesibilidad visibles en 568x320');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth),0);
+   await page.getByRole('button',{name:'Todos los ajustes'}).click();
+   // Check reducedMotion on Trofeos
+   await resetProfile({accessibility:{reducedMotion:true,quietAmbient:false,showCompanion:true,vibrationEnabled:false}});
+   await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
+   await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();
+   assert.equal(await page.locator('.lea-trophy-vitrine').getAttribute('data-reduced-motion'),'true');
+  }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2');},original);await page.setViewportSize({width:844,height:390});await home();}
  });
  await check('Respaldo manual: exportar todos los perfiles, cancelar, restaurar y recuperar tras recargar',async()=>{
   const backupPage=await browser.newPage({viewport:{width:844,height:390},acceptDownloads:true});

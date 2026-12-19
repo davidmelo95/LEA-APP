@@ -845,3 +845,47 @@ Se incorpora [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md) como anexo d
 - **Ajustes (Obs. 13):** densidad horizontal optimizada en `ParentPanel` y `CloudBackupPanel` (`2/3/4` columnas, 4 KPIs en línea, ayudas auditiva/visual emparejadas, tarjetas de voz lado a lado y deslizadores `2×2`), conservando todas las opciones y el botón `'Todos los ajustes'`.
 
 
+
+
+## Anexo AE — Iteración 3: recompensas equilibradas, audio sin silencios, gestos en Trofeos, variedad en «El diferente», escritura en tablet y densidad móvil de Ajustes (19 de diciembre de 2026)
+
+Prevalece sobre criterios anteriores incompatibles respecto a la entrega de recompensas coleccionables y la pantalla de celebración. Conserva íntegramente los 1260 MP3 originales de Muse (4098/4098 MP3 totales en ambas voces oficiales), 165 niveles, 32 mundos, 320 IDs de tesoros, 8 mascotas, coordenadas `360×300` + `petPosition` en Casita, economía de estrellas, tienda opcional, funcionamiento offline PWA y seguridad Firebase.
+
+### AE.1 Dispensador equilibrado de recompensas coleccionables
+- **Regla de cantidad por sesión:** cada sesión educativa elegible entrega **exactamente un (1) artículo coleccionable nuevo** cuando corresponde recompensa. Nunca se otorgan múltiples coleccionables en una misma sesión. Las estrellas educativas (`totalStarsEarned` y saldo) siguen siendo independientes y se acreditan normalmente.
+- **Frecuencia por tipo y duración de sesión:**
+  - Sesiones educativas de **6 actividades o más** (`sessionLength >= 6`): 1 recompensa coleccionable nueva al completar cada sesión.
+  - Sesiones educativas de **4 actividades** (y otras sesiones educativas cortas de **1 a 5 actividades** / cuentos cortos): 1 recompensa coleccionable nueva por cada **2 sesiones completadas** de esta modalidad (`shortSessionProgress` persistente en `0 | 1`, conservado al cerrar la app, cambiar materia/mundo o sincronizar entre dispositivos).
+  - Sesiones de **juegos** (`memorama`, `rompecabezas`, `logica`): excluidas de la asignación garantizada de coleccionables.
+  - Las sesiones **abandonadas** o incompletas no otorgan premios ni incrementan contadores.
+- **Variedad equilibrada entre 5 categorías:** el dispensador alterna dinámicamente entre `wearable` (prenda/accesorio), `furniture` (decoración de la casita), `sticker` (estampita), `treasure` (tesoro de mundo) y `trophy` (trofeo). Considera artículos ya obtenidos, historial reciente (`recentCategories`), conteos por categoría (`categoryCounts`), disponibilidad real, mundo temático activo y requisitos pedagógicos reales de cada premio. No otorga artículos repetidos ni azar compulsivo.
+- **Cola persistente de méritos (`pendingMeritIds`):** si una sesión cumple simultáneamente requisitos de varios premios o trofeos, los méritos alcanzados se conservan en cola persistente y se entregan de uno en uno en sesiones elegibles posteriores, sin perder logros ni otorgar trofeos no ganados.
+- **Agotamiento e integridad:** si una categoría no tiene artículos elegibles, el dispensador elige otra que sí los tenga. Si se agotan todos los coleccionables elegibles, no inventa premios ni marca duplicados como nuevos.
+- **Persistencia, idempotencia y sincronización:** estado opcional `rewardProgress.dispenser` (omitido en perfiles heredados hasta su primera sesión bajo el nuevo esquema para preservar compatibilidad y `progressHash`), idempotencia por `sessionId` (`grantedBySessionId` acotado), protección contra recarga de celebración o cierres de app, respaldo/restauración JSON completo, operación offline, y protección en `syncPolicy.ts` (`canJoinSharedAutomatically`) contra sobrescritura automática si existen contadores, méritos pendientes o premios recién otorgados. Los artículos históricos ya obtenidos permanecen intactos. Cuando `dispenser` está activo, `earnedIds` es la autoridad única de propiedad para coleccionables no gratuitos.
+
+### AE.2 Pantalla de celebración: tarjeta única con navegación directa y resaltado
+- Se elimina la tarjeta duplicada derecha (`.lea-next-gift`).
+- Se conserva únicamente la tarjeta izquierda (`.lea-result-prize-card`), convertida en un único botón interactivo con: ilustración real del premio, insignia `+N ★`, etiqueta de recompensa nueva, nombre y señal discreta `"Toca para ver en <Destino> ›"`.
+- Al tocarla navega directamente a la colección exacta: prenda/accesorio → `Vestidor` (ranura correspondiente), conjunto temático → `Vestidor > Conjuntos temáticos`, decoración → `Casita` (categoría correspondiente), estampita → `Estampitas` (página exacta), trofeo → `Trofeos` (página exacta), tesoro → `Tesoros` (mundo y artículo exactos). Aplica resaltado dorado temporal (`[data-reward-highlight="true"]`, `3.5s`, respetando `reducedMotion`) y desplazamiento automático visible (`scrollIntoView` tras cambio de ranura/página).
+- Si la sesión no entrega coleccionable nuevo, se muestra únicamente la celebración limpia y las estrellas reales obtenidas, indicando `"1 de 2 sesiones cortas · ¡En la siguiente ganas premio!"` cuando `shortSessionProgress === 1`.
+
+### AE.3 Auditoría de audio sin silencios
+- **Paridad y cobertura:** `4098/4098` MP3 en `femenina-natural` y `masculina` verificados por prueba automatizada (`src/audio/audioAudit.test.ts`); las 1,147 prácticas fonológicas y las 45 páginas de cuentos resuelven `clipFile` válidos en ambas voces.
+- **Correcciones estructurales:** `audioCatalog.ts` solo anula colisiones entre categorías distintas (restaurando 9 pares de `fonologia`); `audioEngine.ts` mapea `'phonological'` → `'fonologia'`, reutiliza un elemento `playerAudio` único desbloqueado en `pointerdown`/`pointerup`/`keydown`, silencia limpiamente cuando `voiceVolume <= 0.01`, ignora `AbortError`, aplica respaldo offline `CacheStorage` con revocación de Blob URL y preserva separación estricta entre instrucciones esenciales y ayudas opcionales (`learningAids.audio === 'independent'`). Cero TTS, cero superposición y cero regeneración de MP3.
+
+### AE.4 Trofeos con gestos horizontales y padding móvil
+- En `Mis tesoros > Trofeos`, deslizamiento horizontal táctil y ratón (`pointerDown`/`Up`/`Cancel`/`LostPointerCapture`, umbral `40px`, predominio horizontal `1.4×`), transición suave respetando `reducedMotion` (`data-reduced-motion="true"`, `animationName: none`), botones `Anterior`/`Siguiente` conservados, toque seguro sobre tarjetas y límites estrictos en primera y última página.
+- Padding y visibilidad móvil (`568×320`, `844×390`): `Estampitas` con `0/16` tarjetas recortadas internamente y fila 2 visible dentro del marco del libro; `Tesoros` con pestañas `Todos`/`Fantasía`/`Aventuras` sin corte y padding equilibrado; `Vestidor` con filtros en una fila, barra de detalle compacta (sin texto redundante de color en `<=430px`, conservando precio/progreso) y azulejo resaltado visible en pantalla.
+
+### AE.5 Variedad en «El diferente» (`oddOne`)
+- Alternancia explícita de 5 rasgos (`object`, `category`, `size`, `color`, `orientation`) con historial por sesión (`LogicSessionHistory`), sin repetición consecutiva de rasgo, objetivo, grupo principal ni posición; 6 objetivos distintos por sesión cuando el banco lo permite; una única respuesta inequívocamente correcta en cada ejercicio. Verificado en prueba automatizada de 30 sesiones (`src/engine/cognitiveVariety.test.ts`).
+
+### AE.6 Evaluación estricta de escritura en tablet/PC
+- Regla no negociable: ninguna caja de escritura (`WritingTraceGame` `<canvas>` ni `WritingWordsGame` `.lea-writing-ink`) puede reducirse en ninguna de las 8 resoluciones horizontales (`568×320`–`1920×1080`).
+- Resultado verificado sin regresiones (`writingRegression: []`):
+  - `WritingTraceGame` `<canvas>`: sin cambio en `568–1024`; `720×600 → 754×628` en `1280×800`; `720×600 → 860×717` en `1920×1080`.
+  - `WritingWordsGame` `.lea-writing-ink`: sin cambio en `568–915`; `96×114 → 126×156` en `1024×768`, `1280×800` y `1920×1080`.
+
+### AE.7 Optimización densa móvil de Ajustes (`ParentPanel`)
+- Fusión del botón `'Todos los ajustes'` en `<header>` (`hdrH`: `44px → 38px`) eliminando la fila redundante superior; cuadrículas semánticas desde `520px` (sustituyendo quiebres `sm:` de `640px`); `voz` prioriza las 2 voces oficiales lado a lado seguidas de 4 deslizadores y la barra compacta de Muse; `respaldo` empareja nube e instalación/JSON en 2 columnas.
+- Reducción de `scrollH` en `568×320`: `progreso` `2008→1142` (`-43%`), `perfiles` `525→320` (`-39%`), `aprendizaje` `1170→839` (`-28%`), `voz` `866→489` (`-44%`, `2/2` voces), `mundos` `475→320` (`-33%`, `4/4` grupos y rotación), `accesibilidad` `475→320` (`-33%`, `4/4` interruptores), `premios` `1261→680` (`-46%`, `4/4` ritmos), `respaldo` `617→446` (`-28%`). Desbordamiento horizontal `0` en las 8 resoluciones y amplitud preservada en tablet/PC.

@@ -886,15 +886,6 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                 LEA usa {VOICE_PACK_LIST[0].recordedClipsCount.toLocaleString('es-MX')} archivos MP3 de Muse por voz. No usa la voz del sistema. Descarga la voz elegida para jugar sin internet.
               </p>
 
-              {audioNotice && (
-                <div
-                  role="alert"
-                  className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-2.5 text-xs font-semibold text-amber-900"
-                >
-                  <strong>Aviso de reproducción:</strong> {audioNotice}
-                </div>
-              )}
-
               <div className="grid grid-cols-2 gap-2.5" data-testid="voice-selector-grid">
                 {VOICE_PACK_LIST.map((pack) => {
                   const selected = activeProfile.audio.voiceId === pack.id;
@@ -999,6 +990,15 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
                   );
                 })}
               </div>
+
+              {audioNotice && (
+                <div
+                  role="alert"
+                  className="mt-2 rounded-2xl border border-amber-300 bg-amber-50 p-2.5 text-xs font-semibold text-amber-900"
+                >
+                  <strong>Aviso de reproducción:</strong> {audioNotice}
+                </div>
+              )}
 
               {downloadStatusMsg && (
                 <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">

@@ -248,3 +248,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Eliminada fila duplicada `← Todos los ajustes` (fusionada en `<header>`, `44px → 38px`) y reemplazados quiebres `sm:` (`640px`) por cuadrículas semánticas desde `520px`.
 - Reducción de altura `scrollH` a `568×320`: `progreso` `-43%` (`2008→1142`), `perfiles` `-39%` (`525→320`), `aprendizaje` `-28%` (`1170→839`), `voz` `-44%` (`866→489`, `2/2` voces visibles), `mundos` `-33%` (`475→320`), `accesibilidad` `-33%` (`475→320`, `4/4` visibles), `premios` `-46%` (`1261→680`, `4/4` ritmos visibles), `respaldo` `-28%` (`617→446`). `0` overflow horizontal en las 8 resoluciones y sin regresiones en `1280×800`.
 - Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`4.91s`, 49 precache), Chromium `verify-i.mjs` (`errors: []`).
+
+## 2026-12-19 — Iteración 3 Bloque J: `verify-ui.mjs`, proporción Estampitas, Anexo AE y cierre documental (`fix/responsive-ui-audit`)
+- Ajustada proporción `.96` de `.lea-book-stamps .lea-sticker` bajo `max-height: 430px` (`src/index.css`) y reubicado `audioNotice` debajo de `voice-selector-grid` (`src/components/ParentPanel.tsx`).
+- Añadido check integral `'Iteración 3'` y `await home()` en `'Iteración 2'` dentro de `scripts/verify-ui.mjs`.
+- Validación local (Node `v22.23.5`, lotes acotados): `lint` (0), `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` (`7.24s`, 49 precache), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse), y `verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos, `0` errores, `0` 404; `escritura` lv 5/8 en `844×390` `smallTargets: []`; `rotate-screen` `OK`; 4 avisos esperados en `rompecabezas` 25/36 a `568×320` aprobados por `zoomVerified`). Sin `firebase` CLI local.
+- Formalizado **Anexo AE** en `LEA_ESPECIFICACION.md` y actualizados todos los documentos de continuidad. Sin fusión a `main`.
