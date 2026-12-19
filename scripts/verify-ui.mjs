@@ -764,7 +764,7 @@ try{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot]:has(svg)').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
-  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();const trophyIds=new Set();for(let n=0;n<40;n++){for(const id of await page.locator('[data-trophy-id]').evaluateAll(ns=>ns.map(el=>el.getAttribute('data-trophy-id'))))trophyIds.add(id);const next=page.getByTestId('learning-trophies').getByRole('button',{name:'Siguiente',exact:true});if(await next.isDisabled())break;await next.click();}assert.equal(trophyIds.size,40);await page.screenshot({path:'ui-audit/trofeos.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
@@ -886,6 +886,24 @@ try{
    }
   }
   await home();await page.setViewportSize({width:844,height:390});
+ });
+ await check('Diseños aprobados: vestidor, casita y trofeos dentro del área visible',async()=>{
+  try {
+   for(const [width,height] of [[390,844],[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+    await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
+    for(const section of ['vestidor','casita','logros']){
+     await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
+     const panels=section==='logros'?page.getByTestId('learning-trophies'):page.locator('.lea-editor-preview,.lea-editor-catalog');
+     const boxes=await panels.evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,right:r.right}}));
+     assert.ok(boxes.every(b=>b.x>=-2&&b.y>=-2&&b.b<=height+2&&b.right<=width+2&&b.h>0),section+' '+width+'x'+height+' '+JSON.stringify(boxes));
+     if(section==='casita'&&width>height){assert.ok(Math.abs(boxes[0].w-boxes[1].w)<=2&&Math.abs(boxes[0].h-boxes[1].h)<=2,JSON.stringify(boxes));}
+     if(section==='vestidor'){assert.equal(await page.locator('.lea-wardrobe-filters > *').count(),3);assert.ok(await page.locator('.lea-wardrobe-catalog-body').evaluate(el=>el.clientHeight>0&&getComputedStyle(el).overflowY==='auto'));}
+     if(section==='logros'){assert.ok(await page.locator('[data-trophy-id]').count()>0);assert.ok(await page.locator('[data-trophy-id]').evaluateAll(ns=>ns.every(n=>{const r=n.getBoundingClientRect();return r.bottom<=innerHeight+2&&r.right<=innerWidth+2}))); }
+     await page.screenshot({path:'ui-audit/aprobado-'+section+'-'+width+'x'+height+'.png'});
+     await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+    }
+   }
+  }finally{await page.setViewportSize({width:844,height:390});await home();}
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();

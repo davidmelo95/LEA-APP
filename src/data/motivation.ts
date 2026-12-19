@@ -61,7 +61,7 @@ export const TROPHIES:Prize[]=[
  {id:'trophy_first',name:'Mi primera aventura',rule:{kind:'sessions',n:1}},
  {id:'trophy_ten',name:'Diez aventuras',rule:{kind:'sessions',n:10}},
  {id:'trophy_variety',name:'Exploro cinco áreas',rule:{kind:'variety',n:5}},
- {id:'trophy_all',name:'Exploro todas las áreas',rule:{kind:'variety',n:11}},
+ {id:'trophy_all',name:'Exploro todas las materias educativas',rule:{kind:'variety',n:11}},
  {id:'trophy_collection',name:'Mi primera colección completa',rule:{kind:'collections',n:1}},
  {id:'trophy_stories',name:'Cuatro cuentos terminados',rule:{kind:'stories',n:4}},
  {id:'trophy_twenty',name:'Veinte niveles dominados',rule:{kind:'mastered',n:20}}
@@ -181,6 +181,9 @@ export function progressForPrize(p:Profile,item:Prize){
  if(item.id.startsWith('sticker_'))return sessions(thresholds[item.id.endsWith('_0')?0:2],'sesiones válidas en '+WORLDS[world!].shortName);
  if(r.kind==='stars')return goal(nonnegative(p.totalStarsEarned),Math.max(12,r.n*5),'Estrellas acumuladas');
  if(r.kind==='mission')return missionEvidence(p,r.mission);
+ // The catalog includes specific trophies for recreational boards. They recognize
+ // completed levels, never mint stars, world credit, garments or furniture.
+ if(r.kind==='mastered'&&item.id.startsWith('trophy_')&&r.area&&!isLearningRewardArea(r.area))return progressFor(p,r);
  if(r.kind==='mastered')return goal(academicMastered(p,r.area),item.id.startsWith('learn_')?3:r.n,'Niveles educativos dominados');
  if(r.kind==='sessions')return goal(Math.floor((r.area?units(e.byArea[r.area]):allUnits(e))/4),r.n,'Sesiones válidas');
  if(r.kind==='variety')return goal(activeAreas(e),Math.min(r.n,ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).length),'Materias educativas practicadas');
@@ -191,6 +194,11 @@ export function isEarned(p:Profile,item:Prize){
  if(p.rewardProgress.earnedIds.includes(item.id))return true;
  if(item.price!==undefined)return false;
  const v=progressForPrize(p,item);return v.value>=v.target;
+}
+export function newlyEarnedPrizes(before:Profile,after:Profile):Prize[]{
+  // Prioritize trophies, then all other categories. Never advertise a locked item.
+  return [...TROPHIES,...ALL_WEARABLES,...ALL_FURNITURE,...STICKER_COLLECTIONS.flatMap(c=>c.stickers)]
+    .filter(item=>item.rule.kind!=='free'&&!isEarned(before,item)&&isEarned(after,item));
 }
 export function setRewardPace(p:Profile,pace:RewardPace):RewardProgress{
  const rp=normalizeRewardProgress(p);return normalizeRewardProgress({...p,rewardProgress:{...rp,economy:{...rp.economy!,pace}}});

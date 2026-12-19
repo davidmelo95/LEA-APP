@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /leaAccounts/{uid}/deviceBackups/{installation} {
+      allow read: if owns(uid);
+      function validBackup() {
+        return installation.matches('^[a-zA-Z0-9-]{16,64}$')
+          && request.resource.data.keys().hasOnly(['digest', 'partCount', 'localRevision', 'savedAt'])
+          && request.resource.data.keys().hasAll(['digest', 'partCount', 'localRevision', 'savedAt'])
+          && request.resource.data.digest is string
+          && request.resource.data.digest.matches('^[0-9a-f]{64}$')
+          && request.resource.data.partCount is int
+          && request.resource.data.partCount >= 1 && request.resource.data.partCount <= 12
+          && request.resource.data.localRevision is int
+          && request.resource.data.localRevision > 0
+          && request.resource.data.savedAt == request.time;
+      }
+      allow create: if owns(uid) && validBackup();
+      allow update: if owns(uid) && validBackup()
+        && request.resource.data.localRevision > resource.data.localRevision;
+      allow delete: if owns(uid);
+      match /parts/{part} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid)
+          && part.matches('^([0-9]|1[01])$')
+          && request.resource.data.keys().hasOnly(['payload','digest','index'])
+          && request.resource.data.keys().hasAll(['payload','digest','index'])
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 540000
+          && request.resource.data.index is int
+          && request.resource.data.index >= 0 && request.resource.data.index < 12
+          && request.resource.data.digest == getAfter(/databases/$(database)/documents/leaAccounts/$(uid)/deviceBackups/$(installation)).data.digest;
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
 import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, WARDROBE, isEarned, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
+import { finishRewardProgress, normalizeRewardProgress, newlyEarnedPrizes, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
@@ -33,6 +33,7 @@ import { RewardsAlbum, ALBUM_LABELS } from './components/RewardsAlbum';
 import { MonoLaunchSelection, MonoSelectorHub } from './components/MonoSelectorHub';
 import { AdventureMap } from './components/AdventureMap';
 import { AdultGateModal, ParentPanel } from './components/ParentPanel';
+import { useCloudBackup } from './cloud/useCloudBackup';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { MathGameKind, NumbersAndMathGames, RoundOutcome } from './games/NumbersAndMathGames';
 import { LiteracyGameKind, LiteracyGames } from './games/LiteracyGames';
@@ -133,7 +134,8 @@ interface SessionResultState {
   isNewReward: boolean;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
-  newWearableIds?: string[];
+  newPrizeIds?: string[];
+  creditedStars?: number;
 }
 
 function buildPlayMetaFromLevel(level: AdventureLevel): ActivePlayMeta {
@@ -478,6 +480,23 @@ export function App() {
         );
       });
   }, []);
+
+  const applyCloudRemote=useCallback(async(incoming:LeaDatabase,expected:LeaDatabase):Promise<LeaDatabase|null>=>{
+    const view=router.getCurrentView().kind;
+    if((view!=='home'&&view!=='parent')||dbRef.current!==expected)return null;
+    const request=++saveRequestRef.current;
+    const stamped={...incoming,updatedAt:Math.max(Date.now(),(expected.updatedAt??0)+1,incoming.updatedAt??0)};
+    // Update synchronously before any game can start with the old profile.
+    dbRef.current=stamped;setDb(stamped);
+    setPreviewWorldId(null);audioEngine.stopAll();
+    const prof=stamped.profiles.find(p=>p.id===stamped.activeProfileId)??stamped.profiles[0];
+    setActiveWorldId(selectNextWorld(prof.worldRotation).nextWorldId);
+    const result=await saveDatabase(stamped);
+    if(request===saveRequestRef.current)setSaveError(result.ok?null:result.error??'No se pudo guardar el progreso recuperado.');
+    if(!result.ok)throw new Error(result.error??'No se pudo guardar el progreso recuperado.');
+    return stamped;
+  },[router.getCurrentView]);
+  const cloudBackup=useCloudBackup(db,loaded,router.view.kind==='parent',(router.view.kind==='home'||router.view.kind==='parent')&&!sessionResult,applyCloudRemote);
 
   const updateActiveProfile = useCallback(
     (updater: (p: Profile) => Profile) => {
@@ -886,7 +905,8 @@ export function App() {
         isNewReward: pickedReward?.isNew ?? false,
         lastMeta: meta,
         continuation,
-        newWearableIds:learningReward?WARDROBE.filter(a=>!isEarned(activeProfile,a)&&isEarned(updatedProfileSnapshot,a)).map(a=>a.id):[],
+        newPrizeIds:newlyEarnedPrizes(activeProfile,updatedProfileSnapshot).map(a=>a.id),
+        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(activeProfile.totalStarsEarned??0)),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -1056,6 +1076,7 @@ export function App() {
       <>
         <ParentPanel
           db={db}
+          cloudBackup={cloudBackup}
           activeProfile={activeProfile}
           saveError={saveError}
           onUpdateProfile={updateActiveProfile}
@@ -2312,7 +2333,8 @@ export function App() {
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
           learningRewards={isLearningRewardArea(sessionResult.area)}
-          newWearableIds={sessionResult.newWearableIds}
+          newPrizeIds={sessionResult.newPrizeIds}
+          creditedStars={sessionResult.creditedStars}
           onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
