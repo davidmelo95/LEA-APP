@@ -10,7 +10,7 @@ import { INTERACTIVE_STORIES, InteractiveStory } from '../data/stories';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
-import { generateLogicRound, LogicRound, shuffle } from '../engine/exerciseGenerator';
+import { generateLogicRound, LogicRound, LogicSessionHistory, shuffle } from '../engine/exerciseGenerator';
 import { getDynamicObjectSize, useViewportFit } from '../hooks/useViewportFit';
 import { computeBalancedSquareGrid } from '../engine/boardLayout';
 import { CompanionMood, ConcreteDifficulty, LogicKind, WorldId } from '../types/lea';
@@ -166,6 +166,12 @@ export const LogicGame: React.FC<LogicProps> = ({
   const fit = useViewportFit();
   const startTimeRef = useRef(Date.now());
   const roundCacheRef = useRef<Map<number, LogicRound>>(new Map());
+  const sessionHistoryRef = useRef<LogicSessionHistory>({
+    oddKeys: [],
+    mainKeys: [],
+    oddTraits: [],
+    lastOddIndex: null,
+  });
 
   const [errors, setErrors] = useState(0);
   const [assisted, setAssisted] = useState(false);
@@ -198,11 +204,19 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   if (roundNumber === 1 && roundCacheRef.current.size > 1) {
     roundCacheRef.current.clear();
+    sessionHistoryRef.current = { oddKeys: [], mainKeys: [], oddTraits: [], lastOddIndex: null };
   }
 
   let round = roundCacheRef.current.get(roundNumber);
   if (!round) {
-    round = generateLogicRound(difficulty, world.objects, logicKindOverride, Math.random, roundNumber);
+    round = generateLogicRound(
+      difficulty,
+      world.objects,
+      logicKindOverride,
+      Math.random,
+      roundNumber,
+      sessionHistoryRef.current,
+    );
     roundCacheRef.current.set(roundNumber, round);
   }
 
@@ -389,25 +403,58 @@ export const LogicGame: React.FC<LogicProps> = ({
             gap: `${sq.gap}px`,
           }}
         >
-          {round.oddItems.map((it) => (
-            <button
-              key={it.id}
-              type="button"
-              data-answer-option={it.id}
-              onClick={(e) => judge(it.id, it.isOdd, e)}
-              className={`lea-tile-3d lea-odd-one-tile flex items-center justify-center rounded-3xl ${
-                goodId === it.id
-                  ? 'bg-emerald-500 ring-4 ring-emerald-200'
-                  : badId === it.id
-                    ? 'animate-lea-shake bg-rose-100'
-                    : showHint && it.isOdd
-                      ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                      : 'bg-white/95'
-              }`}
-            >
-              <WorldObjectArt kind={it.kind} size={artSize} />
-            </button>
-          ))}
+          {round.oddItems.map((it) => {
+            const tileArtSize =
+              it.variant === 'large'
+                ? Math.max(38, Math.round(sq.tileSize * 0.78))
+                : it.variant === 'small'
+                  ? Math.max(22, Math.round(sq.tileSize * 0.36))
+                  : artSize;
+            const useTint =
+              Boolean(it.tintBg) && goodId !== it.id && badId !== it.id && !(showHint && it.isOdd);
+            return (
+              <button
+                key={it.id}
+                type="button"
+                data-answer-option={it.id}
+                data-odd-trait={it.oddTrait}
+                data-odd-variant={it.variant}
+                onClick={(e) => judge(it.id, it.isOdd, e)}
+                style={
+                  useTint
+                    ? {
+                        backgroundColor: it.tintBg,
+                        borderColor: it.tintBorder,
+                        borderWidth: '3px',
+                        borderStyle: 'solid',
+                      }
+                    : undefined
+                }
+                className={`lea-tile-3d lea-odd-one-tile flex items-center justify-center rounded-3xl ${
+                  goodId === it.id
+                    ? 'bg-emerald-500 ring-4 ring-emerald-200'
+                    : badId === it.id
+                      ? 'animate-lea-shake bg-rose-100'
+                      : showHint && it.isOdd
+                        ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
+                        : useTint
+                          ? ''
+                          : 'bg-white/95'
+                }`}
+              >
+                <span
+                  className="inline-flex items-center justify-center"
+                  style={it.variant === 'flipped' ? { transform: 'scaleX(-1)' } : undefined}
+                >
+                  {it.artKey ? (
+                    <EduIllustration artKey={it.artKey} size={tileArtSize} />
+                  ) : (
+                    <WorldObjectArt kind={it.kind} size={tileArtSize} />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     );
@@ -761,14 +808,17 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
     highlightTimersRef.current.push(clearT);
 
     // Speak BOTH the story text AND any choice or comprehension question prompt aloud!
-    const items: { text: string; rateOverride?: number }[] = [{ text: page.fullText, rateOverride: rate }];
+    const storyClipFile = selectedStory ? `story_${selectedStory.id}_p${pageIdx + 1}.mp3` : undefined;
+    const items: { clipFile?: string; text: string; contentType?: 'story' | 'instruction'; rateOverride?: number }[] = [
+      { clipFile: storyClipFile, text: page.fullText, contentType: 'story', rateOverride: rate },
+    ];
     if (page.choice) {
-      items.push({ text: page.choice.prompt, rateOverride: rate });
+      items.push({ text: page.choice.prompt, contentType: 'story', rateOverride: rate });
     } else if (page.question) {
-      items.push({ text: page.question.prompt, rateOverride: rate });
+      items.push({ text: page.question.prompt, contentType: 'story', rateOverride: rate });
     }
     audioEngine.setLastPrompt(items);
-    audioEngine.playSequence(items);
+    void audioEngine.playSequence(items);
   };
 
   useEffect(() => {
@@ -778,7 +828,11 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
   useEffect(() => {
     if (!selectedStory) {
       onPromptChange('Elige un cuento mágico para escuchar, leer y vivir la aventura.');
-      audioEngine.setLastPrompt([{ text: '¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3' }]);
+      audioEngine.setLastPrompt([{
+        clipFile: 'extra_888e24f9.mp3',
+        text: 'Cuentos interactivos. Escucha, toca las palabras y decide la historia.',
+        contentType: 'instruction',
+      }]);
     } else {
       const page = selectedStory.pages[pageIdx];
       onWorldChange?.(selectedStory.worldId);

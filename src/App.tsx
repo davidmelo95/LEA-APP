@@ -413,13 +413,24 @@ export function App() {
     window.addEventListener('pointerup',enter);
     return()=>window.removeEventListener('pointerup',enter);
   },[]);
-  // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
+  // Retry Web Audio and HTMLAudioElement on all screens after a gesture; some mobile browsers suspend or re-lock them on resume.
   useEffect(() => {
-    const unlock = () => { musicEngine.unlockAndStart(); if(router.view.kind==='play'&&audioEngine.wasAutoplayBlocked())void audioEngine.replayPrompt(); };
-    window.addEventListener('pointerup',unlock,{passive:true});
-    window.addEventListener('keydown',unlock);
-    return () => { window.removeEventListener('pointerup',unlock); window.removeEventListener('keydown',unlock); };
-  }, [router.view.kind]);
+    const unlock = () => {
+      musicEngine.unlockAndStart();
+      audioEngine.unlock();
+      if (router.getCurrentView().kind === 'play' && audioEngine.consumeAutoplayRetry()) {
+        void audioEngine.replayPrompt();
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('pointerup', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('pointerup', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [router]);
 
   // Load persisted database, request persistent storage, clean legacy caches, and open OnboardingWizard if new profile
   useEffect(() => {

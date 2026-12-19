@@ -19,7 +19,8 @@ export type SpeechContentType =
   | 'number'
   | 'math'
   | 'phrase'
-  | 'story';
+  | 'story'
+  | 'phonological';
 
 export interface SpeechItem {
   clipFile?: string;
@@ -67,15 +68,42 @@ const SPANISH_LETTER_NAMES: Record<string, string> = {
 const CLIP_SAFETY_TIMEOUT_MS = 12000;
 const RECORDED_NUMBER_NAMES=Array.from({length:101},(_,n)=>numberToSpanish(n));
 
-// Semantically equivalent, existing Muse instructions for wording variants outside the finite catalog.
+// Semantically equivalent, existing Muse instructions (verified in BOTH voice folders) for wording variants outside the finite catalog.
 const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries([
  ['Cuenta los objetos y elige cuántos hay.',{text:'¿Cuántos contaste en total? Toca el número correcto.',clipFile:'count_q.mp3'}],
- ['Escucha otra vez el orden de la frase.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Escucha otra vez el orden de la frase.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
  ['Observa los bordes y los colores de la pieza.',{text:'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.',clipFile:'inst_puzzle.mp3'}],
- ['Crea tu propia oración. Elige quién, qué hace y con qué objeto.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
- ['Elige quién hace algo.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
- ['Elige qué hace.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
- ['Elige el objeto.',{text:'Ahora toca las palabras en orden para armar la frase.'}],
+ ['Crea tu propia oración. Elige quién, qué hace y con qué objeto.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
+ ['Elige quién hace algo.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
+ ['Elige qué hace.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
+ ['Elige el objeto.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
+ ['¿Cuál de estos pertenece al grupo de alimentos?',{text:'¿Cuál de estos pertenece al grupo de Frutas y comida?',clipFile:'extra_dce8548e.mp3'}],
+ ['¿Cuál de estos pertenece al grupo de lugares?',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
+ ['Encuentra las diferencias entre las dos escenas.',{text:'Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!',clipFile:'extra_e079764f.mp3'}],
+ ['Recorre el laberinto hasta llegar al tesoro.',{text:'Sigue el camino azul con tu dedo empezando en el número uno.',clipFile:'inst_writing.mp3'}],
+ ['Elige un tema para practicar.',{text:'¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3'}],
+ ['Mi aventura. Elige un nivel desbloqueado o toca jugar para continuar.',{text:'¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3'}],
+ ['¡Muy bien!',{text:'¡Muy bien! Lo lograste.',clipFile:'praise1.mp3'}],
+ ['¡Excelente lectura!',{text:'¡Muy bien! Lo lograste.',clipFile:'praise1.mp3'}],
+ ['Escucha y elige',{text:'Escucha bien y toca la sílaba que suena.',clipFile:'inst_mono_listen.mp3'}],
+ ['Atrapa la sílaba',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
+ ['Atrapa burbujas',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
+ ['Completa la palabra',{text:'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?',clipFile:'inst_mono_complete.mp3'}],
+ ['Escucha y escribe la palabra.',{text:'Escucha la palabra y toca sus sílabas en orden.',clipFile:'inst_word_build.mp3'}],
+ ['Completa los espacios de la oración.',{text:'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?',clipFile:'inst_mono_complete.mp3'}],
+ ['Escucha y escribe toda la oración.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
+ ['Familias de sílabas',{text:'Elige la familia de sílabas que quieres practicar.',clipFile:'inst_mono_choose.mp3'}],
+ ['Letras y vocales',{text:'Toca cualquier letra para escuchar su nombre y su palabra.',clipFile:'inst_abc_explore.mp3'}],
+ ['Palabras y frases',{text:'Sílabas. Escucha la palabra y ármala en orden.',clipFile:'extra_9bb58024.mp3'}],
+ ['Números',{text:'Números. Vamos a contar y encontrar números.',clipFile:'extra_7264ef8e.mp3'}],
+ ['Sumas',{text:'Sumas. Vamos a juntar objetos y descubrir el total.',clipFile:'extra_b03f1ce4.mp3'}],
+ ['Restas',{text:'Restas. Vamos a quitar objetos y ver cuántos quedan.',clipFile:'extra_777e5677.mp3'}],
+ ['Escritura',{text:'Escritura. Elige qué quieres trazar hoy.',clipFile:'extra_7d289a98.mp3'}],
+ ['Rimas y sonidos',{text:'Escucha con atención los sonidos de las palabras y elige el dibujo.',clipFile:'inst_phonological.mp3'}],
+ ['Memorama',{text:'Memorama. Voltea las tarjetas y encuentra cada pareja.',clipFile:'extra_1c3c9aa9.mp3'}],
+ ['Rompecabezas',{text:'Rompecabezas. Coloca cada pieza en su lugar.',clipFile:'extra_6c32ce60.mp3'}],
+ ['Lógica',{text:'Lógica. Descubre patrones y dónde hay más.',clipFile:'extra_391d3a09.mp3'}],
+ ['Cuentos',{text:'Cuentos interactivos. Escucha, toca las palabras y decide la historia.',clipFile:'extra_888e24f9.mp3'}],
 ].map(([key,value])=>[normalizeClipText(key as string),value as SpeechItem]));
 
 
@@ -291,6 +319,9 @@ class LeaAudioEngine {
   };
 
   private activeAudio: HTMLAudioElement | null = null;
+  private playerAudio: HTMLAudioElement | null = null;
+  private audioUnlocked = false;
+  private autoplayRetryPending = false;
   private missingSpeech = new Map<string,{text:string;reason:string;count:number}>();
   public getMissingSpeech(){return [...this.missingSpeech.values()].sort((a,b)=>b.count-a.count);}
   private logMissing(text:string,reason:string){const key=normalizeClipText(text);if(!key)return;const old=this.missingSpeech.get(key);if(this.missingSpeech.size<1500||old)this.missingSpeech.set(key,{text,reason,count:(old?.count??0)+1});}
@@ -298,7 +329,37 @@ class LeaAudioEngine {
   private audioCtx: AudioContext | null = null;
   private lastPrompt: SpeechItem[] = [];
   private autoplayBlocked = false;
-  public wasAutoplayBlocked() { return this.autoplayBlocked; }
+  public wasAutoplayBlocked() { return this.autoplayBlocked && this.autoplayRetryPending; }
+  public consumeAutoplayRetry(): boolean {
+    if (!this.autoplayBlocked || !this.autoplayRetryPending) return false;
+    this.autoplayRetryPending = false;
+    return true;
+  }
+  public unlock(): void {
+    if (typeof window === 'undefined') return;
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume().catch(() => {});
+    }
+    if (typeof Audio === 'undefined') return;
+    if (!this.playerAudio) {
+      this.playerAudio = new Audio();
+      this.playerAudio.preload = 'auto';
+    }
+    if (!this.audioUnlocked && !this.activeAudio) {
+      this.audioUnlocked = true;
+      try {
+        // Silent 44-byte WAV unlocks HTMLMediaElement playback across mobile autoplay policies without disturbing active clips.
+        const el = this.playerAudio;
+        el.muted = true;
+        el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+        const p = el.play();
+        if (p) p.then(() => { el.pause(); el.muted = false; }).catch(() => { el.muted = false; this.audioUnlocked = false; });
+        else el.muted = false;
+      } catch {
+        this.audioUnlocked = false;
+      }
+    }
+  }
   private voiceLoadPromise: Promise<SpeechSynthesisVoice[]> | null = null;
   private notice: AudioNotice = { hasSpanishTtsVoice: false, message: null };
   private noticeListeners = new Set<NoticeListener>();
@@ -366,6 +427,7 @@ class LeaAudioEngine {
 
   public replayPrompt(): Promise<void> {
     if (this.lastPrompt.length === 0) return Promise.resolve();
+    this.autoplayRetryPending = false;
     return this.playSequence(this.lastPrompt);
   }
 
@@ -479,7 +541,7 @@ class LeaAudioEngine {
   public resolveRecordedClip(item: SpeechItem): string | undefined {
     const voiceId = normalizeVoiceId(this.settings.voiceId);
     if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
-    const categories = {instruction:'instrucciones',letter:'letras',syllable:'silabas',word:'palabras',number:'numeros',math:'operaciones',phrase:'frases_lectura',story:'cuentos'} as const;
+    const categories = {instruction:'instrucciones',letter:'letras',syllable:'silabas',word:'palabras',number:'numeros',math:'operaciones',phrase:'frases_lectura',story:'cuentos',phonological:'fonologia'} as const;
     const exact = findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined);
     // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
     // exact spoken text wins.
@@ -495,6 +557,20 @@ class LeaAudioEngine {
     return undefined;
   }
 
+  private async loadCachedClipBlobUrl(voiceId: VoiceId, url: string): Promise<string | null> {
+    if (typeof caches === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return null;
+    try {
+      const cache = await caches.open(getVoiceCacheName(voiceId));
+      const matched = await cache.match(url);
+      if (!matched || matched.status !== 200) return null;
+      const blob = await matched.blob();
+      if (!blob || blob.size === 0) return null;
+      return URL.createObjectURL(blob);
+    } catch {
+      return null;
+    }
+  }
+
   private async tryPlayRecordedClip(
     item: SpeechItem,
     token: number,
@@ -502,6 +578,8 @@ class LeaAudioEngine {
     registerCancel: (fn: () => void) => void,
   ): Promise<boolean> {
     if (typeof window === 'undefined') return false;
+    // Respect intentional mute cleanly without raising a missing-clip alert.
+    if (this.settings.voiceVolume <= 0.01) return true;
     const clipFile = this.resolveRecordedClip(item);
     if (!clipFile) return false;
 
@@ -515,7 +593,16 @@ class LeaAudioEngine {
       }
 
       let settled = false;
-      const audio = new Audio(url);
+      let triedCache = false;
+      let objectUrl: string | null = null;
+      const audio = this.playerAudio ?? new Audio();
+      this.playerAudio = audio;
+      try {
+        audio.pause();
+      } catch {
+        // ignore
+      }
+      audio.muted = false;
       audio.preload = 'auto';
       audio.volume = Math.max(0, Math.min(1, this.settings.voiceVolume));
       // Preserve natural studio MP3 cadence at 1.0 unless explicit slow/fast override is requested
@@ -523,9 +610,6 @@ class LeaAudioEngine {
       audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       this.activeAudio = audio;
 
-      // Detect lack of playback progress instead of cutting a healthy long
-      // recording at an estimated length. A slow network or rejected play still
-      // releases the queue after a bounded period without audio progress.
       let lastPosition=0;
       let lastProgressAt=Date.now();
       const timer=window.setInterval(()=>{
@@ -533,23 +617,68 @@ class LeaAudioEngine {
         if(Date.now()-lastProgressAt>=CLIP_SAFETY_TIMEOUT_MS){audio.pause();finish(false);}
       },500);
 
+      const cleanupBlob = () => {
+        if (objectUrl) {
+          try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+          objectUrl = null;
+        }
+      };
+
       const finish = (ok: boolean) => {
         if (settled) return;
         settled = true;
         window.clearInterval(timer);
         audio.removeEventListener('ended', onEnded);
         audio.removeEventListener('error', onError);
+        cleanupBlob();
         if (this.activeAudio === audio) {
           this.activeAudio = null;
         }
         resolve(ok);
       };
 
-      const onEnded = () => { this.autoplayBlocked = false; finish(true); };
-      const onError = () => finish(false);
+      const tryCacheFallback = () => {
+        if (settled || triedCache || token !== this.controller.getToken()) {
+          finish(token !== this.controller.getToken());
+          return;
+        }
+        triedCache = true;
+        void this.loadCachedClipBlobUrl(voiceId, url).then((blobUrl) => {
+          if (settled || token !== this.controller.getToken()) {
+            if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch { /* ignore */ } }
+            finish(token !== this.controller.getToken());
+            return;
+          }
+          if (!blobUrl) {
+            finish(false);
+            return;
+          }
+          objectUrl = blobUrl;
+          lastPosition = 0;
+          lastProgressAt = Date.now();
+          audio.src = blobUrl;
+          audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
+          const retry = audio.play();
+          if (retry) {
+            retry.then(() => { this.autoplayBlocked = false; this.autoplayRetryPending = false; }).catch((err: unknown) => {
+              if (token !== this.controller.getToken()) { finish(true); return; }
+              const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+              if (name === 'AbortError') { finish(true); return; }
+              if (name === 'NotAllowedError') { this.autoplayBlocked = true; this.autoplayRetryPending = true; }
+              finish(false);
+            });
+          }
+        });
+      };
 
-      audio.addEventListener('ended', onEnded, { once: true });
-      audio.addEventListener('error', onError, { once: true });
+      const onEnded = () => { this.autoplayBlocked = false; this.autoplayRetryPending = false; finish(true); };
+      const onError = () => {
+        if (token !== this.controller.getToken()) { finish(true); return; }
+        tryCacheFallback();
+      };
+
+      audio.addEventListener('ended', onEnded);
+      audio.addEventListener('error', onError);
 
       registerCancel(() => {
         try {
@@ -562,21 +691,28 @@ class LeaAudioEngine {
       });
 
       if(token!==this.controller.getToken()||settled)return;
+      audio.src = url;
+      audio.playbackRate = Math.max(0.75, Math.min(1.25, rate));
       const playPromise = audio.play();
       if (playPromise) {
-        playPromise.then(() => { this.autoplayBlocked = false; }).catch((err: unknown) => {
-          // If interrupted by cancel/stopAll, treat as cleanly stopped rather than falling back to TTS
+        playPromise.then(() => { this.autoplayBlocked = false; this.autoplayRetryPending = false; }).catch((err: unknown) => {
+          // If interrupted by cancel/stopAll or AbortError, treat as cleanly stopped rather than raising an error notice.
           if (token !== this.controller.getToken()) {
             finish(true);
             return;
           }
           const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+          if (name === 'AbortError') {
+            finish(true);
+            return;
+          }
           if (name === 'NotAllowedError') {
             this.autoplayBlocked = true;
+            this.autoplayRetryPending = true;
             finish(false); // Recorded-only: retry after a real user gesture, never synthesize speech.
             return;
           }
-          finish(false);
+          tryCacheFallback();
         });
       }
     });

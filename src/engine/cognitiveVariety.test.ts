@@ -94,3 +94,35 @@ test('Cuentos: conserva ocho originales y añade ocho historias con dos pregunta
   }
  }
 });
+
+test('El diferente (oddOne): 30 sesiones de 6 rondas sin repeticiones consecutivas, rasgos variados y una sola respuesta', () => {
+  const limitedWorld: WorldObjectKind[] = ['perla', 'concha', 'estrellaMar', 'coral'];
+  for (let seed = 1; seed <= 30; seed++) {
+    const rng = seeded(seed * 7919);
+    const history = { oddKeys: [] as string[], mainKeys: [] as string[], oddTraits: [] as ('object'|'category'|'size'|'color'|'orientation')[], lastOddIndex: null as number | null };
+    const oddIndices: number[] = [];
+    for (let r = 1; r <= 6; r++) {
+      const diff = ((seed + r) % 5 + 1) as ConcreteDifficulty;
+      const round = generateLogicRound(diff, limitedWorld, 'oddOne', rng, r, history);
+      assert.equal(round.kind, 'oddOne');
+      const items = round.oddItems ?? [];
+      assert.ok(items.length === 4 || items.length === 6);
+      assert.equal(items.filter((it) => it.isOdd).length, 1, 'Debe haber exactamente un elemento diferente');
+      for (const it of items) {
+        if (it.artKey) assert.ok(RENDERED_ILLUSTRATION_KEYS.has(it.artKey), `Falta arte: ${it.artKey}`);
+      }
+      const oddIdx = items.findIndex((it) => it.isOdd);
+      if (oddIndices.length) {
+        assert.notEqual(oddIdx, oddIndices.at(-1), 'No repetir la misma posición en rondas consecutivas');
+      }
+      oddIndices.push(oddIdx);
+    }
+    assert.equal(new Set(history.oddKeys).size, 6, `Deben existir 6 objetivos distintos en sesión seed=${seed}`);
+    for (let i = 1; i < history.oddTraits.length; i++) {
+      assert.notEqual(history.oddTraits[i], history.oddTraits[i - 1], 'No repetir el mismo rasgo consecutivamente');
+      assert.notEqual(history.mainKeys[i], history.mainKeys[i - 1], 'No repetir el mismo fondo/objeto principal consecutivamente');
+    }
+    assert.ok(new Set(history.oddTraits).size >= 4, `Sesión seed=${seed} debe alternar al menos 4 rasgos`);
+    assert.ok(new Set(oddIndices).size >= 3, `Sesión seed=${seed} debe variar posiciones`);
+  }
+});

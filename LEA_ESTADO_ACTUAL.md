@@ -243,3 +243,10 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - **Pendiente:** confirmar ambas CI sobre el SHA final, inspección física móvil en el Deploy Preview de Netlify, prueba real multidispositivo en Firebase y autorización explícita del propietario antes de fusionar a `main`.
 
 
+
+## Iteración 3 · Bloque F — Fixes CI (`50518530634`), auditoría de audio y variedad en «El diferente» (19-12-2026)
+- `scripts/verify-ui.mjs:937`: espera `rotate-screen` en estado `detached` antes de comprobar `home-screen` y `count === 0`.
+- `src/index.css`: `.lea-trace-actions` con `flex: none` y botones `min-height: 36px!important` en `max-height: 410px` (insignia `.lea-trace-art-badge` `24×24px`) para evitar compresión de `trace_done` en `844×390`.
+- Audio (`src/audio/audioCatalog.ts`, `src/audio/audioEngine.ts`, `src/App.tsx`, `LiteracyGames.tsx`, `WritingWordsGame.tsx`, `LogicAndStoriesGames.tsx`, `StudyHub.tsx`): colisiones en catálogo sólo se anulan entre categorías distintas (recuperando 9 prompts de fonología); `contentType: 'phonological'`; alias Muse verificados en ambas voces (`4098`/`4098` MP3); `HTMLAudioElement` reutilizable con `unlock()`, tolerancia a `AbortError` y silencio intencional (`voiceVolume <= 0.01`), y fallback offline a `CacheStorage` (con `URL.revokeObjectURL`); `clipFile` exacto en cuentos (`story_${id}_p${page}.mp3`). Nuevo test `src/audio/audioAudit.test.ts`.
+- «El diferente» (`src/engine/exerciseGenerator.ts`, `src/games/LogicAndStoriesGames.tsx`, `src/engine/cognitiveVariety.test.ts`): `LogicSessionHistory` y 5 rasgos (`object`, `category`, `size`, `color`, `orientation` con claves asimétricas verificadas); 6 objetivos distintos por sesión, sin repetición consecutiva de rasgo/objeto/posición y respuesta única.
+- Verificación local (Node `v22.23.5`): `lint`, `test` (`178/178`), `build` (`dist/sw.js`, `49` entradas precache).

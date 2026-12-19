@@ -5,6 +5,7 @@ import {audioEngine} from '../audio/audioEngine';
 import {canRequestVisual,DEFAULT_AIDS} from '../engine/learningAids';
 import {recognizeHandwrittenLetter} from '../engine/handwriting';
 import {writingPool,writingAnswersMatch,normalizeWritingAnswer,type WritingExercise,type WritingMode} from '../data/writingPractice';
+import {pickMotivationalPhrase} from '../data/phrases';
 import type {TracePoint} from '../data/strokes';
 import type {LevelParams} from '../data/levels';
 import type {LearningAids,ItemMastery,ConcreteDifficulty,CompanionMood} from '../types/lea';
@@ -64,7 +65,8 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   const firstTry=!failed.current&&!assisted.current;onAttemptLog(true,exercise.id,firstTry,undefined,assisted.current);
   const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current,celebratedAt=Date.now();
   const advance=()=>{if(roundEpoch!==epoch.current)return;timer.current=window.setTimeout(()=>{if(roundEpoch===epoch.current)onRoundComplete({itemId:exercise.id,firstTry,assisted:wasAssisted,responseMs})},Math.max(350,2100-(Date.now()-celebratedAt)))};
-  void audioEngine.playFeedbackSequence([{text:'¡Muy bien!'}]).then(advance,advance);
+  const praise = pickMotivationalPhrase('acierto', true);
+  void audioEngine.playFeedbackSequence([{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
  };
  useEffect(()=>{
   if(!exercise||method!=='finger'||drawing||done||finished.current)return;

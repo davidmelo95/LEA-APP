@@ -224,3 +224,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] Pendiente para cierre de Iteración 2: confirmar CI `Validación LEA` (Node 24) y `Seguridad Firebase LEA` sobre el SHA final en PR #28, revisión física en celular sobre el Deploy Preview de Netlify de las 13 observaciones, revalidación real multidispositivo en Firebase (incluida `petPosition`) y autorización explícita del propietario antes de fusionar a `main`.
 
 
+
+- [x] Iteración 3 · Bloque F (local OK, pendiente CI + prueba auditiva física): corregidos 2 fallos de CI `50518530634`, resueltas colisiones de `fonologia` y alias de audio en ambas voces (`4098`/`4098`), desbloqueo y caché offline en `audioEngine`, variedad en `oddOne` (5 rasgos, 30 sesiones en tests).
+- [ ] Iteración 3 · Bloque G: rediseño equilibrado de recompensas (1/sesión `6+`, 1/2 en `4`, juegos excluidos, `pendingMeritIds`) y tarjeta única clicable en celebración con navegación directa y resaltado.
+- [ ] Iteración 3 · Bloque H: gestos horizontales en Trofeos, auditoría/ajuste de padding móvil y evaluación estricta opcional de escritura en tablet.
+- [ ] Iteración 3 · Bloque I: optimización estructural móvil de Ajustes (`ParentPanel`) con tabla antes/después.
+- [ ] Iteración 3 · Bloque J: `scripts/verify-ui.mjs`, suite completa, docs finales, push a PR #28 y revisión CI + Deploy Preview.

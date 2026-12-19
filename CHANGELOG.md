@@ -226,3 +226,9 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Actualizados todos los documentos de continuidad afectados (`LEA_ESPECIFICACION.md`, `LEA_RELEVO_ANTIGRAVITY.md`, `LEA_ESTADO_ACTUAL.md`, `LEA_DESARROLLO.md`, `LEA_CUMPLIMIENTO.md`, `LEA_AUDITORIA_CIERRE.md`, `LEA_PENDIENTES.md` y `CHANGELOG.md`). Sin fusión a `main`.
 
 
+
+## 2026-12-19 — Iteración 3 Bloque F: fixes CI, auditoría de audio y variedad en «El diferente» (`fix/responsive-ui-audit`)
+- Corregidos los 2 fallos de CI `50518530634` (`rotate-screen` detached en `scripts/verify-ui.mjs` y `flex: none` / `min-height: 36px` para `trace_done` en `844×390`).
+- Audio sin silencios: colisiones sólo entre categorías distintas (`9` prompts de fonología recuperados), alias verificados en ambas voces (`4098`/`4098` MP3), `playerAudio` reutilizable con `unlock()`, ignorado limpio de `AbortError`/silencio intencional, fallback offline `CacheStorage`, `clipFile` exacto en cuentos y nuevo `src/audio/audioAudit.test.ts`.
+- «El diferente» (`oddOne`): 5 rasgos alternados (`object`, `category`, `size`, `color`, `orientation`), historial por sesión sin repeticiones consecutivas, 6 objetivos distintos por sesión y test automatizado de 30 sesiones.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`178/178`), `build` OK.

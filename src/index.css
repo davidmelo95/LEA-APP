@@ -3653,9 +3653,14 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  box-shadow:0 2px 4px #6b528018;
 }
 #root .lea-trace-art-badge svg{max-width:100%;max-height:100%;height:auto}
-@media(orientation:landscape) and (max-height:350px){
- #root .lea-trace-art-badge{width:26px;height:26px}
+@media(orientation:landscape) and (max-height:410px){
+ #root .lea-trace-art-badge{width:24px;height:24px}
+ #root .lea-trace-dock{gap:3px;padding:4px 5px}
+ #root .lea-trace-actions{flex:none}
+ #root .lea-trace-actions button{flex:none;min-height:36px!important}
 }
+#root .lea-trace-actions{flex:none}
+#root .lea-trace-actions button{flex-shrink:0}
 
 /* Item 10: Memorama centrado con tarjetas proporcionadas */
 #root .lea-memory-board-wrap{

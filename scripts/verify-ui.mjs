@@ -934,7 +934,9 @@ try{
     assert.ok(dim.sw<=dim.w+2&&dim.sh<=dim.h+2,'rotate-screen desborda '+width+'x'+height+' '+JSON.stringify(dim));
    }
    await page.setViewportSize({width:390,height:844});await page.getByTestId('rotate-screen').waitFor();
-   await page.setViewportSize({width:844,height:390});await page.getByTestId('home-screen').waitFor();
+   await page.setViewportSize({width:844,height:390});
+   await page.getByTestId('rotate-screen').waitFor({state:'detached'});
+   await page.getByTestId('home-screen').waitFor();
    assert.equal(await page.getByTestId('rotate-screen').count(),0);
    for(const [width,height] of [[568,320],[640,360]]){
     await page.setViewportSize({width,height});await home();await page.waitForTimeout(120);
