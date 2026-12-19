@@ -2114,3 +2114,107 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
 .lea-maze-board{position:relative;touch-action:none;user-select:none}.lea-maze-board button{touch-action:none}.lea-maze-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.lea-maze-player{position:relative;z-index:2}
 .lea-ambient-pet{left:var(--pet-x,0%);bottom:var(--pet-bottom,3%);width:clamp(52px,9vw,108px)}.lea-ambient-pet[data-pet-world=deseos]{--pet-x:46%;--pet-bottom:0%}
 @media(prefers-reduced-motion:reduce){.lea-result-stars svg[data-earned=true],.lea-star-glints,.lea-writing-paper[data-writing-success=true],.lea-writing-success-message{animation:none!important;transform:none!important}}
+
+/* Collection viewport: isolate layout from games, map, onboarding and parent screens.
+   A room occupies the available viewport; only large catalogs may scroll internally. */
+#root [data-world-id]:has(>.relative>.lea-album-screen){height:100dvh;min-height:0;overflow:hidden}
+#root [data-world-id]>div:has(>.lea-album-screen){
+ height:100dvh;min-height:0;max-height:100dvh;max-width:min(100%,1480px);
+ padding-block:max(4px,var(--lea-safe-top)) max(4px,var(--lea-safe-bottom));box-sizing:border-box;overflow:hidden
+}
+#root .lea-album-screen{height:100%;min-height:0;max-height:100%;padding-bottom:0;overflow:hidden;gap:4px}
+#root .lea-album-screen>[data-hud-topbar]{margin-bottom:0;flex:none}
+#root .lea-album-screen .lea-collection.lea-collection-spacious{flex:1;min-height:0;width:100%;padding-bottom:0;gap:clamp(4px,1dvh,12px);overflow:hidden}
+#root .lea-album-screen .lea-collection-panel{min-height:0;min-width:0;gap:clamp(4px,1dvh,10px);padding:clamp(5px,1.1dvh,14px);box-sizing:border-box}
+#root .lea-album-screen .lea-collection-small{min-height:40px;min-width:40px;padding:4px}
+#root .lea-album-screen .lea-collection-secondary{min-height:40px;padding:5px 8px;font-size:clamp(11px,1.8dvh,14px);line-height:1.2}
+#root .lea-album-screen .lea-bottom-nav{position:relative;inset:auto;width:min(100%,540px);max-width:100%;margin:0 auto;flex:none}
+#root .lea-album-lobby{max-width:min(100%,760px)}
+#root .lea-album-screen .lea-collection-welcome{flex:none;padding:clamp(4px,1dvh,12px);gap:6px}
+#root .lea-album-screen .lea-collection-welcome>.lea-collection-door-art{width:clamp(30px,6dvh,65px)}
+#root .lea-album-screen .lea-collection-doors{flex:1;min-height:0;max-width:min(100%,660px);grid-template-rows:repeat(2,minmax(0,1fr));align-content:center;align-items:stretch;gap:clamp(4px,1dvh,12px)}
+#root .lea-album-screen .lea-collection-door{aspect-ratio:auto;height:100%;min-height:0;max-height:none;padding:4px;gap:2px;overflow:hidden}
+#root .lea-album-screen .lea-collection-door-art{min-height:0;max-height:100%;width:auto;max-width:65%;flex:1 1 0;object-fit:contain}
+#root .lea-album-screen .lea-collection-door strong{flex:none;font-size:clamp(12px,2.4dvh,22px)}
+#root .lea-album-screen .lea-door-enter{display:none}
+#root .lea-album-screen .lea-treasure-workspace,#root .lea-album-screen .lea-collection-editor{flex:1;min-height:0;height:100%;align-items:stretch;overflow:hidden;gap:clamp(5px,1.2dvh,14px)}
+#root .lea-album-screen .lea-treasure-workspace{grid-template-columns:minmax(0,26%) minmax(0,1fr)}
+#root .lea-album-screen .lea-treasure-sidebar{min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:5px;scrollbar-width:thin}
+#root .lea-album-screen .lea-treasure-sidebar>.lea-collection-panel{flex:none}
+#root .lea-album-screen .lea-treasure-sidebar .lea-world-vitrine{padding:3px}
+#root .lea-album-screen .lea-treasure-sidebar .lea-world-vitrine svg{max-height:clamp(26px,8dvh,64px);width:auto}
+#root .lea-album-screen .lea-treasure-display{height:100%;overflow:auto;overscroll-behavior:contain}
+#root .lea-album-screen .lea-treasures-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,min(18%,146px)));grid-template-rows:repeat(2,minmax(0,1fr));align-content:center;justify-content:center;gap:clamp(3px,1dvh,10px)}
+#root .lea-album-screen .lea-treasures-grid>.lea-treasure-tile{height:100%;min-height:0;max-height:170px;padding:3px;gap:2px;overflow-wrap:anywhere}
+#root .lea-album-screen .lea-treasures-grid>.lea-treasure-tile>div{min-height:0;flex:1;display:flex;align-items:center;justify-content:center}
+#root .lea-album-screen .lea-treasures-grid>.lea-treasure-tile svg{max-height:clamp(24px,10dvh,86px);width:auto;max-width:100%}
+#root .lea-album-screen .lea-treasures-grid>.lea-treasure-tile strong{font-size:clamp(10px,1.65dvh,13px);line-height:1.1}
+#root .lea-album-screen .lea-collection-editor{grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+#root .lea-album-screen .lea-collection-editor .lea-editor-preview{position:relative;top:auto;min-height:0;max-height:100%;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;align-self:stretch}
+#root .lea-album-screen .lea-dressing-room{flex:1;min-height:0;max-height:100%;width:100%;aspect-ratio:auto;height:auto;padding:4px}
+#root .lea-album-screen .lea-dressing-slots{min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;gap:3px}
+#root .lea-album-screen .lea-dressing-slots .lea-illustrated-slot{min-height:0;height:100%;padding:2px;gap:1px;font-size:clamp(10px,1.65dvh,14px)}
+#root .lea-album-screen .lea-dressing-slots .lea-illustrated-slot svg{height:auto;max-height:clamp(20px,6dvh,52px);width:auto;min-height:0;flex:1}
+#root .lea-album-screen .lea-dressing-character{max-height:100%;min-height:0;padding:0}
+#root .lea-album-screen .lea-dressing-character>div{max-width:min(100%,calc(100dvh - 155px));min-height:0}
+#root .lea-album-screen .lea-dressing-mode{flex:none;margin-top:3px}
+#root .lea-album-screen .lea-editor-catalog{height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-items:stretch}
+#root .lea-album-screen .lea-editor-catalog>*{flex:none}
+#root .lea-album-screen .lea-editor-catalog .lea-collection-item-grid{align-content:start}
+#root .lea-album-screen .lea-editor-catalog .lea-outfit-gallery{padding:8px 0 0}
+#root .lea-album-screen .lea-house-editor .lea-live-room{height:100%;max-height:100%;position:relative;top:auto;padding:4px;justify-content:flex-start}
+#root .lea-album-screen .lea-house-editor .lea-room-toolbar{flex:none}
+#root .lea-album-screen .lea-house-editor .lea-room-preview{width:min(100%,calc((100dvh - 115px)*1.2));max-width:100%;max-height:calc(100% - 34px);height:auto;aspect-ratio:6/5;margin:auto}
+#root .lea-album-screen .lea-house-editor[data-expanded=true]{grid-template-columns:minmax(0,1fr)}
+#root .lea-album-screen .lea-house-editor[data-expanded=true] .lea-live-room{width:min(100%,calc((100dvh - 112px)*1.2 + 12px));margin:auto}
+#root .lea-album-screen [data-testid="pet-picker"]{flex:1;overflow:hidden;justify-content:center}
+#root .lea-album-screen [data-testid="pet-picker"]>div:last-child{min-height:0;flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:center;gap:6px}
+#root .lea-album-screen [data-testid="pet-picker"] .lea-pet-choice{min-height:0;height:min(100%,220px);padding:4px;gap:2px}
+#root .lea-album-screen [data-testid="pet-picker"] .lea-pet-choice .lea-mascot-svg{max-height:clamp(55px,18dvh,145px);max-width:100%;width:auto}
+#root .lea-album-screen [data-testid="learning-trophies"]{flex:1;overflow:hidden}
+#root .lea-album-screen .lea-trophy-vitrine{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:center;padding:4px;gap:4px;overflow:hidden}
+#root .lea-album-screen .lea-trophy-vitrine .lea-trophy-card{min-height:0;margin:0;border-bottom-width:4px;padding:4px;gap:2px;justify-content:center}
+#root .lea-album-screen .lea-trophy-card svg{height:auto;max-height:clamp(30px,9dvh,80px);width:auto;max-width:100%;min-height:0}
+#root .lea-album-screen .lea-trophy-card strong{font-size:clamp(10px,1.65dvh,14px);line-height:1.12}
+#root .lea-album-screen .lea-sticker-album-large{flex:1;min-height:0;max-height:100%;max-width:min(100%,1060px);overflow:hidden}
+#root .lea-album-screen .lea-sticker-album-large .lea-sticker-index{flex:none;grid-template-columns:repeat(16,minmax(0,40px));gap:2px}
+#root .lea-album-screen .lea-sticker-album-large .lea-sticker-index button{height:clamp(27px,5.5dvh,40px);aspect-ratio:auto;min-height:0}
+#root .lea-album-screen .lea-sticker-index button svg{max-height:clamp(14px,3dvh,25px)}
+#root .lea-album-screen .lea-book-wide{flex:1;min-height:0;max-height:100%;overflow:hidden;border-width:4px}
+#root .lea-album-screen .lea-book-leaf{min-height:0;padding:4px;display:flex;flex-direction:column;gap:3px}
+#root .lea-album-screen .lea-book-collection{min-height:0;flex:1;display:flex;flex-direction:column}
+#root .lea-album-screen .lea-book-collection h4{flex:none;margin:1px 0;font-size:clamp(10px,1.7dvh,15px)}
+#root .lea-album-screen .lea-book-stamps{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:3px}
+#root .lea-album-screen .lea-book-stamps .lea-sticker{aspect-ratio:auto;min-height:0;height:100%;padding:2px;gap:1px}
+#root .lea-album-screen .lea-book-stamps .lea-sticker>div{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#root .lea-album-screen .lea-book-stamps .lea-sticker svg{max-height:clamp(20px,8dvh,76px);width:auto;max-width:100%}
+#root .lea-album-screen .lea-book-stamps .lea-sticker strong{font-size:clamp(9px,1.5dvh,13px)}
+#root .lea-album-screen .lea-album-swipe-tip{margin:0;font-size:11px}
+@media(orientation:portrait){
+ #root .lea-album-screen .lea-collection-doors{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ #root .lea-album-screen .lea-collection-editor{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,40%) minmax(0,1fr)}
+ #root .lea-album-screen .lea-dressing-character>div{max-width:min(100%,calc(36dvh - 60px))}
+ #root .lea-album-screen .lea-house-editor .lea-room-preview{width:min(100%,calc((36dvh - 40px)*1.2))}
+ #root .lea-album-screen .lea-house-editor[data-expanded=true]{grid-template-rows:minmax(0,1fr)}
+ #root .lea-album-screen .lea-house-editor[data-expanded=true] .lea-room-preview{width:min(100%,calc((100dvh - 120px)*1.2))}
+ #root .lea-album-screen .lea-treasure-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(105px,29%) minmax(0,1fr)}
+ #root .lea-album-screen .lea-treasure-sidebar{flex-direction:column}
+ #root .lea-album-screen .lea-treasure-sidebar .lea-treasure-controls{order:-1}
+ #root .lea-album-screen .lea-treasure-sidebar .lea-world-vitrine{padding:0}
+ #root .lea-album-screen .lea-treasure-sidebar .lea-world-vitrine .mx-auto{display:none}
+ #root .lea-album-screen .lea-treasures-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+ #root .lea-album-screen [data-testid="pet-picker"]>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ #root .lea-album-screen .lea-sticker-album-large .lea-sticker-index{grid-template-columns:repeat(8,minmax(0,40px))}
+ #root .lea-album-screen .lea-book-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #root .lea-album-screen .lea-collection-welcome h2{font-size:13px}
+ #root .lea-album-screen .lea-collection-welcome p{font-size:11px}
+ #root .lea-album-screen .lea-collection-doors{max-width:min(100%,calc((100dvh - 170px)*2.55))}
+ #root .lea-album-screen .lea-treasure-sidebar .lea-treasure-controls{order:-1}
+ #root .lea-album-screen .lea-treasure-sidebar .lea-world-vitrine .mx-auto{display:none}
+ #root .lea-album-screen .lea-sticker-album-large .lea-sticker-index button svg{display:none}
+ #root .lea-album-screen .lea-sticker-album-large .lea-sticker-index button{min-height:26px}
+ #root .lea-album-screen .lea-book-stamps .lea-sticker strong{font-size:10px}
+ #root .lea-album-screen .lea-trophy-vitrine .lea-trophy-card svg{max-height:58px}
+}
