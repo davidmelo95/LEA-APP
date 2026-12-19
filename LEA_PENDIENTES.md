@@ -194,7 +194,13 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 
 ## Prioridad vigente de relevo a Antigravity — 18-12-2026
 - [ ] P0: resolver responsividad real de toda LEA, empezando por Vestidor, Casita y Trofeos; revisar también las otras salas, inicio, actividades, resultados y Padres. Ver requisitos, matriz de tamaños y criterios en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md).
+  - [x] Bloque 1 (verificado en Chromium local, pendiente aceptación física): menú de colección y las seis salas (`vestidor`, `casita`, `logros`, `mascotas`, `tesoros`, `estampitas`) en `fix/responsive-ui-audit`.
+  - [ ] Bloque 2: Inicio, selector de mundos, submenús, `MonoSelectorHub`, `StudyHub`, `AdventureMap`.
+  - [ ] Bloque 3: actividades de juego (`.lea-ambient-pet`, estrellas flotantes, dock de trazos, celebración y modal de salida).
+  - [ ] Bloque 4: puerta de adultos, Panel de Padres, Onboarding y pantalla de giro.
+  - [ ] Bloque 5: actualizar `scripts/verify-ui.mjs` a modo horizontal (decisión A1), ejecutar validación completa y cerrar documentación.
 - [ ] P0: validar en tablet/PC y celular real sin recortes ni regresiones; no cerrar por mera CI.
 - [x] Propietario confirmó publicación de reglas Firestore, login Google y respaldo automático.
 - [ ] P1: repetir prueba multidispositivo después de correcciones, comprobar trofeos y demás premios, conflictos offline, retención y seguridad real. No borrar datos; exportar JSON antes.
 - [ ] Revisar CI exacta y despliegue posterior a la integración excepcional de relevo solicitada por el propietario.
+

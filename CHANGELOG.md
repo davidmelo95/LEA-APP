@@ -155,3 +155,10 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Firebase multipartes y sincronización opcional con conflictos protegidos; correcciones de incorporación de dispositivo y detección de premios en 54f4e13c. Login/respaldo reales confirmados, sincronización física pendiente.
 - Rediseño general de Mis tesoros rechazado y revertido. Implementación aislada de tres conceptos aprobados: Vestidor, Casita, Trofeos; resultado físico no aceptado todavía.
 - Relevo documentado en LEA_RELEVO_ANTIGRAVITY.md, respaldo de main y autorización expresa para integración de continuidad. Pendiente responsividad integral, CI exacta y aceptación real.
+
+## 2026-12-19 — auditoría responsiva Bloque 1 (`fix/responsive-ui-audit`)
+- Base `76c0ce7` (respaldo `backup/pre-responsive-audit-2026-12-19`). Modo horizontal confirmado por el propietario (A1).
+- Casita: contenedor exacto `6:5` sin franjas moradas ni mascota flotando, 8 pestañas adaptables sin recorte, `Quitar decoración` fijo y catálogo utilizable en `568×320`–`1920×1080`. Coordenadas `360×300` preservadas.
+- Vestidor, Trofeos, Mascotas, Tesoros, Estampitas y menú de colección ajustados en horizontal compacto sin alterar proporciones en tablet/escritorio ni datos/audio/Firebase.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y revisión visual de capturas en Chromium. Siguiente: Bloque 2 (Inicio, modales, submenús y Aventura).
+
