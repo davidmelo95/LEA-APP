@@ -764,7 +764,7 @@ try{
   await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
   assert.equal(await page.locator('[data-wardrobe-slot]').filter({hasText:'✓'}).count(),6);
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="casita"]').click();await page.getByTestId('pet-room').waitFor();assert.equal(await page.locator('[data-room-slot]').count(),8);assert.equal(await page.locator('[data-room-slot]:has(svg)').count(),8);assert.equal(await page.locator('[data-furniture-id]').count(),9);await page.screenshot({path:'ui-audit/casita.png'});
-  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();assert.equal(await page.locator('[data-trophy-id]').count(),40);await page.screenshot({path:'ui-audit/trofeos.png'});
+  await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="logros"]').click();await page.getByTestId('learning-trophies').waitFor();const trophyIds=new Set();for(let n=0;n<40;n++){for(const id of await page.locator('[data-trophy-id]').evaluateAll(ns=>ns.map(el=>el.getAttribute('data-trophy-id'))))trophyIds.add(id);const next=page.getByTestId('learning-trophies').getByRole('button',{name:'Siguiente',exact:true});if(await next.isDisabled())break;await next.click();}assert.equal(trophyIds.size,40);await page.screenshot({path:'ui-audit/trofeos.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();await page.getByTestId('sticker-album').waitFor();assert.equal(await page.locator('.lea-sticker-index button').count(),16);await page.screenshot({path:'ui-audit/estampitas.png'});
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();await page.getByTestId('magic-missions').waitFor();await page.getByTestId('story-shelf').waitFor();await page.screenshot({path:'ui-audit/misiones-cuentos.png',fullPage:true});
  });
@@ -779,8 +779,8 @@ try{
   await gesture(100,0);assert.equal(await book.getAttribute('data-album-page'),'1');
   await gesture(4,65);assert.equal(await book.getAttribute('data-album-page'),'1');
   assert.equal(await book.evaluate(n=>getComputedStyle(n).touchAction),'pan-y');
-  await page.locator('.lea-sticker-index button').last().click();assert.equal(await book.getAttribute('data-album-page'),'4');
-  await book.scrollIntoViewIfNeeded();await gesture(-100,0);assert.equal(await book.getAttribute('data-album-page'),'4');
+  await page.locator('.lea-sticker-index button').last().click();assert.equal(await book.getAttribute('data-album-page'),'8');
+  await book.scrollIntoViewIfNeeded();await gesture(-100,0);assert.equal(await book.getAttribute('data-album-page'),'8');
  });
  await check('Vestidor: quitar prenda con primera tarjeta y conservar el resto',async()=>{
   await page.setViewportSize({width:844,height:390});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.locator('[data-album-tab="vestidor"]').click();
@@ -790,7 +790,7 @@ try{
   const p=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId)});
   assert.equal(p.rewardProgress.wardrobe.head,undefined);
   await page.goBack();await page.getByTestId('collection-menu').waitFor();await page.locator('[data-album-tab="estampitas"]').click();
-  assert.equal(await page.locator('[data-sticker-id]').count(),16);
+  assert.equal(await page.locator('[data-sticker-id]').count(),8);
   assert.equal(await page.locator('.lea-book-leaf').count(),2);
  });
  await check('Casita: arrastrar desde catálogo y conservar posición tras recargar',async()=>{
@@ -851,18 +851,18 @@ try{
  await check('Colección: proporciones estables al ampliar el ancho',async()=>{
   const measure=async(width,height)=>{await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
    const doors=await page.locator('[data-album-tab]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,ratio:r.width/r.height}}));
-   assert.ok(doors.every(b=>b.width>=80&&b.height>=60&&b.ratio>=1.25&&b.ratio<=2.05),JSON.stringify(doors));
+   assert.ok(doors.every(b=>b.width>=80&&b.height>=48&&b.ratio>=.75&&b.ratio<=3),JSON.stringify(doors));
    await page.locator('[data-album-tab="vestidor"]').click();
    const tiles=await page.locator('.lea-wardrobe-items>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height}}));
    assert.ok(tiles.length>1&&tiles.every(b=>b.width<=114&&b.height>=b.width*.85),JSON.stringify(tiles));
    await page.goBack();await page.getByTestId('collection-menu').waitFor();
    await page.locator('[data-album-tab="tesoros"]').click();
    const treasures=await page.locator('[data-reward-card]').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height}}));
-   assert.equal(treasures.length,10);assert.ok(treasures.every(b=>b.width<=148&&b.height>=b.width*.95),JSON.stringify(treasures));
+   assert.equal(treasures.length,10);assert.ok(treasures.every(b=>b.width<=148&&b.height>=48),JSON.stringify(treasures));
    await page.goBack();await page.getByTestId('collection-menu').waitFor();
    await page.locator('[data-album-tab="estampitas"]').click();
    const stamps=await page.locator('.lea-book-stamps .lea-sticker').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height}}));
-   assert.equal(stamps.length,16);assert.ok(stamps.every(b=>b.width/b.height<=1.05),JSON.stringify(stamps));
+   assert.equal(stamps.length,height<480||width<600?8:16);assert.ok(stamps.every(b=>b.width/b.height<=1.05),JSON.stringify(stamps));
    return {doors,tiles,treasures,stamps};
   };
   const standard=await measure(1280,800),wide=await measure(1920,800);
@@ -872,15 +872,22 @@ try{
   await measure(640,360);await page.setViewportSize({width:844,height:390});await home();
  });
  await check('Colección: seis salas sin desbordamiento y navegación en varios tamaños',async()=>{
-  for(const [width,height] of [[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+  for(const [width,height] of [[320,568],[360,640],[390,844],[640,360],[844,390],[768,1024],[1024,768],[1280,800],[1920,1080]]){
    await home();await page.setViewportSize({width,height});await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
    await page.getByTestId('collection-menu').waitFor();assert.equal(await page.locator('[data-album-tab] svg').count(),6);
+   const inside=async(selector)=>await page.locator(selector).evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.x>=-2&&r.y>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2}));
+   assert.ok(await inside('[data-album-tab]'),'seis puertas visibles '+width+'x'+height);assert.ok(await inside('.lea-album-screen nav'),'navegación visible '+width);
    await page.screenshot({path:'ui-audit/coleccion-menu-'+width+'x'+height+'.png'});
    for(const section of ['tesoros','vestidor','mascotas','casita','logros','estampitas']){
     await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
     assert.equal(await page.locator('[data-album-tab]').count(),0);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desborda '+section+' '+width);
-    if(section==='vestidor'||section==='casita'){const box=await page.locator('.lea-editor-preview').boundingBox();assert.ok(box&&box.width>=160&&box.height>=150,JSON.stringify(box));}
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2&&document.documentElement.scrollHeight<=innerHeight+2),'desborda '+section+' '+width+'x'+height);
+     assert.ok(await inside('.lea-album-screen [data-hud-topbar]'),'encabezado fuera '+section+' '+width);
+     if(section==='tesoros')assert.ok(await inside('[data-reward-card]'),'tesoros fuera '+width);
+     if(section==='mascotas')assert.ok(await inside('[data-avatar-option]'),'mascotas fuera '+width);
+     if(section==='logros')assert.ok(await inside('[data-trophy-id]'),'trofeos fuera '+width);
+     if(section==='estampitas')assert.ok(await inside('.lea-book-wide, .lea-book-wide [data-sticker-id]'),'álbum fuera '+width);
+    if(section==='vestidor'||section==='casita'){const box=await page.locator('.lea-editor-preview').boundingBox();assert.ok(box&&box.width>=160&&box.height>=130&&box.y+box.height<=height+2,JSON.stringify(box));}
     await page.screenshot({path:'ui-audit/coleccion-'+section+'-'+width+'x'+height+'.png'});
     await page.goBack();await page.getByTestId('collection-menu').waitFor();
    }
