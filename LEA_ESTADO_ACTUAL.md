@@ -158,3 +158,8 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - El motor reintenta al enfocar, recuperar conectividad o volver a Inicio/Padres; el fallo del respaldo individual no bloquea el intento de sincronización. Huella del progreso normalizada al comparar.
 - La celebración muestra solo premios realmente ganados, incluidos trofeos, muebles y estampitas, y distingue calificación de estrellas añadidas al saldo. Trofeos específicos de juegos reconocen niveles completados sin conceder moneda educativa.
 - Se agregaron pruebas de incorporación, normalización y persistencia de premios. Pendiente verificar CI y repetir las pruebas reales en dos dispositivos, conflictos y funcionamiento offline antes de aprobar fusión.
+
+### Ajuste de las seis salas de Mis tesoros
+- Marco de pantalla completa acotado por 100dvh y áreas seguras; la navegación principal, encabezados y vistas previas permanecen dentro del viewport.
+- Menú con seis accesos simultáneos; diez tesoros por mundo; cuatro mascotas por grupo; casita y vestidor con panel de catálogo desplazable independientemente del escenario. Trofeos paginados y álbum de dos o cuatro colecciones por apertura según pantalla, conservando gesto horizontal.
+- Se amplió la auditoría Chromium a nueve tamaños (320×568 a 1920×1080), con comprobaciones de altura/ancho, visibilidad de tarjetas, navegación y acceso a todos los trofeos. Pendiente confirmar ejecución CI y revisión visual de la nueva versión en dispositivos reales. Sin cambios a Firebase, economía o datos de avance.
