@@ -28,3 +28,6 @@
 
 ## Criterio de publicación
 No fusionar main ni desplegar a producción hasta verificar las pruebas, revisar los conflictos y obtener aprobación del propietario. Si la vista previa no está disponible, usar un entorno local autorizado para pruebas de Google, sin modificar la aplicación instalada. No prometer continuidad en segundo plano desde el chat.
+
+## Actualización 18-12-2026
+El propietario confirmó que publicó las reglas Firestore y que Google login y respaldo automático funcionan. El segundo dispositivo no mostraba avances/premios; 54f4e13c implementa correcciones con CI aprobada, pero falta prueba real. El dispositivo sin avances puede incorporarse automáticamente previa copia; conflictos divergentes conservan elección adulta. El propietario solicitó integración excepcional a main para continuar en Antigravity; no equivale a prueba de aceptación ni autoriza cambiar reglas o facturación. Prioridad actual UX; después repetir matriz de aceptación. Ver LEA_RELEVO_ANTIGRAVITY.md. No borrar datos locales.
