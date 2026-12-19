@@ -47,3 +47,39 @@ test('petPosition participates in progressHash and prevents silent shared join',
  assert.notEqual(await progressHash(fresh),await progressHash(moved));
  assert.equal(canJoinSharedAutomatically(moved),false);
 });
+
+test('dispenser state participates in progressHash, blocks silent join, detects conflict, and dedups arrays', async () => {
+  const fresh = createInitialDatabase();
+  const p = normalizeProfile(fresh.profiles[0]);
+  const withShort = {
+    ...fresh,
+    profiles: [
+      {
+        ...p,
+        rewardProgress: {
+          ...p.rewardProgress!,
+          dispenser: { shortSessionProgress: 1 as const, recentCategories: [], pendingMeritIds: [] },
+        },
+      },
+    ],
+  };
+  assert.notEqual(await progressHash(fresh), await progressHash(withShort));
+  assert.equal(canJoinSharedAutomatically(withShort), false);
+  assert.equal(planSync(await progressHash(withShort), { digest: 'remote_diff', localRevision: 2 }, { localHash: await progressHash(fresh), remoteDigest: 'remote_base', revision: 1 }), 'conflict');
+
+  const duplicated = normalizeProfile({
+    ...p,
+    unlockedRewardIds: ['hadas_r1', 'hadas_r1'],
+    rewardProgress: {
+      ...p.rewardProgress!,
+      earnedIds: [...p.rewardProgress!.earnedIds, 'wear_hadas_0', 'wear_hadas_0'],
+      dispenser: {
+        shortSessionProgress: 0,
+        recentCategories: ['wearable'],
+        pendingMeritIds: ['trophy_first', 'trophy_first', 'wear_hadas_0'],
+      },
+    },
+  });
+  assert.equal(duplicated.rewardProgress!.earnedIds.filter((id) => id === 'wear_hadas_0').length, 1);
+  assert.deepEqual(duplicated.rewardProgress!.dispenser?.pendingMeritIds, ['trophy_first']);
+});

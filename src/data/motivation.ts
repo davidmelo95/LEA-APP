@@ -1,7 +1,9 @@
-import type {AreaId,Profile,RewardProgress,RoomSlot,WardrobeSlot,WardrobeSelection,WorldId,WorldObjectKind,RewardEconomy,RewardPace,SessionRecord} from '../types/lea';
+import type {AreaId,CollectibleCategory,CompanionAccessoryId,GrantedCollectibleRecord,Profile,RewardDispenserState,RewardFocusTarget,RewardProgress,RoomSlot,WardrobeSlot,WorldId,WorldObjectKind,WorldRewardItem,RewardEconomy,RewardPace,SessionRecord} from '../types/lea';
 import {ALL_AREAS,getLevelsForArea} from './levels';
 import {WORLD_LIST,WORLDS} from './worlds';
-import {getWorldRewards} from './rewardsCatalog';
+import {ALL_REWARDS,getRewardById,getWorldRewards} from './rewardsCatalog';
+import {getOutfitReward} from './pets';
+import {getEligibleWorlds} from '../engine/worldRotation';
 import {INTERACTIVE_STORIES} from './stories';
 import {THEMED_WEARABLES} from './themedWardrobe';
 import {STUDY_TOPICS,getStudyTopic,getTopicStatus} from '../engine/topicStudy';
@@ -189,11 +191,55 @@ export function progressForPrize(p:Profile,item:Prize){
  if(r.kind==='variety')return goal(activeAreas(e),Math.min(r.n,ALL_AREAS.filter(a=>isLearningRewardArea(a.id)).length),'Materias educativas practicadas');
  return progressFor(p,r);
 }
-export function isEarned(p:Profile,item:Prize){
- if(!p.rewardProgress?.economy)return legacyEarned(p,item);
- if(p.rewardProgress.earnedIds.includes(item.id))return true;
- if(item.price!==undefined)return false;
- const v=progressForPrize(p,item);return v.value>=v.target;
+export const COLLECTIBLE_CATEGORIES: readonly CollectibleCategory[] = ['wearable', 'furniture', 'sticker', 'treasure', 'trophy'];
+const VALID_COLLECTIBLE_CATS = new Set<string>(COLLECTIBLE_CATEGORIES);
+const ALL_STICKERS = STICKER_COLLECTIONS.flatMap((c) => c.stickers);
+const FREE_STARTER_IDS = new Set(WARDROBE.filter((a) => a.rule.kind === 'free' && a.price === undefined).map((a) => a.id));
+
+export function hasMetRequirement(p: Profile, item: Prize): boolean {
+  if (item.price !== undefined) return false;
+  if (item.rule.kind === 'free') return true;
+  const v = progressForPrize(p, item);
+  return v.value >= v.target;
+}
+
+export function isEarned(p: Profile, item: Prize) {
+  if (!p.rewardProgress?.economy) return legacyEarned(p, item);
+  if (p.rewardProgress.earnedIds.includes(item.id)) return true;
+  if (item.price !== undefined) return false;
+  if (p.rewardProgress.dispenser) {
+    return item.rule.kind === 'free' && !Object.prototype.hasOwnProperty.call(p.rewardProgress.economy.relocked ?? {}, item.id);
+  }
+  const v = progressForPrize(p, item);
+  return v.value >= v.target;
+}
+
+export function buildRewardFocusTarget(
+  category: CollectibleCategory,
+  id: string,
+  worldId?: WorldId,
+): RewardFocusTarget {
+  if (category === 'wearable') {
+    const w = ALL_WEARABLES.find((a) => a.id === id);
+    return { section: 'vestidor', itemId: id, slot: w?.slot, worldId: w?.world ?? worldId, subView: 'items' };
+  }
+  if (category === 'furniture') {
+    const f = ALL_FURNITURE.find((a) => a.id === id);
+    return { section: 'casita', itemId: id, slot: f?.slot, worldId: f?.world ?? worldId };
+  }
+  if (category === 'sticker') {
+    const s = ALL_STICKERS.find((a) => a.id === id);
+    return { section: 'estampitas', itemId: id, worldId: s?.world ?? worldId };
+  }
+  if (category === 'trophy') {
+    return { section: 'logros', itemId: id };
+  }
+  const reward = getRewardById(id);
+  const wId = reward?.worldId ?? worldId;
+  if (wId && reward && getOutfitReward(wId)?.id === reward.id) {
+    return { section: 'vestidor', itemId: wId, worldId: wId, subView: 'outfits' };
+  }
+  return { section: 'tesoros', itemId: id, worldId: wId };
 }
 export function newlyEarnedPrizes(before:Profile,after:Profile):Prize[]{
   // Prioritize trophies, then all other categories. Never advertise a locked item.
@@ -234,13 +280,72 @@ export const DEFAULT_PET_ROOM_POS={x:153,y:226};
 export const PET_ROOM_BOUNDS={maxX:306,maxY:240};
 const clampPetCoord=(val:number,max:number)=>Math.min(max,Math.max(0,Math.round(val*10)/10));
 
+function sanitizeDispenser(
+  raw: RewardDispenserState,
+  allowed: Set<string>,
+  earnedSet: Set<string>,
+): RewardDispenserState {
+  const shortSessionProgress: 0 | 1 = raw.shortSessionProgress === 1 ? 1 : 0;
+  const recentCategories = (Array.isArray(raw.recentCategories) ? raw.recentCategories : [])
+    .filter((c): c is CollectibleCategory => VALID_COLLECTIBLE_CATS.has(c))
+    .slice(-8);
+  const pendingMeritIds = [
+    ...new Set(
+      (Array.isArray(raw.pendingMeritIds) ? raw.pendingMeritIds : []).filter(
+        (id) => typeof id === 'string' && allowed.has(id) && !earnedSet.has(id),
+      ),
+    ),
+  ];
+  const out: RewardDispenserState = {
+    shortSessionProgress,
+    recentCategories,
+    pendingMeritIds,
+  };
+  if (typeof raw.lastProcessedSessionId === 'string' && raw.lastProcessedSessionId.length > 0 && raw.lastProcessedSessionId.length <= 160) {
+    out.lastProcessedSessionId = raw.lastProcessedSessionId;
+  }
+  const lg = raw.lastGranted;
+  if (
+    lg &&
+    typeof lg.id === 'string' &&
+    VALID_COLLECTIBLE_CATS.has(lg.category) &&
+    typeof lg.name === 'string' &&
+    Number.isFinite(lg.grantedAt) &&
+    typeof lg.sessionId === 'string' &&
+    lg.target &&
+    typeof lg.target.section === 'string' &&
+    typeof lg.target.itemId === 'string'
+  ) {
+    out.lastGranted = {
+      id: lg.id,
+      category: lg.category,
+      name: lg.name,
+      worldId: lg.worldId,
+      grantedAt: lg.grantedAt,
+      sessionId: lg.sessionId,
+      target: lg.target,
+    };
+  }
+  return out;
+}
+
 export function normalizeRewardProgress(p:Profile):RewardProgress {
  const raw=p.rewardProgress;const allowed=new Set(PRIZES.map(p=>p.id));
- const rp:RewardProgress={learningByWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,learningWorldProgress(p,w.id)])),sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:(Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)),wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
+ const rp:RewardProgress={learningByWorld:Object.fromEntries(WORLD_LIST.map(w=>[w.id,learningWorldProgress(p,w.id)])),sessionsByArea:Object.fromEntries(ALL_AREAS.map(a=>[a.id,areaProgress(p,a.id)])),storyIds:[...new Set((Array.isArray(raw?.storyIds)?raw.storyIds:[]).filter(id=>INTERACTIVE_STORIES.some(s=>s.id===id)))],earnedIds:[...new Set((Array.isArray(raw?.earnedIds)?raw.earnedIds:[]).filter(id=>allowed.has(id)))],wardrobe:{},room:{},customWardrobe:raw?.customWardrobe??Boolean(Object.keys(raw?.wardrobe??{}).length),spentStars:Math.min(nonnegative(raw?.spentStars),nonnegative(p.totalStarsEarned))};
  if(!raw?.economy){const legacyProfile={...p,rewardProgress:rp};rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>legacyEarned(legacyProfile,a)).map(a=>a.id)])];}
  rp.economy=rewardEconomy(p);
+ if(raw?.dispenser){
+  const relocked=rp.economy.relocked;
+  for(const starterId of FREE_STARTER_IDS){
+   if(!Object.prototype.hasOwnProperty.call(relocked,starterId)&&!rp.earnedIds.includes(starterId))rp.earnedIds.push(starterId);
+  }
+  const earnedSet=new Set(rp.earnedIds);
+  rp.dispenser=sanitizeDispenser(raw.dispenser,allowed,earnedSet);
+ }else{
+  const mergedPre={...p,rewardProgress:rp};
+  rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>isEarned(mergedPre,a)).map(a=>a.id)])];
+ }
  const merged={...p,rewardProgress:rp};
- rp.earnedIds=[...new Set([...rp.earnedIds,...PRIZES.filter(a=>isEarned(merged,a)).map(a=>a.id)])];
  for(const id of rp.earnedIds)delete rp.economy.relocked[id];
  const w=raw?.wardrobe??{};for(const slot of SLOTS){const selected=w[slot.id];const item=ALL_WEARABLES.find(a=>a.id===selected?.id&&a.slot===slot.id);if(selected&&item&&isEarned(merged,item))rp.wardrobe[slot.id]={id:item.id,color:selected.color===1||selected.color===2?selected.color:0}}
  if(!raw){const item=legacy.find(a=>a.legacy===p.accessoryId||(p.accessoryId==='estrella'&&a.legacy==='medalla'));if(item){rp.earnedIds=[...new Set([...rp.earnedIds,item.id])];rp.wardrobe[item.slot]={id:item.id,color:0};rp.customWardrobe=true}}
@@ -258,6 +363,315 @@ export function finishRewardProgress(before:Profile,after:Profile,area:AreaId,st
   e.scopes[credit.key]={lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};if(credit.review)e.reviews++;
  }else if(credit&&studyWorld&&isLearningRewardArea(area)&&old.economy!.scopes[credit.key]){const prev=old.economy!.scopes[credit.key];old.economy!.scopes[credit.key]={...prev,lastAt:credit.at,day:credit.day,count:credit.count,lastAccuracy:credit.accuracy};}
  return normalizeRewardProgress({...after,rewardProgress:next});
+}
+
+export interface SessionRewardParams {
+  sessionId: string;
+  area: AreaId;
+  worldId: WorldId;
+  totalItems: number;
+  now: number;
+}
+
+export interface SessionRewardResult {
+  profile: Profile;
+  granted: GrantedCollectibleRecord | null;
+  unlockedWorldReward: WorldRewardItem | null;
+  shortSessionProgress: 0 | 1;
+}
+
+const isMeritGatedWearable = (item: Wearable) =>
+  item.rule.kind === 'mastered' || item.rule.kind === 'mission' || item.rule.kind === 'stars';
+
+/**
+ * Balanced collectible dispenser (Iteration 3 · Spec Anexo AE):
+ * - At most 1 new collectible per eligible completed session (independent of stars).
+ * - Educational sessions with 6+ items: 1 collectible every completed session.
+ * - Educational sessions with 1..5 items (including 4-activity sessions & short stories): 1 collectible per 2 completed sessions.
+ * - Recreational games (memorama, rompecabezas, logica): excluded from guaranteed collectibles.
+ * - Abandoned sessions (totalItems <= 0) and duplicate sessionIds are strictly ignored.
+ * - Genuinely earned trophies and merit-gated wearables enter pendingMeritIds and are never lost.
+ */
+export function grantSessionReward(
+  before: Profile,
+  after: Profile,
+  params: SessionRewardParams,
+): SessionRewardResult {
+  const beforeNorm = normalizeRewardProgress(before);
+  const existingDispenser: RewardDispenserState = beforeNorm.dispenser
+    ? {
+        ...beforeNorm.dispenser,
+        recentCategories: [...beforeNorm.dispenser.recentCategories],
+        pendingMeritIds: [...beforeNorm.dispenser.pendingMeritIds],
+      }
+    : {
+        shortSessionProgress: 0,
+        recentCategories: [],
+        pendingMeritIds: [],
+      };
+
+  // Idempotency: re-processing the same completed session never grants again.
+  if (existingDispenser.lastProcessedSessionId === params.sessionId) {
+    const stableRp: RewardProgress = {
+      ...(after.rewardProgress ?? beforeNorm),
+      earnedIds: [...beforeNorm.earnedIds],
+      dispenser: existingDispenser,
+    };
+    const stableProfile: Profile = {
+      ...after,
+      rewardProgress: normalizeRewardProgress({ ...after, rewardProgress: stableRp }),
+    };
+    return {
+      profile: stableProfile,
+      granted: null,
+      unlockedWorldReward: null,
+      shortSessionProgress: existingDispenser.shortSessionProgress,
+    };
+  }
+
+  // Abandoned session: do not alter dispenser or grant rewards.
+  if (!Number.isFinite(params.totalItems) || params.totalItems <= 0) {
+    return {
+      profile: after,
+      granted: null,
+      unlockedWorldReward: null,
+      shortSessionProgress: existingDispenser.shortSessionProgress,
+    };
+  }
+
+  // Build normalized base preserving ALL historically earned IDs before enabling dispenser.
+  const baseSource = after.rewardProgress ?? beforeNorm;
+  const rpBase: RewardProgress = {
+    ...baseSource,
+    economy: baseSource.economy ?? beforeNorm.economy,
+    earnedIds: [...new Set(beforeNorm.earnedIds)],
+    dispenser: existingDispenser,
+  };
+  const nextProfile: Profile = {
+    ...after,
+    unlockedRewardIds: [...new Set(after.unlockedRewardIds ?? before.unlockedRewardIds ?? [])],
+    unlockedAccessories: [...new Set(after.unlockedAccessories ?? before.unlockedAccessories ?? [])],
+    collectibles: { ...(after.collectibles ?? before.collectibles) },
+    rewardProgress: normalizeRewardProgress({ ...after, rewardProgress: rpBase }),
+  };
+
+  const rp = nextProfile.rewardProgress!;
+  const dispenser = rp.dispenser!;
+  const relocked = rp.economy?.relocked ?? {};
+  const earnedSet = new Set(rp.earnedIds);
+  const ownedTreasures = new Set(nextProfile.unlockedRewardIds ?? []);
+
+  // Harvest genuinely earned merits (trophies & merit-gated wearables) without leaking them straight into earnedIds.
+  const pendingSet = new Set(dispenser.pendingMeritIds.filter((id) => !earnedSet.has(id)));
+  for (const trophy of TROPHIES) {
+    if (!earnedSet.has(trophy.id) && !pendingSet.has(trophy.id) && hasMetRequirement(nextProfile, trophy)) {
+      pendingSet.add(trophy.id);
+    }
+  }
+  for (const w of WARDROBE) {
+    if (
+      isMeritGatedWearable(w) &&
+      !earnedSet.has(w.id) &&
+      !pendingSet.has(w.id) &&
+      !Object.prototype.hasOwnProperty.call(relocked, w.id) &&
+      hasMetRequirement(nextProfile, w)
+    ) {
+      pendingSet.add(w.id);
+    }
+  }
+  dispenser.pendingMeritIds = [...pendingSet];
+  dispenser.lastProcessedSessionId = params.sessionId;
+
+  // Games are excluded from guaranteed collectibles, preserving any earned merits in pendingMeritIds.
+  if (!isLearningRewardArea(params.area)) {
+    return {
+      profile: { ...nextProfile, rewardProgress: normalizeRewardProgress(nextProfile) },
+      granted: null,
+      unlockedWorldReward: null,
+      shortSessionProgress: dispenser.shortSessionProgress,
+    };
+  }
+
+  // Cadence check: 6+ grants every session; 1..5 (incl. 4-activity & short stories) grants 1 per 2 completed sessions.
+  let shouldGrant = false;
+  if (params.totalItems >= 6) {
+    shouldGrant = true;
+  } else if (dispenser.shortSessionProgress === 0) {
+    dispenser.shortSessionProgress = 1;
+    shouldGrant = false;
+  } else {
+    dispenser.shortSessionProgress = 0;
+    shouldGrant = true;
+  }
+
+  if (!shouldGrant) {
+    return {
+      profile: { ...nextProfile, rewardProgress: normalizeRewardProgress(nextProfile) },
+      granted: null,
+      unlockedWorldReward: null,
+      shortSessionProgress: dispenser.shortSessionProgress,
+    };
+  }
+
+  const eligibleWorlds = new Set(getEligibleWorlds(nextProfile.worldRotation));
+  const worldOrder = (wId?: WorldId) => {
+    if (wId === params.worldId) return 0;
+    if (wId && eligibleWorlds.has(wId)) return 1;
+    return 2;
+  };
+  const isAvailableRelockSafe = (item: Prize) =>
+    !Object.prototype.hasOwnProperty.call(relocked, item.id) || hasMetRequirement(nextProfile, item);
+
+  // Build at most 1 eligible candidate per category.
+  const candidates = new Map<CollectibleCategory, { id: string; name: string; worldId?: WorldId; reward?: WorldRewardItem; legacy?: CompanionAccessoryId }>();
+
+  // 1. Trophy: strictly genuinely earned merits only.
+  const trophyCandidate = dispenser.pendingMeritIds
+    .map((id) => TROPHIES.find((t) => t.id === id))
+    .find((t): t is Prize => Boolean(t && !earnedSet.has(t.id)));
+  if (trophyCandidate) {
+    candidates.set('trophy', { id: trophyCandidate.id, name: trophyCandidate.name });
+  }
+
+  // 2. Wearable: pending merit wearables first, else parent goalId (non-merit-gated), else active world/other world garments.
+  const meritWearable = dispenser.pendingMeritIds
+    .map((id) => WARDROBE.find((w) => w.id === id))
+    .find((w): w is Wearable => Boolean(w && !earnedSet.has(w.id) && isAvailableRelockSafe(w)));
+  const wearablePool = WARDROBE.filter(
+    (w) =>
+      w.price === undefined &&
+      w.rule.kind !== 'free' &&
+      !isMeritGatedWearable(w) &&
+      !earnedSet.has(w.id) &&
+      isAvailableRelockSafe(w),
+  ).sort((a, b) => worldOrder(a.world) - worldOrder(b.world) || wearableRarity(a) - wearableRarity(b));
+  const goalWearable = rp.goalId ? wearablePool.find((w) => w.id === rp.goalId) : undefined;
+  const pickedWearable = meritWearable ?? goalWearable ?? wearablePool[0];
+  if (pickedWearable) {
+    candidates.set('wearable', {
+      id: pickedWearable.id,
+      name: pickedWearable.name,
+      worldId: pickedWearable.world,
+      legacy: pickedWearable.legacy as CompanionAccessoryId | undefined,
+    });
+  }
+
+  // 3. Furniture: non-shop unowned room items (active world first).
+  const furnitureCandidate = FURNITURE.filter(
+    (f) => f.price === undefined && !earnedSet.has(f.id) && isAvailableRelockSafe(f),
+  ).sort((a, b) => worldOrder(a.world) - worldOrder(b.world))[0];
+  if (furnitureCandidate) {
+    candidates.set('furniture', {
+      id: furnitureCandidate.id,
+      name: furnitureCandidate.name,
+      worldId: furnitureCandidate.world,
+    });
+  }
+
+  // 4. Sticker: unowned stickers (active world first).
+  const stickerCandidate = ALL_STICKERS.filter(
+    (s) => !earnedSet.has(s.id) && isAvailableRelockSafe(s),
+  ).sort((a, b) => worldOrder(a.world) - worldOrder(b.world))[0];
+  if (stickerCandidate) {
+    candidates.set('sticker', {
+      id: stickerCandidate.id,
+      name: stickerCandidate.name,
+      worldId: stickerCandidate.world,
+    });
+  }
+
+  // 5. Treasure: unowned world treasures (active world first, 320 total).
+  const treasureCandidate = [
+    ...getWorldRewards(params.worldId),
+    ...ALL_REWARDS.filter((r) => r.worldId !== params.worldId).sort(
+      (a, b) => worldOrder(a.worldId) - worldOrder(b.worldId),
+    ),
+  ].find((r) => !ownedTreasures.has(r.id));
+  if (treasureCandidate) {
+    candidates.set('treasure', {
+      id: treasureCandidate.id,
+      name: treasureCandidate.name,
+      worldId: treasureCandidate.worldId,
+      reward: treasureCandidate,
+    });
+  }
+
+  const availableCats = COLLECTIBLE_CATEGORIES.filter((cat) => candidates.has(cat));
+  if (availableCats.length === 0) {
+    // All collectibles exhausted: never invent rewards or hand out duplicates.
+    return {
+      profile: { ...nextProfile, rewardProgress: normalizeRewardProgress(nextProfile) },
+      granted: null,
+      unlockedWorldReward: null,
+      shortSessionProgress: dispenser.shortSessionProgress,
+    };
+  }
+
+  const recent = dispenser.recentCategories;
+  const lastCat = recent.at(-1);
+  const nonRepeating = availableCats.length > 1 ? availableCats.filter((c) => c !== lastCat) : availableCats;
+  const window5 = recent.slice(-5);
+  const lastTrophyIdx = recent.lastIndexOf('trophy');
+  const distSinceTrophy = lastTrophyIdx === -1 ? recent.length : recent.length - 1 - lastTrophyIdx;
+
+  let chosenCat: CollectibleCategory;
+  if (nonRepeating.includes('trophy') && distSinceTrophy >= 2) {
+    chosenCat = 'trophy';
+  } else {
+    chosenCat = [...nonRepeating].sort((a, b) => {
+      const freqA = window5.filter((c) => c === a).length;
+      const freqB = window5.filter((c) => c === b).length;
+      if (freqA !== freqB) return freqA - freqB;
+      const idxA = recent.lastIndexOf(a);
+      const idxB = recent.lastIndexOf(b);
+      const distA = idxA === -1 ? Infinity : recent.length - 1 - idxA;
+      const distB = idxB === -1 ? Infinity : recent.length - 1 - idxB;
+      if (distA !== distB) return distB - distA;
+      return COLLECTIBLE_CATEGORIES.indexOf(a) - COLLECTIBLE_CATEGORIES.indexOf(b);
+    })[0];
+  }
+
+  const chosen = candidates.get(chosenCat)!;
+  let unlockedWorldReward: WorldRewardItem | null = null;
+
+  if (chosenCat === 'treasure' && chosen.reward) {
+    unlockedWorldReward = chosen.reward;
+    const nextUnlocked = [...new Set([...(nextProfile.unlockedRewardIds ?? []), chosen.reward.id])];
+    nextProfile.unlockedRewardIds = nextUnlocked;
+    const worldOwnedCount = getWorldRewards(chosen.reward.worldId).filter((r) => nextUnlocked.includes(r.id)).length;
+    nextProfile.collectibles = {
+      ...nextProfile.collectibles,
+      [chosen.reward.worldId]: Math.max(nonnegative(nextProfile.collectibles[chosen.reward.worldId]), worldOwnedCount),
+    };
+  } else {
+    rp.earnedIds = [...new Set([...rp.earnedIds, chosen.id])];
+    if (rp.economy) delete rp.economy.relocked[chosen.id];
+    dispenser.pendingMeritIds = dispenser.pendingMeritIds.filter((id) => id !== chosen.id);
+    if (chosen.legacy) {
+      nextProfile.unlockedAccessories = [...new Set([...(nextProfile.unlockedAccessories ?? []), chosen.legacy])];
+    }
+  }
+
+  const target = buildRewardFocusTarget(chosenCat, chosen.id, chosen.worldId);
+  const record: GrantedCollectibleRecord = {
+    id: chosen.id,
+    category: chosenCat,
+    name: chosen.name,
+    worldId: chosen.worldId,
+    grantedAt: params.now,
+    sessionId: params.sessionId,
+    target,
+  };
+  dispenser.recentCategories = [...recent, chosenCat].slice(-8);
+  dispenser.lastGranted = record;
+  nextProfile.rewardProgress = normalizeRewardProgress(nextProfile);
+
+  return {
+    profile: nextProfile,
+    granted: record,
+    unlockedWorldReward,
+    shortSessionProgress: dispenser.shortSessionProgress,
+  };
 }
 export function nextWearable(p:Profile,world?:WorldId){const locked=WARDROBE.filter(a=>!isEarned(p,a));const selected=locked.find(a=>a.id===p.rewardProgress?.goalId);if(selected)return selected;const local=locked.filter(a=>a.world===world);const general=locked.filter(a=>a.rule.kind==='stars'||a.rule.kind==='mission'||a.rule.kind==='mastered');const candidates=[...new Set([...local,...general,...locked])];return candidates.sort((a,b)=>{const x=progressForPrize(p,a),y=progressForPrize(p,b);return y.value/y.target-x.value/x.target})[0]}
 export function equipWearable(p:Profile,id:string,color:0|1|2=0):RewardProgress {

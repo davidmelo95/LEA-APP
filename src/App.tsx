@@ -1,10 +1,8 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
-import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, newlyEarnedPrizes, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
+import { finishRewardProgress, grantSessionReward, normalizeRewardProgress, isLearningRewardArea, learningCredit, starBalance } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
-import { ACCESSORIES } from './art/CompanionArt';
 import {
   BottomNavIcon,
   CategoryArtIcon,
@@ -56,7 +54,6 @@ import {
   getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
-import { pickNextWorldReward } from './data/rewardsCatalog';
 import { INTERACTIVE_STORIES } from './data/stories';
 import { TraceCategory } from './data/strokes';
 import { ALL_WORLD_IDS, WORLDS } from './data/worlds';
@@ -132,9 +129,10 @@ interface SessionResultState {
   subtitle: string;
   unlockedReward: WorldRewardItem | null;
   isNewReward: boolean;
+  grantedReward: import('./types/lea').GrantedCollectibleRecord | null;
+  shortSessionProgress?: 0 | 1;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
-  newPrizeIds?: string[];
   creditedStars?: number;
 }
 
@@ -746,13 +744,14 @@ export function App() {
       const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
       const beforeProfile = dbRef.current.profiles.find((p) => p.id === dbRef.current.activeProfileId) ?? activeProfile;
-      // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
       const credit=learningCredit(beforeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
-      const earnedTreasure=learningReward&&earnsWorldTreasure(beforeProfile,worldUsed,credit);
-      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, beforeProfile.unlockedRewardIds ?? []) : null;
+      const sessionId = `sess_${now}_${renderedSessionKey}`;
 
       let updatedProfileSnapshot: Profile = beforeProfile;
+      let grantedReward: import('./types/lea').GrantedCollectibleRecord | null = null;
+      let unlockedWorldReward: WorldRewardItem | null = null;
+      let shortSessionProgress: 0 | 1 = beforeProfile.rewardProgress?.dispenser?.shortSessionProgress ?? 0;
       updateActiveProfile((p) => {
         const currentSkill =
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
@@ -774,16 +773,6 @@ export function App() {
         // A narrow study topic contributes real mastery and session evidence, but cannot
         // on its own promote/demote the entire broad skill difficulty.
         const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
-        const nextCollectibles = {
-          ...p.collectibles,
-          [worldUsed]: (p.collectibles[worldUsed] || 0) + (earnedTreasure ? 1 : 0),
-        };
-
-        const prevRewardIds = p.unlockedRewardIds ?? [];
-        const nextUnlockedRewardIds =
-          pickedReward?.isNew && !prevRewardIds.includes(pickedReward.reward.id)
-            ? [...prevRewardIds, pickedReward.reward.id]
-            : prevRewardIds;
 
         const nextAreaStars = {
           ...p.areaStars,
@@ -821,7 +810,7 @@ export function App() {
         const nextSessions = [
           ...p.sessions,
           {
-            id: `sess_${now}`,
+            id: sessionId,
             timestamp: now,
             area: meta.area,
             studyTopicId:meta.studyTopicId,
@@ -842,12 +831,6 @@ export function App() {
         ].slice(-80);
 
         const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + (learningReward ? Math.floor(stars*credit.units/4) : 0);
-        const unlockedAccessories = Array.from(
-          new Set<CompanionAccessoryId>([
-            ...p.unlockedAccessories,
-            ...(learningReward ? ACCESSORIES.filter((a) => nextTotalStarsEarned >= Math.max(12,a.unlockStars*5)&&!Object.prototype.hasOwnProperty.call(p.rewardProgress?.economy?.relocked??{},'legacy_'+a.id)).map((a) => a.id) : []),
-          ]),
-        );
 
         const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
         if(!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
@@ -862,15 +845,30 @@ export function App() {
           levelBestAccuracy: nextLevelBestAccuracy,
           levelStars: nextLevelStars,
           totalStarsEarned: nextTotalStarsEarned,
-          collectibles: nextCollectibles,
-          unlockedRewardIds: nextUnlockedRewardIds,
           sessions: nextSessions,
-          unlockedAccessories,
           updatedAt: now,
         };
-        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined,credit);
-        updatedProfileSnapshot = nextProfile;
-        return nextProfile;
+        const beforeSnap = normalizeRewardProgress(p);
+        nextProfile.rewardProgress = finishRewardProgress(
+          { ...p, rewardProgress: beforeSnap },
+          nextProfile,
+          meta.area,
+          meta.storyId,
+          learningReward ? worldUsed : undefined,
+          credit,
+        );
+        const dispensed = grantSessionReward(p, nextProfile, {
+          sessionId,
+          area: meta.area,
+          worldId: worldUsed,
+          totalItems,
+          now,
+        });
+        grantedReward = dispensed.granted;
+        unlockedWorldReward = dispensed.unlockedWorldReward;
+        shortSessionProgress = dispensed.shortSessionProgress;
+        updatedProfileSnapshot = dispensed.profile;
+        return dispensed.profile;
       });
 
       if (
@@ -900,11 +898,12 @@ export function App() {
         { autonomousAccuracy, stars },
       );
 
-      // Exact star & reward Spanish narration (Spec §17)
+      // Exact star & reward Spanish narration (Spec §17 + Anexo AE)
       const announcement = buildStarRewardAnnouncement(
         stars,
-        pickedReward?.reward ?? null,
-        pickedReward?.isNew ?? false,
+        unlockedWorldReward,
+        Boolean(unlockedWorldReward),
+        Boolean(grantedReward && !unlockedWorldReward),
       );
       audioEngine.playSfx('fanfare');
       audioEngine.playSequence(announcement.items);
@@ -918,11 +917,12 @@ export function App() {
         area: meta.area,
         stars,
         subtitle: statusNote,
-        unlockedReward: pickedReward?.reward ?? null,
-        isNewReward: pickedReward?.isNew ?? false,
+        unlockedReward: unlockedWorldReward,
+        isNewReward: Boolean(unlockedWorldReward),
+        grantedReward,
+        shortSessionProgress,
         lastMeta: meta,
         continuation,
-        newPrizeIds:newlyEarnedPrizes(beforeProfile,updatedProfileSnapshot).map(a=>a.id),
         creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(beforeProfile.totalStarsEarned??0)),
       });
     },
@@ -1700,6 +1700,7 @@ export function App() {
           />
           <RewardsAlbum
             section={router.view.section}
+            focus={router.view.focus}
             onOpenSection={(section)=>router.navigate({kind:"album",section}, {replace:router.view.kind==="album" && !!router.view.section})}
             profile={activeProfile}
             totalStars={totalStars}
@@ -2356,9 +2357,10 @@ export function App() {
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
           learningRewards={isLearningRewardArea(sessionResult.area)}
-          newPrizeIds={sessionResult.newPrizeIds}
+          grantedReward={sessionResult.grantedReward}
+          shortSessionProgress={sessionResult.shortSessionProgress}
           creditedStars={sessionResult.creditedStars}
-          onOpenRewards={(section)=>{setSessionResult(null);router.navigate(section?{kind:'album',section}:{kind:'album'},{replace:true});}}
+          onOpenRewards={(target)=>{setSessionResult(null);router.navigate(target?{kind:'album',section:target.section,focus:target}:{kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}

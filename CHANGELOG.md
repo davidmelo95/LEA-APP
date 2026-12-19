@@ -232,3 +232,8 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Audio sin silencios: colisiones sólo entre categorías distintas (`9` prompts de fonología recuperados), alias verificados en ambas voces (`4098`/`4098` MP3), `playerAudio` reutilizable con `unlock()`, ignorado limpio de `AbortError`/silencio intencional, fallback offline `CacheStorage`, `clipFile` exacto en cuentos y nuevo `src/audio/audioAudit.test.ts`.
 - «El diferente» (`oddOne`): 5 rasgos alternados (`object`, `category`, `size`, `color`, `orientation`), historial por sesión sin repeticiones consecutivas, 6 objetivos distintos por sesión y test automatizado de 30 sesiones.
 - Validación local (Node `v22.23.5`): `lint`, `test` (`178/178`), `build` OK.
+
+## 2026-12-19 — Iteración 3 Bloque G: recompensas equilibradas y celebración única (`fix/responsive-ui-audit`)
+- Dispensador equilibrado (`grantSessionReward`): 1 coleccionable nuevo por sesión educativa elegible (`6+` = 1/sesión, `1..5`/4 = 1 cada 2 sesiones, juegos excluidos, méritos simultáneos en `pendingMeritIds`, idempotencia por `sessionId`, agotamiento sin duplicados, estrellas intactas).
+- Celebración sin tarjeta duplicada: eliminada `.lea-next-gift`; la tarjeta izquierda `.lea-result-prize-card` navega directamente al destino exacto (Vestidor/Conjuntos/Casita/Estampitas/Trofeos/Tesoros) con resaltado dorado temporal (`3.5s`).
+- 16/16 pruebas obligatorias añadidas (`motivation.test.ts`, `storage.test.ts`, `syncPolicy.test.ts`). Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` OK y capturas reales en Chromium (`568×320` y `1280×800`).

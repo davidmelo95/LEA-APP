@@ -82,3 +82,48 @@ test('petPosition survives backup serialization round-trip and remains optional 
     assert.equal(legacyParsed.data.profiles[0].rewardProgress?.petPosition, undefined);
   }
 });
+
+test('dispenser state survives JSON backup serialization round-trip and remains optional for legacy backups', () => {
+  const db = createInitialDatabase(null);
+  const withDispenser = {
+    ...db,
+    profiles: [
+      {
+        ...db.profiles[0],
+        rewardProgress: {
+          ...db.profiles[0].rewardProgress!,
+          dispenser: {
+            shortSessionProgress: 1 as const,
+            recentCategories: ['wearable' as const, 'furniture' as const],
+            pendingMeritIds: ['trophy_first'],
+            lastProcessedSessionId: 'sess_test_1',
+            lastGranted: {
+              id: 'wear_hadas_0',
+              category: 'wearable' as const,
+              name: 'Prenda prueba',
+              worldId: 'hadas' as const,
+              grantedAt: 1700000000000,
+              sessionId: 'sess_test_0',
+              target: { section: 'vestidor' as const, itemId: 'wear_hadas_0', slot: 'head' as const, worldId: 'hadas' as const, subView: 'items' as const },
+            },
+          },
+        },
+      },
+    ],
+  };
+  const roundTrip = parseBackupJson(serializeBackupJson(withDispenser));
+  assert.equal(roundTrip.ok, true);
+  if (roundTrip.ok) {
+    const disp = roundTrip.data.profiles[0].rewardProgress?.dispenser;
+    assert.equal(disp?.shortSessionProgress, 1);
+    assert.deepEqual(disp?.recentCategories, ['wearable', 'furniture']);
+    assert.deepEqual(disp?.pendingMeritIds, ['trophy_first']);
+    assert.equal(disp?.lastProcessedSessionId, 'sess_test_1');
+    assert.equal(disp?.lastGranted?.id, 'wear_hadas_0');
+  }
+  const legacyParsed = parseBackupJson(serializeBackupJson(db));
+  assert.equal(legacyParsed.ok, true);
+  if (legacyParsed.ok) {
+    assert.equal(legacyParsed.data.profiles[0].rewardProgress?.dispenser, undefined);
+  }
+});

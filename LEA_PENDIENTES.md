@@ -230,3 +230,4 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] Iteración 3 · Bloque H: gestos horizontales en Trofeos, auditoría/ajuste de padding móvil y evaluación estricta opcional de escritura en tablet.
 - [ ] Iteración 3 · Bloque I: optimización estructural móvil de Ajustes (`ParentPanel`) con tabla antes/después.
 - [ ] Iteración 3 · Bloque J: `scripts/verify-ui.mjs`, suite completa, docs finales, push a PR #28 y revisión CI + Deploy Preview.
+- [x] Iteración 3 · Bloque G (local OK, pendiente CI + prueba física): dispensador equilibrado 1 premio/sesión, 16/16 pruebas obligatorias, tarjeta única clicable en celebración sin duplicado `.lea-next-gift`, navegación directa con resaltado temporal (nota: ajustar altura del panel de detalle en Vestidor `568×320` en Bloque H para que el elemento resaltado quede centrado).

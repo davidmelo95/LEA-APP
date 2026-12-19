@@ -177,13 +177,14 @@ export function buildStarRewardAnnouncement(
   stars: number,
   reward?: WorldRewardItem | null,
   isNewReward = true,
+  hasOtherNewPrize = false,
 ): { starHeadline: string; fullSpokenText: string; items: SpeechItem[] } {
   const countPhrase = formatSpanishStarsCount(stars);
   const starHeadline = `¡Ganaste ${countPhrase}!`;
 
   if(reward&&(reward.worldId==='reinoDragones'||reward.objectKind==='munecoNieve')&&isNewReward){
     const celebration='¡Mira qué premio tan especial desbloqueaste!';
-    return {starHeadline,fullSpokenText:`¡Felicidades! ${starHeadline} ${celebration}`,items:[{text:'¡Felicidades!'},{text:starHeadline},{text:celebration}]};
+    return {starHeadline,fullSpokenText:`¡Felicidades! ${starHeadline} ${celebration}`,items:[{text:'¡Felicidades!'},{text:starHeadline},{clipFile:'phrase_pr_2.mp3',text:celebration}]};
   }
   if (reward && isNewReward) {
     const lowerName = reward.name.charAt(0).toLowerCase() + reward.name.slice(1);
@@ -192,6 +193,14 @@ export function buildStarRewardAnnouncement(
       starHeadline,
       fullSpokenText,
       items: [{text:'¡Felicidades!'},{text:starHeadline},{text:`¡Conseguiste ${reward.article} ${lowerName}!`}],
+    };
+  }
+  if (!reward && hasOtherNewPrize) {
+    const celebration = '¡Mira qué premio tan especial desbloqueaste!';
+    return {
+      starHeadline,
+      fullSpokenText: `¡Felicidades! ${starHeadline} ${celebration}`,
+      items: [{ text: '¡Felicidades!' }, { text: starHeadline }, { clipFile: 'phrase_pr_2.mp3', text: celebration }],
     };
   }
 

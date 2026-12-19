@@ -338,3 +338,12 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/index.css` y `scripts/verify-ui.mjs`: correcciones de los 2 fallos de CI `50518530634` (`trace_done` y `rotate-screen`).
 - Pruebas: `src/audio/audioAudit.test.ts` (paridad `4098`/`4098`, `1,147` ejercicios fonológicos, `45` páginas de cuentos, variantes de lógica/estudio/mono/escritura y no-solapamiento en `SpeechQueueController`) y test de 30 sesiones de `oddOne` en `src/engine/cognitiveVariety.test.ts`.
 - Evidencia local (Node `v22.23.5`): `npm run lint`, `npm test` (`178/178`), `npm run build` OK (`index-Ox2KTWAs.css`, `index-js06Azq0.js`).
+
+## Iteración 3 · Bloque G — Rediseño del sistema de recompensas y celebración única con foco directo (19-12-2026)
+- `src/data/motivation.ts`: añadidos `hasMetRequirement`, `buildRewardFocusTarget`, `sanitizeDispenser` y `grantSessionReward`; `isEarned` respeta `earnedIds` como fuente única cuando `dispenser` está activo (sin desbloqueos masivos automáticos) y conserva compatibilidad total con perfiles heredados/sin `dispenser`.
+- `src/audio/audioEngine.ts`: `buildStarRewardAnnouncement` añade `hasOtherNewPrize` opcional usando `phrase_pr_2.mp3` (verificado en ambas voces) sin alterar firmas ni pruebas previas.
+- `src/App.tsx`: `finishSession` usa `sessionId = sess_${now}_${renderedSessionKey}` y ejecuta `grantSessionReward` dentro de `updateActiveProfile`, preservando intacta la economía de estrellas.
+- `src/components/GameHud.tsx` y `src/index.css`: eliminada `.lea-next-gift`; `.lea-result-prize-card` es único botón clicable hacia el `RewardFocusTarget` exacto; cuadrícula de 2 columnas en horizontal reequilibrada y animación `lea-reward-focus-pulse` respetando `reducedMotion`.
+- `src/components/RewardsAlbum.tsx` y `src/components/MotivationCollection.tsx`: navegación directa a sección, mundo, vista (`items`/`outfits`), ranura o página exacta con `data-reward-highlight="true"` (`3500ms`) y `scrollIntoView`.
+- `src/data/motivation.test.ts`, `src/storage/storage.test.ts`, `src/cloud/syncPolicy.test.ts`: 16/16 escenarios obligatorios cubiertos (`190/190` tests totales y `13/13` cloud).
+- Evidencia visual (`iter3-g/` en scratch, `errors: []`): `celebration-reward-568x320.png`, `celebration-reward-1280x800.png`, `highlight-dest-568x320.png`, `highlight-dest-1280x800.png`, `celebration-no-reward-568x320.png`. Detectado en `568×320`: panel de color de prenda seleccionada en Vestidor deja el azulejo resaltado al pie de la vista (se abordará al optimizar padding/altura móvil en Bloque H).

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,areaProgress,nextWearable,chapterUnlocked,missionProgress,learningCredit,relockWearables,progressForPrize,setRewardPace,rewardEconomy,SHOP_WEARABLES,buyPrize,starBalance,newlyEarnedPrizes} from './motivation';
+import {WARDROBE,SLOTS,FURNITURE,ROOM_SLOTS,TROPHIES,MISSIONS,STICKER_COLLECTIONS,isEarned,equipWearable,normalizeRewardProgress,finishRewardProgress,grantSessionReward,buildRewardFocusTarget,hasMetRequirement,areaProgress,nextWearable,chapterUnlocked,missionProgress,learningCredit,relockWearables,progressForPrize,setRewardPace,rewardEconomy,SHOP_WEARABLES,buyPrize,starBalance,newlyEarnedPrizes} from './motivation';
+import {ALL_REWARDS,getWorldRewards} from './rewardsCatalog';
+import {getOutfitReward} from './pets';
 import {createDefaultProfile,normalizeProfile} from '../storage/storage';
 import {ALL_WORLD_IDS} from './worlds';
 import {getLevelsForArea} from './levels';
@@ -146,4 +148,279 @@ test('petPosition stays omitted on legacy profiles and clamps valid coordinates 
  assert.deepEqual(saved.rewardProgress?.petPosition,{x:120.4,y:88.7});
  const invalid=normalizeProfile({...base,rewardProgress:{...base.rewardProgress!,petPosition:{x:Number.NaN,y:40}}});
  assert.equal(invalid.rewardProgress?.petPosition,undefined);
+});
+
+const runDispenserSession = (
+  p: ReturnType<typeof createDefaultProfile>,
+  idx: number,
+  opts: { area?: 'abc' | 'numeros' | 'memorama' | 'rompecabezas' | 'logica'; totalItems?: number; worldId?: 'hadas' | 'sirenas'; sessionId?: string } = {},
+) => {
+  const area = opts.area ?? 'abc';
+  const totalItems = opts.totalItems ?? 6;
+  const worldId = opts.worldId ?? 'hadas';
+  const now = 1710000000000 + idx * 86400000;
+  const sessionId = opts.sessionId ?? `sess_disp_${idx}_${area}_${totalItems}`;
+  const isLearning = area !== 'memorama' && area !== 'rompecabezas' && area !== 'logica';
+  const credit = learningCredit(p, {
+    area,
+    totalItems,
+    autonomousAccuracy: 95,
+    timestamp: now,
+    gameType: 'test',
+    studyTopicId: `topic_disp_${idx}`,
+  });
+  const afterStars = {
+    ...p,
+    totalStarsEarned: (p.totalStarsEarned ?? 0) + (isLearning && totalItems > 0 ? Math.floor((3 * credit.units) / 4) : 0),
+    sessions: [
+      ...p.sessions,
+      {
+        id: sessionId,
+        timestamp: now,
+        area,
+        gameType: 'test',
+        worldId,
+        stars: 3 as const,
+        autonomousAccuracy: 95,
+        totalItems,
+        durationSec: 60,
+      },
+    ],
+  };
+  afterStars.rewardProgress = finishRewardProgress(
+    p,
+    afterStars,
+    area,
+    undefined,
+    isLearning && totalItems > 0 ? worldId : undefined,
+    credit,
+  );
+  return grantSessionReward(p, afterStars, { sessionId, area, worldId, totalItems, now });
+};
+
+test('dispenser [1,4]: 10 sesiones educativas de 6 actividades otorgan exactamente 1 premio nuevo por sesión con variedad real entre categorías', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  const grantedIds: string[] = [];
+  const categories: string[] = [];
+  for (let i = 1; i <= 10; i++) {
+    const res = runDispenserSession(p, i, { area: i % 2 === 0 ? 'numeros' : 'abc', totalItems: 6, worldId: 'hadas' });
+    p = res.profile;
+    assert.ok(res.granted, `Sesión ${i} debe otorgar un premio`);
+    assert.ok(!grantedIds.includes(res.granted.id), `Premio duplicado en sesión ${i}: ${res.granted.id}`);
+    grantedIds.push(res.granted.id);
+    categories.push(res.granted.category);
+    if (i > 1) {
+      assert.notEqual(categories[i - 1], categories[i - 2], 'No debe repetir categoría consecutivamente');
+    }
+  }
+  assert.equal(grantedIds.length, 10);
+  assert.equal(new Set(categories).size, 5, `Deben aparecer las 5 categorías en 10 sesiones: ${categories.join(',')}`);
+  // Stars remain independent and accumulated normally across all 10 sessions.
+  assert.equal(starBalance(p), 30);
+});
+
+test('dispenser [2]: 10 sesiones educativas de 4 actividades entregan exactamente 5 premios (1 cada 2 sesiones)', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  const grants: number[] = [];
+  const progressTrail: number[] = [];
+  for (let i = 1; i <= 10; i++) {
+    const res = runDispenserSession(p, i, { totalItems: 4 });
+    p = res.profile;
+    progressTrail.push(res.shortSessionProgress);
+    if (res.granted) grants.push(i);
+  }
+  assert.deepEqual(grants, [2, 4, 6, 8, 10]);
+  assert.deepEqual(progressTrail, [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
+});
+
+test('dispenser [3]: alternancia de sesiones de 4 y 6 actividades conserva el progreso corto', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  const seq = [4, 6, 4, 6, 4, 4] as const;
+  const grantedAt: number[] = [];
+  for (let i = 0; i < seq.length; i++) {
+    const res = runDispenserSession(p, i + 1, { totalItems: seq[i] });
+    p = res.profile;
+    if (res.granted) grantedAt.push(i + 1);
+    if (i === 0) assert.equal(res.shortSessionProgress, 1);
+    if (i === 1) assert.equal(res.shortSessionProgress, 1, 'Una sesión de 6 no debe borrar el avance de sesiones cortas');
+    if (i === 2) assert.equal(res.shortSessionProgress, 0, 'La segunda sesión de 4 completa el par y entrega premio');
+  }
+  assert.deepEqual(grantedAt, [2, 3, 4, 6]);
+});
+
+test('dispenser [5]: juegos recreativos están excluidos de premios garantizados y no avanzan el contador corto', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  const short1 = runDispenserSession(p, 1, { area: 'abc', totalItems: 4 });
+  p = short1.profile;
+  assert.equal(p.rewardProgress?.dispenser?.shortSessionProgress, 1);
+
+  for (const [idx, game] of (['memorama', 'rompecabezas', 'logica'] as const).entries()) {
+    const beforeEarned: string[] = [...(p.rewardProgress?.earnedIds ?? [])];
+    const beforeTreasures: string[] = [...(p.unlockedRewardIds ?? [])];
+    const res = runDispenserSession(p, idx + 10, { area: game, totalItems: 6 });
+    p = res.profile;
+    assert.equal(res.granted, null);
+    assert.equal(res.shortSessionProgress, 1);
+    assert.deepEqual(p.rewardProgress?.earnedIds, beforeEarned);
+    assert.deepEqual(p.unlockedRewardIds, beforeTreasures);
+  }
+});
+
+test('dispenser [6]: conserva íntegramente artículos históricos de perfiles heredados al migrar', () => {
+  const legacy = normalizeProfile({
+    ...createDefaultProfile(),
+    collectibles: { ...createDefaultProfile().collectibles, hadas: 4 },
+    unlockedRewardIds: getWorldRewards('hadas').slice(0, 4).map((r) => r.id),
+    unlockedAccessories: ['none', 'flor', 'corona'],
+    totalStarsEarned: 25,
+  });
+  const beforeEarned = [...(legacy.rewardProgress?.earnedIds ?? [])];
+  const beforeTreasures = [...(legacy.unlockedRewardIds ?? [])];
+  const res = runDispenserSession(legacy, 1, { totalItems: 6 });
+  for (const id of beforeEarned) assert.ok(res.profile.rewardProgress?.earnedIds.includes(id), `Se perdió ${id}`);
+  for (const id of beforeTreasures) assert.ok(res.profile.unlockedRewardIds?.includes(id), `Se perdió tesoro ${id}`);
+  assert.ok(res.granted);
+  assert.ok(!beforeEarned.includes(res.granted.id) && !beforeTreasures.includes(res.granted.id));
+});
+
+test('dispenser [7,8]: sesiones abandonadas y recargas con el mismo sessionId no otorgan premios extra', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  const abandoned = runDispenserSession(p, 1, { totalItems: 0 });
+  assert.equal(abandoned.granted, null);
+  assert.equal(abandoned.shortSessionProgress, 0);
+
+  const first = runDispenserSession(p, 2, { totalItems: 6, sessionId: 'sess_idem_1' });
+  p = first.profile;
+  assert.ok(first.granted);
+  const countAfterFirst = (p.rewardProgress?.earnedIds.length ?? 0) + (p.unlockedRewardIds?.length ?? 0);
+
+  // Replay exact same sessionId (simulating reload/double-fire of celebration screen).
+  const replay = grantSessionReward(p, p, { sessionId: 'sess_idem_1', area: 'abc', worldId: 'hadas', totalItems: 6, now: Date.now() });
+  assert.equal(replay.granted, null);
+  assert.equal((replay.profile.rewardProgress?.earnedIds.length ?? 0) + (replay.profile.unlockedRewardIds?.length ?? 0), countAfterFirst);
+});
+
+test('dispenser [9,16]: méritos simultáneos se encolan en pendingMeritIds y se entregan 1 por sesión sin perder ninguno', () => {
+  const before = normalizeProfile(createDefaultProfile());
+  const now = 1710000000000;
+  const sessionId = 'sess_simul_1';
+  const credit = learningCredit(before, {
+    area: 'abc',
+    totalItems: 6,
+    autonomousAccuracy: 100,
+    timestamp: now,
+    gameType: 'test',
+    studyTopicId: 'topic_simul_1',
+  });
+  const after = {
+    ...before,
+    totalStarsEarned: 25,
+    completedLevels: [getLevelsForArea('abc')[0].id, getLevelsForArea('numeros')[0].id],
+    sessions: [
+      { id: sessionId, timestamp: now, area: 'abc' as const, gameType: 'test', worldId: 'hadas' as const, stars: 3 as const, autonomousAccuracy: 100, totalItems: 6, durationSec: 60 },
+    ],
+  };
+  after.rewardProgress = finishRewardProgress(before, after, 'abc', undefined, 'hadas', credit);
+  const res1 = grantSessionReward(before, after, { sessionId, area: 'abc', worldId: 'hadas', totalItems: 6, now });
+  let p = res1.profile;
+  assert.ok(res1.granted);
+  const pendingAfter1 = [...(p.rewardProgress?.dispenser?.pendingMeritIds ?? [])];
+  assert.ok(pendingAfter1.length >= 3, `Deben quedar méritos pendientes tras sesión 1: ${pendingAfter1.join(',')}`);
+  // None of the pending merits are unearned; verify every trophy in pendingMeritIds satisfies hasMetRequirement.
+  for (const id of pendingAfter1) {
+    const t = TROPHIES.find((x) => x.id === id);
+    if (t) assert.equal(hasMetRequirement(p, t), true, `Trofeo no ganado colado en pendientes: ${id}`);
+  }
+  const seenGrants = new Set<string>([res1.granted.id]);
+  for (let i = 2; i <= 10; i++) {
+    const res = runDispenserSession(p, i, { totalItems: 6 });
+    p = res.profile;
+    assert.ok(res.granted);
+    assert.ok(!seenGrants.has(res.granted.id));
+    seenGrants.add(res.granted.id);
+  }
+  for (const id of pendingAfter1) {
+    assert.ok(
+      p.rewardProgress?.earnedIds.includes(id) || p.rewardProgress?.dispenser?.pendingMeritIds.includes(id),
+      `Mérito pendiente nunca debe perderse: ${id}`,
+    );
+  }
+});
+
+test('dispenser [10,11]: persistencia offline al cerrar y reabrir conserva estado sin duplicados', () => {
+  let p = normalizeProfile(createDefaultProfile());
+  p = runDispenserSession(p, 1, { totalItems: 4 }).profile;
+  const serialized = JSON.stringify(p);
+  const reopened = normalizeProfile(JSON.parse(serialized));
+  assert.equal(reopened.rewardProgress?.dispenser?.shortSessionProgress, 1);
+  const second = runDispenserSession(reopened, 2, { totalItems: 4 });
+  assert.ok(second.granted);
+  assert.equal(second.shortSessionProgress, 0);
+  const reopened2 = normalizeProfile(JSON.parse(JSON.stringify(second.profile)));
+  assert.equal(new Set(reopened2.rewardProgress?.earnedIds).size, reopened2.rewardProgress?.earnedIds.length);
+  assert.equal(reopened2.rewardProgress?.dispenser?.lastGranted?.id, second.granted.id);
+});
+
+test('dispenser [14]: cuando se agotan todos los artículos elegibles devuelve null sin inventar premios ni duplicar', () => {
+  const base = normalizeProfile(createDefaultProfile());
+  const allNonShopIds = [
+    ...WARDROBE.filter((w) => w.price === undefined).map((w) => w.id),
+    ...FURNITURE.filter((f) => f.price === undefined).map((f) => f.id),
+    ...TROPHIES.map((t) => t.id),
+    ...STICKER_COLLECTIONS.flatMap((c) => c.stickers).map((s) => s.id),
+  ];
+  const exhausted = normalizeProfile({
+    ...base,
+    unlockedRewardIds: ALL_REWARDS.map((r) => r.id),
+    rewardProgress: {
+      ...base.rewardProgress!,
+      earnedIds: allNonShopIds,
+      dispenser: { shortSessionProgress: 0, recentCategories: ['wearable'], pendingMeritIds: [] },
+    },
+  });
+  const res = runDispenserSession(exhausted, 1, { totalItems: 6 });
+  assert.equal(res.granted, null);
+  assert.equal(res.unlockedWorldReward, null);
+  assert.equal(res.profile.unlockedRewardIds?.length, ALL_REWARDS.length);
+});
+
+test('dispenser [15]: buildRewardFocusTarget apunta a la colección, vista y ranura exacta en los 6 destinos', () => {
+  const wear = WARDROBE.find((w) => w.id === 'wear_hadas_0')!;
+  assert.deepEqual(buildRewardFocusTarget('wearable', wear.id), {
+    section: 'vestidor',
+    itemId: wear.id,
+    slot: wear.slot,
+    worldId: wear.world,
+    subView: 'items',
+  });
+  const furn = FURNITURE.find((f) => f.id === 'room_hadas_0')!;
+  assert.deepEqual(buildRewardFocusTarget('furniture', furn.id), {
+    section: 'casita',
+    itemId: furn.id,
+    slot: furn.slot,
+    worldId: furn.world,
+  });
+  const sticker = STICKER_COLLECTIONS[0].stickers[0];
+  assert.deepEqual(buildRewardFocusTarget('sticker', sticker.id), {
+    section: 'estampitas',
+    itemId: sticker.id,
+    worldId: sticker.world,
+  });
+  assert.deepEqual(buildRewardFocusTarget('trophy', 'trophy_first'), {
+    section: 'logros',
+    itemId: 'trophy_first',
+  });
+  const outfitReward = getOutfitReward('hadas')!;
+  assert.deepEqual(buildRewardFocusTarget('treasure', outfitReward.id, 'hadas'), {
+    section: 'vestidor',
+    itemId: 'hadas',
+    worldId: 'hadas',
+    subView: 'outfits',
+  });
+  const regularTreasure = getWorldRewards('hadas').find((r) => r.id !== outfitReward.id)!;
+  assert.deepEqual(buildRewardFocusTarget('treasure', regularTreasure.id, 'hadas'), {
+    section: 'tesoros',
+    itemId: regularTreasure.id,
+    worldId: 'hadas',
+  });
 });

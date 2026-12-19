@@ -1,11 +1,10 @@
-import { nextWearable, progressForPrize, ALL_WEARABLES, ALL_FURNITURE, TROPHIES, STICKER_COLLECTIONS, starBalance } from '../data/motivation';
+import { ALL_WEARABLES, ALL_FURNITURE, TROPHIES, STICKER_COLLECTIONS, starBalance } from '../data/motivation';
 import { WearableIcon } from '../art/WardrobeArt';
 import { FurnitureIcon } from '../art/RoomArt';
-import type { AlbumSection } from '../hooks/useLeaRouter';
-import type { Profile, WardrobeSelection } from '../types/lea';
-import React, { useEffect, useMemo, useState } from 'react';
+import type { GrantedCollectibleRecord, Profile, RewardFocusTarget, WardrobeSelection } from '../types/lea';
+import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Lightbulb, RotateCcw, ArrowLeft, House, Pencil, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Lightbulb, RotateCcw, ArrowLeft, House, Pencil, ArrowRight } from 'lucide-react';
 import { ListenSpeakerIcon } from '../art/CategoryIcons';
 import { ThematicCompanion } from '../art/ThematicCompanion';
 import { WorldObjectArt } from '../art/WorldObjectArt';
@@ -208,9 +207,10 @@ export const InstructionBanner: React.FC<PromptBannerProps> = ({
 interface ResultProps {
   rewardProfile?: Profile;
   learningRewards?: boolean;
-  newPrizeIds?: string[];
+  grantedReward?: GrantedCollectibleRecord | null;
+  shortSessionProgress?: 0 | 1;
   creditedStars?: number;
-  onOpenRewards?: (section?: AlbumSection) => void;
+  onOpenRewards?: (target?: RewardFocusTarget) => void;
   stars: 1 | 2 | 3;
   worldId: WorldId;
   unlockedReward?: WorldRewardItem | null;
@@ -259,25 +259,36 @@ const CelebrationStarEmblemSvg: React.FC<{ size?: number }> = ({ size = 68 }) =>
   </svg>
 );
 
+const DEST_LABELS: Record<string, string> = {
+  vestidor: 'Vestidor',
+  outfits: 'Conjuntos',
+  casita: 'Casita',
+  estampitas: 'Estampitas',
+  logros: 'Trofeos',
+  tesoros: 'Tesoros',
+};
+
 type EarnedShowcaseEntry = {
   id: string;
-  kind: 'treasure' | 'trophy' | 'wearable' | 'furniture' | 'sticker';
+  kind: 'treasure' | 'trophy' | 'wearable' | 'furniture' | 'sticker' | 'outfit';
   badge: string;
   name: string;
-  section: AlbumSection;
+  destLabel: string;
+  target: RewardFocusTarget;
   renderArt: (size: number) => React.ReactNode;
 };
 
 /**
  * Approved Fantasía contemporánea Session Celebration Screen:
- * Big golden stars, exact Spanish headline, real unlocked reward showcase (with switcher
- * when multiple rewards are unlocked simultaneously), or radiant star medal when no new item unlocks.
+ * Big golden stars, exact Spanish headline, single clickable unlocked reward card
+ * opening its exact collection destination (or radiant celebration emblem when no prize applies).
  */
 export const SessionResultCard: React.FC<ResultProps> = ({
   stars,
   rewardProfile,
   onOpenRewards,
-  newPrizeIds,
+  grantedReward,
+  shortSessionProgress,
   creditedStars,
   learningRewards = true,
   worldId,
@@ -296,95 +307,184 @@ export const SessionResultCard: React.FC<ResultProps> = ({
   tracePractice = false,
   onHome,
 }) => {
-  const announcement = buildStarRewardAnnouncement(stars, unlockedReward, isNewReward);
-  const earnedShowcase = useMemo<EarnedShowcaseEntry[]>(() => {
-    const list: EarnedShowcaseEntry[] = [];
-    const seen = new Set<string>();
+  const announcement = buildStarRewardAnnouncement(
+    stars,
+    unlockedReward,
+    isNewReward,
+    Boolean(grantedReward && !unlockedReward),
+  );
+
+  const activePrize = useMemo<EarnedShowcaseEntry | null>(() => {
+    if (grantedReward) {
+      if (grantedReward.category === 'treasure') {
+        if (grantedReward.target.subView === 'outfits') {
+          const wId = grantedReward.target.worldId ?? grantedReward.worldId ?? worldId;
+          return {
+            id: grantedReward.id,
+            kind: 'outfit',
+            badge: '¡Nuevo conjunto!',
+            name: grantedReward.name,
+            destLabel: DEST_LABELS.outfits,
+            target: grantedReward.target,
+            renderArt: () => (
+              <ThematicCompanion
+                worldId={wId}
+                companionId={companionId}
+                outfitId={wId}
+                decorative
+                reducedMotion={reducedMotion}
+              />
+            ),
+          };
+        }
+        return {
+          id: grantedReward.id,
+          kind: 'treasure',
+          badge: '¡Nuevo tesoro!',
+          name: grantedReward.name,
+          destLabel: DEST_LABELS.tesoros,
+          target: grantedReward.target,
+          renderArt: (sz) =>
+            unlockedReward ? (
+              <WorldObjectArt kind={unlockedReward.objectKind} size={sz} />
+            ) : (
+              <CelebrationStarEmblemSvg size={sz} />
+            ),
+        };
+      }
+      if (grantedReward.category === 'trophy') {
+        const trophy = TROPHIES.find((a) => a.id === grantedReward.id);
+        return {
+          id: grantedReward.id,
+          kind: 'trophy',
+          badge: '¡Nuevo trofeo!',
+          name: trophy?.name ?? grantedReward.name,
+          destLabel: DEST_LABELS.logros,
+          target: grantedReward.target,
+          renderArt: (sz) => <ResultTrophySvg size={sz} />,
+        };
+      }
+      if (grantedReward.category === 'wearable') {
+        const gift = ALL_WEARABLES.find((a) => a.id === grantedReward.id);
+        if (gift) {
+          return {
+            id: gift.id,
+            kind: 'wearable',
+            badge: '¡Nueva prenda!',
+            name: gift.name,
+            destLabel: DEST_LABELS.vestidor,
+            target: grantedReward.target,
+            renderArt: () => <WearableIcon item={gift} />,
+          };
+        }
+      }
+      if (grantedReward.category === 'furniture') {
+        const furn = ALL_FURNITURE.find((a) => a.id === grantedReward.id);
+        if (furn) {
+          return {
+            id: furn.id,
+            kind: 'furniture',
+            badge: '¡Nueva decoración!',
+            name: furn.name,
+            destLabel: DEST_LABELS.casita,
+            target: grantedReward.target,
+            renderArt: () => <FurnitureIcon item={furn} />,
+          };
+        }
+      }
+      if (grantedReward.category === 'sticker') {
+        const sticker = STICKER_COLLECTIONS.flatMap((c) => c.stickers).find((a) => a.id === grantedReward.id);
+        if (sticker) {
+          return {
+            id: sticker.id,
+            kind: 'sticker',
+            badge: '¡Nueva estampita!',
+            name: sticker.name,
+            destLabel: DEST_LABELS.estampitas,
+            target: grantedReward.target,
+            renderArt: (sz) => <WorldObjectArt kind={sticker.art} size={sz} />,
+          };
+        }
+      }
+    }
     if (unlockedReward && isNewReward) {
-      seen.add(unlockedReward.id);
-      list.push({
+      return {
         id: unlockedReward.id,
         kind: 'treasure',
         badge: '¡Nuevo tesoro!',
         name: unlockedReward.name,
-        section: 'tesoros',
+        destLabel: DEST_LABELS.tesoros,
+        target: { section: 'tesoros', itemId: unlockedReward.id, worldId: unlockedReward.worldId },
         renderArt: (sz) => <WorldObjectArt kind={unlockedReward.objectKind} size={sz} />,
-      });
+      };
     }
-    for (const id of newPrizeIds ?? []) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const trophy = TROPHIES.find((a) => a.id === id);
-      if (trophy) {
-        list.push({
-          id: trophy.id,
-          kind: 'trophy',
-          badge: '¡Nuevo trofeo!',
-          name: trophy.name,
-          section: 'logros',
-          renderArt: (sz) => <ResultTrophySvg size={sz} />,
-        });
-        continue;
-      }
-      const gift = ALL_WEARABLES.find((a) => a.id === id);
-      if (gift) {
-        list.push({
-          id: gift.id,
-          kind: 'wearable',
-          badge: '¡Nueva prenda!',
-          name: gift.name,
-          section: 'vestidor',
-          renderArt: () => <WearableIcon item={gift} />,
-        });
-        continue;
-      }
-      const furniture = ALL_FURNITURE.find((a) => a.id === id);
-      if (furniture) {
-        list.push({
-          id: furniture.id,
-          kind: 'furniture',
-          badge: '¡Nueva decoración!',
-          name: furniture.name,
-          section: 'casita',
-          renderArt: () => <FurnitureIcon item={furniture} />,
-        });
-        continue;
-      }
-      const sticker = STICKER_COLLECTIONS.flatMap((c) => c.stickers).find((a) => a.id === id);
-      if (sticker) {
-        list.push({
-          id: sticker.id,
-          kind: 'sticker',
-          badge: '¡Nueva estampita!',
-          name: sticker.name,
-          section: 'estampitas',
-          renderArt: (sz) => <WorldObjectArt kind={sticker.art} size={sz} />,
-        });
-      }
-    }
-    return list;
-  }, [unlockedReward, isNewReward, newPrizeIds]);
+    return null;
+  }, [grantedReward, unlockedReward, isNewReward, companionId, reducedMotion, worldId]);
 
-  const showcaseKey = earnedShowcase.map((x) => x.id).join('|');
-  const [prizeIndex, setPrizeIndex] = useState(0);
-  useEffect(() => {
-    setPrizeIndex(0);
-  }, [showcaseKey]);
-
-  const activePrize = earnedShowcase.length > 0 ? earnedShowcase[prizeIndex % earnedShowcase.length] : null;
-  const hasMultiplePrizes = earnedShowcase.length > 1;
-  const nextGift = learningRewards && rewardProfile ? nextWearable(rewardProfile, worldId) : undefined;
-  const giftProgress = nextGift && rewardProfile ? progressForPrize(rewardProfile, nextGift) : undefined;
   const balanceAfter = rewardProfile ? starBalance(rewardProfile) : undefined;
-  const stepPrize = (delta: number) => {
-    if (!earnedShowcase.length) return;
-    setPrizeIndex((prev) => (prev + delta + earnedShowcase.length) % earnedShowcase.length);
-  };
-
   const heroArtSize = 76;
-  const earnedCtaTestId = earnedShowcase.some((x) => x.kind === 'wearable')
+  const earnedCtaTestId = activePrize?.kind === 'wearable'
     ? 'result-earned-wearable'
     : 'result-earned-prize';
+
+  const heroInner = (
+    <>
+      <div
+        className={`lea-result-reward animate-lea-pop flex h-[142px] w-[142px] items-center justify-center rounded-full p-4 ${
+          activePrize ? 'lea-result-reward-unlocked' : 'lea-result-reward-celebrate'
+        }`}
+        data-result-reward-kind={activePrize ? activePrize.kind : 'celebration'}
+      >
+        {activePrize ? activePrize.renderArt(heroArtSize) : <CelebrationStarEmblemSvg size={heroArtSize} />}
+        {learningRewards && typeof creditedStars === 'number' && creditedStars > 0 && (
+          <span className="lea-result-credit-badge" data-testid="result-credited-stars">
+            +{creditedStars} ★
+          </span>
+        )}
+      </div>
+
+      <div
+        className="lea-result-summary max-w-xs rounded-xl px-4 py-2.5"
+        style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
+      >
+        {activePrize ? (
+          <>
+            <span className="lea-result-prize-badge">{activePrize.badge}</span>
+            <p className="text-base font-extrabold leading-snug">{activePrize.name}</p>
+            <span className="lea-result-touch-cue">
+              Toca para ver en {activePrize.destLabel} ›
+            </span>
+          </>
+        ) : (
+          <p className="text-base font-extrabold leading-snug">
+            {learningRewards
+              ? '¡Actividad completada!'
+              : '¡Juego completado!'}
+          </p>
+        )}
+        <p className="mt-0.5 text-xs font-semibold text-[#595665]">{subtitle}</p>
+        {learningRewards && creditedStars !== undefined && creditedStars > 0 && (
+          <p className="mt-0.5 text-[11px] font-bold text-[#7f5e19]">
+            +{creditedStars} {creditedStars === 1 ? 'estrella sumada' : 'estrellas sumadas'}
+            {balanceAfter !== undefined ? ` · Saldo: ${balanceAfter} ★` : ''}
+          </p>
+        )}
+        {learningRewards && creditedStars === 0 && balanceAfter !== undefined && (
+          <p className="mt-0.5 text-[11px] font-semibold text-[#6b5d7a]">
+            Práctica guardada · Saldo: {balanceAfter} ★
+          </p>
+        )}
+        {learningRewards && !activePrize && shortSessionProgress === 1 && (
+          <p className="mt-1 text-[11px] font-bold text-[#6e5291]" data-testid="short-session-progress">
+            1 de 2 sesiones cortas · ¡En la siguiente ganas premio!
+          </p>
+        )}
+        {!learningRewards && (
+          <p className="mt-1 text-xs">Las prendas y estrellas de la tienda se ganan aprendiendo. ¡Sigue practicando!</p>
+        )}
+      </div>
+    </>
+  );
 
   return (
     <div
@@ -430,86 +530,21 @@ export const SessionResultCard: React.FC<ResultProps> = ({
         </h2>
       </div>
 
-      {/* Central Reward Hero: real unlocked prize art (never plain placeholder star when earned) or radiant celebration emblem */}
-      <div className="lea-result-prize-group">
-        <div
-          className={`lea-result-reward animate-lea-pop flex h-[142px] w-[142px] items-center justify-center rounded-full p-4 ${
-            activePrize ? 'lea-result-reward-unlocked' : 'lea-result-reward-celebrate'
-          }`}
-          data-result-reward-kind={activePrize ? activePrize.kind : 'celebration'}
+      {/* Single Reward Hero (clickable when unlocked; clean non-interactive celebration otherwise) */}
+      {activePrize ? (
+        <button
+          type="button"
+          className="lea-result-prize-group lea-result-prize-card"
+          data-testid={earnedCtaTestId}
+          data-reward-target-section={activePrize.target.section}
+          aria-label={`${activePrize.badge} ${activePrize.name}. Toca para ver en ${activePrize.destLabel}`}
+          onClick={() => onOpenRewards?.(activePrize.target)}
         >
-          {activePrize ? activePrize.renderArt(heroArtSize) : <CelebrationStarEmblemSvg size={heroArtSize} />}
-          {learningRewards && typeof creditedStars === 'number' && creditedStars > 0 && (
-            <span className="lea-result-credit-badge" data-testid="result-credited-stars">
-              +{creditedStars} ★
-            </span>
-          )}
-        </div>
-
-        {hasMultiplePrizes && (
-          <div className="lea-result-prize-switcher" role="group" aria-label="Recompensas desbloqueadas">
-            <button
-              type="button"
-              data-testid="result-prize-prev"
-              aria-label="Premio anterior"
-              onClick={() => stepPrize(-1)}
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <div className="lea-result-prize-dots" aria-hidden="true">
-              {earnedShowcase.map((p, idx) => (
-                <i key={p.id} data-active={idx === (prizeIndex % earnedShowcase.length)} />
-              ))}
-            </div>
-            <span data-testid="result-prize-counter">
-              {(prizeIndex % earnedShowcase.length) + 1}/{earnedShowcase.length}
-            </span>
-            <button
-              type="button"
-              data-testid="result-prize-next"
-              aria-label="Siguiente premio"
-              onClick={() => stepPrize(1)}
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        )}
-
-        <div
-          className="lea-result-summary max-w-xs rounded-xl px-4 py-2.5"
-          style={{ backgroundColor: '#fffdf7', color: 'var(--lea-ink)' }}
-        >
-          {activePrize ? (
-            <>
-              <span className="lea-result-prize-badge">{activePrize.badge}</span>
-              <p className="text-base font-extrabold leading-snug">{activePrize.name}</p>
-            </>
-          ) : (
-            <p className="text-base font-extrabold leading-snug">
-              {learningRewards
-                ? unlockedReward && !isNewReward
-                  ? `Ya tienes este tesoro: ${unlockedReward.name}`
-                  : '¡Actividad completada!'
-                : '¡Juego completado!'}
-            </p>
-          )}
-          <p className="mt-0.5 text-xs font-semibold text-[#595665]">{subtitle}</p>
-          {learningRewards && creditedStars !== undefined && creditedStars > 0 && (
-            <p className="mt-0.5 text-[11px] font-bold text-[#7f5e19]">
-              +{creditedStars} {creditedStars === 1 ? 'estrella sumada' : 'estrellas sumadas'}
-              {balanceAfter !== undefined ? ` · Saldo: ${balanceAfter} ★` : ''}
-            </p>
-          )}
-          {learningRewards && creditedStars === 0 && balanceAfter !== undefined && (
-            <p className="mt-0.5 text-[11px] font-semibold text-[#6b5d7a]">
-              Práctica guardada · Saldo: {balanceAfter} ★
-            </p>
-          )}
-          {!learningRewards && (
-            <p className="mt-1 text-xs">Las prendas y estrellas de la tienda se ganan aprendiendo. ¡Sigue practicando!</p>
-          )}
-        </div>
-      </div>
+          {heroInner}
+        </button>
+      ) : (
+        <div className="lea-result-prize-group">{heroInner}</div>
+      )}
 
       {showCompanion && (
         <div className="lea-result-companion w-20 shrink-0">
@@ -525,47 +560,6 @@ export const SessionResultCard: React.FC<ResultProps> = ({
             reducedMotion={reducedMotion}
           />
         </div>
-      )}
-
-      {activePrize ? (
-        <button
-          type="button"
-          onClick={() => onOpenRewards?.(activePrize.section)}
-          className="lea-next-gift"
-          data-testid={earnedCtaTestId}
-        >
-          <span className="lea-result-prize-art">{activePrize.renderArt(36)}</span>
-          <div className="flex-1 text-left">
-            <strong>
-              {hasMultiplePrizes
-                ? `Ver ${earnedShowcase.length} premios en Mis tesoros`
-                : 'Ya está en Mis tesoros'}
-            </strong>
-            <span className="block text-xs">
-              {activePrize.badge.replace(/[¡!]/g, '')}: {activePrize.name}
-            </span>
-          </div>
-        </button>
-      ) : (
-        nextGift && giftProgress && (
-          <button
-            type="button"
-            onClick={() => onOpenRewards?.('vestidor')}
-            className="lea-next-gift"
-            data-testid="result-next-reward"
-          >
-            <WearableIcon item={nextGift} />
-            <div className="flex-1 text-left">
-              <strong>Próximo regalo: {nextGift.name}</strong>
-              <span className="block text-xs">
-                {giftProgress.label} · {Math.min(giftProgress.value, giftProgress.target)}/{giftProgress.target}
-              </span>
-              <div className="lea-progress-track">
-                <i style={{ width: `${Math.min(100, (giftProgress.value / giftProgress.target) * 100)}%` }} />
-              </div>
-            </div>
-          </button>
-        )
       )}
 
       <div className="lea-result-actions mt-1 flex w-full max-w-[310px] flex-col gap-2.5">
