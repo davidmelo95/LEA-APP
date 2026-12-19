@@ -217,3 +217,6 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [x] Observaciones 3, 4, 5, 6 (Bloque B verificado localmente en `iter2-after-b` y arrastre real, pendiente aceptación física): padding en Tesoros, tarjetas cuadradas `1:1` sin leyendas `"Ganado"`/`"Por ganar"` en Vestidor/Conjuntos/Casita, selector superior `Prendas individuales` | `Conjuntos temáticos`, y mascota arrastrable libremente con persistencia `petPosition` (normal, ampliada, límites y recarga).
 
 - [x] Observaciones 2, 7, 13 (Bloque C verificado localmente en `iter2-after-c`, pendiente aceptación física): distribución horizontal compacta en Mi aventura (camino visual de etapas en 2 columnas), Monosílabos (franja superior + cuadrículas multi-columna) y Ajustes (`2/3/4` columnas, 4 KPIs, ayudas emparejadas y controles compactos).
+
+- [x] Observaciones 8, 10, 11, 12 (Bloque D verificado localmente en `iter2-after-d`, pendiente aceptación física): `Escribe/Traza la palabra` en 2 zonas con ilustración visible y celdas adaptativas, cuadrícula dinámica de Memorama (`computeMemoryGrid` para `4..24` cartas), `Clasificar objetos` estilo cuento con nidos pastel temáticos y `El diferente` en cuadrícula cuadrada equilibrada (`computeBalancedSquareGrid`).
+

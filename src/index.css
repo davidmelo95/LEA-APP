@@ -1853,7 +1853,6 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-writing-heading{grid-column:1/-1}
  .lea-writing-method{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch}
  .lea-writing-tip{grid-column:1;grid-row:3;align-self:start}
- .lea-writing-art{display:none}
  .lea-writing-paper{grid-column:2;grid-row:2/4;height:100%;min-height:0}
  .lea-writing-actions{grid-column:2;grid-row:4}
  .lea-writing-card>[role="status"]{grid-column:1;grid-row:4}
@@ -1939,7 +1938,6 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-writing-card .lea-writing-cell-tools button{min-width:34px;min-height:34px}
 }
 @media(orientation:portrait) and (max-height:680px){
- .lea-writing-card .lea-writing-art{display:none}
  .lea-writing-card .lea-writing-paper{padding:4px}
  .lea-writing-card .lea-writing-heading,.lea-writing-card .lea-writing-method{gap:3px}
 }
@@ -3454,3 +3452,384 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  #root .lea-parent-option{min-height:42px!important;padding:4px 8px!important}
  #root .lea-parent-icon{width:28px!important;height:28px!important}
 }
+
+/* ==================== ITERACIÓN 2 · BLOQUE D: Escritura, Memorama, Clasificar y El diferente ==================== */
+/* Item 8: Escribe la palabra en 2 zonas horizontales con ilustración visible y cuadros adaptativos */
+#root .lea-writing-card.lea-writing-split{
+ display:grid!important;
+ grid-template-columns:minmax(108px,clamp(112px,22vw,196px)) minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ gap:clamp(6px,1.4vw,14px)!important;
+ padding:clamp(6px,1.5dvh,14px)!important;
+ align-items:stretch!important;
+ height:100%;
+ max-height:100%;
+ width:100%;
+ box-sizing:border-box;
+ overflow:hidden;
+}
+#root .lea-writing-rail{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(4px,1.2dvh,9px);
+ min-width:0;
+ min-height:0;
+ padding:clamp(4px,1dvh,8px);
+ border-radius:16px;
+ background:#f6f0fa;
+ border:1.5px solid #e6d8f2;
+ text-align:center;
+ overflow:hidden;
+}
+#root .lea-writing-rail .lea-writing-art{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ flex:0 1 auto;
+ min-height:0;
+ max-height:clamp(44px,26dvh,92px);
+}
+#root .lea-writing-rail .lea-writing-art svg{
+ width:auto;
+ height:auto;
+ max-height:clamp(44px,24dvh,86px);
+ max-width:100%;
+}
+#root .lea-writing-rail-controls{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ width:100%;
+ flex:none;
+}
+#root .lea-writing-listen{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ width:100%;
+ min-height:32px;
+ padding:3px 6px;
+ font-size:11.5px;
+}
+#root .lea-writing-rail .lea-writing-method{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:3px;
+ width:100%;
+}
+#root .lea-writing-rail .lea-writing-method button{
+ display:inline-flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:1px;
+ min-height:34px;
+ padding:2px 3px;
+ font-size:9.5px;
+ line-height:1.05;
+}
+#root .lea-writing-rail .lea-writing-tip{
+ font-size:9.5px;
+ line-height:1.15;
+ color:#625673;
+ margin:0;
+}
+#root .lea-writing-status{
+ font-size:10.5px;
+ line-height:1.15;
+ min-height:14px;
+ max-width:100%;
+ overflow-wrap:break-word;
+}
+#root .lea-writing-main{
+ display:flex;
+ flex-direction:column;
+ gap:clamp(5px,1.2dvh,10px);
+ min-width:0;
+ min-height:0;
+ height:100%;
+}
+#root .lea-writing-main .lea-writing-paper{
+ flex:1 1 0;
+ min-height:0;
+ width:100%;
+ padding:clamp(4px,1.2dvh,10px)!important;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center!important;
+ align-content:center!important;
+ justify-content:center!important;
+ gap:clamp(5px,1.2dvh,10px);
+ overflow:auto;
+}
+#root .lea-writing-blank-group{
+ flex:0 1 auto;
+ max-width:100%;
+ overflow-x:auto;
+}
+#root .lea-writing-card.lea-writing-split .lea-writing-ink{
+ width:var(--cell-w,64px)!important;
+ height:var(--cell-h,74px)!important;
+ min-width:44px!important;
+ border-width:2px;
+ border-radius:11px;
+}
+#root .lea-writing-card.lea-writing-split .lea-writing-cell{
+ padding:2px;
+ gap:2px;
+}
+#root .lea-writing-card.lea-writing-split .lea-writing-cell-tools{
+ display:flex;
+ justify-content:center;
+ gap:2px;
+ min-height:30px;
+}
+#root .lea-writing-card.lea-writing-split .lea-writing-cell-tools button{
+ min-width:30px!important;
+ min-height:30px!important;
+ width:30px;
+ height:30px;
+ padding:0;
+ border:1px solid #d7e0ee;
+}
+#root .lea-writing-erase-word{
+ flex:none;
+ align-self:center;
+ border:1px solid #e2e8f0;
+ min-width:32px;
+ min-height:32px;
+ display:grid;
+ place-items:center;
+}
+#root .lea-writing-main .lea-writing-actions{
+ flex:none;
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+ width:100%;
+}
+#root .lea-writing-main .lea-writing-actions button{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ min-height:36px!important;
+ padding:4px 8px!important;
+ font-size:clamp(11px,1.8dvh,13.5px)!important;
+ line-height:1.1;
+ white-space:nowrap;
+}
+@media(orientation:landscape) and (max-height:350px){
+ #root .lea-writing-card.lea-writing-split{padding:4px!important;gap:6px!important}
+ #root .lea-writing-rail{padding:3px 4px;gap:3px}
+ #root .lea-writing-rail .lea-writing-art svg{max-height:42px}
+ #root .lea-writing-rail .lea-writing-tip{display:none}
+ #root .lea-writing-listen{min-height:28px;font-size:10.5px}
+ #root .lea-writing-main .lea-writing-actions button{min-height:34px!important;font-size:11px!important;padding:3px 5px!important}
+}
+
+/* Item 8b: Insignia de ilustración compacta junto al modelo de trazo */
+#root .lea-trace-model-wrap{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ flex-wrap:nowrap;
+ max-width:100%;
+}
+#root .lea-trace-art-badge{
+ flex:none;
+ width:32px;
+ height:32px;
+ border-radius:10px;
+ background:#fffdf7;
+ border:1.5px solid #e3d5ee;
+ display:grid;
+ place-items:center;
+ padding:2px;
+ box-shadow:0 2px 4px #6b528018;
+}
+#root .lea-trace-art-badge svg{max-width:100%;max-height:100%;height:auto}
+@media(orientation:landscape) and (max-height:350px){
+ #root .lea-trace-art-badge{width:26px;height:26px}
+}
+
+/* Item 10: Memorama centrado con tarjetas proporcionadas */
+#root .lea-memory-board-wrap{
+ width:100%;
+ min-width:0;
+ min-height:0;
+ padding:2px;
+}
+#root .lea-memory-board{
+ place-content:center;
+ flex:none;
+}
+
+/* Item 11: Clasificar objetos con estética pastel de cuento */
+#root .lea-classify-stage{
+ align-items:center;
+ justify-content:center;
+}
+#root .lea-classify-nest{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(6px,1.5dvh,12px);
+ padding:clamp(10px,2.2dvh,18px) clamp(12px,2vw,20px);
+ border-radius:24px;
+ border:2.5px solid #d9c5e5;
+ box-shadow:0 5px 0 #5b456e18,0 10px 24px #4d3a5d18;
+ min-width:0;
+ flex:0 1 46%;
+ max-width:440px;
+}
+#root .lea-classify-charm{
+ position:absolute;
+ top:-12px;
+ right:-8px;
+ width:36px;
+ height:36px;
+ border-radius:999px;
+ background:#fffdf7;
+ border:2px solid #f0e2c8;
+ display:grid;
+ place-items:center;
+ box-shadow:0 3px 8px #5d457022;
+}
+#root .lea-classify-ribbon{
+ padding:4px 14px;
+ border-radius:999px;
+ font-size:clamp(12px,2.1dvh,15.5px);
+ font-weight:900;
+ letter-spacing:.01em;
+ border:2px solid #ffffffcc;
+ box-shadow:0 2px 6px #4e3b6018;
+ text-align:center;
+}
+#root .lea-classify-examples{
+ display:flex;
+ align-items:stretch;
+ justify-content:center;
+ gap:clamp(6px,1.4vw,12px);
+ flex-wrap:nowrap;
+}
+#root .lea-classify-polaroid{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ padding:clamp(5px,1.2dvh,9px) clamp(6px,1.2vw,10px);
+ border-radius:16px;
+ background:#fffdf7;
+ border:1.5px solid #eadff2;
+ box-shadow:0 3px 0 #6b537e14;
+ min-width:clamp(58px,11vw,88px);
+}
+#root .lea-classify-polaroid:nth-child(1){transform:rotate(-2deg)}
+#root .lea-classify-polaroid:nth-child(2){transform:rotate(1.5deg)}
+#root .lea-classify-welcome-slot{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ min-width:clamp(58px,11vw,88px);
+ min-height:clamp(64px,16dvh,88px);
+ padding:clamp(4px,1dvh,8px);
+ border-radius:16px;
+ border:2.5px dashed #a485bd;
+ background:#ffffffa8;
+ transition:transform .22s ease,background .22s ease,border-color .22s ease;
+}
+#root .lea-classify-welcome-slot.is-matched{
+ border-style:solid;
+ border-color:#4aa16c;
+ background:#e8f8ec;
+ transform:scale(1.06);
+ box-shadow:0 0 16px #74c99266;
+}
+#root .lea-classify-q{
+ font-size:clamp(22px,5dvh,34px);
+ font-weight:900;
+ color:#9474b0;
+ line-height:1;
+}
+#root .lea-classify-tray{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:clamp(5px,1.2dvh,10px);
+ padding:clamp(8px,1.8dvh,14px) clamp(10px,1.8vw,16px);
+ border-radius:24px;
+ background:#fffdf7ea;
+ border:2px solid #ffffff;
+ box-shadow:0 5px 0 #5b456e18,0 10px 22px #4c3b5e18;
+ flex:0 1 50%;
+ max-width:480px;
+ min-width:0;
+}
+#root .lea-classify-tray-hint{
+ font-size:clamp(10.5px,1.6dvh,12.5px);
+ font-weight:800;
+ color:#65517a;
+}
+#root .lea-classify-options{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:stretch;
+ justify-content:center;
+ gap:clamp(6px,1.4vw,12px);
+}
+#root .lea-classify-card{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ min-width:clamp(74px,13vw,112px);
+ min-height:clamp(72px,20dvh,114px);
+ padding:clamp(5px,1.2dvh,9px) clamp(6px,1.2vw,10px);
+ border-radius:18px;
+ background:#fff;
+ border:2px solid #ece2f4;
+ box-shadow:0 4px 0 #7058821c;
+ transition:transform .14s ease,border-color .14s ease,background .14s ease;
+}
+#root .lea-classify-card:active{transform:translateY(2px)}
+#root .lea-classify-card.is-good{background:#43b579;border-color:#2c8e5c;color:#fff;transform:scale(1.05)}
+#root .lea-classify-card.is-bad{background:#ffe6ea;border-color:#dc6f82}
+#root .lea-classify-card.is-hint{background:#fff3cb;border-color:#e8b745;box-shadow:0 0 0 4px #ffd96f88}
+#root .lea-classify-card-art{display:grid;place-items:center;min-height:0}
+#root .lea-classify-card-label{font-size:clamp(11px,1.8dvh,13px);font-weight:800;line-height:1.1}
+@media(orientation:landscape) and (max-height:360px){
+ #root .lea-classify-nest{padding:7px 10px;gap:4px}
+ #root .lea-classify-charm{width:28px;height:28px;top:-9px;right:-6px}
+ #root .lea-classify-polaroid,#root .lea-classify-welcome-slot{min-width:54px;padding:4px 5px;min-height:54px}
+ #root .lea-classify-tray{padding:6px 9px;gap:4px}
+ #root .lea-classify-card{min-width:66px;min-height:66px;padding:4px 6px}
+}
+
+/* Item 12: El diferente con cuadrícula cuadrada equilibrada */
+#root .lea-odd-one-stage{
+ width:100%;
+ height:100%;
+}
+#root .lea-odd-one-grid{
+ place-content:center;
+}
+#root .lea-odd-one-tile{
+ width:100%;
+ height:100%;
+ padding:8%;
+ border:2px solid #f0e6f7;
+ box-shadow:0 4px 0 #6b567e1c,0 8px 18px #4a395c14;
+ transition:transform .14s ease;
+}
+#root .lea-odd-one-tile:active{transform:scale(.96)}

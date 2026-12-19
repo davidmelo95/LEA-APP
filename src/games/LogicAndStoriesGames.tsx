@@ -1,6 +1,6 @@
 import { DEFAULT_AIDS,visualHint,canRequestAid,extraAudio } from '../engine/learningAids';
 import type { LearningAids } from '../types/lea';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Gauge, Volume2 } from 'lucide-react';
 import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { EduIllustration } from '../art/EduIllustration';
@@ -12,6 +12,7 @@ import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
 import { generateLogicRound, LogicRound, shuffle } from '../engine/exerciseGenerator';
 import { getDynamicObjectSize, useViewportFit } from '../hooks/useViewportFit';
+import { computeBalancedSquareGrid } from '../engine/boardLayout';
 import { CompanionMood, ConcreteDifficulty, LogicKind, WorldId } from '../types/lea';
 import { RoundOutcome } from './NumbersAndMathGames';
 
@@ -173,6 +174,27 @@ export const LogicGame: React.FC<LogicProps> = ({
   const [badId, setBadId] = useState<string | null>(null);
   // Multi-tap state for `sequence` (ascending order)
   const [pickedSeqIds, setPickedSeqIds] = useState<string[]>([]);
+  const [oddEl, setOddEl] = useState<HTMLDivElement | null>(null);
+  const oddRef = useCallback((node: HTMLDivElement | null) => setOddEl(node), []);
+  const [oddSize, setOddSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  useEffect(() => {
+    if (!oddEl) return;
+    const measure = () => {
+      const r = oddEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        setOddSize((prev) =>
+          Math.abs(prev.w - Math.round(r.width)) > 1 || Math.abs(prev.h - Math.round(r.height)) > 1
+            ? { w: Math.round(r.width), h: Math.round(r.height) }
+            : prev,
+        );
+      }
+    };
+    measure();
+    const obs = new ResizeObserver(measure);
+    obs.observe(oddEl);
+    return () => obs.disconnect();
+  }, [oddEl]);
 
   if (roundNumber === 1 && roundCacheRef.current.size > 1) {
     roundCacheRef.current.clear();
@@ -344,31 +366,49 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   /* 3. ODD ONE OUT */
   if (round.kind === 'oddOne' && round.oddItems) {
+    const count = round.oddItems.length;
+    const sq = computeBalancedSquareGrid(
+      count,
+      oddSize.w > 0 ? oddSize.w : Math.min(fit.width - 32, 760),
+      oddSize.h > 0 ? oddSize.h : Math.max(120, fit.height - 150),
+      156,
+    );
+    const artSize = Math.max(32, Math.round(sq.tileSize * 0.62));
     return (
       <div
-        className="lea-open-stage grid min-h-0 flex-1 grid-cols-2 items-center gap-3 overflow-hidden px-1 py-1 sm:grid-cols-3 sm:px-3"
+        ref={oddRef}
+        className="lea-open-stage lea-odd-one-stage flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2"
         data-game-stage="logica" data-logic-layout="oddOne"
         data-logic-kind="oddOne"
       >
-        {round.oddItems.map((it) => (
-          <button
-            key={it.id}
-            type="button"
-            data-answer-option={it.id}
-            onClick={(e) => judge(it.id, it.isOdd, e)}
-            className={`lea-tile-3d flex h-full max-h-40 min-h-22 items-center justify-center rounded-3xl p-2 ${
-              goodId === it.id
-                ? 'bg-emerald-500'
-                : badId === it.id
-                  ? 'animate-lea-shake bg-rose-100'
-                  : showHint && it.isOdd
-                    ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                    : 'bg-white/90'
-            }`}
-          >
-            <WorldObjectArt kind={it.kind} size={fit.isUltraCompactHeight ? 44 : 62} />
-          </button>
-        ))}
+        <div
+          className="lea-odd-one-grid grid"
+          style={{
+            gridTemplateColumns: `repeat(${sq.cols}, ${sq.tileSize}px)`,
+            gridTemplateRows: `repeat(${sq.rows}, ${sq.tileSize}px)`,
+            gap: `${sq.gap}px`,
+          }}
+        >
+          {round.oddItems.map((it) => (
+            <button
+              key={it.id}
+              type="button"
+              data-answer-option={it.id}
+              onClick={(e) => judge(it.id, it.isOdd, e)}
+              className={`lea-tile-3d lea-odd-one-tile flex items-center justify-center rounded-3xl ${
+                goodId === it.id
+                  ? 'bg-emerald-500 ring-4 ring-emerald-200'
+                  : badId === it.id
+                    ? 'animate-lea-shake bg-rose-100'
+                    : showHint && it.isOdd
+                      ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
+                      : 'bg-white/95'
+              }`}
+            >
+              <WorldObjectArt kind={it.kind} size={artSize} />
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
@@ -433,48 +473,84 @@ export const LogicGame: React.FC<LogicProps> = ({
 
   /* 5. CLASSIFY */
   if (round.kind === 'classify' && round.classifyOptions && round.categoryExamples) {
+    const matchedOpt = goodId ? round.classifyOptions.find((o) => o.id === goodId && o.belongs) : null;
+    const exampleSz = fit.isUltraCompactHeight ? 34 : 48;
+    const optSz = fit.isUltraCompactHeight ? 40 : 54;
     return (
       <div
-        className={`lea-open-stage flex min-h-0 flex-1 overflow-hidden px-1 ${
+        className={`lea-open-stage lea-classify-stage flex min-h-0 flex-1 overflow-hidden px-2 py-1 ${
           fit.useTwoColumn
-            ? 'flex-row items-center justify-around gap-3'
+            ? 'flex-row items-center justify-center gap-3'
             : 'flex-col items-center justify-center gap-3'
         }`}
         data-game-stage="logica" data-logic-layout="classify"
         data-logic-kind="classify"
       >
-        <div className="lea-podium flex flex-col items-center gap-1.5 rounded-3xl px-4 py-3">
-          <span className="text-sm font-extrabold text-indigo-900">{round.categoryLabel}</span>
-          <div className="flex items-center gap-3">
+        <div
+          className="lea-classify-nest"
+          style={{
+            background: `linear-gradient(155deg, #fffdf7 0%, ${world.palette.soft} 100%)`,
+            borderColor: world.palette.cardBorder,
+          }}
+        >
+          <span className="lea-classify-charm" aria-hidden="true">
+            <WorldObjectArt kind={world.rewardObject} size={fit.isUltraCompactHeight ? 24 : 30} />
+          </span>
+          <div
+            className="lea-classify-ribbon"
+            style={{ background: world.palette.badgeBg, color: world.palette.ink }}
+          >
+            <span>{round.categoryLabel}</span>
+          </div>
+          <div className="lea-classify-examples">
             {round.categoryExamples.map((art) => (
-              <div key={art} className="flex flex-col items-center rounded-2xl bg-white p-1.5 shadow">
-                <EduIllustration artKey={art} size={fit.isUltraCompactHeight ? 34 : 46} />
+              <div key={art} className="lea-classify-polaroid">
+                <EduIllustration artKey={art} size={exampleSz} />
                 <span className="lea-picture-label">{ILLUSTRATION_CATALOG[art]?.word}</span>
               </div>
             ))}
+            <div
+              className={`lea-classify-welcome-slot ${matchedOpt ? 'is-matched' : ''}`}
+              aria-hidden="true"
+            >
+              {matchedOpt ? (
+                <>
+                  <EduIllustration artKey={matchedOpt.artKey} size={exampleSz} />
+                  <span className="lea-picture-label text-emerald-800">{matchedOpt.label}</span>
+                </>
+              ) : (
+                <span className="lea-classify-q">?</span>
+              )}
+            </div>
           </div>
         </div>
-        <div className="lea-dock-tray flex flex-wrap justify-center gap-2.5 rounded-3xl p-2.5">
-          {round.classifyOptions.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              data-answer-option={opt.id}
-              onClick={(e) => judge(opt.id, opt.belongs, e)}
-              className={`lea-tile-3d flex min-h-20 min-w-22 flex-col items-center justify-center gap-1 rounded-2xl p-2 sm:min-h-24 sm:min-w-26 ${
-                goodId === opt.id
-                  ? 'bg-emerald-500 text-white'
-                  : badId === opt.id
-                    ? 'animate-lea-shake bg-rose-100'
-                    : showHint && opt.belongs
-                      ? 'animate-lea-hint bg-amber-100 ring-4 ring-amber-400'
-                      : 'bg-white'
-              }`}
-            >
-              <EduIllustration artKey={opt.artKey} size={fit.isUltraCompactHeight ? 40 : 52} />
-              <span className="text-xs font-extrabold">{opt.label}</span>
-            </button>
-          ))}
+
+        <div className="lea-classify-tray">
+          <span className="lea-classify-tray-hint">¿Cuál va en este grupo?</span>
+          <div className="lea-classify-options">
+            {round.classifyOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                data-answer-option={opt.id}
+                onClick={(e) => judge(opt.id, opt.belongs, e)}
+                className={`lea-tile-3d lea-classify-card ${
+                  goodId === opt.id
+                    ? 'is-good'
+                    : badId === opt.id
+                      ? 'animate-lea-shake is-bad'
+                      : showHint && opt.belongs
+                        ? 'animate-lea-hint is-hint'
+                        : ''
+                }`}
+              >
+                <div className="lea-classify-card-art">
+                  <EduIllustration artKey={opt.artKey} size={optSz} />
+                </div>
+                <span className="lea-classify-card-label">{opt.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );

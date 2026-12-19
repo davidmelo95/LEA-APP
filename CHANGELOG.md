@@ -210,3 +210,11 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Monosílabos compacto: franja horizontal `Forma tus oraciones`, 3 modos + `¡De todo un poco!` en fila, y cuadrículas multi-columna de familias y sílabas.
 - Ajustes (`ParentPanel` / `CloudBackupPanel`) con mayor densidad móvil horizontal (`2/3/4` columnas, 4 KPIs en línea, ayudas auditiva/visual emparejadas, voces lado a lado y deslizadores `2×2`).
 - Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `build` y auditoría `iter2-after-c` (`pageErrors=0`, `40` pantallas, `0` desbordamientos).
+
+
+## 2026-12-19 — Iteración 2 Bloque D: Escritura, Memorama dinámico, Clasificar y El diferente (`fix/responsive-ui-audit`)
+- `Escribe la palabra` reorganizado en 2 zonas con ilustración visible y celdas adaptadas al espacio real (`ResizeObserver`); `Traza la palabra` añade insignia ilustrada junto al modelo.
+- Nuevo `src/engine/boardLayout.ts`: `computeMemoryGrid` (Memorama equilibrado para `4..24` cartas en las 8 resoluciones) y `computeBalancedSquareGrid` (fichas cuadradas proporcionales en `El diferente`).
+- `Clasificar objetos` renovado con nidos pastel temáticos del mundo activo, tarjetas estilo Polaroid inclinadas, ranura `?`/emparejada y bandeja táctil.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`171/171`), `build` (`4.14s`) y auditoría `iter2-after-d` (`pageErrors=0`, `52` pantallas, `ISSUES: []`).
+

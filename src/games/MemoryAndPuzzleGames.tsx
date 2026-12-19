@@ -21,9 +21,11 @@ import {
   normalizeMemoryVariant,
 } from '../engine/exerciseGenerator';
 import { useViewportFit } from '../hooks/useViewportFit';
+import { computeMemoryGrid } from '../engine/boardLayout';
 import { CompanionMood, ConcreteDifficulty, MemoryVariant, WorldId } from '../types/lea';
 
 export type { MemoryVariant };
+export { computeMemoryGrid };
 
 /* ===================== MEMORAMA EDUCATIVO (12 REAL VARIANTS, ZERO-SCROLL) ===================== */
 
@@ -97,6 +99,27 @@ export const MemoryGame: React.FC<MemoryProps> = ({
   const missedPairsRef = useRef<Set<string>>(new Set());
   const aidedPairsRef=useRef(new Set<string>());
   const autonomousPairsRef=useRef(0);
+  const boardWrapRef = useRef<HTMLDivElement>(null);
+  const [boardSize, setBoardSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = boardWrapRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        setBoardSize((prev) =>
+          Math.abs(prev.w - Math.round(r.width)) > 1 || Math.abs(prev.h - Math.round(r.height)) > 1
+            ? { w: Math.round(r.width), h: Math.round(r.height) }
+            : prev,
+        );
+      }
+    };
+    measure();
+    const obs = new ResizeObserver(measure);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [canonicalVariant, cards.length]);
 
   useEffect(() => {
     setFlipped([]);
@@ -220,29 +243,19 @@ export const MemoryGame: React.FC<MemoryProps> = ({
 
   // Responsive grid calculation supporting 4, 6, 8, 10, 12, 16, 20, 24 cards with ZERO scroll
   const totalCards = cards.length;
-  // Choose a balanced board using the space left after the HUD, not width alone.
-  const boardW=Math.min(fit.width-40,fit.isLandscape?1000:660);
-  const boardH=Math.max(120,fit.height-(fit.isUltraCompactHeight?124:fit.isCompactHeight?150:190));
-  let cols=2,best=-Infinity;
-  for(let n=2;n<=Math.min(totalCards,fit.isLandscape?8:5);n++){
-    const rows=Math.ceil(totalCards/n),w=(boardW-6*(n-1))/n,h=(boardH-6*(rows-1))/rows;
-    const score=Math.min(w,h)*Math.pow(Math.min(w,h)/Math.max(w,h),.24)-(rows*n-totalCards)*3;
-    if(score>best){best=score;cols=n;}
-  }
-  const rows=Math.ceil(totalCards/cols);
+  const fallbackW = Math.min(fit.width - 36, fit.isLandscape ? 1000 : 660);
+  const fallbackH = Math.max(120, fit.height - (fit.isUltraCompactHeight ? 116 : fit.isCompactHeight ? 140 : 180));
+  const { cols, rows, cardW, cardH, gap } = computeMemoryGrid(
+    totalCards,
+    boardSize.w > 0 ? boardSize.w : fallbackW,
+    boardSize.h > 0 ? boardSize.h : fallbackH,
+  );
   const dense = totalCards >= 16 || rows >= 5;
-  const iconSize = fit.isUltraCompactHeight
-    ? dense
-      ? 22
-      : 28
-    : dense
-      ? 28
-      : rows >= 4
-        ? 34
-        : 48;
+  const cardMinDim = Math.min(cardW, cardH);
+  const iconSize = Math.max(20, Math.min(54, Math.round(cardMinDim * 0.52)));
 
   const renderCountVisual = (count: number, kind: MemoryCardData['objectKind']) => {
-    const dotSize = count <= 4 ? (dense ? 16 : 22) : count <= 6 ? (dense ? 13 : 18) : dense ? 11 : 14;
+    const dotSize = Math.max(10, Math.min(count <= 4 ? 22 : count <= 6 ? 18 : 14, Math.round(cardMinDim * (count <= 4 ? 0.24 : 0.19))));
     return (
       <div className="flex flex-wrap items-center justify-center gap-0.5 px-1">
         {Array.from({ length: count }, (_, idx) => (
@@ -254,7 +267,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
 
   return (
     <div
-      className="lea-open-stage flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden px-1 py-0.5 sm:px-2"
+      className="lea-open-stage flex min-h-0 flex-1 flex-col gap-1 overflow-hidden px-1 py-0.5 sm:px-2"
       data-game-stage="memorama"
       data-memory-variant={canonicalVariant}
     >
@@ -267,30 +280,32 @@ export const MemoryGame: React.FC<MemoryProps> = ({
         </span>
       </div>
 
-      <div
-        className="lea-memory-board grid min-h-0 flex-1 gap-1.5 sm:gap-2"
-        style={{
-          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-        }}
-      >
-        {cards.map((card) => {
-          const isOpen = flipped.includes(card.uid) || matched.includes(card.pairId);
-          const isMatched = matched.includes(card.pairId);
-          const isHint = hintPairId === card.pairId && !isOpen;
-          return (
-            <button
-              key={card.uid}
-              type="button"
-              data-answer-option={card.pairId}
-              data-card-open={isOpen ? 'true' : 'false'}
-              onClick={(e) => handleCardClick(card, e)}
-              aria-label={isOpen ? `Tarjeta abierta ${card.spokenText}` : 'Tarjeta volteada'}
-              className={`lea-flip-scene min-h-0 min-w-0 w-full rounded-2xl focus:outline-none ${
-                isHint ? 'animate-lea-hint rounded-2xl ring-4 ring-amber-400' : ''
-              }`}
-            >
-              <div className={`lea-flip-card relative h-full w-full ${isOpen ? 'is-flipped' : ''}`}>
+      <div ref={boardWrapRef} className="lea-memory-board-wrap flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+        <div
+          className="lea-memory-board grid"
+          style={{
+            gridTemplateColumns: `repeat(${cols}, ${cardW}px)`,
+            gridTemplateRows: `repeat(${rows}, ${cardH}px)`,
+            gap: `${gap}px`,
+          }}
+        >
+          {cards.map((card) => {
+            const isOpen = flipped.includes(card.uid) || matched.includes(card.pairId);
+            const isMatched = matched.includes(card.pairId);
+            const isHint = hintPairId === card.pairId && !isOpen;
+            return (
+              <button
+                key={card.uid}
+                type="button"
+                data-answer-option={card.pairId}
+                data-card-open={isOpen ? 'true' : 'false'}
+                onClick={(e) => handleCardClick(card, e)}
+                aria-label={isOpen ? `Tarjeta abierta ${card.spokenText}` : 'Tarjeta volteada'}
+                className={`lea-flip-scene h-full w-full min-h-0 min-w-0 rounded-2xl focus:outline-none ${
+                  isHint ? 'animate-lea-hint rounded-2xl ring-4 ring-amber-400' : ''
+                }`}
+              >
+                <div className={`lea-flip-card relative h-full w-full ${isOpen ? 'is-flipped' : ''}`}>
                 {/* Card Back */}
                 <div
                   className="lea-flip-face absolute inset-0 flex items-center justify-center rounded-2xl border-2 border-white/95 shadow-lg"
@@ -350,6 +365,7 @@ export const MemoryGame: React.FC<MemoryProps> = ({
             </button>
           );
         })}
+        </div>
       </div>
     </div>
   );

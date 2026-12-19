@@ -307,3 +307,15 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/components/MonoSelectorHub.tsx` y `src/App.tsx`: `.lea-mono-sentence-banner` horizontal, `.lea-mono-top-strip` (3 modos + `¡De todo un poco!`), `.lea-mono-core-grid` / `.lea-mono-exp-grid` auto-fill multi-columna y `.lea-mono-syll-btn` compactos.
 - `src/components/ParentPanel.tsx` y `src/components/CloudBackupPanel.tsx`: `.lea-parent-menu-grid` (`2/3/4` cols), `.lea-parent-kpis` (4 cols en horizontal), `.lea-parent-aid-selects` emparejados, `[data-testid="voice-selector-grid"]` 2 cols desde `520 px`, `.lea-parent-sliders` `2×2` en móvil horizontal y tarjetas de respaldo compactas.
 - Evidencia local (Node `v22.23.5`): `lint`, `test` (`170/170`), `build` (`index-3Jezl3WC.css`, `index-Asj6GXA4.js`) y `iter2-after-c` (`pageErrors=0`, `40` pantallas, `0` desbordamientos).
+
+
+## Iteración 2 · Bloque D — `boardLayout`, escritura horizontal, Memorama dinámico, Clasificar y El diferente (19-12-2026)
+- `src/engine/boardLayout.ts` (nuevo): funciones puras `computeMemoryGrid(totalCards, availW, availH)` (proporciones `0.72..1.38`, tope `164×176`, bonificación por filas completas) y `computeBalancedSquareGrid(count, availW, availH, maxSize = 156)`.
+- `src/engine/mobileUX.test.ts`: nueva prueba de `computeMemoryGrid` (`4,6,8,10,12,16,20,24` cartas) y `computeBalancedSquareGrid` (`4,6` fichas) en las 8 resoluciones horizontales.
+- `src/games/WritingWordsGame.tsx`: `ResizeObserver` sobre `.lea-writing-paper` ajustando `--cell-w`/`--cell-h` (`minW = paperSize.w < 430 ? 48 : 64`, `minH = paperSize.h < 120 ? 58 : 72`); distribución `.lea-writing-split` restaurando `.lea-writing-art` visible a la izquierda junto con `Escuchar`, `Dedo`/`Teclado` y estado.
+- `src/games/WritingTraceGame.tsx`: añade insignia `<EduIllustration>` dentro de `.lea-trace-model-wrap` junto a `.lea-trace-model`.
+- `src/games/MemoryAndPuzzleGames.tsx`: reexporta `computeMemoryGrid`, observa `.lea-memory-board-wrap` con `ResizeObserver`, fija pistas `${cardW}px × ${cardH}px` centradas y escala `iconSize` según `min(cardW, cardH)`.
+- `src/games/LogicAndStoriesGames.tsx`: callback ref `oddRef` + `ResizeObserver` + `computeBalancedSquareGrid` en `oddOne`; rediseño visual de `classify` con `.lea-classify-nest`, amuleto del mundo, Polaroids inclinadas, ranura `?`/emparejada y bandeja `.lea-classify-tray`.
+- `src/index.css`: retiradas dos reglas previas `.lea-writing-art{display:none}` y añadidos los estilos de Bloque D.
+- Evidencia local (Node `v22.23.5`): `lint`, `test` (`171/171`), `build` (`4.14s`, `index-BfD31GRU.css`, `index-DvwMdUMm.js`) y `iter2-after-d` (`pageErrors=0`, `52` pantallas, `ISSUES: []`).
+
