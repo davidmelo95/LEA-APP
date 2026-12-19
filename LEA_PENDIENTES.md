@@ -197,7 +197,7 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
   - [x] Bloque 1 (verificado en Chromium local, pendiente aceptación física): menú de colección y las seis salas (`vestidor`, `casita`, `logros`, `mascotas`, `tesoros`, `estampitas`) en `fix/responsive-ui-audit` (`f192065`).
   - [x] Bloque 2 (verificado en Chromium local, altavoz de `StudyHub` reconfirmado en `after-b3`): Inicio, selector de mundos, submenús, `MonoSelectorHub`, `StudyHub`, `AdventureMap`.
   - [x] Bloque 3 (verificado en Chromium local): actividades de juego (`.lea-ambient-pet`, estrellas flotantes, dock de trazos, celebración y modal de salida).
-  - [ ] Bloque 4: puerta de adultos, Panel de Padres, Onboarding y pantalla de giro.
+  - [x] Bloque 4 (verificado en Chromium local): puerta de adultos, Panel de Padres, Onboarding y pantalla de giro (`rotate-gate` `scrollHeight === innerHeight` en vertical y `onboarding-s1` sin recorte a `568×320`).
   - [ ] Bloque 5: actualizar `scripts/verify-ui.mjs` a modo horizontal (decisión A1), ejecutar validación completa y cerrar documentación.
 - [ ] P0: validar en tablet/PC y celular real sin recortes ni regresiones; no cerrar por mera CI.
 - [x] Propietario confirmó publicación de reglas Firestore, login Google y respaldo automático.

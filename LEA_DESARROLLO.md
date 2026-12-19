@@ -266,5 +266,12 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/index.css`: `.lea-trace-dock` con `justify-content: safe center` y fila única de 6 tintas (`22px`) en `max-height: 400px`; `.lea-result-stars svg[data-earned]` limpia borde/sombra heredados de `[data-earned=true]`; `.lea-result-layout` compactada en `max-height: 430px` / `350px`.
 - Verificación local: `lint`, `test` (166/166), `build` y `after-b3` (`game-sumas-15`, `game-trace-15`, `game-cuentos-1`, `game-memory-15`, `game-logic-15`, `game-silabas-15`, `result-card`, `study-topics`).
 
+## Bloque 4 responsivo — Padres, Onboarding y pantalla de giro (19-12-2026)
+- `src/components/ParentPanel.tsx`: clases semánticas `.lea-adult-gate-card`, `.lea-adult-gate-header`, `.lea-adult-gate-body`, `.lea-adult-gate-hold`, `.lea-adult-gate-divider`, `.lea-adult-gate-math`, `.lea-adult-gate-cancel` en `AdultGateModal` (manteniendo `role`, `aria-label`, `#adult-math-input`, `label[for]`, `"Entrar"` y `"Volver al juego"`), y `.lea-parent-inner`/`.lea-parent-header` en `ParentPanel`.
+- `src/components/OnboardingWizard.tsx`: clases semánticas `.lea-onboarding-card`, `.lea-onboarding-header`, `.lea-onboarding-progress`, `.lea-onboarding-step1` (retirando `sm:grid-cols-[auto_1fr]`), `.lea-onboarding-step1-pet`, `.lea-onboarding-step1-fields`, `.lea-onboarding-worlds` y `.lea-onboarding-footer`.
+- `src/index.css`: rejilla de 2 columnas en `AdultGateModal` y cabecera compacta en una fila en `ParentPanel` bajo `@media(orientation:landscape) and (max-height:450px)`; `.lea-onboarding-step1` de 2 columnas desde `520px`, compactación vertical del asistente (ajuste fino para dejar `Siguiente` en `305px` a `568×320`) y `.lea-landscape-app{max-height:100dvh;overflow:hidden}` en `@media(orientation:portrait)`.
+- Verificación local (Node v22.23.5): `npm run lint`, `npm test` (166/166), `npm run build` (`index-CXvz_tce.css`, `index-BVf3dtgE.js`) y capturas `after-b4` (`adult-gate`, `parent-*`, `onboarding-s1-*-v2.png`, `rotate-gate-*-v2.png`).
+
+
 
 

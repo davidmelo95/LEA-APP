@@ -2486,5 +2486,67 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-result-layout .lea-result-actions button{min-height:30px}
 }
 
+/* Bloque 4: AdultGateModal 2-column landscape, ParentPanel compact header & OnboardingWizard. */
+@media(orientation:landscape) and (max-height:450px){
+ .lea-adult-gate{padding:8px}
+ .lea-adult-gate-card{max-width:min(96vw,640px)!important;padding:10px 14px!important;overflow-y:auto}
+ .lea-adult-gate-header{gap:8px!important}
+ .lea-adult-gate-header>div:first-child{width:36px!important;height:36px!important;border-radius:11px!important}
+ .lea-adult-gate-header h2{font-size:16px!important;line-height:1.1}
+ .lea-adult-gate-header p{font-size:11px!important;line-height:1.15}
+ .lea-adult-gate-body{margin-top:8px!important;display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;align-items:center}
+ .lea-adult-gate-body>:not([hidden])~:not([hidden]){margin-top:0!important}
+ .lea-adult-gate-hold{display:flex;flex-direction:column;justify-content:center;gap:6px}
+ .lea-adult-gate-hold button{padding:12px 10px!important;font-size:13px!important;line-height:1.2}
+ .lea-adult-gate-divider{font-size:10px!important}
+ .lea-adult-gate-math form{gap:6px!important}
+ .lea-adult-gate-math label{font-size:13px!important}
+ .lea-adult-gate-math input{width:64px!important;padding:4px 6px!important;font-size:15px!important}
+ .lea-adult-gate-math button[type="submit"]{padding:6px 12px!important;font-size:12px!important}
+ .lea-adult-gate .lea-parent-keypad{gap:3px}
+ .lea-adult-gate .lea-parent-keypad button{min-height:30px;font-size:13px}
+ .lea-adult-gate-cancel{margin-top:8px!important;padding:6px 10px!important;font-size:12px!important}
+ .lea-parent-inner{padding:8px 12px!important}
+ .lea-parent-header{flex-wrap:nowrap!important;padding:7px 10px!important;margin-bottom:8px!important;gap:8px!important;border-radius:16px!important}
+ .lea-parent-header>div:first-child{min-width:0;gap:8px!important}
+ .lea-parent-header button{min-height:34px!important;height:34px!important;padding:4px 10px!important;font-size:12px!important;white-space:nowrap}
+ .lea-parent-header h1{font-size:15px!important;line-height:1.1}
+ .lea-parent-header p{font-size:10px!important;line-height:1.1}
+ .lea-parent-overview{padding:8px 12px!important;gap:10px!important}
+ .lea-parent-overview>div:first-child{width:50px!important}
+ .lea-parent-overview h2{font-size:16px!important}
+ .lea-parent-overview p{font-size:11px!important}
+}
+@media(min-width:520px){
+ .lea-onboarding-step1{grid-template-columns:minmax(115px,155px) minmax(0,1fr)}
+}
+@media(orientation:portrait){
+ .lea-landscape-app{max-height:100dvh;overflow:hidden}
+}
+@media(orientation:landscape) and (max-height:450px){
+ [data-testid="onboarding-wizard"]{padding:4px!important;justify-content:safe center}
+ .lea-onboarding-card{padding:6px 12px!important;gap:4px!important;border-radius:16px!important}
+ .lea-onboarding-header h1{font-size:15px!important;line-height:1.1}
+ .lea-onboarding-header img,.lea-onboarding-header svg.h-11{height:28px!important}
+ .lea-onboarding-header .lea-iconbtn{width:32px;height:32px;min-width:32px;min-height:32px}
+ .lea-onboarding-header [data-testid="onboarding-skip"]{padding:4px 9px!important;font-size:11px!important;min-height:30px}
+ .lea-onboarding-progress>div{height:4px!important}
+ .lea-onboarding-step1{gap:8px!important;align-items:stretch!important}
+ .lea-onboarding-step1-pet{padding:5px!important;border-radius:14px!important}
+ .lea-onboarding-step1-pet .lea-mascot-svg{width:70px!important;height:70px!important}
+ .lea-onboarding-step1-fields{gap:3px!important}
+ .lea-onboarding-step1-fields label{font-size:11px!important;margin-bottom:1px!important}
+ .lea-onboarding-step1-fields input{padding:4px 8px!important;font-size:13px!important}
+ .lea-onboarding-step1-fields button{padding:3px 6px!important;font-size:11px!important;min-height:28px;line-height:1.1}
+ .lea-onboarding-worlds{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .lea-onboarding-card [data-testid="pet-picker"]{padding:6px!important;gap:4px!important}
+ .lea-onboarding-card [data-testid="pet-picker"]>div:last-child{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .lea-onboarding-card [data-testid="pet-picker"] .lea-pet-choice{padding:4px!important;min-height:0!important}
+ .lea-onboarding-card [data-testid="pet-picker"] .lea-mascot-svg{width:56px!important;height:56px!important}
+ .lea-onboarding-footer{padding-top:4px!important}
+ .lea-onboarding-footer button{padding:5px 12px!important;font-size:12px!important;min-height:32px}
+}
+
+
 
 

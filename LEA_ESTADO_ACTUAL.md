@@ -185,5 +185,13 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - `SessionResultCard`: retirados bordes verdes heredados de `[data-earned=true]` en las estrellas de celebración; compactación en horizontal baja para mostrar `"Más actividades"` completo a `568×320`. Reconfirmado altavoz de `StudyHub` despejando los 6 puntos de dominio.
 - Auditoría `after-b3`: `pageErrors=0`, **cero** problemas en juego/celebración/salida/colección/selector de mundos (sólo restan los 2 avisos de `adult-gate`, que se resuelven en Bloque 4). Nota: el script de auditoría también lista `room-casita` por el borde CSS de `4 px` (`letterboxY:4, letterboxX:5`), no por franjas SVG.
 
+## Auditoría responsiva — Bloque 4 (Padres, Onboarding y pantalla de giro, 19-12-2026)
+- `AdultGateModal` reorganizado en 2 columnas en horizontal bajo (`<= 450 px`): sin desbordamiento (`207 px` alto a `568×320` y `640×360`, escritorio sin cambios en `392 px`).
+- `ParentPanel`: cabecera compacta en una sola fila en horizontal baja (`568×320`), conservando intactas las 8 secciones y `data-parent-tab`.
+- `OnboardingWizard`: paso 1 en 2 columnas desde `520 px`, espaciado compacto en horizontal baja (`568×320`: `cardH=278`, botón `Siguiente` en `305 px`, holgura de 15 px; `640×360` y `1280×800` limpios y sin recorte).
+- `LandscapeGate`: `.lea-landscape-app` limitado a `max-height: 100dvh; overflow: hidden` en vertical, eliminando desbordamiento fantasma (`scrollHeight === innerHeight` exacto en `320×568`, `360×640`, `390×844` y `768×1024`).
+- Validación local (Node v22.23.5): `npm run lint` (0 errores), `npm test` (166/166), `npm run build` exitoso y capturas `after-b4` verificadas en Chromium (`v2` de Onboarding y pantalla de giro). Siguiente: Bloque 5 (`scripts/verify-ui.mjs`, suite completa y cierre documental).
+
+
 
 

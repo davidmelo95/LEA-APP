@@ -173,5 +173,12 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - `.lea-trace-dock` compacto sin desbordamiento en `568×320`; `SessionResultCard` sin bordes verdes heredados en estrellas y con `"Más actividades"` visible.
 - Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y `after-b3`. Siguiente: Bloque 4 (Padres, Onboarding y pantalla de giro).
 
+## 2026-12-19 — auditoría responsiva Bloque 4 (`fix/responsive-ui-audit`)
+- `AdultGateModal` en 2 columnas en horizontal baja (`<= 450 px`, sin desbordamiento a `568×320`/`640×360`); `ParentPanel` con cabecera compacta en una sola fila.
+- `OnboardingWizard` paso 1 en 2 columnas desde `520 px` y espaciado ajustado para mostrar `Siguiente` completo (`nextBottom: 305 <= 320` en `568×320`).
+- `LandscapeGate` sin desbordamiento oculto en vertical (`scrollHeight === innerHeight` exacto en `320×568`, `360×640`, `390×844` y `768×1024`).
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b4` (`v2`). Siguiente: Bloque 5 (`scripts/verify-ui.mjs`, suite completa y cierre documental).
+
+
 
 

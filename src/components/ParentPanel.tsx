@@ -109,9 +109,9 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
       aria-modal="true"
       aria-label="Acceso para padres y madres"
     >
-      <div className="lea-card w-full max-w-lg p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
+      <div className="lea-card lea-adult-gate-card w-full max-w-lg p-4">
+        <div className="lea-adult-gate-header flex items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
             <Lock className="h-6 w-6" />
           </div>
           <div>
@@ -120,63 +120,67 @@ export const AdultGateModal: React.FC<GateProps> = ({ onUnlock, onCancel }) => {
           </div>
         </div>
 
-        <div className="mt-5 space-y-4">
-          <button
-            type="button"
-            onPointerDown={startHold}
-            onPointerUp={cancelHold}
-            onPointerLeave={cancelHold}
-            onPointerCancel={cancelHold}
-            className="relative w-full overflow-hidden rounded-2xl bg-indigo-600 px-5 py-4 text-center text-base font-bold text-white shadow-md select-none active:scale-[0.99]"
-          >
-            <span
-              className="pointer-events-none absolute inset-y-0 left-0 bg-emerald-500/80 transition-[width] duration-75"
-              style={{ width: `${holdPct}%` }}
-            />
-            <span className="relative z-10">
-              Mantén presionado aquí 1 segundo para entrar
-            </span>
-          </button>
+        <div className="lea-adult-gate-body mt-5 space-y-4">
+          <div className="lea-adult-gate-hold space-y-3">
+            <button
+              type="button"
+              onPointerDown={startHold}
+              onPointerUp={cancelHold}
+              onPointerLeave={cancelHold}
+              onPointerCancel={cancelHold}
+              className="relative w-full overflow-hidden rounded-2xl bg-indigo-600 px-5 py-4 text-center text-base font-bold text-white shadow-md select-none active:scale-[0.99]"
+            >
+              <span
+                className="pointer-events-none absolute inset-y-0 left-0 bg-emerald-500/80 transition-[width] duration-75"
+                style={{ width: `${holdPct}%` }}
+              />
+              <span className="relative z-10">
+                Mantén presionado aquí 1 segundo para entrar
+              </span>
+            </button>
 
-          <div className="relative flex items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span className="bg-white px-3">o responde esta suma</span>
+            <div className="lea-adult-gate-divider relative flex items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-400">
+              <span className="bg-white px-3">o responde esta suma</span>
+            </div>
           </div>
 
-          <form onSubmit={handleMathSubmit} className="flex items-center gap-2">
-            <label htmlFor="adult-math-input" className="text-base font-bold text-slate-700">
-              ¿Cuánto es {challenge.a} + {challenge.b}?
-            </label>
-            <input
-              id="adult-math-input"
-              type="number"
-              inputMode="none"
-              value={mathAnswer}
-              onChange={(e) => {
-                setMathAnswer(e.target.value);
-                setMathError(false);
-              }}
-              className="w-20 rounded-xl border-2 border-slate-200 px-3 py-2 text-center text-lg font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
-              placeholder="?"
-            />
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
-            >
-              Entrar
-            </button>
-          </form>
-          <div className="lea-parent-keypad" aria-label="Teclado numérico">{[1,2,3,4,5,6,7,8,9,0].map(n=><button type="button" key={n} onClick={()=>{setMathAnswer(v=>(v+String(n)).slice(0,3));setMathError(false)}}>{n}</button>)}<button type="button" aria-label="Borrar número" onClick={()=>setMathAnswer(v=>v.slice(0,-1))}>⌫</button></div>
-          {mathError && (
-            <p className="text-xs font-semibold text-rose-600">
-              Intenta de nuevo con el resultado correcto.
-            </p>
-          )}
+          <div className="lea-adult-gate-math space-y-2">
+            <form onSubmit={handleMathSubmit} className="flex flex-wrap items-center gap-2">
+              <label htmlFor="adult-math-input" className="text-base font-bold text-slate-700">
+                ¿Cuánto es {challenge.a} + {challenge.b}?
+              </label>
+              <input
+                id="adult-math-input"
+                type="number"
+                inputMode="none"
+                value={mathAnswer}
+                onChange={(e) => {
+                  setMathAnswer(e.target.value);
+                  setMathError(false);
+                }}
+                className="w-20 rounded-xl border-2 border-slate-200 px-3 py-2 text-center text-lg font-bold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                placeholder="?"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
+              >
+                Entrar
+              </button>
+            </form>
+            <div className="lea-parent-keypad" aria-label="Teclado numérico">{[1,2,3,4,5,6,7,8,9,0].map(n=><button type="button" key={n} onClick={()=>{setMathAnswer(v=>(v+String(n)).slice(0,3));setMathError(false)}}>{n}</button>)}<button type="button" aria-label="Borrar número" onClick={()=>setMathAnswer(v=>v.slice(0,-1))}>⌫</button></div>
+            {mathError && (
+              <p className="text-xs font-semibold text-rose-600">
+                Intenta de nuevo con el resultado correcto.
+              </p>
+            )}
+          </div>
         </div>
 
         <button
           type="button"
           onClick={onCancel}
-          className="mt-5 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200"
+          className="lea-adult-gate-cancel mt-5 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200"
         >
           Volver al juego
         </button>
@@ -375,9 +379,9 @@ export const ParentPanel: React.FC<ParentPanelProps> = ({
 
   return (
     <div className="lea-parent-shell min-h-dvh bg-[#f5f2ee] text-slate-800" data-testid="parent-redesign">
-      <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
+      <div className="lea-parent-inner mx-auto max-w-5xl px-4 py-5 sm:px-6">
         {/* Header */}
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
+        <header className="lea-parent-header mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <button
               type="button"

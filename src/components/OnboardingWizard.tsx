@@ -148,9 +148,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       data-testid="onboarding-wizard"
       className="min-h-dvh w-full flex flex-col items-center justify-center p-2 sm:p-5 overflow-y-auto"
     >
-      <div className="lea-card w-full max-w-3xl p-4 sm:p-6 flex flex-col gap-4">
+      <div className="lea-card lea-onboarding-card w-full max-w-3xl p-4 sm:p-6 flex flex-col gap-4">
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="lea-onboarding-header flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <LeaLogo variant="compact" className="h-11 w-auto" />
             <div>
@@ -187,7 +187,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         </div>
 
         {/* Step progress bar */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="lea-onboarding-progress grid grid-cols-4 gap-2">
           {[1, 2, 3, 4].map((s) => (
             <div
               key={s}
@@ -199,13 +199,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
         {/* STEP 1: Name, Age & Optional Style */}
         {step === 1 && (
-          <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center">
-            <div className="flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
+          <div className="lea-onboarding-step1 grid grid-cols-1 gap-4 items-center">
+            <div className="lea-onboarding-step1-pet flex flex-col items-center justify-center p-3.5 rounded-3xl bg-[#f0e5fa]">
               <ThematicCompanion worldId="hadas" companionId={companionId} mood="happy" reducedMotion={reducedMotion} />
               <span className="mt-1 text-xs font-extrabold text-[#463356]">¡Hola, {name || 'amigo'}!</span>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="lea-onboarding-step1-fields flex flex-col gap-3">
               <div>
                 <label htmlFor="onb-name" className="block text-sm font-extrabold text-slate-700 mb-1">
                   Nombre de la niña o niño
@@ -309,7 +309,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               Toca los mundos que te gusten. En modo personalizado, solo se usarán los que selecciones.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="lea-onboarding-worlds grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {worldCandidates.map((wid) => {
                 const w = WORLDS[wid];
                 const selected = favorites.includes(wid);
@@ -484,7 +484,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         )}
 
         {/* Footer navigation */}
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div className="lea-onboarding-footer flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
           {step > 1 ? (
             <button
               type="button"
