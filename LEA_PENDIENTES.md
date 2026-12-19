@@ -193,14 +193,14 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - [ ] CI del nuevo SHA, reglas publicadas y pruebas con dos cuentas/dispositivos, conciliación automática de eventos divergentes, administración de archivos, pruebas físicas y publicación.
 
 ## Prioridad vigente de relevo a Antigravity — 18-12-2026
-- [ ] P0: resolver responsividad real de toda LEA, empezando por Vestidor, Casita y Trofeos; revisar también las otras salas, inicio, actividades, resultados y Padres. Ver requisitos, matriz de tamaños y criterios en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md).
+- [x] P0 (código y Chromium local completados en `fix/responsive-ui-audit`, pendiente CI Node 24 y aceptación física): resolver responsividad real de toda LEA sin degradar tablet/PC.
   - [x] Bloque 1 (verificado en Chromium local, pendiente aceptación física): menú de colección y las seis salas (`vestidor`, `casita`, `logros`, `mascotas`, `tesoros`, `estampitas`) en `fix/responsive-ui-audit` (`f192065`).
-  - [x] Bloque 2 (verificado en Chromium local, altavoz de `StudyHub` reconfirmado en `after-b3`): Inicio, selector de mundos, submenús, `MonoSelectorHub`, `StudyHub`, `AdventureMap`.
-  - [x] Bloque 3 (verificado en Chromium local): actividades de juego (`.lea-ambient-pet`, estrellas flotantes, dock de trazos, celebración y modal de salida).
-  - [x] Bloque 4 (verificado en Chromium local): puerta de adultos, Panel de Padres, Onboarding y pantalla de giro (`rotate-gate` `scrollHeight === innerHeight` en vertical y `onboarding-s1` sin recorte a `568×320`).
-  - [ ] Bloque 5: actualizar `scripts/verify-ui.mjs` a modo horizontal (decisión A1), ejecutar validación completa y cerrar documentación.
-- [ ] P0: validar en tablet/PC y celular real sin recortes ni regresiones; no cerrar por mera CI.
+  - [x] Bloque 2 (verificado en Chromium local, altavoz de `StudyHub` reconfirmado en `after-b3`): Inicio, selector de mundos, submenús, `MonoSelectorHub`, `StudyHub`, `AdventureMap` (`e0f9fb6`).
+  - [x] Bloque 3 (verificado en Chromium local): actividades de juego (`.lea-ambient-pet`, estrellas flotantes, dock de trazos, celebración y modal de salida) (`5c4975d`).
+  - [x] Bloque 4 (verificado en Chromium local): puerta de adultos, Panel de Padres, Onboarding y pantalla de giro (`ba00501`).
+  - [x] Bloque 5 (verificado en Chromium local, Node `v22.23.5`): `scripts/verify-ui.mjs` alineado a horizontal (decisión A1) con nueva regresión, `min-height: 34px` restaurado en trazos, `90/90` comprobaciones (`990/990` casos) en lotes acotados por límite local de 600 s y auditoría `after-final` (`pageErrors=0`, 0 problemas reales).
+- [ ] P0: ejecutar CI de GitHub Actions en Node 24 sobre el SHA final, obtener aprobación visual del propietario y validar en celular/tablet Android real sin recortes ni regresiones; no fusionar a `main` sin autorización explícita.
 - [x] Propietario confirmó publicación de reglas Firestore, login Google y respaldo automático.
 - [ ] P1: repetir prueba multidispositivo después de correcciones, comprobar trofeos y demás premios, conflictos offline, retención y seguridad real. No borrar datos; exportar JSON antes.
-- [ ] Revisar CI exacta y despliegue posterior a la integración excepcional de relevo solicitada por el propietario.
+- [ ] Revisar despliegue posterior una vez que el propietario autorice fusionar `fix/responsive-ui-audit` a `main`.
 

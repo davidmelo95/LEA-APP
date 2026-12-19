@@ -192,6 +192,14 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - `LandscapeGate`: `.lea-landscape-app` limitado a `max-height: 100dvh; overflow: hidden` en vertical, eliminando desbordamiento fantasma (`scrollHeight === innerHeight` exacto en `320×568`, `360×640`, `390×844` y `768×1024`).
 - Validación local (Node v22.23.5): `npm run lint` (0 errores), `npm test` (166/166), `npm run build` exitoso y capturas `after-b4` verificadas en Chromium (`v2` de Onboarding y pantalla de giro). Siguiente: Bloque 5 (`scripts/verify-ui.mjs`, suite completa y cierre documental).
 
+## Auditoría responsiva — Bloque 5 y cierre local (19-12-2026)
+- Commits en `fix/responsive-ui-audit` desde `76c0ce7` (respaldo `backup/pre-responsive-audit-2026-12-19`): `f192065` (B1), `e0f9fb6` (B2), `5c4975d` (B3), `ba00501` (B4) y este commit final (B5: `scripts/verify-ui.mjs`, ajuste `min-height: 34px` en `.lea-trace-actions button` y documentación).
+- Regresión detectada y corregida en `partB`: `.lea-trace-actions button` tenía `min-height: 30px` en horizontal baja (`<= 400 px`), causando 30 fallos `smallTargets: ["trace_done"]` en `escritura` (`568×320` y `844×390`). Restaurado a `min-height: 34px`; capturas `after-final/game-trace-*.png` limpias y sin desbordamiento.
+- **Validación local (Node `v22.23.5`; CI usa Node 24):** `npm run lint` (0 errores), `npm test` (`166/166`), `npm run build` (`7.57s`), exportaciones (`617` vocabulario, `500` decodificables, `628` claves, `0` faltantes, `0` pendientes Muse). En Chromium (`scripts/verify-ui.mjs`, ver nota de lotes): `72/72` ejecución principal + `17/17` `partA` + `540/540` `partC` (`math`/`games`) + `450/450` `partB` tras ajuste de trazos (`reading`/`writing`) = **90/90 comprobaciones y 990/990 casos** (`0` errores, `0` 404). Nota: localmente se dividió el tramo final por el límite de 600 s por comando del entorno; el script oficial no se recortó y CI ejecuta el total bajo su límite de 15 min (referencia CI `50437411222`: 9m41s). El ajuste de `min-height: 34px` en `.lea-trace-actions button` sólo afecta botones de trazos y quedó revalidado en `partB` y `after-final`.
+- Auditoría `after-final`: `pageErrors=0`, `issues=8` (únicamente el borde CSS de `4 px` + `1 px` de redondeo en `room-casita`; visualmente sin franjas moradas; bajó desde `issues=36` iniciales).
+- **Pendiente (no sustituido por pruebas locales):** CI en Node 24 sobre el SHA final, aprobación visual del propietario, pruebas físicas en celular/tablet Android, pruebas reales multidispositivo en Firebase y autorización explícita antes de fusionar a `main`.
+
+
 
 
 

@@ -179,6 +179,13 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - `LandscapeGate` sin desbordamiento oculto en vertical (`scrollHeight === innerHeight` exacto en `320×568`, `360×640`, `390×844` y `768×1024`).
 - Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b4` (`v2`). Siguiente: Bloque 5 (`scripts/verify-ui.mjs`, suite completa y cierre documental).
 
+## 2026-12-19 — auditoría responsiva Bloque 5 y cierre local (`fix/responsive-ui-audit`)
+- `scripts/verify-ui.mjs`: soporte opcional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `Diseños aprobados` alineado a modo horizontal (decisión A1: `568×320`–`1920×1080`) y nueva regresión `Responsividad móvil horizontal y pantalla de giro`.
+- `src/index.css:2465`: restaurado `min-height: 34px` en `.lea-trace-actions button` tras fallo `smallTargets: ["trace_done"]` en 30 casos de `escritura` (`568×320` y `844×390`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`166/166`), `build` (`7.57s`), 3 exportaciones sin faltantes ni pendientes Muse, `verify-ui.mjs` (`90/90` comprobaciones y `990/990` casos en lotes acotados por límite local de 600 s; `partB` revalidado tras corrección de trazos) y `after-final` (`pageErrors=0`, 0 hallazgos reales; 8 avisos esperados por borde CSS en `room-casita`).
+- Pendientes: CI en Node 24 sobre el SHA final, revisión visual del propietario, pruebas físicas Android/Firebase y autorización explícita para fusionar a `main`.
+
+
 
 
 

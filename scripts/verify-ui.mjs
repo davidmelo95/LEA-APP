@@ -8,7 +8,7 @@ const sizes=[[568,320],[640,360],[844,390],[915,412],[1024,768],[1280,800],[1440
 const report={checks:[],errors:[],missing:[]};
 await mkdir('ui-audit',{recursive:true});
 for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{} await new Promise(r=>setTimeout(r,500));}
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})});
 const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1});
 page.setDefaultTimeout(8000);
 page.on('pageerror',e=>report.errors.push(e.message));
@@ -889,7 +889,7 @@ try{
  });
  await check('Diseños aprobados: vestidor, casita y trofeos dentro del área visible',async()=>{
   try {
-   for(const [width,height] of [[390,844],[640,360],[844,390],[1024,768],[1280,800],[1920,1080]]){
+   for(const [width,height] of [[568,320],[640,360],[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width,height});await home();await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();
     for(const section of ['vestidor','casita','logros']){
      await page.locator('[data-album-tab="'+section+'"]').click();await page.locator('[data-album-section="'+section+'"]').waitFor();
@@ -904,6 +904,104 @@ try{
     }
    }
   }finally{await page.setViewportSize({width:844,height:390});await home();}
+ });
+ await check('Responsividad móvil horizontal y pantalla de giro',async()=>{
+  const original=await page.evaluate(()=>localStorage.getItem('lea_app_db_v2'));
+  const clearNav=(selectors)=>page.evaluate(sels=>{
+   const nav=document.querySelector('.lea-bottom-nav')?.getBoundingClientRect();
+   if(!nav)return [];
+   const hits=[];
+   for(const el of document.querySelectorAll(sels)){
+    const r=el.getBoundingClientRect();
+    const ox=Math.max(0,Math.min(r.right,nav.right)-Math.max(r.left,nav.left));
+    const oy=Math.max(0,Math.min(r.bottom,nav.bottom)-Math.max(r.top,nav.top));
+    if(r.width>0&&r.height>0&&ox>8&&oy>6)hits.push({text:(el.innerText||'').trim().slice(0,30),oy:Math.round(oy)});
+   }
+   return hits;
+  },selectors);
+  try{
+   for(const [width,height] of [[320,568],[360,640],[390,844],[768,1024]]){
+    await page.setViewportSize({width,height});await page.goto(base+'/?autostart=1&world=hadas');
+    await page.getByTestId('rotate-screen').waitFor();await page.waitForTimeout(120);
+    const dim=await page.evaluate(()=>({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight}));
+    assert.ok(dim.sw<=dim.w+2&&dim.sh<=dim.h+2,'rotate-screen desborda '+width+'x'+height+' '+JSON.stringify(dim));
+   }
+   await page.setViewportSize({width:390,height:844});await page.getByTestId('rotate-screen').waitFor();
+   await page.setViewportSize({width:844,height:390});await page.getByTestId('home-screen').waitFor();
+   assert.equal(await page.getByTestId('rotate-screen').count(),0);
+   for(const [width,height] of [[568,320],[640,360]]){
+    await page.setViewportSize({width,height});await home();await page.waitForTimeout(120);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home horiz '+width+'x'+height);
+    assert.deepEqual(await clearNav('.lea-home-welcome, .lea-home-learning'),[],'home solapa nav '+width+'x'+height);
+    await page.getByRole('button',{name:'Elegir mundos'}).click();
+    await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
+    const wp=await page.locator('.lea-preview-panel').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,h:innerHeight,ch:el.clientHeight,sh:el.scrollHeight}});
+    assert.ok(wp.top>=-2&&wp.bottom<=wp.h+2&&wp.sh<=wp.ch+3,'world-preview '+width+'x'+height+' '+JSON.stringify(wp));
+    await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+    await page.locator('nav').getByRole('button',{name:'Tesoros'}).click();await page.getByTestId('collection-menu').waitFor();
+    assert.deepEqual(await clearNav('[data-album-tab]'),[],'collection-menu solapa nav '+width+'x'+height);
+    await page.locator('[data-album-tab="casita"]').click();await page.locator('[data-album-section="casita"]').waitFor();await page.waitForTimeout(120);
+    const casita=await page.evaluate(()=>{
+     const pr=document.querySelector('.lea-room-preview')?.getBoundingClientRect();
+     const svg=document.querySelector('.lea-room-preview > svg');
+     const ctm=svg?.getScreenCTM();
+     const svgW=ctm?ctm.a*360:0,svgH=ctm?ctm.d*300:0,svgBottom=ctm?ctm.f+svgH:0;
+     const pet=document.querySelector('.lea-room-pet')?.getBoundingClientRect();
+     const tabsClip=[...document.querySelectorAll('.lea-room-category-tab')].filter(t=>t.scrollWidth>t.clientWidth+2).map(t=>t.textContent?.trim());
+     const catH=document.querySelector('.lea-house-catalog-body')?.clientHeight??0;
+     const rm=[...document.querySelectorAll('button')].find(b=>b.textContent?.trim()==='Quitar decoración')?.getBoundingClientRect();
+     return {lx:pr?Math.abs(pr.width-svgW):99,ly:pr?Math.abs(pr.height-svgH):99,petOver:pet?pet.bottom-svgBottom:99,tabsClip,catH,rmBottom:rm?rm.bottom:999,vh:innerHeight};
+    });
+    assert.ok(casita.lx<=6&&casita.ly<=6&&casita.petOver<=2&&casita.tabsClip.length===0&&casita.catH>=(height<=320?80:82)&&casita.rmBottom<=casita.vh+2,'casita '+width+'x'+height+' '+JSON.stringify(casita));
+    await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+    await page.locator('[data-album-tab="vestidor"]').click();await page.locator('[data-album-section="vestidor"]').waitFor();
+    const vest=await page.evaluate(()=>({filters:document.querySelectorAll('.lea-wardrobe-filters > *').length,catH:document.querySelector('.lea-wardrobe-catalog-body')?.clientHeight??0}));
+    assert.ok(vest.filters===3&&vest.catH>=80,'vestidor '+width+'x'+height+' '+JSON.stringify(vest));
+    await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+    await page.locator('[data-album-tab="logros"]').click();await page.locator('[data-album-section="logros"]').waitFor();
+    const tr=await page.locator('[data-trophy-id]').evaluateAll(ns=>({rows:new Set(ns.map(n=>Math.round(n.getBoundingClientRect().top/10))).size,clip:ns.some(n=>{const r=n.getBoundingClientRect();return r.bottom>innerHeight+2||r.right>innerWidth+2})}));
+    assert.ok(tr.rows>=2&&!tr.clip,'logros '+width+'x'+height+' '+JSON.stringify(tr));
+    await page.getByTestId('hud-back').click();await page.getByTestId('collection-menu').waitFor();
+    await page.locator('[data-album-tab="mascotas"]').click();await page.locator('[data-album-section="mascotas"]').waitFor();
+    const pets=await page.locator('[data-avatar-option]').evaluateAll(ns=>({count:ns.length,rows:new Set(ns.map(n=>Math.round(n.getBoundingClientRect().top/10))).size,fit:ns.every(n=>{const r=n.getBoundingClientRect();return r.bottom<=innerHeight+2&&r.right<=innerWidth+2})}));
+    assert.ok(pets.count===4&&pets.rows===1&&pets.fit,'mascotas '+width+'x'+height+' '+JSON.stringify(pets));
+    await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();
+    const gate=page.getByRole('dialog',{name:'Acceso para padres y madres'});await gate.waitFor();
+    const ag=await gate.locator('.lea-adult-gate-card').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,h:innerHeight,ch:el.clientHeight,sh:el.scrollHeight}});
+    assert.ok(ag.top>=-2&&ag.bottom<=ag.h+2&&ag.sh<=ag.ch+3,'adult-gate '+width+'x'+height+' '+JSON.stringify(ag));
+    await gate.getByRole('button',{name:'Volver al juego'}).click();
+   }
+   await page.evaluate(()=>{
+    const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));
+    const p=db.profiles.find(p=>p.id===db.activeProfileId);
+    p.parentUnlockAllLevels=true;p.fixedMechanicMode=true;p.accessibility.reducedMotion=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;
+    localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
+   });
+   const openLv=async(group,area,n)=>{
+    await home();await page.locator('nav').getByRole('button',{name:'Aventura'}).click();
+    await page.locator('[data-adventure-group="'+group+'"]').click();await page.locator('[data-map-area="'+area+'"]').click();
+    for(let i=0;i<Math.floor((n-1)/3);i++)await page.getByRole('button',{name:'Siguiente etapa'}).click();
+    await page.getByRole('button',{name:'Jugar nivel '+n,exact:true}).click();
+    await page.getByTestId('active-gameplay-stage').waitFor();
+   };
+   await openLv('math','sumas',15);
+   for(const [width,height] of [[568,320],[640,360]]){
+    await page.setViewportSize({width,height});await page.waitForTimeout(160);
+    const sum=await page.evaluate(()=>{
+     const stars=[...document.querySelectorAll('[data-testid^="floating-star-"], [data-testid^="floating-bubble-"]')];
+     const overlaps=[];
+     for(let i=0;i<stars.length;i++)for(let j=i+1;j<stars.length;j++){const a=stars[i].getBoundingClientRect(),b=stars[j].getBoundingClientRect(),ox=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),oy=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));if(ox>4&&oy>4)overlaps.push([stars[i].dataset.testid,stars[j].dataset.testid]);}
+     const pet=document.querySelector('.lea-ambient-pet');
+     const petClip=pet&&getComputedStyle(pet).visibility!=='hidden'&&pet.getBoundingClientRect().bottom>innerHeight+2;
+     return {overlaps,petClip};
+    });
+    assert.ok(sum.overlaps.length===0&&!sum.petClip,'sumas15 '+width+'x'+height+' '+JSON.stringify(sum));
+   }
+   await openLv('writing','escritura',15);
+   await page.setViewportSize({width:568,height:320});await page.waitForTimeout(140);
+   const td=await page.locator('.lea-trace-dock').evaluate(el=>({ch:el.clientHeight,sh:el.scrollHeight}));
+   assert.ok(td.sh<=td.ch+3,'trace-dock 568x320 '+JSON.stringify(td));
+  }finally{await page.evaluate(raw=>{if(raw)localStorage.setItem('lea_app_db_v2',raw);else localStorage.removeItem('lea_app_db_v2')},original);await page.setViewportSize({width:844,height:390});await home();}
  });
  await check('Panel parental reorganizado en siete secciones',async()=>{
   await home();await page.locator('nav').getByRole('button',{name:'Padres'}).click();

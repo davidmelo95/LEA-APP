@@ -272,6 +272,15 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/index.css`: rejilla de 2 columnas en `AdultGateModal` y cabecera compacta en una fila en `ParentPanel` bajo `@media(orientation:landscape) and (max-height:450px)`; `.lea-onboarding-step1` de 2 columnas desde `520px`, compactación vertical del asistente (ajuste fino para dejar `Siguiente` en `305px` a `568×320`) y `.lea-landscape-app{max-height:100dvh;overflow:hidden}` en `@media(orientation:portrait)`.
 - Verificación local (Node v22.23.5): `npm run lint`, `npm test` (166/166), `npm run build` (`index-CXvz_tce.css`, `index-BVf3dtgE.js`) y capturas `after-b4` (`adult-gate`, `parent-*`, `onboarding-s1-*-v2.png`, `rotate-gate-*-v2.png`).
 
+## Bloque 5 — `scripts/verify-ui.mjs`, corrección táctil de trazos y cierre local (19-12-2026)
+- `scripts/verify-ui.mjs`:
+  - Línea 11: soporte opcional de `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` sin alterar el comportamiento por defecto en CI.
+  - `Diseños aprobados` (línea 892): matriz horizontal alineada a la decisión A1 (`568×320`, `640×360`, `844×390`, `915×412`, `1024×768`, `1280×800`, `1920×1080`) preservando las aserciones de paneles, filtros, scroll y trofeos.
+  - Nuevo `check('Responsividad móvil horizontal y pantalla de giro')`: `LandscapeGate` sin desbordamiento en vertical (`320×568`, `360×640`, `390×844`, `768×1024`), rotación en vivo `390×844 → 844×390`, Inicio y `collection-menu` despejando `.lea-bottom-nav`, `world-preview-modal`, Casita (`6:5`, mascota, pestañas, catálogo y `Quitar decoración`), Vestidor, Logros, Mascotas (4 en 1 fila), `adult-gate`, `sumas` lv 15 (estrellas flotantes sin solape y mascota ambiental) y `escritura` lv 15 (`.lea-trace-dock` sin scroll). Matriz intacta de 165 niveles × 6 resoluciones.
+- `src/index.css:2465`: restaurado `.lea-trace-actions button { min-height: 34px }` (antes `30px` en Bloque 3) tras detectar 30 fallos `smallTargets: ["trace_done"]` en `escritura` (`568×320` y `844×390`). Build final: `index-BxTCtdvR.css`, `index-LzcnNtbh.js` (`7.57s`).
+- Evidencia local (Node `v22.23.5`): `lint`, `test` (`166/166`), `build`, 3 exportaciones (`0` faltantes, `0` pendientes Muse), `scripts/verify-ui.mjs` dividido por límite de 600 s (`72/72` + `17/17` `partA` + `540/540` `partC` + `450/450` `partB` pos-corrección = `90/90` y `990/990`, `0` errores, `0` 404) y `after-final` (`pageErrors=0`, `issues=8` sólo borde CSS `room-casita`).
+
+
 
 
 
