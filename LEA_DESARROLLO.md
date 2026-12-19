@@ -260,4 +260,11 @@ Detalles y rutas de código en [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVIT
 - `src/index.css`: rejilla de dos columnas con scroll independiente en `world-preview-modal` (`min-width: 540px`, `height: min(86dvh, 620px)` en pantallas `>= 520px` alto), compactación de `home-screen` en `max-height: 350px` sin estilos por mundo, `AdventureMap` con héroe en 3 columnas y 4 grupos horizontales desde `520px`, `StudyHub` con búsqueda en una fila en `568×320` y `bottom: 38px` en `.lea-study-listen`, y submenús de categoría más compactos en baja altura.
 - Validación local: `lint`/`test` (166/166)/`build` en Node v22.23.5 y capturas `after-b2` (`world-preview-modal-1280x800-v2.png`, `home-568x320.png`, `home-640x360.png`, `mono-hub-568x320.png`, `study-hub-568x320.png`, `study-topics-568x320-v2.png`, `cat-reading-568x320.png`, `adventure-map-568x320.png`, `adventure-map-1280x800.png`). Nota: último ajuste de `bottom: 38px` en `.lea-study-listen` se reconfirmará en la auditoría final.
 
+## Bloque 3 responsivo — Actividades, celebración y modal de salida (19-12-2026)
+- `src/App.tsx`: `place()` de `.lea-ambient-pet` oculta la mascota si `bounds.height < 380` y, en tamaños mayores, aplica `width`, mide altura real (`realH`), acota `y` dentro de `[pad, bounds.height - realH - pad]` y oculta si aún recorta o solapa.
+- `src/components/MagicalBubbleStage.tsx`: `buildInitialDriftStates(count, cols)` usa 1 fila horizontal cuando el escenario es ancho y bajo (`height < 210` y relación `>= 2.1`); bucle RAF calcula márgenes y repulsión en píxeles usando `stageSizeRef` y `diameterRef` (`minDistPx = dPx * 1.1`).
+- `src/index.css`: `.lea-trace-dock` con `justify-content: safe center` y fila única de 6 tintas (`22px`) en `max-height: 400px`; `.lea-result-stars svg[data-earned]` limpia borde/sombra heredados de `[data-earned=true]`; `.lea-result-layout` compactada en `max-height: 430px` / `350px`.
+- Verificación local: `lint`, `test` (166/166), `build` y `after-b3` (`game-sumas-15`, `game-trace-15`, `game-cuentos-1`, `game-memory-15`, `game-logic-15`, `game-silabas-15`, `result-card`, `study-topics`).
+
+
 

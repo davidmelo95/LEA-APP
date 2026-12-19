@@ -2450,4 +2450,41 @@ html,body,#root{background-color:#000;overscroll-behavior-y:none;}
  .lea-activity-speak{width:32px;height:32px;right:5px;bottom:5px}
 }
 
+/* Bloque 3: Writing trace dock overflow, SessionResultCard star borders & compact fit. */
+.lea-trace-dock{justify-content:safe center}
+@media(orientation:landscape) and (max-height:400px){
+ .lea-trace-wide{grid-template-columns:minmax(0,1fr) minmax(168px,33%)}
+ .lea-trace-dock{padding:4px 5px;gap:3px;justify-content:safe center}
+ .lea-trace-model{font-size:16px;line-height:1;gap:2px}
+ .lea-trace-model span{padding:1px 3px}
+ .lea-trace-instruction{font-size:10px;line-height:1.05;gap:4px}
+ .lea-trace-start-dot{width:10px;height:10px}
+ .lea-trace-ink-colors{flex-wrap:nowrap;gap:3px}
+ .lea-trace-ink{width:22px;height:22px;flex:none}
+ .lea-trace-actions{gap:3px}
+ .lea-trace-actions button{min-height:30px;padding:2px 4px;font-size:10px;line-height:1.05}
+}
+.lea-result-stars svg[data-earned]{border:0!important;box-shadow:none!important;background:transparent!important;outline:none!important}
+@media(orientation:landscape) and (max-height:430px){
+ .lea-result-layout{padding:4px 8px;gap:3px 16px;align-content:safe center}
+ .lea-result-layout>.lea-result-celebration{gap:2px}
+ .lea-result-layout .lea-result-stars svg{width:34px;height:34px}
+ .lea-result-layout .lea-result-heading{font-size:16px!important;padding:3px 10px!important}
+ .lea-result-layout .lea-result-reward{width:64px;height:64px;padding:6px}
+ .lea-result-layout .lea-result-summary{padding:4px 8px;font-size:11px;line-height:1.15}
+ .lea-result-layout>.lea-result-companion{width:clamp(44px,16dvh,68px)}
+ .lea-result-layout>.lea-next-gift{padding:4px 7px;font-size:11px;gap:6px}
+ .lea-result-layout .lea-result-actions{gap:3px}
+ .lea-result-layout .lea-result-actions>div{gap:4px}
+ .lea-result-layout .lea-result-actions button{min-height:32px;padding:3px 6px!important;font-size:11px}
+ .lea-result-layout .lea-result-actions button b{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .lea-result-layout .lea-result-reward{width:54px;height:54px;padding:5px}
+ .lea-result-layout .lea-result-stars svg{width:30px;height:30px}
+ .lea-result-layout>.lea-result-companion{width:46px}
+ .lea-result-layout .lea-result-actions button{min-height:30px}
+}
+
+
 

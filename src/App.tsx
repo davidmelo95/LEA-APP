@@ -387,13 +387,18 @@ export function App() {
     if(router.view.kind!=='play'||!activeProfile.accessibility.showCompanion)return;
     let frame=0;
     const place=()=>{const pet=ambientPetRef.current,stage=pet?.parentElement;if(!pet||!stage)return;const bounds=stage.getBoundingClientRect(),scene=stage.parentElement?.querySelector('[data-scene-world]');if(!scene)return;
+      if(bounds.height<380){pet.style.visibility='hidden';return;}
       const obstacles=Array.from(scene.querySelectorAll('[data-organic-touch],[data-landscape-prop],[data-organic-anchor]:not([data-organic-anchor="terrain"]) > g')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>8&&b.height>8&&b.width<bounds.width*.65&&b.height<bounds.height*.9);
-      const w=Math.min(108,Math.max(48,bounds.width*.09)),h=w*1.12,pad=8;
+      const w=Math.min(108,Math.max(48,bounds.width*.09)),pad=8;
+      pet.style.width=w+'px';
+      const realH=Math.max(w*1.18,pet.getBoundingClientRect().height||w*1.35);
       const preferred=activeWorldId==='deseos'?[.43,.48,.35,.55,.08,.83]:[.035,.86,.15,.73,.30,.60,.46];
-      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:bounds.height-h-bounds.height*bottom})));
-      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+h+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
+      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:Math.min(bounds.height-realH-pad,Math.max(pad,bounds.height-realH-bounds.height*bottom))})));
+      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+realH+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
       const best=candidates.map((p,i)=>({...p,score:obstacles.reduce((sum,b)=>sum+overlap(p.x,p.y,b),0)+i*.01})).sort((a,b)=>a.score-b.score)[0];
-      if(!best)return;pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';pet.style.width=w+'px';pet.style.visibility=best.score>w*h*.18?'hidden':'visible';
+      if(!best){pet.style.visibility='hidden';return;}
+      pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';
+      pet.style.visibility=(best.y<pad||best.y+realH>bounds.height-2||best.score>w*realH*.18)?'hidden':'visible';
     };
     const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place)};
     schedule();window.addEventListener('resize',schedule);const observer=new ResizeObserver(schedule);if(ambientPetRef.current?.parentElement)observer.observe(ambientPetRef.current.parentElement);

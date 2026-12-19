@@ -167,4 +167,11 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Inicio en `568×320` despeja `.lea-bottom-nav` (+16 px) sin estilos por mundo; `MonoSelectorHub`, `StudyHub`, submenús y `AdventureMap` compactados en horizontal.
 - Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b2`. Siguiente: Bloque 3 (gameplay, celebraciones y modal de salida).
 
+## 2026-12-19 — auditoría responsiva Bloque 3 (`fix/responsive-ui-audit`)
+- `.lea-ambient-pet` oculto en escenarios `< 380 px` y medido con altura real para evitar recortes (incl. `game-cuentos-1` a `1280×800`).
+- `MagicalBubbleStage`: distribución en 1 fila en escenarios anchos/bajos y repulsión en píxeles sin solapamientos en `sumas` lv 15.
+- `.lea-trace-dock` compacto sin desbordamiento en `568×320`; `SessionResultCard` sin bordes verdes heredados en estrellas y con `"Más actividades"` visible.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y `after-b3`. Siguiente: Bloque 4 (Padres, Onboarding y pantalla de giro).
+
+
 

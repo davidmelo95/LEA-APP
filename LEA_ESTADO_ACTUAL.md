@@ -180,4 +180,10 @@ Se añade flujo Seguridad Firebase LEA con Java 25, Firebase Emulator Suite y pr
 - **`MonoSelectorHub`**, **`StudyHub`**, submenús de categoría y **`AdventureMap`**: banner de oraciones en 2 columnas, barra de búsqueda de estudio en 1 fila en horizontal `568×320`, héroe horizontal y 4 grupos de `AdventureMap` en 1 fila desde `520px`. Ajuste final del icono altavoz (`bottom: 38px`) en tarjetas de temas para no tocar los 6 puntos de dominio (por reconfirmar en captura del Bloque 3/final).
 - Validación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b2` verificadas en Chromium.
 
+## Auditoría responsiva — Bloque 3 (Gameplay, celebración y salida, 19-12-2026)
+- Eliminados los **21** hallazgos de `.lea-ambient-pet` recortado (incluyendo `game-cuentos-1` a `1280×800`), los **2** solapamientos de estrellas flotantes (`game-sumas-15` a `568×320` y `640×360`) y los **2** desbordamientos del dock de trazos (`game-trace-1` y `15` a `568×320`).
+- `SessionResultCard`: retirados bordes verdes heredados de `[data-earned=true]` en las estrellas de celebración; compactación en horizontal baja para mostrar `"Más actividades"` completo a `568×320`. Reconfirmado altavoz de `StudyHub` despejando los 6 puntos de dominio.
+- Auditoría `after-b3`: `pageErrors=0`, **cero** problemas en juego/celebración/salida/colección/selector de mundos (sólo restan los 2 avisos de `adult-gate`, que se resuelven en Bloque 4). Nota: el script de auditoría también lista `room-casita` por el borde CSS de `4 px` (`letterboxY:4, letterboxX:5`), no por franjas SVG.
+
+
 
