@@ -20,6 +20,7 @@ import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { WORLDS } from '../data/worlds';
 import { audioEngine } from '../audio/audioEngine';
+import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
 import { getErrorScaffolding } from '../engine/adaptive';
 import { makeSyllablePractice, practiceStyleForRound, describePosition, type PracticeRound } from '../engine/syllablePractice';
 import { emitEffectFromEvent } from '../engine/effectsBus';
@@ -799,7 +800,7 @@ export const LiteracyGames: React.FC<Props> = ({
 
     const handleTileTap = (tile: { s: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
       if (locked || usedTileIds.includes(tile.id)) return;
-      const cleanSil = tile.s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+      const cleanSil = getWrittenSyllableKey(tile.s);
       const clipFile = cleanSil.includes('ñ') ? `sil_${cleanSil.replace('ñ', 'nn')}.mp3` : `sil_${cleanSil}.mp3`;
       const wasFirstTry = errors === 0;
       const wasAssisted = assisted || scaffolding.showHint;

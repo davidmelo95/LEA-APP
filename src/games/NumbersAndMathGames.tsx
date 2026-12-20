@@ -276,7 +276,9 @@ export const NumbersAndMathGames: React.FC<Props> = ({
       onPromptChange(
         isStarMath
           ? `Atrapa la estrella correcta: ${roundData.a} − ${roundData.b}`
-          : `Toca ${roundData.b} para quitarlos. ¿Cuántos quedan?`,
+          : roundData.b === 1
+            ? 'Toca 1 para quitarlo. ¿Cuántos quedan?'
+            : `Toca ${roundData.b} para quitarlos. ¿Cuántos quedan?`,
       );
       const items = [
         {
@@ -391,7 +393,11 @@ export const NumbersAndMathGames: React.FC<Props> = ({
     if (val === roundData.target) {
       setLocked(true);
       setAnswerChosen(val);
-      setFeedbackText(`¡Muy bien! Son ${numberToSpanish(val)}.`);
+      setFeedbackText(
+        val <= 1
+          ? `¡Muy bien! Es ${numberToSpanish(val)}.`
+          : `¡Muy bien! Son ${numberToSpanish(val)}.`,
+      );
       onCompanionMood('celebrate');
       audioEngine.playSfx(kind === 'bubbles' ? 'bubblePop' : 'reward');
       emitEffectFromEvent(e, 'celebrate', world.particleType, { label: `★ ${val}` });

@@ -6,7 +6,7 @@ import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { EduIllustration } from '../art/EduIllustration';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { WORLDS } from '../data/worlds';
-import { INTERACTIVE_STORIES, InteractiveStory } from '../data/stories';
+import { INTERACTIVE_STORIES, InteractiveStory, STORY_READING_INFO } from '../data/stories';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
@@ -863,6 +863,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           <button
             key={st.id}
             type="button"
+            data-reading-modality={STORY_READING_INFO.get(st.id)?.readingModality ?? 'comprension_oral'}
             onClick={(e) => {
               audioEngine.playSfx('pop');
               emitEffectFromEvent(e, 'tap', WORLDS[st.worldId].particleType);
@@ -921,7 +922,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                 audioEngine.playSfx('pop');
                 emitEffectFromEvent(e, 'tap', worldParticle);
                 audioEngine.playImmediateClip({
-                  text: w.replace(/[.,]/g, ''),
+                  text: w.replace(/[.,¡!¿?:;«»"]/g, ''),
                   contentType: 'word',
                   rateOverride: slowMode ? 0.78 : 1.0,
                 });

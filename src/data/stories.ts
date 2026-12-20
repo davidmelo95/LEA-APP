@@ -25,6 +25,8 @@ export interface StoryPage {
     options: StoryChoice[];
   };
   question?: StoryQuestion;
+  audioReviewFlag?: string;
+  pendingAudioClipsFase8?: readonly string[];
 }
 
 export interface InteractiveStory {
@@ -128,6 +130,8 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
             },
           ],
         },
+        audioReviewFlag: 'revisar_fase8_mono_mapa_m2_melon',
+        pendingAudioClipsFase8: ['story_mono_mapa_p2.mp3'],
       },
       {
         id: 'm3',
@@ -211,7 +215,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   {
     id: 'mariposa_faro',
     title: 'La mariposa y el faro',
-    subtitle: 'Lectura avanzada con R, F y C',
+    subtitle: 'Cuento acompañado con R, F y C',
     worldId: 'biblioteca',
     coverArt: 'mariposa',
     tier: 3,
@@ -350,7 +354,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   {
     id: 'cohete_estrellas',
     title: 'Viaje a las estrellas',
-    subtitle: 'Lectura comprensiva en el espacio',
+    subtitle: 'Comprensión y aventura en el espacio',
     worldId: 'espacio',
     coverArt: 'estrella',
     tier: 3,
@@ -367,7 +371,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
         words: ['El', 'gato', 'astronauta', 'usa', 'su', 'brújula', 'para', 'no', 'perderse.'],
         fullText: 'El gato astronauta usa su brújula para no perderse.',
         choice: {
-          prompt: '¿Qué planeta visita primero el gato astronauta?',
+          prompt: '¿A dónde viaja primero el gato astronauta?',
           options: [
             {
               label: 'La luna brillante',
@@ -383,6 +387,8 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
             },
           ],
         },
+        audioReviewFlag: 'regenerar_fase8_cohete_e2_prompt',
+        pendingAudioClipsFase8: ['¿A dónde viaja primero el gato astronauta?'],
       },
       {
         id: 'e3',

@@ -263,7 +263,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   for(const list of Object.values(SYLLABLE_FAMILIES))for(const s of list)add(s.word,'palabras');
   for(const w of PRACTICE_WORDS)add(w.word,'palabras');
   for(const reward of ALL_REWARDS)if(reward.worldId!=='reinoDragones'&&reward.objectKind!=='munecoNieve')add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
-  for(const label of ['círculo','cuadrado','triángulo','estrella','rombo','hexágono'])add(`Toca la figura que es un ${label}.`);
+  for(const label of ['círculo','cuadrado','triángulo','estrella','rombo','hexágono'])add(`Toca la figura que es ${label==='estrella'?'una':'un'} ${label}.`);
   for(const label of ['Animales','Frutas y comida','Vehículos','Naturaleza y cielo'])add(`¿Cuál de estos pertenece al grupo de ${label}?`);
   return entries.map((e) => ({
     ...e,

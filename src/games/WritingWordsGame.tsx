@@ -61,7 +61,9 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
   }
   if(exercise.missing.some(i=>!result[i]?.trim())){setFeedback('Completa todos los espacios.');return;}
   if(!writingAnswersMatch(exercise,result)){if(method==='finger'){const mismatches=exercise.missing.flatMap(i=>Array.from(exercise.words[i]).flatMap((expected,j)=>normalizeWritingAnswer(Array.from(result[i]??'')[j]??'')===normalizeWritingAnswer(expected)?[]:[i+':'+j]));setUncertain(mismatches);}if(!automatic){failed.current=true;onAttemptLog(false,exercise.id,false,undefined,assisted.current);}setFeedback('Casi. Escucha otra vez y revisa lo que escribiste.');onCompanionMood('encourage');return;}
-  finished.current=true;setDone(true);setFeedback('¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('reward');
+  finished.current=true;setDone(true);
+  const accentedModels=exercise.missing.filter(i=>/[áéíóúÁÉÍÓÚ]/.test(exercise.words[i])&&result[i].trim().toLocaleLowerCase('es-MX')!==exercise.words[i].toLocaleLowerCase('es-MX')).map(i=>exercise.words[i].toLocaleLowerCase('es-MX'));
+  setFeedback(accentedModels.length?`¡Muy bien escrito! Con tilde se escribe: ${accentedModels.join(', ')}.`:'¡Muy bien escrito!');onCompanionMood('celebrate');audioEngine.playSfx('reward');
   const firstTry=!failed.current&&!assisted.current;onAttemptLog(true,exercise.id,firstTry,undefined,assisted.current);
   const roundEpoch=epoch.current,responseMs=Date.now()-start.current,wasAssisted=assisted.current,celebratedAt=Date.now();
   const advance=()=>{if(roundEpoch!==epoch.current)return;timer.current=window.setTimeout(()=>{if(roundEpoch===epoch.current)onRoundComplete({itemId:exercise.id,firstTry,assisted:wasAssisted,responseMs})},Math.max(350,2100-(Date.now()-celebratedAt)))};
@@ -96,7 +98,7 @@ export function WritingWordsGame({mode,roundNumber,difficulty,learningAids=DEFAU
       <button type="button" aria-pressed={method==='keyboard'} className={'rounded-xl font-bold '+(method==='keyboard'?'bg-indigo-200 text-indigo-950':'bg-slate-100 text-slate-700')} onClick={()=>{setMethod('keyboard');setFeedback('')}}><Keyboard size={15}/><span>Teclado</span></button>
      </div>
     </div>
-    {method==='finger'&&<p className="lea-writing-tip">Una letra por cuadro. Sin acentos.</p>}
+    {method==='finger'&&<p className="lea-writing-tip">Una letra por cuadro. Tildes opcionales.</p>}
     <div role="status" className={"lea-writing-status "+(done?"lea-writing-success-message text-emerald-800 font-black":"text-indigo-800 font-bold")}>{done&&<Check className="inline mr-1" size={16}/>}{feedback}</div>
    </aside>
 

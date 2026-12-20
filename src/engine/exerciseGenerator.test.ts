@@ -203,7 +203,19 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   assert.ok(summary.recordedToAuditCount > 0);
   const pending = catalog.filter(c=>c.status==='pendiente');
   assert.equal(summary.pendingCount,pending.length);
-  assert.equal(pending.length,0,'El catálogo completo de Muse debe estar cubierto');
+  const expectedPendingFase8 = ['extra_37117591.mp3', 'extra_8817d11a.mp3'];
+  assert.deepEqual(
+    pending.map((c) => c.fileName).sort(),
+    expectedPendingFase8,
+    'Solo se permiten los 2 pendientes temporales §40 registrados para Fase 8',
+  );
+  for (const p of pending) {
+    const expanded = audioEngine.expandRecordedSpeech({ text: p.spokenText });
+    assert.ok(
+      expanded.length > 0 && expanded.every((part) => Boolean(audioEngine.resolveRecordedClip(part))),
+      `Pendiente temporal §40 sin respaldo grabado válido: ${p.fileName} (${p.spokenText})`,
+    );
+  }
   assert.ok(pending.every(c=>c.status==='pendiente'));
 });
 

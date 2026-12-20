@@ -1,7 +1,7 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
 import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS, ACTIVE_PRACTICE_WORDS } from './practiceVocabulary';
-import { isWordActiveForChild } from './vocabularyPolicy';
+import { isPhraseActiveForChild, isWordActiveForChild } from './vocabularyPolicy';
 import { buildPracticePhonology } from './practicePhonology';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
@@ -1100,10 +1100,15 @@ export function isPhraseAutonomousDecodable(entry: DecodablePhraseEntry): boolea
   return getPhraseDecodingVerification(entry).decodable;
 }
 
+/** Frases jugables activas para la niña (excluye léxico retirado de Fase 2; DECODABLE_PHRASES conserva los 311 IDs históricos). */
+export const ACTIVE_DECODABLE_PHRASES: DecodablePhraseEntry[] = DECODABLE_PHRASES.filter((p) =>
+  isPhraseActiveForChild(p.id),
+);
+
 /** Controlled pool for a curricular scope; verifies real phrase text and never falls back to unknown families. */
 export function getControlledPhrasePool(families: string[], difficulty: ConcreteDifficulty) {
   const allowed = new Set(families);
-  const pool = DECODABLE_PHRASES.filter((p) => {
+  const pool = ACTIVE_DECODABLE_PHRASES.filter((p) => {
     if (!GUIDED_SENTENCE_SYLLABLES[p.id]) return false;
     const v = getPhraseDecodingVerification(p);
     return v.decodable && v.requiredFamilies.every((f) => allowed.has(f));
@@ -1113,7 +1118,7 @@ export function getControlledPhrasePool(families: string[], difficulty: Concrete
 }
 
 export function getGuidedSentences(mastery: Record<string, import('../types/lea').ItemMastery> = {}) {
-  return DECODABLE_PHRASES.filter((p) => {
+  return ACTIVE_DECODABLE_PHRASES.filter((p) => {
     if (!GUIDED_SENTENCE_SYLLABLES[p.id]) return false;
     const v = getPhraseDecodingVerification(p);
     if (!v.decodable) return false;

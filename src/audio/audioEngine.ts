@@ -105,6 +105,7 @@ const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries(
  ['Rompecabezas',{text:'Rompecabezas. Coloca cada pieza en su lugar.',clipFile:'extra_6c32ce60.mp3'}],
  ['Lógica',{text:'Lógica. Descubre patrones y dónde hay más.',clipFile:'extra_391d3a09.mp3'}],
  ['Cuentos',{text:'Cuentos interactivos. Escucha, toca las palabras y decide la historia.',clipFile:'extra_888e24f9.mp3'}],
+ ['¿A dónde viaja primero el gato astronauta?',{text:'¿Qué aventura vamos a descubrir hoy?',clipFile:'phrase_rg_3.mp3'}], // Temporal §40 hasta Fase 8 (regenerar con Muse).
 ].map(([key,value])=>[normalizeClipText(key as string),value as SpeechItem]));
 
 
@@ -535,6 +536,7 @@ class LeaAudioEngine {
     if(search)return complete([{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}, {text:search[1],contentType:'word'}]);
     const path=key.match(/^sigue el camino con tus ojos cuál llega hasta (.+)$/);
     if(path)return complete([{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}, {text:path[1],contentType:'word'}]);
+    if(key==='toca la figura que es una estrella')return complete([{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'},{text:'estrella',contentType:'word'}]);
     const math=key.match(/^(?:cuánto es )?(.+) (más|menos) (.+)$/);
     if(!math){
       // Only concatenate known word recordings when reading a short label/phrase, never guess an instruction.

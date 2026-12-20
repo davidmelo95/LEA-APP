@@ -617,3 +617,48 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     audioStatus: 'pendiente_muse',
   },
 ];
+
+/**
+ * Fase 5 (F5.5/F5.6): Frases históricas excluidas de los pools jugables activos
+ * por contener vocabulario retirado o pendiente de sustitución en Fase 2.
+ * Se conservan sus IDs en DECODABLE_PHRASES (311) para audioCatalog y trazabilidad histórica.
+ */
+export const EXCLUDED_ACTIVE_PHRASE_IDS: ReadonlySet<string> = new Set([
+  'phrase_exp_dame_pomo',
+]);
+
+export function isPhraseActiveForChild(phraseId: string): boolean {
+  return !EXCLUDED_ACTIVE_PHRASE_IDS.has(phraseId);
+}
+
+/**
+ * Fase 5 (F5.10): Claves del catálogo visual que representan verbos, adjetivos,
+ * conceptos abstractos o numerales sin clip de palabra concreto. Se excluyen de
+ * UNIQUE_IMAGE_GALLERY (hidden, shadows, soundSeq, oddOne, maze) y de los
+ * distractores de EXPANDED_CLASSIFY_GROUPS sin retirarlas de sus ejercicios léxicos.
+ */
+export const NON_CONCRETE_IMAGE_ART_KEYS: ReadonlySet<string> = new Set([
+  'plegable', 'dorado', 'morado', 'roto', 'cosido', 'plateado', 'plegado', 'duplica',
+  'broma', 'futuro', 'envio', 'aseo', 'meta', 'vocales', 'uno', 'dos', 'trece', 'quince',
+  'corazon', 'rápido', 'entero', 'cumple', 'traba', 'fuga', 'eco', 'subida', 'truco',
+  'saludo', 'risa', 'beso', 'paso', 'soplo', 'guiño', 'judo', 'sube', 'nada', 'toma',
+  'trepa', 'trota', 'ensena', 'aplica', 'amasa', 'apaga', 'apila', 'cose', 'decora',
+  'dibuja', 'lava', 'seca', 'mide', 'cava', 'pela', 'pide', 'saca', 'suda', 'tira',
+  'toca', 'baja', 'reposa', 'sujeta',
+]);
+
+export function isConcreteImageArtKey(artKey: string): boolean {
+  return isArtKeyActiveForChild(artKey) && !NON_CONCRETE_IMAGE_ART_KEYS.has(artKey);
+}
+
+/**
+ * Fase 5 (F5.10): Partes del cuerpo, acciones o atributos que comparten categoría
+ * en ILLUSTRATION_CATALOG pero no son miembros inequívocos para "Clasificar objetos".
+ */
+export const NON_CLASSIFY_MEMBER_ART_KEYS: Readonly<Record<string, ReadonlySet<string>>> = {
+  animal: new Set(['joroba', 'galope', 'aleta', 'plumaje', 'manada', 'pata']),
+  comida: new Set(['entero', 'cumple']),
+  transporte: new Set(['rápido', 'vuelo']),
+  lugar: new Set(['subida', 'piso']),
+};
+

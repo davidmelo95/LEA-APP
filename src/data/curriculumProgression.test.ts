@@ -197,7 +197,9 @@ test('F4.4: progresión de 18 habilidades es acíclica y toda palabra/frase/cuen
 
   const allFamilies = Object.keys(SYLLABLE_FAMILIES);
   const fullPool = getControlledPhrasePool(allFamilies, 5);
-  assert.equal(fullPool.length, 284);
+  // Fase 5 (F5.5): phrase_exp_dame_pomo se excluye de pools activos; DECODABLE_PHRASES conserva 311 IDs y GUIDED_SENTENCE_SYLLABLES conserva 284.
+  assert.equal(fullPool.length, 283);
+  assert.ok(!fullPool.some((p) => p.id === 'phrase_exp_dame_pomo'));
   assert.ok(fullPool.every((p) => isPhraseAutonomousDecodable(p)));
 
   const fullMastery: Record<string, ItemMastery> = {};
@@ -207,7 +209,8 @@ test('F4.4: progresión de 18 habilidades es acíclica y toda palabra/frase/cuen
     fullMastery[syl] = rec;
   }
   const guidedSentences = getGuidedSentences(fullMastery);
-  assert.equal(guidedSentences.length, 284);
+  assert.equal(guidedSentences.length, 283);
+  assert.ok(!guidedSentences.some((p) => p.id === 'phrase_exp_dame_pomo'));
   assert.ok(guidedSentences.every((p) => isPhraseAutonomousDecodable(p)));
 
   // Guarda de modalidad en phraseRead.
