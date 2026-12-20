@@ -1,0 +1,294 @@
+# LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
+
+> **Versión:** 1.0 (Fase 0 — Diagnóstico y planificación inicial)
+> **Fecha:** 2026-12-19 (UTC 2026-12-20)
+> **Repositorio:** `davidmelo95/LEA-APP`
+> **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
+> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md).
+> **Regla rectora:** ejecución incremental por fases, subfases y lotes pequeños, verificables y reversibles. **Prohibido ejecutar todo en una sola pasada.** La calidad educativa prevalece sobre cuotas numéricas.
+
+---
+
+## 1. Estados permitidos
+
+- `Pendiente`
+- `En análisis`
+- `En implementación`
+- `En validación`
+- `Bloqueado`
+- `Completado y verificado`
+
+---
+
+## 2. Reglas no negociables y límites de seguridad
+
+1. **Rama de trabajo:** `feat/auditoria-linguistica-pedagogica` (creada desde `main` en `20719d0`). **No fusionar a `main` sin autorización explícita del propietario.**
+2. **Respaldo:** `backup/pre-auditoria-linguistica-2026-12-19` en `20719d0`, ya publicado en `origin`. Se conservan respaldos históricos previos (`backup/pre-responsive-audit-2026-12-19`, `backup/pre-iter2-2026-12-19`, `backup/pre-iter3-2026-12-19`).
+3. **Audios de Muse:** preservar exactamente los 1,260 MP3 originales (630 femeninos y 630 masculinos) y la paridad total actual en disco (**4,097 MP3 por voz**). **No regenerar ni reemplazar audios por cuenta propia** y no presentar TTS como voz grabada. El paquete de audio para Muse solo se genera en la **Fase 8**, cuando el contenido esté estabilizado.
+4. **Progreso y compatibilidad:** no borrar perfiles, no reiniciar progreso, no eliminar estrellas (`totalStarsEarned`, `spentStars`), no bloquear recompensas ya ganadas, no reutilizar IDs históricos para significados distintos, preservar los 165 niveles, 32 mundos, 320 IDs de tesoros, 8 mascotas, Casita `360×300` + `petPosition`, `dispenser` de recompensas y orientación horizontal A1.
+5. **Firebase y offline:** preservar funcionamiento offline PWA, respaldos JSON, autenticación Google y sincronización multidispositivo. **No modificar `firestore.rules` de producción ni facturación.** No reportar sincronización física como validada hasta probarla en dispositivos reales.
+6. **Diseño responsivo:** conservar todas las mejoras responsivas y de UX logradas en PR #28 (`20719d0`).
+7. **Entorno:** `npm run build` modifica iconos en `public/` (`writeLauncherAssets()`); revertir siempre con `git checkout -- public/ && rm -f public/lea-*.png` antes de commitear. No stagear `dist/`, `node_modules/`, `package-lock.json` ni `ui-audit/`.
+
+---
+
+## 3. Línea base de Fase 0 (verificada en `20719d0`)
+
+### 3.1. Estado de ramas, PR y CI
+- `main`: `20719d060b4ecb7adacab3f4acbb6f29a1e7e9bf` (merge de PR #28 `fix/responsive-ui-audit`, 16 commits de Iteraciones 1–3).
+- `backup/pre-auditoria-linguistica-2026-12-19`: `20719d0` (en `origin`).
+- `feat/auditoria-linguistica-pedagogica`: `20719d0` (rama activa).
+- PR abierto previo (no tocado): PR #26 `fix/lea-responsive-system` (`74b03b6dd816f866d1fa5eeb8ced9736869a79c8`, actualizado `2026-12-18T04:06:06Z`). Pendiente de decisión del propietario (cerrar/archivar o revisar).
+- CI de `main` run [`50570356672`](https://github.com/davidmelo95/LEA-APP/actions/runs/50570356672): al cierre de diagnóstico local, pasos 1–11 en verde (`Comprobar TypeScript`, `Ejecutar pruebas`, `Compilar producción`, exportadores, instalación de Chromium) y paso 12 (`Verificación visual y táctil simulada`) en progreso.
+
+### 3.2. Resultados de pruebas base en local (Node `v22.23.5`; CI usa Node `24`)
+| Comando | Resultado | Nota |
+|---|---|---|
+| `npm run lint` | OK (0 errores) | TypeScript en `20719d0` |
+| `npm test` | **190/190 pass** (185 tests en suites reportadas, 9.42 s) | Sin regresiones previas |
+| `node --import tsx --test src/cloud/*.test.ts` | **13/13 pass** (867 ms) | Pruebas locales sin emulador (`firebase` CLI no disponible en VM) |
+| `npm run build` | OK (23.74 s, PWA precache 49 entradas, 13,177.68 KiB) | `public/` restaurado después |
+| `export-practice-coverage.ts` | OK | `ui-audit/cobertura-pedagogica.json` |
+| `export-visual-audit.ts` | OK | `ui-audit/auditoria-grafica.json`, `motivos-01..08.html`, `vocabulario-01..09.html` |
+| `export-muse-pending.ts` | OK | 0 pendientes respecto a `buildFullAudioCatalog()` actual |
+
+### 3.3. Inventario cuantitativo exacto en `20719d0`
+- **Abecedario (`ALPHABET`):** 27 letras (con `Ñ`).
+- **Familias silábicas (`SYLLABLE_FAMILIES`):** 20 grupos (7 *core*: `M, P, S, L, T, N, D`; 13 *expanded*: `F, B, V, R, J, Ñ, CH, C, G, INV, PL, TR, BR`) = **100 sílabas**.
+- **Vocabulario:**
+  - `WORDS`: **501** (`DECODABLE_WORDS`: **500**; único solo oral en `WORDS`: `elefante` [`e-le-fan-te`] porque `fan` no pertenece al catálogo enseñado).
+  - `PRACTICE_WORDS`: **467** (`PRACTICE_DECODABLE_WORDS`: **351**; **116** exclusivas fuera de `WORDS`).
+  - `EXPANDED_WORDS`: **69** (0 exclusivas fuera de `WORDS`).
+  - **`COMBINED_UNIQUE_WORDS`: 617** (`reconMismatches: 0`, `dupWordDifferentIds: 0`, `sharedArtKeys: 0`).
+- **Fonología (`PHONOLOGICAL_EXERCISES`):** **1,147** (`rhyme`: 79, `initialSound`: 447, `syllableCount`: 621).
+- **Oraciones:** `DECODABLE_PHRASES`: **311**, `EXPANDED_SENTENCES`: **267**, `UNIQUE_SENTENCES`: **311**, `GUIDED_SENTENCE_SYLLABLES`: **284**.
+- **Escritura:** `WRITING_EXERCISES`: **1,105** (`word`: 473, `blank`: 312, `sentence`: 320), `TRACE_GUIDES`: **503** (`trazos`: 6, `figuras`: 5, `vocales`: 10, `numeros`: 100, `letras`: 27, `silabas`: 100, `palabras`: 255).
+- **Cuentos (`INTERACTIVE_STORIES`):** **16** (45 páginas, 24 preguntas).
+- **Frases motivacionales (`MOTIVATIONAL_PHRASES`):** **255**.
+- **Estructura general:** 11 áreas × 15 niveles = **165** `ADVENTURE_LEVELS`; 12 `STUDY_GROUPS`; 871 `STUDY_TOPICS`; 32 `WORLDS` (15 `nina`, 17 `nino`); 8 `PETS`; 320 `TOTAL_CATALOG_REWARDS` (230 `ALL_WEARABLES`, 72 `ALL_FURNITURE`, 40 `TROPHIES`, 16 `STICKER_COLLECTIONS`, 8 `MISSIONS`).
+- **Audio:**
+  - `public/audio/femenina-natural/`: **4,097** MP3.
+  - `public/audio/masculina/`: **4,097** MP3.
+  - `MUSE_RECORDED_FILES`: **4,097** (paridad exacta, 0 huérfanos entre carpetas y manifiesto; el dato histórico `4,098` era erróneo).
+  - `buildFullAudioCatalog()`: **4,091** entradas (**4,090** `fileName` únicos; `hello.mp3` duplicado entre `id: "hello"` [`instrucciones`] e `id: "rg_1"` [`motivacion`]).
+  - **7 MP3 en disco y `recordedFiles.ts` fuera de `buildFullAudioCatalog()`:** `extra_0de6e165.mp3`, `extra_341609f9.mp3`, `extra_ef72332f.mp3`, `phono_phoneme_l.mp3`, `phono_phoneme_m.mp3`, `phono_phoneme_p.mp3`, `phono_phoneme_s.mp3`.
+  - Nota: `public/audio/pending-audio-report.json` es un reporte histórico del `2026-12-13` (630/631 clips iniciales) y deberá aclararse en Fase 8 sin sobrescribirlo prematuramente.
+- **Brechas de cobertura actuales (`ui-audit/cobertura-pedagogica.json`):**
+  - Contextual < 3: `vu` (1), `ñi` (2), `ñu` (1), `el` (2), `un` (1).
+  - Decodificable (`decodingBySyllable`): **`vu` (0)**, **`un` (0)**, `ñu` (1), `bra` (1), `ple` (1), `ñi` (2), `el` (2), `fu` (2), `chu` (2), `bre` (2), `tre` (2).
+- **Auditoría visual base (`export-visual-audit.ts`):** `vocabulary: 617`, `decodable: 500`, `educationalKeys: 628`, `missing: []`, `worlds: 32`, `worldMissing: []`, `actorGaps: ["pez"]`, `activitySlots: 320`, `rewardSlots: 320`.
+
+### 3.4. Hallazgos iniciales confirmados (antes de editar código)
+1. **Confusión fonología vs ortografía en `src/data/practicePhonology.ts` (L16, L30, L42):** `initSound()` colapsa `v→b`, `z→s`, `c[ei]→s`, `g[ei]→j`, `c[aou]→k`, `qu[ei]→k`, `gu[ei]→g`, mientras la consigna pregunta `"¿Qué dibujo comienza con la misma sílaba que ...?"`. De 447 `initialSound`, **31** tienen `promptSyl !== answerSyl`: **3** legítimos de fonema (`phoneme_m`, `phoneme_s`, `phoneme_l`, consigna `"mismo sonido"`) y **28** `practice_initial_*` que mezclan grafías distintas (`B/V`, `S/Z`, `C/K`) bajo `"misma sílaba"`.
+2. **Vocabulario regional/poco frecuente en banco activo:** **36/56** candidatos sospechosos confirmados en los 617 vocablos (`BANANA`, `SÉSAMO`, `COMETA`, `BAÑERA`, `SILO`, `SODA`, `NEVERA`, `RULO`, `CHOPO`, `CHUPETE`, `ENCHUFE`, `PLISADO`, `COCHE`, `CHAQUETA`, `MOPA`, `PUPUSA`, `POTE`, `NATA`, `DÍNAMO`, `FAROLA` [`id: faro_luz`], `BATEA`, `BATIDO`, `BÍPEDO`, `VALIJA`, `VOLUTA`, `RIBETE`, `JABATO`, `JOROPO`, `GUEDEJA`, `GUIÑAPO`, `BROCADO`, `BABUCHA`, `BOTIJO`, `SETA`, `tiza`, `guisante`).
+3. **Abecedario (`src/data/curriculum.ts` L94–122):** `Ñ/ñ: Ñandú` (poco común en México), `W/w: Waffle` (anglicismo), `Y/y: Yoyó` (revisar acentuación `yoyo`/`yoyó` en DEM/RAE), pistas vagas en `V` (`"suena como vaca"`) y `Z` (`"suena como zapato"`), y falta tratamiento progresivo de múltiples sonidos en `C, G, X`.
+4. **Normalización y segmentación:** `src/data/writingPractice.ts:7` (`normalizeWritingAnswer`) elimina acento agudo (`\u0301`) y diéresis (`\u0308`); `src/data/practiceVocabulary.ts:4516` (`normalizeSyllable`) elimina tildes `áéíóú`. Falta auditar límites silábicos reales (hiatos, diptongos, sílabas cerradas, ej. `miel`, `elote`, `puerta`, `elefante`, `quince`) en las 617 entradas.
+5. **Estructura curricular (`src/data/levels.ts:101-103`):** el área `id: 'mono'` se titula `"Monosílabos"`, aunque enseña sílabas (`ma · me · mi · mo · mu`). `C` agrupa `ca/co/cu/que/qui`; `G` agrupa `ga/go/gu/gue/gui`; faltan `ce/ci`, `ge/gi`, `za/ze/zi/zo/zu`, `güe/güi`, `ll`, `y`, `rr`, `k`, `x`, `h` y sílabas VC/CVC/CCV adicionales.
+6. **Motor adaptativo (`src/engine/adaptive.ts:94`):** `inferItemCategory` no separa reconocimiento auditivo, visual, grafema-fonema, sílaba escrita, decodificación, ortografía, vocabulario y comprensión.
+7. **Pruebas existentes acopladas/insuficientes:** `src/engine/practiceCoverage.test.ts:70` revisa homófonos `B/V` en distractores pero no los `28` `practice_initial_*` ambiguos; `src/audio/audioAudit.test.ts:26` valida existencia de archivos, no corrección lingüística independiente.
+
+---
+
+## 4. Arquitectura de fases, subfases y tareas
+
+### Fase 0 — Diagnóstico y preparación (Bloque A, parte 1)
+
+| ID | Tarea | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|---|---|
+| F0.1 | Confirmar estado de `main`, merge PR #28 y PRs abiertos | — | Git/GitHub | Confundir rama base | `main` en `20719d0`, PR #26 inventariado sin tocar | `gh pr view`, `git log` | `Completado y verificado` | PR #28 fusionado en `20719d0`; PR #26 `OPEN` (`74b03b6`) |
+| F0.2 | Crear respaldo remoto y rama de trabajo | F0.1 | Git | Pérdida de estado base | `backup/pre-auditoria-linguistica-2026-12-19` en `origin`, rama `feat/auditoria-linguistica-pedagogica` | `git branch -vv` | `Completado y verificado` | Ambas apuntan a `20719d0` |
+| F0.3 | Inventario cuantitativo de contenidos, arquitectura y audio | F0.2 | `src/data/*`, `src/engine/*`, `src/audio/*`, `public/audio/*` | Cifras heredadas desactualizadas | Conteos verificados desde código y disco (`617`, `4,097`, `1,147`, etc.) | Script `npx tsx` + `fase0-inventory.json` | `Completado y verificado` | `4,097` MP3/voz, `hello.mp3` duplicado, 7 MP3 fuera de catálogo |
+| F0.4 | Detección inicial de anomalías lingüísticas/pedagógicas | F0.3 | `practicePhonology.ts`, `curriculum.ts`, `writingPractice.ts`, `practiceVocabulary.ts`, `levels.ts`, `adaptive.ts` | Corregir antes de planificar | Hallazgos documentados con ruta y línea exacta, sin editar código | Inspección estática y `tsx` | `Completado y verificado` | 31 `initialSound` divergentes (28 ambiguos), 36/56 vocablos sospechosos |
+| F0.5 | Línea base de pruebas, build y exportadores | F0.2 | `package.json`, `ui-audit/*` | Build ensucia `public/` | `lint`, `test`, `cloud`, `build` y 3 exportadores en verde; `public/` restaurado | `npm run lint/test/build`, `cloud`, exportadores | `Completado y verificado` | `lint` 0, `190/190`, `13/13`, `build` 23.74 s (49 precache), Node `v22.23.5` |
+| F0.6 | Verificar CI exacto en `main` (`50570356672`) | F0.1 | `.github/workflows/lea-ci.yml` | CI aún corriendo al cerrar Fase 0 | Registrar estado real (en progreso o verde) y revisar artefactos | `gh run view 50570356672` | `En validación` | Pasos 1–11 OK; paso 12 Chromium corriendo al cierre de Fase 0 |
+| F0.7 | Elaborar `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md` | F0.3–F0.5 | `LEA_PLAN_MAESTRO_PEDAGOGICO.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Omitir subfases o inflar estados | Plan completo Fases 0–10 + checkpoint fiel + commit en rama de trabajo | Revisión documental y `git status` | `Completado y verificado` | Este documento y `LEA_CHECKPOINT_PEDAGOGICO.md` |
+
+> **Nota sobre inspección en vivo de Fase 0:** la verificación visual base de `20719d0` (mismo árbol que `65dedf0` en PR #28) cuenta con hojas de contacto recién generadas en `ui-audit/` (`motivos-01..08.html`, `vocabulario-01..09.html`) y el job Chromium `50570356672` en ejecución. La inspección interactiva actividad por actividad en navegador real se ejecuta de forma dirigida en Fases 5, 6 y 9.
+
+---
+
+### Fase 1 — Fundamentos lingüísticos y pedagógicos (Bloque A, parte 2)
+
+| ID | Tarea | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|---|---|
+| F1.1 | Consultar fuentes oficiales (RAE, ASALE, DPD, DEM de Colmex, AML, Diccionario de americanismos, SEP Lenguajes fases 2 y 3) | F0.7 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Mezclar normas de España/Cono Sur o modismos locales | Citas verificables por decisión clave (`seseo`, `yeísmo`, `B/V`, `yoyo`/`yoyó`, `ñ`, `x`, tildes, abecedario de 27 letras) | Revisión de fuentes web verificadas | `Pendiente` | — |
+| F1.2 | Formalizar estándar lingüístico `es-MX` (léxico, registro infantil 4–8 años, ortografía, acentuación, signos, mayúsculas con tilde) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Prohibir palabras útiles por sesgo excesivo | Reglas operativas de adaptación vs conservación vs explicación contextual (ej. `pupusa`, `enchufe`/`contacto`, `cometa`, `papa`/`papá`) | Checklist de coherencia contra ejemplos reales | `Pendiente` | — |
+| F1.3 | Definir taxonomía lingüística operativa (letra, nombre, grafema, fonema, dígrafo, sonido inicial, sílaba oral/escrita, acento, tilde, rima, lectura oral vs decodificable) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Confundir objetivo auditivo y ortográfico | Matriz clara de equivalencias permitidas y prohibidas por habilidad | Revisión cruzada con 28 casos de `practicePhonology` | `Pendiente` | — |
+| F1.4 | Definir modelo pedagógico (progresión flexible de 18 habilidades, etapas de alfabetización inicial, apoyos sin frustración, bienestar) | F1.1 | `LEA_MODELO_PEDAGOGICO.md` | Secuencia rígida que frene a una niña de 6 años | Mapa de prerrequisitos, tipos de ayuda y criterios de lectura autónoma vs acompañada vs oral | Revisión contra `AGENTS.md` y Anexos M–R | `Pendiente` | — |
+| F1.5 | Definir rúbrica de clasificación de vocabulario (categorías 1–7) y criterios de evaluación adaptativa | F1.2–F1.4 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`, `LEA_MODELO_PEDAGOGICO.md` | Descartar IDs históricos | Criterios reproducibles para lotes F2 y diseño de F7 | Revisión con 10 casos borde | `Pendiente` | — |
+| F1.6 | Actualizar checkpoint y commit de Fase 1 | F1.1–F1.5 | `LEA_CHECKPOINT_PEDAGOGICO.md` | Cambios prematuros en `src/` | Sin ediciones masivas en `src/`; checkpoint refleja Fase 1 verificada | `git diff --stat` | `Pendiente` | — |
+
+---
+
+### Fase 2 — Auditoría y corrección del vocabulario en lotes de 30–50 palabras (Bloque B)
+
+**Alcance total:** **617 vocablos únicos** (`WORDS` 501 + `116` exclusivas de `PRACTICE_WORDS`; `EXPANDED_WORDS` 69 incluidas en `WORDS`), más verificación de las 27 palabras modelo de `ALPHABET`.
+**Clasificación obligatoria (1–7):** (1) prioritario infantil, (2) complementario infantil, (3) ampliación progresiva, (4) poco frecuente/relegar, (5) regional/adaptar, (6) requiere corrección, (7) sustituir del banco activo.
+**Campos por fila en `LEA_AUDITORIA_VOCABULARIO.csv`:** `id`, `banco_origen`, `palabra_actual`, `estado_ortografico`, `uso_es_mx`, `edad_adecuada`, `categoria_semantica`, `clasificacion_1_7`, `silabas_actuales`, `silabas_verificadas`, `decodificable_o_oral`, `grafias_complejas`, `homonimia_ambiguedad`, `artKey`, `ilustracion_nota`, `audio_impacto`, `accion` (`CONSERVAR`/`CORREGIR`/`SUSTITUIR`/`RELEGAR_ORAL`/`AGREGAR`), `propuesta_es_mx`, `dependencias`, `lote`, `estado_revision`.
+**Regla:** no hacer sustituciones masivas sin comprobar significado exacto, ilustración, segmentación, nivel, oraciones, escritura, cuentos, audio y preservación de IDs históricos.
+
+| ID | Lote | Alcance estimado | Dep. | Archivos principales | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|
+| F2.0 | Preparación | Script read-only para volcar los 617 vocablos + referencias cruzadas (`phrases`, `stories`, `writing`, `phonology`, `artKey`, `audio`) a `LEA_AUDITORIA_VOCABULARIO.csv` | F1.6 | `scripts/`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.1 | Lote V01 (~41 palabras) | 27 palabras de `ALPHABET` + casos prioritarios de revisión (`BANANA`, `SÉSAMO`, `COMETA`, `BAÑERA`, `SILO`, `SODA`, `NEVERA`, `RULO`, `CHOPO`, `CHUPETE`, `ENCHUFE`, `PLISADO`, `COCHE`, `CHAQUETA`) | F2.0 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
+| F2.2 | Lote V02 (~41 palabras) | Resto de candidatos regionales/raros detectados (`MOPA`, `PUPUSA`, `POTE`, `NATA`, `DÍNAMO`, `FAROLA`, `BATEA`, `BATIDO`, `BÍPEDO`, `VALIJA`, `VOLUTA`, `RIBETE`, `JABATO`, `JOROPO`, `GUEDEJA`, `GUIÑAPO`, `BROCADO`, `BABUCHA`, `BOTIJO`, `SETA`, `tiza`, `guisante`) + vecinos de `V`/`B`/`Z`/`C` | F2.1 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
+| F2.3 | Lote V03 (~42 palabras) | `WORDS` bloque 1 (sílabas `M, P, S, L` iniciales) | F2.2 | `curriculum.ts` | `Pendiente` | — |
+| F2.4 | Lote V04 (~42 palabras) | `WORDS` bloque 2 (sílabas `T, N, D` iniciales) | F2.3 | `curriculum.ts` | `Pendiente` | — |
+| F2.5 | Lote V05 (~42 palabras) | `WORDS` bloque 3 (`F, B`) | F2.4 | `curriculum.ts` | `Pendiente` | — |
+| F2.6 | Lote V06 (~42 palabras) | `WORDS` bloque 4 (`V, R`) | F2.5 | `curriculum.ts` | `Pendiente` | — |
+| F2.7 | Lote V07 (~42 palabras) | `WORDS` bloque 5 (`J, Ñ`) | F2.6 | `curriculum.ts` | `Pendiente` | — |
+| F2.8 | Lote V08 (~42 palabras) | `WORDS` bloque 6 (`CH, C/QU`) | F2.7 | `curriculum.ts` | `Pendiente` | — |
+| F2.9 | Lote V09 (~42 palabras) | `WORDS` bloque 7 (`G/GU, INV`) | F2.8 | `curriculum.ts` | `Pendiente` | — |
+| F2.10 | Lote V10 (~42 palabras) | `WORDS` bloque 8 (`PL, TR, BR` + trabadas/varias) | F2.9 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
+| F2.11 | Lote V11 (~42 palabras) | `WORDS` bloque 9 (remanentes de `WORDS` + `elefante` oral) | F2.10 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
+| F2.12 | Lote V12 (~40 palabras) | `WORDS` bloque 10 (último tramo de `WORDS`, cierre de 501) | F2.11 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
+| F2.13 | Lote V13 (~40 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 1 (1–40 de 116) | F2.12 | `practiceVocabulary.ts` | `Pendiente` | — |
+| F2.14 | Lote V14 (~40 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 2 (41–80 de 116) | F2.13 | `practiceVocabulary.ts` | `Pendiente` | — |
+| F2.15 | Lote V15 (~36 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 3 (81–116 de 116) | F2.14 | `practiceVocabulary.ts` | `Pendiente` | — |
+| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.17 | Aplicación controlada de correcciones aprobadas de vocabulario + actualización de pruebas dependientes | F2.16 | Bancos de vocabulario + refs + checkpoint | Pruebas unitarias + exportadores | `Pendiente` | — |
+
+---
+
+### Fase 3 — Motor lingüístico centralizado (Bloque C)
+
+**Objetivo:** reemplazar normalizaciones ad-hoc (`initSound`, `normalizeSyllable`, `normalizeWritingAnswer`) por un módulo lingüístico `es-MX` centralizado (`src/engine/linguisticsEsMx.ts` o equivalente) que distinga estrictamente grafía, sonido, dígrafo, fonema, sílaba oral/escrita, acento, tilde, rima y detección de ambigüedades, con catálogo curado de excepciones verificadas.
+
+| ID | Familia / Componente | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas independientes | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|---|---|
+| F3.0 | Diseño e implementación de API centralizada (`compareWritten`, `comparePhonological`, `getInitialPhoneme`, `getInitialWrittenSyllable`, `getInitialOralSyllable`, `syllabifyVerified`, `analyzeRhyme`, `checkAmbiguousDistractors`, `getDecodingRequirements`) | F2.17 | `src/engine/linguisticsEsMx.ts` (nuevo), `practiceVocabulary.ts` | Romper imports existentes | Funciones separadas; cero uso de normalizador único para objetivos distintos | Suite nueva `linguisticsEsMx.test.ts` con casos manuales verificados | `Pendiente` | — |
+| F3.1 | Familia `B / V` (`ba/va`, `be/ve`, `bi/vi`, `bo/vo`, `bu/vu`) | F3.0 | `linguisticsEsMx.ts`, `practicePhonology.ts` | Inventar distinción fónica artificial | Fonológicamente equivalentes; ortográficamente distintos; sin ambigüedad auditiva | Casos `vela/bebé`, `vaca/banana`, `bata/vaso`, `bici/víbora` | `Pendiente` | — |
+| F3.2 | Familia `S / C / Z` (seseo mexicano: `sa/za`, `se/ce`, `si/ci`, `so/zo`, `su/zu`) | F3.0 | `linguisticsEsMx.ts`, `practicePhonology.ts` | Penalizar `saco`/`zapato` por oído | Seseo mexicano explícito en audio; distinción escrita solo con estímulo visual | Casos `saca/zapato`, `sapo/zapato`, `casa/caza`, `cielo/silla` | `Pendiente` | — |
+| F3.3 | Familia `C / Q / K` (`ca/ka`, `co/ko`, `cu/ku`, `que/ke`, `qui/ki`) | F3.0 | `linguisticsEsMx.ts`, `practicePhonology.ts` | Aceptar grafías inválidas (`ke`, `qe`) | Mismo fonema `/k/` en audio; ortografía estricta sin intercambios | Casos `cose/koala`, `queso/kilo`, `corona/koala` | `Pendiente` | — |
+| F3.4 | Familia `G / J` (`ga/go/gu` vs `ge/gi` vs `ja/je/ji/jo/ju`) | F3.0 | `linguisticsEsMx.ts` | Confundir `/g/` y `/x/` | Diferencia clara en fonología y grafía | Casos `gato/girafa` (`jirafa`), `gelatina/jinete`, `gente/jerga` | `Pendiente` | — |
+| F3.5 | Familia `GU / GÜ` (`gue/gui` vs `güe/güi`) | F3.0 | `linguisticsEsMx.ts`, `writingPractice.ts` | Borrar diéresis (`\u0308`) | `ü` conservada en modelo y comparación ortográfica; regla clara de pronunciación | Casos `guitarra`, `pingüino`, `cigüeña`, `agüita` | `Pendiente` | — |
+| F3.6 | Familia `LL / Y` (yeísmo mexicano + `y` vocálica/consonántica) | F3.0 | `linguisticsEsMx.ts` | Distinguir `ll`/`y` artificialmente | Yeísmo respetado; `y` final/conjunción tratada por contexto | Casos `lluvia/yoyo`, `rey`, `buey`, `y` | `Pendiente` | — |
+| F3.7 | Familia `R / RR` (vibrante simple vs múltiple según posición) | F3.0 | `linguisticsEsMx.ts` | Tratar `r` inicial e intervocálica igual | `r` inicial/`nr`/`lr`/`sr` y `rr` distinguidas correctamente | Casos `ratón`, `perro`, `pera`, `enredo`, `carro` | `Pendiente` | — |
+| F3.8 | Familia `H` muda (y `CH` dígrafo aparte) | F3.0 | `linguisticsEsMx.ts` | Agrupar `helado` bajo sonido `/h/` | `h` muda tratada como vocal inicial en fonología; `ch` indivisible como dígrafo | Casos `helado/elefante`, `huevo/hueso`, `chile`, `chico` | `Pendiente` | — |
+| F3.9 | Familia `Ñ` (y distinción estricta `Ñ ≠ N`) | F3.0 | `linguisticsEsMx.ts`, `writingPractice.ts` | Perder tilde virgulilla al normalizar | `Ñ` y `N` nunca intercambiables en ortografía ni escritura | Casos `niño/nino`, `piña/pina`, `año/ano` | `Pendiente` | — |
+| F3.10 | Familia `X / W / K` (incl. `México`, `taxi`, `xilófono`, préstamos) | F3.0 | `linguisticsEsMx.ts` | Tratar `x` como un solo sonido | Excepciones curadas: `/x/` (`México`), `/ks/` (`taxi`), `/s/` (`xilófono`) | Casos `México`, `taxi`, `xilófono`, `kilo`, `waffle`/`kiwi` | `Pendiente` | — |
+| F3.11 | Diptongos, triptongos e hiatos (límites silábicos reales) | F3.0 | `linguisticsEsMx.ts`, `curriculum.ts`, `practiceVocabulary.ts` | Cortar mal `puerta`, `miel`, `país`, `río` | Segmentación real verificada contra las 617 entradas | Casos `miel`, `puerta`, `país`, `río`, `aire`, `huevo`, `elote`, `elefante`, `quince` | `Pendiente` | — |
+| F3.12 | Sílabas inversas (`VC`), cerradas (`CVC`), trabadas (`CCV`) y grupos consonánticos | F3.0 | `linguisticsEsMx.ts`, `syllablePractice.ts` | Reportar `mi` en `miel` o `fa` en `elefante` | Búsqueda de sílabas por coincidencia de sílaba completa real, nunca subcadena | Casos `escuela`, `elefante`, `quince`, `plato`, `tren`, `brazo` | `Pendiente` | — |
+| F3.13 | Rimas (consonante vs asonante, vocal tónica) y conteo de sílabas | F3.0 | `linguisticsEsMx.ts`, `practicePhonology.ts` | Rimas basadas solo en últimas letras escritas | Rima evaluada desde terminación tónica fonológica; distinguir consigna | Auditoría de las 79 rimas y 621 conteos actuales | `Pendiente` | — |
+| F3.14 | Tolerancia de escritura inicial vs ortografía estricta + detector de distractores ambiguos + checkpoint | F3.1–F3.13 | `writingPractice.ts`, `handwriting.ts`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Frustrar en escritura inicial | Acento visible siempre; omisión de tilde tolerada en escritura inicial pero no en ejercicios específicos de ortografía; `Ñ≠N`, `Ü≠U` | `npm test` + nueva suite `linguisticsEsMx.test.ts` | `Pendiente` | — |
+
+---
+
+### Fase 4 — Reestructuración curricular (Bloque D)
+
+| ID | Tarea | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|---|---|
+| F4.1 | Revisar nombres y organización visible de apartados (`"Monosílabos"` → `"Familias silábicas"` / `"Sílabas"` o propuesta acordada, conservando `id: 'mono'`) | F3.14 | `levels.ts`, `MonoSelectorHub.tsx`, `StudyHub.tsx`, `ActivityCard.tsx` | Romper progreso guardado o IDs `mono_*` | Nombres pedagógicamente exactos; `id: 'mono'` e IDs históricos intactos; impacto audio registrado para Fase 8 | Tests de niveles, migración y `topicStudy.test.ts` | `Pendiente` | — |
+| F4.2 | Auditar y perfeccionar `ALPHABET` (27 letras, sin añadir `CH`/`LL` como letras; nombre vs sonido; ejemplos `Ñ`, `W`, `Y`, `V`, `Z`, `C`, `G`, `X`, `H`, `Q`, `R`) | F2.17, F3.14 | `curriculum.ts` | Contradecir MP3 actuales antes de Fase 8 | Las 27 letras tienen palabra mexicana clara, pista exacta y distinción nombre vs sonido; flags de audio pendiente si cambia texto | Tests de abecedario + matriz `MUSE` | `Pendiente` | — |
+| F4.3 | Revisar 20 familias silábicas / 100 sílabas y progresión (`CV`, `VC`, `CVC`, `CCV`, `C/QU`, `G/GU/GÜ`, `CE/CI`, `GE/GI`, `Z`, `LL`, `Y`, `RR`, `K`, `X`, `H`) | F3.14 | `curriculum.ts`, `syllablePractice.ts`, `levels.ts` | Forzar 5 sílabas artificiales por letra | Separación conceptual limpia; sílabas escasas resueltas con ejercicios válidos sin palabras raras | `export-practice-coverage.ts` + tests | `Pendiente` | — |
+| F4.4 | Formalizar progresión flexible de 18 habilidades, requisitos reales derivados del contenido (no solo metadatos) y distinción lectura autónoma / acompañada / comprensión oral | F4.1–F4.3 | `levels.ts`, `sessionPlanner.ts`, `topicStudy.ts`, `curriculum.ts` | Mostrar grafías futuras como lectura autónoma | Todo nivel y oración declara requisitos verificados contra sus sílabas reales | `pedagogicalAudit.test.ts` ampliado | `Pendiente` | — |
+| F4.5 | Generar `LEA_MATRIZ_CURRICULAR.md` + actualizar checkpoint | F4.1–F4.4 | `LEA_MATRIZ_CURRICULAR.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Desalineación entre código y doc | Matriz completa habilidad→etapa→familias→actividades→prerrequisitos→posteriores | Revisión documental | `Pendiente` | — |
+
+---
+
+### Fase 5 — Auditoría y corrección por familia de actividades (Bloque E)
+
+Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, corrección, distractores, ayuda, evidencia adaptativa, dificultad, manejo de error, ambigüedad, vocabulario, consigna e ilustración en `LEA_CATALOGO_DE_ACTIVIDADES.md`.
+
+| ID | Familia de actividades | Dep. | Archivos principales | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|
+| F5.1 | Abecedario y vocales (`abcPicture`, `abcCase`, `abcBubbles`, `abcFind`) | F4.5 | `LiteracyGames.tsx`, `exerciseGenerator.ts`, `curriculum.ts` | `Pendiente` | — |
+| F5.2 | Reconocimiento de sílabas (`monoListen`, `monoBubbles`, `monoComplete`, `MonoSelectorHub`) | F4.5 | `LiteracyGames.tsx`, `MonoSelectorHub.tsx`, `syllablePractice.ts` | `Pendiente` | — |
+| F5.3 | Rimas y conciencia fonológica (`phonological`: `rhyme`, `initialSound`, `syllableCount`; corregir los **28** `practice_initial_*`) | F4.5 | `practicePhonology.ts`, `LiteracyGames.tsx`, `exerciseGenerator.ts` | `Pendiente` | — |
+| F5.4 | Construcción de palabras (`buildWord`) | F4.5 | `LiteracyGames.tsx`, `exerciseGenerator.ts` | `Pendiente` | — |
+| F5.5 | Lectura y comprensión de oraciones (`phraseRead`, `sentenceExpansion.ts` [10,380 líneas auditadas por lotes internos], `SentenceComposer.tsx`) | F4.5 | `sentenceExpansion.ts`, `SentenceComposer.tsx`, `LiteracyGames.tsx` | `Pendiente` | — |
+| F5.6 | Escritura y trazado (`WritingWordsGame`, `WritingTraceGame`, `writingPractice.ts`, `handwriting.ts`, `strokes.ts`) sin reducir áreas táctiles de PR #28 | F4.5 | `WritingWordsGame.tsx`, `WritingTraceGame.tsx`, `writingPractice.ts`, `handwriting.ts`, `strokes.ts` | `Pendiente` | — |
+| F5.7 | Memorama educativo (letra/letra, letra/imagen, sílaba/sílaba, sílaba/imagen, palabra/imagen, sonido/imagen; unicidad de parejas) | F4.5 | `MemoryAndPuzzleGames.tsx`, `exerciseGenerator.ts`, `boardLayout.ts` | `Pendiente` | — |
+| F5.8 | Cuentos interactivos (16 cuentos, 45 páginas, 24 preguntas: español mexicano, coherencia, lectura vs escucha) | F4.5 | `stories.ts`, `LogicAndStoriesGames.tsx` | `Pendiente` | — |
+| F5.9 | Matemáticas y operaciones (`count`, `findNum`, `bubblesNum`, `sumVisual`, `sumStars`, `subVisual`, `subStars`, `advancedMath.ts`) — revisión lingüística y consignas sin dañar lógica | F4.5 | `NumbersAndMathGames.tsx`, `advancedMath.ts`, `exerciseGenerator.ts` | `Pendiente` | — |
+| F5.10 | Lógica, clasificación y "El diferente" (`compare`, `pattern`, `oddOne`, `shapes`, `shadows`, `classify`, `sequence`, `hidden`, `differences`, `maze`, `soundSeq`) | F4.5 | `LogicAndStoriesGames.tsx`, `exerciseGenerator.ts` | `Pendiente` | — |
+| F5.11 | Rompecabezas y secuencias (`puzzle`) | F4.5 | `MemoryAndPuzzleGames.tsx`, `worldMotifs.ts` | `Pendiente` | — |
+| F5.12 | Textos transversales UI (menús, `phrases.ts` [255], mensajes de error, recompensas, tutorial, `ParentPanel`, `OnboardingWizard`, `StudyHub`, `RewardsAlbum`, `WorldPreferences`, `CloudBackupPanel`) + `LEA_CATALOGO_DE_ACTIVIDADES.md` | F5.1–F5.11 | `src/components/*.tsx`, `src/data/phrases.ts`, `src/data/motivation.ts`, `LEA_CATALOGO_DE_ACTIVIDADES.md` | `Pendiente` | — |
+
+---
+
+### Fase 6 — Auditoría semántica visual e iconográfica por lotes (Bloque F)
+
+**Regla:** no modificar escenarios temáticos, mascotas ni arte decorativo sano. Conservar estilo infantil pastel orgánico (Anexo R). Priorizar claridad semántica y contexto mexicano (ej. papalote vs cometa celeste, enchufe vs contacto). Revisar también `actorGaps: ["pez"]`.
+
+| ID | Lote visual | Dep. | Artefactos / Archivos | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|
+| F6.1 | Hojas `vocabulario-01.html` a `vocabulario-03.html` (~210 dibujos) | F5.12 | `ui-audit/vocabulario-01..03.html`, `src/art/*` | `Pendiente` | — |
+| F6.2 | Hojas `vocabulario-04.html` a `vocabulario-06.html` (~210 dibujos) | F6.1 | `ui-audit/vocabulario-04..06.html`, `src/art/*` | `Pendiente` | — |
+| F6.3 | Hojas `vocabulario-07.html` a `vocabulario-09.html` (~208 dibujos) | F6.2 | `ui-audit/vocabulario-07..09.html`, `src/art/*` | `Pendiente` | — |
+| F6.4 | Palabras sustituidas/nuevas y `ALPHABET` (verificar correspondencia semántica 1:1) | F6.3 | `src/art/*`, `curriculum.ts` | `Pendiente` | — |
+| F6.5 | Revisión puntual de `actorGaps: ["pez"]` y consistencia de motivos en actividades (`motivos-01..08.html`) sin reintroducir ampliación Q | F6.3 | `worldMotifs.ts`, `src/art/*`, `ui-audit/motivos-01..08.html` | `Pendiente` | — |
+| F6.6 | Rediseño/corrección de SVGs defectuosos + `LEA_AUDITORIA_ILUSTRACIONES.md` + re-exportación visual + checkpoint | F6.4–F6.5 | `src/art/*`, `LEA_AUDITORIA_ILUSTRACIONES.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | `Pendiente` | — |
+
+---
+
+### Fase 7 — Aprendizaje adaptativo, integridad del progreso y migraciones (Bloque G)
+
+| ID | Tarea | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|---|---|
+| F7.1 | Separar evidencias en `adaptive.ts` (auditivo, visual, letra, grafema-fonema, sílaba escrita, segmentación, decodificación, lectura autónoma, comprensión oral, comprensión lectora, escritura, ortografía, vocabulario) | F5.12 | `src/engine/adaptive.ts`, `src/types/lea.ts` | Romper perfiles previos | No atribuir errores de preguntas ambiguas ni ayudas como dominio autónomo | `adaptive.test.ts` ampliado | `Pendiente` | — |
+| F7.2 | Proteger variedad pedagógica en `sessionPlanner.ts` y `sessionDeduplicator.ts` respetando el objetivo seleccionado | F7.1 | `sessionPlanner.ts`, `sessionDeduplicator.ts` | Saltar de familia/tema | Alternancia real de habilidades compatibles dentro del tema seleccionado | `cognitiveVariety.test.ts`, `sessionDeduplicator.test.ts` | `Pendiente` | — |
+| F7.3 | Marcado histórico/no concluyente de evidencias previas afectadas (ej. 28 `practice_initial_*`) y migraciones versionadas e idempotentes | F7.1 | `src/storage/*`, `src/engine/adaptive.ts` | Pérdida de progreso o estrellas | Migración idempotente; cero borrado de historial, premios, compras o perfiles | Tests de migración vN→vN+1 doble corrida | `Pendiente` | — |
+| F7.4 | Verificar compatibilidad offline PWA, respaldos JSON y políticas Firebase (`backupPolicy`, `snapshotParts`, `syncPolicy`) sin tocar `firestore.rules` | F7.3 | `src/cloud/*`, `src/storage/*` | Riesgo en sincronización multidispositivo | Esquema compatible hacia atrás; JSON export/import ida y vuelta; pruebas de nube verdes | `node --import tsx --test src/cloud/*.test.ts` | `Pendiente` | — |
+| F7.5 | Actualizar checkpoint y commit de Fase 7 | F7.1–F7.4 | `LEA_CHECKPOINT_PEDAGOGICO.md` | — | Todo persistente y retrocompatible | Suite completa `npm test` | `Pendiente` | — |
+
+---
+
+### Fase 8 — Auditoría completa del catálogo de audio y paquete para Muse (Bloque H)
+
+**Regla estricta:** **no regenerar audios por cuenta propia**. Solo se audita, clasifica y prepara el paquete exacto para que el propietario lo genere en Muse y lo entregue en una fase posterior.
+
+| ID | Tarea | Dep. | Archivos / Entregables | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|
+| F8.1 | Auditar correspondencia exacta texto mostrado ↔ texto hablado ↔ ID ↔ `fileName` ↔ existencia en `femenina-natural/` y `masculina/` (resolver diagnóstico de `hello.mp3` duplicado y los 7 MP3 fuera de catálogo: `extra_*` ×3, `phono_phoneme_{l,m,p,s}.mp3`, además de aclarar `pending-audio-report.json` de `2026-12-13`) | F7.5 | `audioCatalog.ts`, `voiceCatalog.ts`, `audioEngine.ts`, `recordedFiles.ts` | `Pendiente` | — |
+| F8.2 | Clasificar cada locución en `CONSERVAR` / `REUTILIZAR` / `REGENERAR` / `NUEVA` / `RETIRAR_ACTIVO` / `REVISION_AUDITIVA_PENDIENTE` (preservando físicamente los 1,260 originales y los 4,097 MP3/voz) | F8.1 | Scripts de auditoría audio | `Pendiente` | — |
+| F8.3 | Generar los 8 entregables oficiales para Muse (con lotes separados para voz femenina y masculina): `MUSE_AUDIO_NUEVOS.csv`, `MUSE_AUDIO_REGENERAR.csv`, `MUSE_AUDIO_CONSERVAR.csv`, `MUSE_AUDIO_RETIRAR.csv`, `MUSE_AUDIO_REVISION_PENDIENTE.csv`, `MUSE_AUDIO_MANIFEST.json`, `MUSE_INSTRUCCIONES_DE_GRABACION.md`, `LEA_AUDITORIA_AUDIO.md` | F8.2 | Raíz del repo o carpeta acordada `muse-entrega/` | `Pendiente` | — |
+| F8.4 | Implementar manejo temporal seguro de locuciones pendientes (impedir reproducir grabación antigua contradictoria con texto nuevo; excluir temporalmente o señalar explícitamente sin presentar TTS como definitivo) | F8.2 | `audioEngine.ts`, `audioCatalog.ts`, `export-muse-pending.ts` | `Pendiente` | — |
+| F8.5 | Validar `audioAudit.test.ts` + actualizar checkpoint y commit de Fase 8 | F8.3–F8.4 | `src/audio/audioAudit.test.ts`, `LEA_CHECKPOINT_PEDAGOGICO.md` | `Pendiente` | — |
+
+---
+
+### Fase 9 — Pruebas lingüísticas, pedagógicas, funcionales y visuales (Bloque I)
+
+| ID | Tarea | Dep. | Archivos / Herramientas | Criterios de aceptación | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|---|
+| F9.1 | Matriz obligatoria de 36 pruebas independientes del generador (ortografía, reconstrucción, segmentación real, fonema inicial, sílaba inicial escrita/oral, equivalencias `es-MX`, ausencia de falsas equivalencias ortográficas, `B/V`, `C/S/Z`, `C/Q/K`, `G/J`, `GU/GÜ`, `LL/Y`, `R/RR`, `H`, `Ñ`, diptongos, hiatos, trabadas, cerradas, rimas, ilustración↔palabra, pregunta↔respuesta, distractores inequívocos, requisitos de oraciones, escritura, instrucciones habladas, audio↔contenido, variedad, progresión, persistencia, datos históricos, respaldos, offline, adaptativo) | F8.5 | `src/engine/linguisticsEsMx.test.ts`, `src/engine/pedagogicalAudit.test.ts`, `src/engine/practiceCoverage.test.ts` | 100 % de pruebas independientes en verde; ninguna aserción debilitada | `Pendiente` | — |
+| F9.2 | Auditoría generativa exhaustiva de bancos finitos + múltiples semillas reproducibles para dinámicos (niveles, familias, dificultades, modos, conocimientos previos, ayudas, errores) | F9.1 | Script + suite de pruebas | 0 preguntas con respuesta doble o imposible; 0 repeticiones excesivas; 0 palabras sin auditar | `Pendiente` | — |
+| F9.3 | Suite completa (`npm run lint`, `npm test`, `src/cloud/*.test.ts`, `npm run build` PWA + `git checkout -- public/` + 3 exportadores) | F9.2 | CLI local + CI | Todo exit 0; anotar diferencia Node `v22` local vs `24` CI y ausencia de emulador Firebase local | `Pendiente` | — |
+| F9.4 | Auditoría Chromium real (`scripts/verify-ui.mjs`) y capturas en `568×320`, `640×360`, `740×360`, `844×390`, `915×412`, `1024×768`, `1280×800`, `1920×1080` verificando las actividades reestructuradas y cero regresiones responsivas | F9.3 | `scripts/verify-ui.mjs`, navegador Chromium | Actividades intuitivas para prelectores, ilustraciones visibles, cero recortes/desbordes | `Pendiente` | — |
+| F9.5 | Revisión de CI exacto en GitHub Actions + checkpoint | F9.4 | `.github/workflows/lea-ci.yml`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Checks verdes asociados al SHA exacto | `Pendiente` | — |
+
+---
+
+### Fase 10 — Documentación final, GitHub y vista previa (Bloque J)
+
+| ID | Tarea | Dep. | Archivos | Estado | Evidencia / Commit |
+|---|---|---|---|---|---|
+| F10.1 | Redactar `LEA_AUDITORIA_LINGUISTICA.md` con hallazgos, severidad, causas, decisiones y métricas reales (sin usar "100% correcto" sin matizar) | F9.5 | `LEA_AUDITORIA_LINGUISTICA.md` | `Pendiente` | — |
+| F10.2 | Actualizar todos los documentos de continuidad afectados (`AGENTS.md`, `README.md`, `LEA_ESPECIFICACION.md`, `LEA_ESTADO_ACTUAL.md`, `LEA_DESARROLLO.md`, `LEA_PENDIENTES.md`, `LEA_CUMPLIMIENTO.md`, `LEA_AUDITORIA_CIERRE.md`, `CHANGELOG.md`, `LEA_FIREBASE_PRUEBAS.md` si aplica) | F10.1 | `.md` raíz | `Pendiente` | — |
+| F10.3 | Push de `feat/auditoria-linguistica-pedagogica`, abrir PR hacia `main` y verificar Deploy Preview de Netlify (**sin fusionar a `main`**) | F10.2 | GitHub / Netlify | `Pendiente` | — |
+| F10.4 | Entregar informe final obligatorio con todos los conteos reales, resultados de pruebas, evidencias visuales, limitaciones pendientes humanas/auditivas/físicas, commit, PR y enlace de vista previa | F10.3 | Respuesta final + `LEA_CHECKPOINT_PEDAGOGICO.md` | `Pendiente` | — |
+
+---
+
+## 5. Registro de decisiones y riesgos globales
+
+### Decisiones vigentes
+- **D-001 (2026-12-19):** español mexicano (`es-MX`) como estándar único de contenido, voz e instrucciones.
+- **D-002 (2026-12-19):** calidad lingüística y pedagógica por encima de cuotas numéricas (no inflar vocabulario ni forzar sílabas artificiales).
+- **D-003 (2026-12-19):** conservar IDs históricos de áreas (`mono`), palabras (`WORDS` 501, incl. `elefante` oral), 320 tesoros, 165 niveles y 32 mundos.
+- **D-004 (2026-12-19):** mantener tolerancia de tildes en escritura inicial infantil (decisión previa del propietario), mostrando siempre la tilde en el modelo y distinguiendo estrictamente `Ñ/N` y `Ü/U`.
+- **D-005 (2026-12-19):** ejecución estrictamente por fases y lotes; Fase 0 completada primero sin modificar código de producto.
+
+### Riesgos principales
+- **R-001 (Alto):** editar vocabulario o títulos visibles rompe correspondencia con MP3 grabados de Muse → mitigado con bloqueo temporal de audios contradictorios en Fase 8 y generación ordenada del paquete Muse.
+- **R-002 (Alto):** sustituir IDs o cambiar estructura de `adaptive.ts` daña perfiles o sincronización Firebase → mitigado preservando IDs, migraciones idempotentes y tests de `src/cloud/*.test.ts`.
+- **R-003 (Medio):** `sentenceExpansion.ts` tiene 10,380 líneas → auditar por sub-lotes internos en Fase 5.5 con scripts de verificación automática y revisión humana de muestras/anomalías.
+- **R-004 (Medio):** diferencias de entorno (`Node v22.23.5` local vs `Node 24` en CI; sin `firebase` CLI ni pruebas físicas Android en la VM) → reportar explícitamente siempre.
+- **R-005 (Bajo):** PR #26 (`fix/lea-responsive-system`, `74b03b6`) sigue abierto y desactualizado frente a `main` (`20719d0`) → no tocar hasta decisión del propietario.
+
+---
+
+## 6. Siguiente puerta de calidad
+
+Al validar y commitear esta **Fase 0**, la siguiente fase es **Fase 1 (`F1.1`–`F1.6`): Fundamentos lingüísticos y pedagógicos**, produciendo `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` y `LEA_MODELO_PEDAGOGICO.md` con respaldo en fuentes oficiales, **antes** de editar masivamente bancos o actividades.
