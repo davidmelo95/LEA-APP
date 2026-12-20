@@ -1273,14 +1273,14 @@ export function App() {
           },
           {
             id: 'mono',
-            title: 'Monosílabos',
-            sub: 'Familias silábicas: ma, pa, sa, la y más',
+            title: 'Familias silábicas',
+            sub: 'ma, me, mi, mo, mu y todas las familias',
             art: 'syllables',
             onClick: () => openArea('mono'),
           },
           {
             id: 'silabas',
-            title: 'Sílabas y palabras',
+            title: 'Formar palabras',
             sub: 'Construye palabras ordenando sílabas',
             art: 'words',
             onClick: () =>
@@ -1596,7 +1596,7 @@ export function App() {
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
                   <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
-                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
+                    {resumeMono ? 'Familias silábicas · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
                   </small>
                 </span>
                 <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
@@ -1723,7 +1723,7 @@ export function App() {
       {router.view.kind === 'monoHub' && (
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
-            title="Monosílabos"
+            title="Familias silábicas"
             worldId={activeWorldId}
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
@@ -1754,7 +1754,7 @@ export function App() {
                 skillId: 'read_syllables',
                 title:
                   sel.type === 'random'
-                    ? 'Monosílabos · Mezclados'
+                    ? 'Familias silábicas · Mezcladas'
                     : sel.type === 'family'
                       ? `Familia de la ${sel.value}`
                       : `Sílaba ${sel.value}`,

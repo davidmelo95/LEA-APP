@@ -1,4 +1,4 @@
-import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,ACTIVE_DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
+import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,SYLLABLE_FAMILY_METADATA,ACTIVE_DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
 import {ALL_AREAS,ADVENTURE_LEVELS,type AdventureLevel,type LevelParams} from '../data/levels';
 import {TRACE_GUIDES} from '../data/strokes';
 import {WRITING_EXERCISES,type WritingMode} from '../data/writingPractice';
@@ -7,7 +7,7 @@ import type {AreaId,ConcreteDifficulty,Profile,TopicStudyProgress} from '../type
 
 export type StudyGroup='familias'|'letras'|'palabras'|'numeros'|'sumas'|'restas'|'escritura'|'sonidos'|'memorama'|'rompecabezas'|'logica'|'cuentos';
 export const STUDY_GROUPS: {id:StudyGroup;title:string;art:string;sample:string}[]=[
- {id:'familias',title:'Familias de sílabas',art:'mono_sil',sample:'ma · me · mi'},
+ {id:'familias',title:'Familias silábicas',art:'mono_sil',sample:'ma · me · mi'},
  {id:'letras',title:'Letras y vocales',art:'abeja',sample:'A · B · C'},
  {id:'palabras',title:'Palabras y frases',art:'casa',sample:'ma + má'},
  {id:'numeros',title:'Números',art:'numeros',sample:'1 · 2 · 3'},
@@ -35,7 +35,7 @@ for(const [family,entries] of Object.entries(SYLLABLE_FAMILIES)){
  const written=WRITING_EXERCISES.filter(x=>x.mode==='word'&&x.families.length===1&&x.families[0]===family&&x.difficulty<=Math.max(2,difficulty)).map(x=>x.id);if(written.length)steps.push(textStep('word',written,difficulty));
  const words=getWordsForFamilies([family]);
  if(words.length)steps.push(step('words','Construye palabras','silabas','buildWord',difficulty,{allowedFamilies:[family],targetItemIds:words.map(w=>w.id),strictStudyTargets:true}));
- topics.push({id:'family:'+family,group:'familias',title:'Familia '+family,sample:ids.join(' · '),art:entries[0].artKey,steps});
+ topics.push({id:'family:'+family,group:'familias',title:SYLLABLE_FAMILY_METADATA[family]?.displayTitle??('Familia '+family),sample:ids.join(' · '),art:entries[0].artKey,steps});
  for(const s of entries){
   const target={allowedFamilies:[family],targetItemIds:[s.syllable],strictStudyTargets:true};
   const single=[step('listen','Escucha y elige','mono','monoListen',s.tier,target),step('bubbles','Atrapa la sílaba','mono','monoBubbles',s.tier,target),step('complete','Completa la sílaba','mono','monoComplete',s.tier,target)];

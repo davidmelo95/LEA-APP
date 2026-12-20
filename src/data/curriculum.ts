@@ -4,6 +4,26 @@ import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS, ACTIVE_PRACTICE_WORDS } from 
 import { isWordActiveForChild } from './vocabularyPolicy';
 import { buildPracticePhonology } from './practicePhonology';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
+import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
+import {
+  verifyPhraseDecoding,
+  type PhraseDecodingVerification,
+} from './curriculumProgression';
+
+export {
+  CURRICULUM_SKILLS,
+  SYLLABLE_FAMILY_METADATA,
+  UNTAPPED_ORTHOGRAPHIC_AND_COMPLEX_GROUPS,
+  type ReadingModality,
+  type PhraseDecodingVerification,
+} from './curriculumProgression';
+
+export type AlphabetSoundKind =
+  | 'vocal'
+  | 'consonante_unico'
+  | 'consonante_multiple'
+  | 'muda'
+  | 'equivalente_es_mx';
 
 export interface AlphabetEntry {
   letter: string;
@@ -11,6 +31,17 @@ export interface AlphabetEntry {
   key: string; // matches abc_<key>.mp3 and sel_<key>.mp3
   word: string;
   phonemeHint: string;
+  officialName: string;
+  soundKind: AlphabetSoundKind;
+  phonemesEsMx: readonly string[];
+  orthographicNote?: string;
+  additionalExamplesEsMx?: readonly string[];
+  preferredSpellingEsMx?: string;
+  audioReviewFlag?:
+    | 'revisar_fase8_oxitona_yoyo'
+    | 'revisar_fase8_nandu_frecuencia'
+    | 'revisar_fase8_waffle_prestamo';
+  pendingAudioClipsFase8?: readonly string[];
   artKey: string;
   clipAbc: string;
   clipSelect: string;
@@ -93,33 +124,33 @@ export function sumClip(a: number, b: number): string | undefined {
 }
 
 export const ALPHABET: AlphabetEntry[] = [
-  { letter: 'A', lower: 'a', key: 'a', word: 'Abeja', phonemeHint: 'suena a, como abeja', artKey: 'abeja', clipAbc: 'abc_a.mp3', clipSelect: 'sel_a.mp3', tier: 1 },
-  { letter: 'B', lower: 'b', key: 'b', word: 'Ballena', phonemeHint: 'suena b, como ballena', artKey: 'ballena', clipAbc: 'abc_b.mp3', clipSelect: 'sel_b.mp3', tier: 2 },
-  { letter: 'C', lower: 'c', key: 'c', word: 'Casa', phonemeHint: 'suena fuerte en casa', artKey: 'casa', clipAbc: 'abc_c.mp3', clipSelect: 'sel_c.mp3', tier: 2 },
-  { letter: 'D', lower: 'd', key: 'd', word: 'Delfín', phonemeHint: 'suena d, como delfín', artKey: 'delfin', clipAbc: 'abc_d.mp3', clipSelect: 'sel_d.mp3', tier: 2 },
-  { letter: 'E', lower: 'e', key: 'e', word: 'Elefante', phonemeHint: 'suena e, como elefante', artKey: 'elefante', clipAbc: 'abc_e.mp3', clipSelect: 'sel_e.mp3', tier: 1 },
-  { letter: 'F', lower: 'f', key: 'f', word: 'Flor', phonemeHint: 'suena f, como flor', artKey: 'flor', clipAbc: 'abc_f.mp3', clipSelect: 'sel_f.mp3', tier: 2 },
-  { letter: 'G', lower: 'g', key: 'g', word: 'Gato', phonemeHint: 'suena suave en gato', artKey: 'gato', clipAbc: 'abc_g.mp3', clipSelect: 'sel_g.mp3', tier: 3 },
-  { letter: 'H', lower: 'h', key: 'h', word: 'Helado', phonemeHint: 'la hache es muda, como helado', artKey: 'helado', clipAbc: 'abc_h.mp3', clipSelect: 'sel_h.mp3', tier: 4 },
-  { letter: 'I', lower: 'i', key: 'i', word: 'Iguana', phonemeHint: 'suena i, como iguana', artKey: 'iguana', clipAbc: 'abc_i.mp3', clipSelect: 'sel_i.mp3', tier: 1 },
-  { letter: 'J', lower: 'j', key: 'j', word: 'Jirafa', phonemeHint: 'suena j, como jirafa', artKey: 'jirafa', clipAbc: 'abc_j.mp3', clipSelect: 'sel_j.mp3', tier: 3 },
-  { letter: 'K', lower: 'k', key: 'k', word: 'Koala', phonemeHint: 'suena k, como koala', artKey: 'koala', clipAbc: 'abc_k.mp3', clipSelect: 'sel_k.mp3', tier: 5 },
-  { letter: 'L', lower: 'l', key: 'l', word: 'León', phonemeHint: 'suena l, como león', artKey: 'leon', clipAbc: 'abc_l.mp3', clipSelect: 'sel_l.mp3', tier: 1 },
-  { letter: 'M', lower: 'm', key: 'm', word: 'Mono', phonemeHint: 'suena mmm, como mono', artKey: 'mono', clipAbc: 'abc_m.mp3', clipSelect: 'sel_m.mp3', tier: 1 },
-  { letter: 'N', lower: 'n', key: 'n', word: 'Naranja', phonemeHint: 'suena nnn, como naranja', artKey: 'naranja', clipAbc: 'abc_n.mp3', clipSelect: 'sel_n.mp3', tier: 2 },
-  { letter: 'Ñ', lower: 'ñ', key: 'nn', word: 'Ñandú', phonemeHint: 'suena ñ, como ñandú', artKey: 'nandu', clipAbc: 'abc_nn.mp3', clipSelect: 'sel_nn.mp3', tier: 4 },
-  { letter: 'O', lower: 'o', key: 'o', word: 'Oso', phonemeHint: 'suena o, como oso', artKey: 'oso', clipAbc: 'abc_o.mp3', clipSelect: 'sel_o.mp3', tier: 1 },
-  { letter: 'P', lower: 'p', key: 'p', word: 'Perro', phonemeHint: 'suena p, como perro', artKey: 'perro', clipAbc: 'abc_p.mp3', clipSelect: 'sel_p.mp3', tier: 1 },
-  { letter: 'Q', lower: 'q', key: 'q', word: 'Queso', phonemeHint: 'siempre con u, como queso', artKey: 'queso', clipAbc: 'abc_q.mp3', clipSelect: 'sel_q.mp3', tier: 4 },
-  { letter: 'R', lower: 'r', key: 'r', word: 'Ratón', phonemeHint: 'suena fuerte al inicio, como ratón', artKey: 'raton', clipAbc: 'abc_r.mp3', clipSelect: 'sel_r.mp3', tier: 3 },
-  { letter: 'S', lower: 's', key: 's', word: 'Sol', phonemeHint: 'suena sss, como sol', artKey: 'sol', clipAbc: 'abc_s.mp3', clipSelect: 'sel_s.mp3', tier: 1 },
-  { letter: 'T', lower: 't', key: 't', word: 'Tigre', phonemeHint: 'suena t, como tigre', artKey: 'tigre', clipAbc: 'abc_t.mp3', clipSelect: 'sel_t.mp3', tier: 2 },
-  { letter: 'U', lower: 'u', key: 'u', word: 'Uva', phonemeHint: 'suena u, como uva', artKey: 'uva', clipAbc: 'abc_u.mp3', clipSelect: 'sel_u.mp3', tier: 1 },
-  { letter: 'V', lower: 'v', key: 'v', word: 'Vaca', phonemeHint: 'suena como vaca', artKey: 'vaca', clipAbc: 'abc_v.mp3', clipSelect: 'sel_v.mp3', tier: 3 },
-  { letter: 'W', lower: 'w', key: 'w', word: 'Waffle', phonemeHint: 'doble u, como waffle', artKey: 'waffle', clipAbc: 'abc_w.mp3', clipSelect: 'sel_w.mp3', tier: 5 },
-  { letter: 'X', lower: 'x', key: 'x', word: 'Xilófono', phonemeHint: 'equis, como xilófono', artKey: 'xilofono', clipAbc: 'abc_x.mp3', clipSelect: 'sel_x.mp3', tier: 5 },
-  { letter: 'Y', lower: 'y', key: 'y', word: 'Yoyó', phonemeHint: 'ye, como yoyó', artKey: 'yoyo', clipAbc: 'abc_y.mp3', clipSelect: 'sel_y.mp3', tier: 4 },
-  { letter: 'Z', lower: 'z', key: 'z', word: 'Zapato', phonemeHint: 'suena como zapato', artKey: 'zapato', clipAbc: 'abc_z.mp3', clipSelect: 'sel_z.mp3', tier: 4 },
+  { letter: 'A', lower: 'a', key: 'a', word: 'Abeja', officialName: 'a', soundKind: 'vocal', phonemesEsMx: ['/a/'], phonemeHint: 'se llama a y suena /a/, como en abeja', artKey: 'abeja', clipAbc: 'abc_a.mp3', clipSelect: 'sel_a.mp3', tier: 1 },
+  { letter: 'B', lower: 'b', key: 'b', word: 'Ballena', officialName: 'be', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/b/'], phonemeHint: 'se llama be y suena /b/, como en ballena (igual que V al hablar)', orthographicNote: 'En español mexicano B y V representan el mismo sonido /b/. Distinguir su escritura solo con apoyo visual y contexto.', artKey: 'ballena', clipAbc: 'abc_b.mp3', clipSelect: 'sel_b.mp3', tier: 2 },
+  { letter: 'C', lower: 'c', key: 'c', word: 'Casa', officialName: 'ce', soundKind: 'consonante_multiple', phonemesEsMx: ['/k/', '/s/'], phonemeHint: 'se llama ce; suena /k/ con a, o, u (casa) y /s/ con e, i (cielo)', orthographicNote: 'Tiene dos sonidos en México: /k/ en ca, co, cu (como Q/K) y /s/ en ce, ci por seseo (como S/Z).', additionalExamplesEsMx: ['casa', 'copa', 'cuna', 'cielo', 'cebolla'], artKey: 'casa', clipAbc: 'abc_c.mp3', clipSelect: 'sel_c.mp3', tier: 2 },
+  { letter: 'D', lower: 'd', key: 'd', word: 'Delfín', officialName: 'de', soundKind: 'consonante_unico', phonemesEsMx: ['/d/'], phonemeHint: 'se llama de y suena /d/, como en delfín', artKey: 'delfin', clipAbc: 'abc_d.mp3', clipSelect: 'sel_d.mp3', tier: 2 },
+  { letter: 'E', lower: 'e', key: 'e', word: 'Elefante', officialName: 'e', soundKind: 'vocal', phonemesEsMx: ['/e/'], phonemeHint: 'se llama e y suena /e/, como en elefante', artKey: 'elefante', clipAbc: 'abc_e.mp3', clipSelect: 'sel_e.mp3', tier: 1 },
+  { letter: 'F', lower: 'f', key: 'f', word: 'Flor', officialName: 'efe', soundKind: 'consonante_unico', phonemesEsMx: ['/f/'], phonemeHint: 'se llama efe y suena /f/, como en flor', artKey: 'flor', clipAbc: 'abc_f.mp3', clipSelect: 'sel_f.mp3', tier: 2 },
+  { letter: 'G', lower: 'g', key: 'g', word: 'Gato', officialName: 'ge', soundKind: 'consonante_multiple', phonemesEsMx: ['/g/', '/x/'], phonemeHint: 'se llama ge; suena /g/ en gato, gota, gusano, gue, gui y /x/ en ge, gi', orthographicNote: 'En gue/gui la u es muda (guitarra); en güe/güi lleva diéresis y sí suena (pingüino). En ge/gi suena /x/ como J.', additionalExamplesEsMx: ['gato', 'guitarra', 'pingüino', 'gelatina'], artKey: 'gato', clipAbc: 'abc_g.mp3', clipSelect: 'sel_g.mp3', tier: 3 },
+  { letter: 'H', lower: 'h', key: 'h', word: 'Helado', officialName: 'hache', soundKind: 'muda', phonemesEsMx: [], phonemeHint: 'se llama hache y en español es muda; en helado suena la e', orthographicNote: 'No tiene sonido propio salvo cuando forma el dígrafo CH (/tʃ/). En ejercicios orales se compara con la vocal siguiente.', additionalExamplesEsMx: ['helado', 'huevo', 'hoja', 'hola'], artKey: 'helado', clipAbc: 'abc_h.mp3', clipSelect: 'sel_h.mp3', tier: 4 },
+  { letter: 'I', lower: 'i', key: 'i', word: 'Iguana', officialName: 'i', soundKind: 'vocal', phonemesEsMx: ['/i/'], phonemeHint: 'se llama i y suena /i/, como en iguana', artKey: 'iguana', clipAbc: 'abc_i.mp3', clipSelect: 'sel_i.mp3', tier: 1 },
+  { letter: 'J', lower: 'j', key: 'j', word: 'Jirafa', officialName: 'jota', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/x/'], phonemeHint: 'se llama jota y suena /x/, como en jirafa', orthographicNote: 'Suena /x/ igual que GE y GI; distinguir su escritura solo con apoyo visual.', artKey: 'jirafa', clipAbc: 'abc_j.mp3', clipSelect: 'sel_j.mp3', tier: 3 },
+  { letter: 'K', lower: 'k', key: 'k', word: 'Koala', officialName: 'ka', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/k/'], phonemeHint: 'se llama ka y suena /k/, como en koala', orthographicNote: 'Comparte el sonido /k/ con C (ca/co/cu) y QU (que/qui). Aparece sobre todo en préstamos.', additionalExamplesEsMx: ['koala', 'kiwi', 'kilo'], artKey: 'koala', clipAbc: 'abc_k.mp3', clipSelect: 'sel_k.mp3', tier: 5 },
+  { letter: 'L', lower: 'l', key: 'l', word: 'León', officialName: 'ele', soundKind: 'consonante_unico', phonemesEsMx: ['/l/'], phonemeHint: 'se llama ele y suena /l/, como en león', orthographicNote: 'Cuando aparecen dos juntas (LL), forman un dígrafo con sonido /ʝ/ en México.', artKey: 'leon', clipAbc: 'abc_l.mp3', clipSelect: 'sel_l.mp3', tier: 1 },
+  { letter: 'M', lower: 'm', key: 'm', word: 'Mono', officialName: 'eme', soundKind: 'consonante_unico', phonemesEsMx: ['/m/'], phonemeHint: 'se llama eme y suena /m/, como en mono', artKey: 'mono', clipAbc: 'abc_m.mp3', clipSelect: 'sel_m.mp3', tier: 1 },
+  { letter: 'N', lower: 'n', key: 'n', word: 'Naranja', officialName: 'ene', soundKind: 'consonante_unico', phonemesEsMx: ['/n/'], phonemeHint: 'se llama ene y suena /n/, como en naranja', artKey: 'naranja', clipAbc: 'abc_n.mp3', clipSelect: 'sel_n.mp3', tier: 2 },
+  { letter: 'Ñ', lower: 'ñ', key: 'nn', word: 'Ñandú', officialName: 'eñe', soundKind: 'consonante_unico', phonemesEsMx: ['/ɲ/'], phonemeHint: 'se llama eñe y suena /ɲ/, como en piña, niña o ñandú', orthographicNote: 'Letra propia del español (Ñ ≠ N). En México es más común en medio de palabras cotidianas.', additionalExamplesEsMx: ['piña', 'niña', 'moño', 'ñu'], audioReviewFlag: 'revisar_fase8_nandu_frecuencia', pendingAudioClipsFase8: ['abc_nn.mp3', 'sel_nn.mp3'], artKey: 'nandu', clipAbc: 'abc_nn.mp3', clipSelect: 'sel_nn.mp3', tier: 4 },
+  { letter: 'O', lower: 'o', key: 'o', word: 'Oso', officialName: 'o', soundKind: 'vocal', phonemesEsMx: ['/o/'], phonemeHint: 'se llama o y suena /o/, como en oso', artKey: 'oso', clipAbc: 'abc_o.mp3', clipSelect: 'sel_o.mp3', tier: 1 },
+  { letter: 'P', lower: 'p', key: 'p', word: 'Perro', officialName: 'pe', soundKind: 'consonante_unico', phonemesEsMx: ['/p/'], phonemeHint: 'se llama pe y suena /p/, como en perro', artKey: 'perro', clipAbc: 'abc_p.mp3', clipSelect: 'sel_p.mp3', tier: 1 },
+  { letter: 'Q', lower: 'q', key: 'q', word: 'Queso', officialName: 'cu', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/k/'], phonemeHint: 'se llama cu; va siempre con u muda en que, qui y suena /k/, como en queso', orthographicNote: 'No se escribe sola: forma el dígrafo QU delante de e o i. Comparte sonido /k/ con C (ca/co/cu) y K.', additionalExamplesEsMx: ['queso', 'quince', 'quimono'], artKey: 'queso', clipAbc: 'abc_q.mp3', clipSelect: 'sel_q.mp3', tier: 4 },
+  { letter: 'R', lower: 'r', key: 'r', word: 'Ratón', officialName: 'erre', soundKind: 'consonante_multiple', phonemesEsMx: ['/r/', '/ɾ/'], phonemeHint: 'se llama erre; suena fuerte (/r/) al inicio (ratón) y suave (/ɾ/) entre vocales (pera)', orthographicNote: 'Entre vocales, el sonido fuerte se escribe con el dígrafo RR (perro, carro).', additionalExamplesEsMx: ['ratón', 'pera', 'perro', 'enredo'], artKey: 'raton', clipAbc: 'abc_r.mp3', clipSelect: 'sel_r.mp3', tier: 3 },
+  { letter: 'S', lower: 's', key: 's', word: 'Sol', officialName: 'ese', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/s/'], phonemeHint: 'se llama ese y suena /s/, como en sol', orthographicNote: 'Por seseo mexicano suena igual que Z y CE/CI. No inventar distinción artificial al hablar.', artKey: 'sol', clipAbc: 'abc_s.mp3', clipSelect: 'sel_s.mp3', tier: 1 },
+  { letter: 'T', lower: 't', key: 't', word: 'Tigre', officialName: 'te', soundKind: 'consonante_unico', phonemesEsMx: ['/t/'], phonemeHint: 'se llama te y suena /t/, como en tigre', artKey: 'tigre', clipAbc: 'abc_t.mp3', clipSelect: 'sel_t.mp3', tier: 2 },
+  { letter: 'U', lower: 'u', key: 'u', word: 'Uva', officialName: 'u', soundKind: 'vocal', phonemesEsMx: ['/u/'], phonemeHint: 'se llama u y suena /u/, como en uva', orthographicNote: 'Es muda en que/qui y gue/gui; con diéresis (ü) sí se pronuncia en güe/güi (pingüino).', artKey: 'uva', clipAbc: 'abc_u.mp3', clipSelect: 'sel_u.mp3', tier: 1 },
+  { letter: 'V', lower: 'v', key: 'v', word: 'Vaca', officialName: 'uve', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/b/'], phonemeHint: 'se llama uve y suena /b/, igual que B, como en vaca', orthographicNote: 'En español mexicano V y B representan el mismo sonido /b/. Distinguir su escritura solo con apoyo visual.', artKey: 'vaca', clipAbc: 'abc_v.mp3', clipSelect: 'sel_v.mp3', tier: 3 },
+  { letter: 'W', lower: 'w', key: 'w', word: 'Waffle', officialName: 'doble u', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/w/', '/gw/', '/b/'], phonemeHint: 'se llama doble u y en préstamos cotidianos como waffle suena /w/ o /gw/', orthographicNote: 'Usada casi exclusivamente en préstamos lingüísticos. Se conserva "Waffle" mientras abc_w.mp3 esté vigente.', additionalExamplesEsMx: ['waffle', 'kiwi', 'wifi'], audioReviewFlag: 'revisar_fase8_waffle_prestamo', pendingAudioClipsFase8: ['abc_w.mp3', 'sel_w.mp3'], artKey: 'waffle', clipAbc: 'abc_w.mp3', clipSelect: 'sel_w.mp3', tier: 5 },
+  { letter: 'X', lower: 'x', key: 'x', word: 'Xilófono', officialName: 'equis', soundKind: 'consonante_multiple', phonemesEsMx: ['/s/', '/ks/', '/x/'], phonemeHint: 'se llama equis; suena /s/ en xilófono, /ks/ en taxi y /x/ en México', orthographicNote: 'Conserva la grafía histórica en nombres mexicanos como México (/x/), además de /ks/ intervocálica y /s/ inicial.', additionalExamplesEsMx: ['xilófono', 'taxi', 'México'], artKey: 'xilofono', clipAbc: 'abc_x.mp3', clipSelect: 'sel_x.mp3', tier: 5 },
+  { letter: 'Y', lower: 'y', key: 'y', word: 'Yoyó', preferredSpellingEsMx: 'Yoyo', officialName: 'ye', soundKind: 'consonante_multiple', phonemesEsMx: ['/ʝ/', '/i/'], phonemeHint: 'se llama ye; suena /ʝ/ antes de vocal (yoyo, yema) e /i/ al final o sola (rey, y)', orthographicNote: 'En México hay yeísmo: LL y Y consonántica comparten sonido /ʝ/. Grafía preferida es-MX: "Yoyo" (sin tilde); texto visible sincronizado con MP3 hasta Fase 8.', additionalExamplesEsMx: ['yoyo', 'yema', 'rey'], audioReviewFlag: 'revisar_fase8_oxitona_yoyo', pendingAudioClipsFase8: ['abc_y.mp3', 'sel_y.mp3', 'extra_79f90c81.mp3', 'extra_1ace3d02.mp3', 'phono_practice_count_oral_yoyo.mp3'], artKey: 'yoyo', clipAbc: 'abc_y.mp3', clipSelect: 'sel_y.mp3', tier: 4 },
+  { letter: 'Z', lower: 'z', key: 'z', word: 'Zapato', officialName: 'zeta', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/s/'], phonemeHint: 'se llama zeta y en México suena /s/, igual que S, como en zapato', orthographicNote: 'Por seseo mexicano suena /s/ igual que S y CE/CI. No enseñar distinción artificial solo por oído.', artKey: 'zapato', clipAbc: 'abc_z.mp3', clipSelect: 'sel_z.mp3', tier: 4 },
 ];
 
 export const VOWELS = ALPHABET.filter((a) => ['A', 'E', 'I', 'O', 'U'].includes(a.letter));
@@ -390,12 +421,19 @@ export const WORDS: WordEntry[] = [
   ...PRACTICE_DECODABLE_WORDS,
 ];
 
+/** Mapa canónico de sílabas escritas enseñadas -> familia curricular (100 sílabas, 20 familias). */
+export const TAUGHT_SYLLABLE_TO_FAMILY: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(SYLLABLE_MAP).map(([syl, entry]) => [getWrittenSyllableKey(syl), entry.family]),
+);
+
 /** The existing ELEFANTE entry is preserved for oral exercises and historic IDs;
  * FAN is not in the 100 taught syllables. Never require it in guided decoding. */
-export const DECODABLE_WORDS=WORDS.filter(w=>w.syllables.every(raw=>{
-  const s=raw.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
-  return /^[aeiou]$/.test(s)||Object.hasOwn(SYLLABLE_MAP,s);
-}));
+export const DECODABLE_WORDS = WORDS.filter((w) =>
+  w.syllables.every((raw) => {
+    const s = getWrittenSyllableKey(raw);
+    return /^[aeiou]$/.test(s) || Object.hasOwn(TAUGHT_SYLLABLE_TO_FAMILY, s);
+  }),
+);
 /** Active child-facing vocabulary (es-MX policy), excluding retired/relegated/substituted legacy IDs. */
 export const ACTIVE_WORDS: WordEntry[] = WORDS.filter((w) => isWordActiveForChild(w.id));
 export const ACTIVE_DECODABLE_WORDS: WordEntry[] = DECODABLE_WORDS.filter((w) => isWordActiveForChild(w.id));
@@ -614,7 +652,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_papa_mapa',
     phrase: 'Papá mira el mapa.',
     words: ['Papá', 'mira', 'el', 'mapa.'],
-    requiredFamilies: ['M', 'P'],
+    requiredFamilies: ['P', 'M', 'R', 'INV'],
     questionPrompt: '¿Qué mira papá?',
     correctArt: 'mapa',
     correctLabel: 'El mapa',
@@ -628,7 +666,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_puma_salta',
     phrase: 'El puma pisa la loma.',
     words: ['El', 'puma', 'pisa', 'la', 'loma.'],
-    requiredFamilies: ['M', 'P', 'S', 'L'],
+    requiredFamilies: ['INV', 'P', 'M', 'S', 'L'],
     questionPrompt: '¿Qué animal camina por la loma?',
     correctArt: 'puma',
     correctLabel: 'El puma',
@@ -642,7 +680,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_mi_mesa',
     phrase: 'Esa es mi mesa.',
     words: ['Esa', 'es', 'mi', 'mesa.'],
-    requiredFamilies: ['M', 'S'],
+    requiredFamilies: ['S', 'INV', 'M'],
     questionPrompt: '¿De qué mueble habla la frase?',
     correctArt: 'mesa',
     correctLabel: 'La mesa',
@@ -656,7 +694,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_sol_sale',
     phrase: 'El sol sale hoy.',
     words: ['El', 'sol', 'sale', 'hoy.'],
-    requiredFamilies: ['S', 'L'],
+    requiredFamilies: ['INV', 'S', 'L'],
     questionPrompt: '¿Qué brilla en el cielo?',
     correctArt: 'sol',
     correctLabel: 'El sol',
@@ -686,7 +724,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_sopa_mesa',
     phrase: 'La sopa está en la mesa.',
     words: ['La', 'sopa', 'está', 'en', 'la', 'mesa.'],
-    requiredFamilies: ['M', 'P', 'S', 'L', 'T', 'N'],
+    requiredFamilies: ['L', 'S', 'P', 'INV', 'T', 'M'],
     questionPrompt: '¿Qué comida está en la mesa?',
     correctArt: 'sopa',
     correctLabel: 'La sopa',
@@ -700,7 +738,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_sapo_salta',
     phrase: 'El sapo ve la luna.',
     words: ['El', 'sapo', 've', 'la', 'luna.'],
-    requiredFamilies: ['S', 'P', 'L', 'N'],
+    requiredFamilies: ['INV', 'S', 'P', 'V', 'L', 'N'],
     questionPrompt: '¿Qué está mirando el sapo en el cielo?',
     correctArt: 'luna',
     correctLabel: 'La luna',
@@ -728,7 +766,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_lupa_mira',
     phrase: 'Lola mira con su lupa.',
     words: ['Lola', 'mira', 'con', 'su', 'lupa.'],
-    requiredFamilies: ['L', 'M', 'P', 'S'],
+    requiredFamilies: ['L', 'M', 'R', 'S', 'P'],
     questionPrompt: '¿Con qué mira Lola de cerca?',
     correctArt: 'lupa',
     correctLabel: 'Su lupa',
@@ -742,7 +780,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_tomate_rojo',
     phrase: 'Ese tomate es muy rico.',
     words: ['Ese', 'tomate', 'es', 'muy', 'rico.'],
-    requiredFamilies: ['T', 'M', 'S'],
+    requiredFamilies: ['S', 'T', 'M', 'INV', 'R', 'C'],
     questionPrompt: '¿Qué alimento es muy rico?',
     correctArt: 'tomate',
     correctLabel: 'El tomate',
@@ -756,7 +794,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_pato_nada',
     phrase: 'El pato nada en el lago.',
     words: ['El', 'pato', 'nada', 'en', 'el', 'lago.'],
-    requiredFamilies: ['P', 'T', 'N', 'L'],
+    requiredFamilies: ['INV', 'P', 'T', 'N', 'D', 'L', 'G'],
     questionPrompt: '¿Qué animal está nadando?',
     correctArt: 'pato',
     correctLabel: 'El pato',
@@ -770,7 +808,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_moto_rapida',
     phrase: 'Tito pasea en moto.',
     words: ['Tito', 'pasea', 'en', 'moto.'],
-    requiredFamilies: ['T', 'P', 'S', 'M', 'N'],
+    requiredFamilies: ['T', 'P', 'S', 'INV', 'M'],
     questionPrompt: '¿En qué pasea Tito?',
     correctArt: 'moto',
     correctLabel: 'En moto',
@@ -784,7 +822,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_mano_limpia',
     phrase: 'Lavo mi mano con agua.',
     words: ['Lavo', 'mi', 'mano', 'con', 'agua.'],
-    requiredFamilies: ['L', 'M', 'N'],
+    requiredFamilies: ['L', 'V', 'M', 'N'],
     questionPrompt: '¿Qué parte del cuerpo se lava?',
     correctArt: 'mano',
     correctLabel: 'La mano',
@@ -800,7 +838,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_pato_pelota',
     phrase: 'El pato tiene una pelota.',
     words: ['El', 'pato', 'tiene', 'una', 'pelota.'],
-    requiredFamilies: ['P', 'T', 'N', 'L'],
+    requiredFamilies: ['INV', 'P', 'T', 'N', 'L'],
     questionPrompt: '¿Qué juguete tiene el pato?',
     correctArt: 'pelota',
     correctLabel: 'Una pelota',
@@ -814,7 +852,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_mono_mapa',
     phrase: 'El mono toma su mapa.',
     words: ['El', 'mono', 'toma', 'su', 'mapa.'],
-    requiredFamilies: ['M', 'N', 'T', 'S', 'P'],
+    requiredFamilies: ['INV', 'M', 'N', 'T', 'S', 'P'],
     questionPrompt: '¿Qué objeto toma el mono?',
     correctArt: 'mapa',
     correctLabel: 'Su mapa',
@@ -828,7 +866,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_dado_mesa',
     phrase: 'El dado rueda en la sala.',
     words: ['El', 'dado', 'rueda', 'en', 'la', 'sala.'],
-    requiredFamilies: ['D', 'S', 'L', 'N'],
+    requiredFamilies: ['INV', 'D', 'L', 'S'],
     questionPrompt: '¿Qué juguete está rodando?',
     correctArt: 'dado',
     correctLabel: 'El dado',
@@ -842,7 +880,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_nido_arbol',
     phrase: 'Hay un nido en la rama.',
     words: ['Hay', 'un', 'nido', 'en', 'la', 'rama.'],
-    requiredFamilies: ['N', 'D', 'L', 'M'],
+    requiredFamilies: ['INV', 'N', 'D', 'L', 'R', 'M'],
     questionPrompt: '¿Qué hay en la rama?',
     correctArt: 'nido',
     correctLabel: 'Un nido',
@@ -856,7 +894,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_foca_mar',
     phrase: 'La foca juega con olas.',
     words: ['La', 'foca', 'juega', 'con', 'olas.'],
-    requiredFamilies: ['F', 'C', 'L', 'S'],
+    requiredFamilies: ['L', 'F', 'C', 'G'],
     questionPrompt: '¿Qué animal marino está jugando?',
     correctArt: 'foca',
     correctLabel: 'La foca',
@@ -870,7 +908,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_nube_blanca',
     phrase: 'La nube flota muy alto.',
     words: ['La', 'nube', 'flota', 'muy', 'alto.'],
-    requiredFamilies: ['N', 'B', 'L', 'T', 'M'],
+    requiredFamilies: ['L', 'N', 'B', 'T', 'INV'],
     questionPrompt: '¿Qué flota muy alto en el cielo?',
     correctArt: 'nube',
     correctLabel: 'La nube',
@@ -884,7 +922,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_vaca_campo',
     phrase: 'La vaca come pasto verde.',
     words: ['La', 'vaca', 'come', 'pasto', 'verde.'],
-    requiredFamilies: ['V', 'C', 'M', 'P', 'S', 'T', 'D'],
+    requiredFamilies: ['L', 'V', 'C', 'M', 'T', 'D'],
     questionPrompt: '¿Qué animal come pasto?',
     correctArt: 'vaca',
     correctLabel: 'La vaca',
@@ -898,7 +936,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_moneda_oro',
     phrase: 'Diana encontró una moneda.',
     words: ['Diana', 'encontró', 'una', 'moneda.'],
-    requiredFamilies: ['D', 'N', 'M', 'C', 'T'],
+    requiredFamilies: ['N', 'INV', 'TR', 'M', 'D'],
     questionPrompt: '¿Qué tesoro encontró Diana?',
     correctArt: 'moneda',
     correctLabel: 'Una moneda',
@@ -914,7 +952,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_gato_casa',
     phrase: 'El gato duerme en la casa.',
     words: ['El', 'gato', 'duerme', 'en', 'la', 'casa.'],
-    requiredFamilies: ['G', 'T', 'D', 'C', 'S', 'L', 'N'],
+    requiredFamilies: ['INV', 'G', 'T', 'M', 'L', 'C', 'S'],
     questionPrompt: '¿Dónde está durmiendo el gato?',
     correctArt: 'casa',
     correctLabel: 'En la casa',
@@ -928,7 +966,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_sirena_corona',
     phrase: 'La sirena lleva una corona.',
     words: ['La', 'sirena', 'lleva', 'una', 'corona.'],
-    requiredFamilies: ['S', 'R', 'N', 'C', 'L'],
+    requiredFamilies: ['L', 'S', 'R', 'N', 'V', 'C'],
     questionPrompt: '¿Qué lleva la sirena en su cabeza?',
     correctArt: 'corona',
     correctLabel: 'Una corona',
@@ -942,7 +980,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_pina_dulce',
     phrase: 'La piña amarilla es dulce.',
     words: ['La', 'piña', 'amarilla', 'es', 'dulce.'],
-    requiredFamilies: ['P', 'Ñ', 'M', 'L', 'S', 'D'],
+    requiredFamilies: ['L', 'P', 'Ñ', 'M', 'R', 'INV'],
     questionPrompt: '¿Qué fruta amarilla es dulce?',
     correctArt: 'pina',
     correctLabel: 'La piña',
@@ -956,7 +994,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_faro_brilla',
     phrase: 'El faro ilumina el mar.',
     words: ['El', 'faro', 'ilumina', 'el', 'mar.'],
-    requiredFamilies: ['F', 'R', 'L', 'M', 'N'],
+    requiredFamilies: ['INV', 'F', 'R', 'L', 'M', 'N'],
     questionPrompt: '¿Qué torre ilumina el mar?',
     correctArt: 'faro',
     correctLabel: 'El faro',
@@ -972,7 +1010,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_mariposa_flor',
     phrase: 'La mariposa vuela a la flor.',
     words: ['La', 'mariposa', 'vuela', 'a', 'la', 'flor.'],
-    requiredFamilies: ['M', 'R', 'P', 'S', 'V', 'L', 'F'],
+    requiredFamilies: ['L', 'M', 'R', 'P', 'S'],
     questionPrompt: '¿Adónde vuela la mariposa?',
     correctArt: 'flor',
     correctLabel: 'A la flor',
@@ -986,7 +1024,7 @@ export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
     id: 'phrase_elefante_plato',
     phrase: 'El elefante come en su plato.',
     words: ['El', 'elefante', 'come', 'en', 'su', 'plato.'],
-    requiredFamilies: ['L', 'F', 'N', 'T', 'C', 'M', 'PL'],
+    requiredFamilies: ['INV', 'L', 'T', 'C', 'M', 'S', 'PL'],
     questionPrompt: '¿En dónde come el elefante?',
     correctArt: 'plato',
     correctLabel: 'En su plato',
@@ -1037,16 +1075,51 @@ export const GUIDED_SENTENCE_SYLLABLES: Record<string,string[]> = {
   phrase_new_dame_maleta:['da','me','la','ma','le','ta'],
   phrase_new_mi_gato_toma:['mi','ga','to','ma','so','pa'],
 };
-/** Controlled pool for a curricular scope; never fall back to unknown families. */
-export function getControlledPhrasePool(families: string[], difficulty: ConcreteDifficulty) {
-  const allowed=new Set(families);
-  const pool=DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]&&p.requiredFamilies.every(f=>allowed.has(f)));
-  const tiered=pool.filter(p=>p.tier<=difficulty);
-  return tiered.length?tiered:pool;
+/** Verificación real por texto de las 311 frases (nunca solo por metadatos declarados). */
+export const PHRASE_DECODING_VERIFICATION: ReadonlyMap<string, PhraseDecodingVerification> = new Map(
+  DECODABLE_PHRASES.map((p) => [p.id, verifyPhraseDecoding(p.phrase, TAUGHT_SYLLABLE_TO_FAMILY)]),
+);
+
+export function getPhraseDecodingVerification(
+  entryOrId: DecodablePhraseEntry | string,
+): PhraseDecodingVerification {
+  if (typeof entryOrId === 'string') {
+    const cached = PHRASE_DECODING_VERIFICATION.get(entryOrId);
+    if (cached) return cached;
+    const found = DECODABLE_PHRASES.find((p) => p.id === entryOrId);
+    if (found) return verifyPhraseDecoding(found.phrase, TAUGHT_SYLLABLE_TO_FAMILY);
+    return verifyPhraseDecoding(entryOrId, TAUGHT_SYLLABLE_TO_FAMILY);
+  }
+  return (
+    PHRASE_DECODING_VERIFICATION.get(entryOrId.id) ??
+    verifyPhraseDecoding(entryOrId.phrase, TAUGHT_SYLLABLE_TO_FAMILY)
+  );
 }
-export function getGuidedSentences(mastery: Record<string,import('../types/lea').ItemMastery> = {}) {
-  return DECODABLE_PHRASES.filter(p=>GUIDED_SENTENCE_SYLLABLES[p.id]?.every(s=>{
-    const evidence=mastery[s];
-    return evidence?.category==='syllable' && evidence.firstTryCorrect>=2 && evidence.recentMastery>=70;
-  }));
+
+export function isPhraseAutonomousDecodable(entry: DecodablePhraseEntry): boolean {
+  return getPhraseDecodingVerification(entry).decodable;
+}
+
+/** Controlled pool for a curricular scope; verifies real phrase text and never falls back to unknown families. */
+export function getControlledPhrasePool(families: string[], difficulty: ConcreteDifficulty) {
+  const allowed = new Set(families);
+  const pool = DECODABLE_PHRASES.filter((p) => {
+    if (!GUIDED_SENTENCE_SYLLABLES[p.id]) return false;
+    const v = getPhraseDecodingVerification(p);
+    return v.decodable && v.requiredFamilies.every((f) => allowed.has(f));
+  });
+  const tiered = pool.filter((p) => p.tier <= difficulty);
+  return tiered.length ? tiered : pool;
+}
+
+export function getGuidedSentences(mastery: Record<string, import('../types/lea').ItemMastery> = {}) {
+  return DECODABLE_PHRASES.filter((p) => {
+    if (!GUIDED_SENTENCE_SYLLABLES[p.id]) return false;
+    const v = getPhraseDecodingVerification(p);
+    if (!v.decodable) return false;
+    return v.requiredSyllables.every((s) => {
+      const evidence = mastery[s];
+      return evidence?.category === 'syllable' && evidence.firstTryCorrect >= 2 && evidence.recentMastery >= 70;
+    });
+  });
 }

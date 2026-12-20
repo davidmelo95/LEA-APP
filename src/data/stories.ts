@@ -1,4 +1,6 @@
 import { WorldId } from '../types/lea';
+import { TAUGHT_SYLLABLE_TO_FAMILY } from './curriculum';
+import { classifyStoryReadingModality, type StoryReadingClassification } from './curriculumProgression';
 
 export interface StoryChoice {
   label: string;
@@ -1337,3 +1339,21 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   }
 ] as InteractiveStory[],
 ];
+
+/**
+ * Clasificación real de modalidad lectora para los 16 cuentos a partir de todas sus páginas.
+ * Ningún cuento con sílabas fuera del catálogo enseñado se clasifica como lectura autónoma.
+ */
+export const STORY_READING_INFO: ReadonlyMap<string, StoryReadingClassification> = new Map(
+  INTERACTIVE_STORIES.map((story) => [
+    story.id,
+    classifyStoryReadingModality(
+      story.pages.map((p) => p.fullText),
+      TAUGHT_SYLLABLE_TO_FAMILY,
+    ),
+  ]),
+);
+
+export function getStoryReadingInfo(storyId: string): StoryReadingClassification | undefined {
+  return STORY_READING_INFO.get(storyId);
+}

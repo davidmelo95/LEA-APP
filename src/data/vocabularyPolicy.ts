@@ -174,7 +174,7 @@ export const LEXICAL_CORRECTION_NOTES: readonly LexicalCorrectionNote[] = [
     id: 'oral_yoyo',
     currentWord: 'yoyó',
     targetPhase: 'Fase 4.2/8',
-    reason: 'Corregir grafía es-MX a "yoyo" (sin tilde) en sincronía con ALPHABET y regeneración Muse de abc_y.mp3 / phono_practice_count_oral_yoyo.mp3.',
+    reason: 'ALPHABET ya declara preferredSpellingEsMx: "Yoyo" y la bandera revisar_fase8_oxitona_yoyo; la conmutación visible y regeneración de los 5 clips (abc_y.mp3, sel_y.mp3, extra_79f90c81.mp3, extra_1ace3d02.mp3, phono_practice_count_oral_yoyo.mp3) queda bloqueada a Fase 8 conforme a §40.',
   },
   {
     id: 'cometa',

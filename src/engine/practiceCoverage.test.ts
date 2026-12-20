@@ -43,7 +43,7 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   for(const w of PRACTICE_WORDS.slice(220))assert.equal(w.syllables.join(''),w.word,w.id);
   for(const w of PRACTICE_DECODABLE_WORDS.slice(106))assert.ok(w.syllables.map(normalizeSyllable).every(s=>Object.hasOwn(counts,s)||/^[aeiou]$/.test(s)),w.id);
 });
-test('Se repasa el mismo monosílabo con otras palabras, evitando ejemplos ya mostrados si hay alternativas',()=>{
+test('Se repasa la misma sílaba con otras palabras, evitando ejemplos ya mostrados si hay alternativas',()=>{
   const target=SYLLABLE_FAMILIES.M[0], choices=SYLLABLE_FAMILIES.M.slice(0,3);
   const first=makeSyllablePractice(target,choices,'wordSound',[],[],{},()=>0);
   const next=makeSyllablePractice(target,choices,'wordSound',first.exampleIds,[],{},()=>0);

@@ -5,6 +5,7 @@ import {
   EXPANDED_FAMILY_KEYS,
   SYLLABLE_FAMILIES,
 } from '../data/curriculum';
+import { SYLLABLE_FAMILY_METADATA } from '../data/curriculumProgression';
 import { getSyllableExamples } from '../engine/syllablePractice';
 import type { ItemMastery } from '../types/lea';
 import { EduIllustration } from '../art/EduIllustration';
@@ -107,16 +108,18 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
       {/* Core 7 Families (M, P, S, L, T, N, D) */}
       <div>
         <h3 className="lea-mono-section-title">
-          Familias principales (con voz natural grabada)
+          Familias iniciales (sílabas simples)
         </h3>
         <div className="lea-mono-core-grid">
           {CORE_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#8b5cf6';
             const info = familyInfo(famKey);
+            const meta = SYLLABLE_FAMILY_METADATA[famKey];
             return (
               <div
                 key={famKey}
+                data-family-stage={meta?.structure}
                 className="lea-card lea-mono-family-card"
                 style={{ borderTop: `5px solid ${color}` }}
               >
@@ -126,7 +129,7 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
                       {famKey}
                     </span>
                     <div className="min-w-0">
-                      <div className="lea-mono-family-title truncate">Familia {famKey}</div>
+                      <div className="lea-mono-family-title truncate">{meta?.displayTitle ?? `Familia ${famKey}`}</div>
                       <div className="lea-mono-family-meta truncate" data-family-progress={famKey}>
                         {info.mastered}/{info.total} dominadas · {info.examples} palabras
                       </div>
@@ -175,25 +178,27 @@ export const MonoSelectorHub: React.FC<Props> = ({ onStart,itemMastery={} }) => 
         </div>
       </div>
 
-      {/* Expanded Families (F, B, R, C, PL, TR) */}
+      {/* Expanded Families (F, B, V, R, J, Ñ, CH, C/QU, G/GU, INV, PL, TR, BR) */}
       <div>
         <h3 className="lea-mono-section-title">
-          Nuevas familias y sílabas avanzadas
+          Más familias, dígrafos, inversas y trabadas
         </h3>
         <div className="lea-mono-exp-grid">
           {EXPANDED_FAMILY_KEYS.map((famKey) => {
             const items = SYLLABLE_FAMILIES[famKey];
             const color = FAMILY_COLORS[famKey] || '#6366f1';
             const info = familyInfo(famKey);
+            const meta = SYLLABLE_FAMILY_METADATA[famKey];
             return (
               <div
                 key={famKey}
+                data-family-stage={meta?.structure}
                 className="lea-card lea-mono-family-card lea-mono-family-compact"
                 style={{ borderTop: `4px solid ${color}` }}
               >
                 <div className="lea-mono-family-head">
                   <div className="min-w-0">
-                    <span className="lea-mono-family-title">Familia {famKey}</span>
+                    <span className="lea-mono-family-title">{meta?.displayTitle ?? `Familia ${famKey}`}</span>
                     <div className="lea-mono-family-meta truncate" data-family-progress={famKey}>
                       {info.mastered}/{info.total} · {info.examples} pal.
                     </div>

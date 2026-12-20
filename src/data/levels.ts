@@ -1,4 +1,4 @@
-import { SYLLABLE_FAMILIES } from './curriculum';
+import { SYLLABLE_FAMILIES, type ReadingModality } from './curriculum';
 import { AreaId, ConcreteDifficulty, LevelStatus, LogicKind, MemoryVariant, Profile } from '../types/lea';
 
 export interface AdventureArea {
@@ -64,13 +64,14 @@ export interface AdventureLevel {
   difficulty: ConcreteDifficulty;
   mechanic: string;
   skillId: string;
+  readingModality?: ReadingModality;
   prerequisites: string[];
   params: LevelParams;
 }
 
 /**
  * Preserves the exact order of the 5 original areas first:
- * 1. Números, 2. Sumas, 3. Monosílabos, 4. Sílabas, 5. Abecedario
+ * 1. Números, 2. Sumas, 3. Familias silábicas (id: 'mono'), 4. Palabras y frases (id: 'silabas'), 5. Abecedario
  * Followed cleanly by the 6 new LEA 2.0 core areas.
  */
 export const CORE_AREAS: AdventureArea[] = [
@@ -99,26 +100,26 @@ export const CORE_AREAS: AdventureArea[] = [
   },
   {
     id: 'mono',
-    title: 'Monosílabos',
+    title: 'Familias silábicas',
     subtitle: 'ma · me · mi · mo · mu',
     artKey: 'mono_sil',
     colorFrom: '#a78bfa',
     colorTo: '#7c3aed',
     group: 'core',
     skillId: 'read_syllables',
-    spokenIntro: 'Monosílabos. Toca el dado o elige una familia para practicar.',
+    spokenIntro: 'Elige la familia de sílabas que quieres practicar.',
     clipFile: 'inst_mono_choose.mp3',
   },
   {
     id: 'silabas',
-    title: 'Sílabas',
+    title: 'Palabras y frases',
     subtitle: 'Armar palabras y frases',
     artKey: 'silabas',
     colorFrom: '#2dd4bf',
     colorTo: '#0d9488',
     group: 'core',
     skillId: 'read_words',
-    spokenIntro: 'Sílabas. Escucha la palabra y ármala en orden.',
+    spokenIntro: 'Escucha la palabra y toca sus sílabas en orden.',
     clipFile: 'inst_word_build.mp3',
   },
   {
@@ -212,6 +213,7 @@ interface StageBlueprint {
   objective: string;
   difficulty: ConcreteDifficulty;
   mechanic: string;
+  readingModality?: ReadingModality;
   params: LevelParams;
 }
 
@@ -274,11 +276,11 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'Familia T (ta-tu)', description: 'ta · te · ti · to · tu', objective: 'Identificar la familia de la T.', difficulty: 2, mechanic: 'monoComplete', params: { allowedFamilies: ['T'], targetItemIds: ['ta', 'te', 'ti', 'to', 'tu'] } },
       { title: 'Familia N (na-nu)', description: 'na · ne · ni · no · nu', objective: 'Diferenciar N de M (na/ma, ne/me, ni/mi).', difficulty: 2, mechanic: 'monoListen', params: { allowedFamilies: ['M', 'N'], targetItemIds: ['na', 'ne', 'ni', 'no', 'nu'] } },
       { title: 'Familia D (da-du)', description: 'da · de · di · do · du', objective: 'Reconocer la familia de la D.', difficulty: 2, mechanic: 'monoBubbles', params: { allowedFamilies: ['D'], targetItemIds: ['da', 'de', 'di', 'do', 'du'] } },
-      { title: '7 Familias Base', description: 'M P S L T N D', objective: 'Dominar las 35 sílabas básicas mezcladas.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['ma', 'pe', 'si', 'lo', 'tu', 'na', 'de'] } },
-      { title: 'Familias F, B y V', description: 'fa · ba · va', objective: 'Incorporar las familias F, B y V del español latino.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['F', 'B', 'V'], targetItemIds: ['fa', 'fo', 'ba', 'bu', 'va'] } },
+      { title: '7 familias base', description: 'M P S L T N D', objective: 'Dominar las 35 sílabas básicas mezcladas.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D'], targetItemIds: ['ma', 'pe', 'si', 'lo', 'tu', 'na', 'de'] } },
+      { title: 'Familias F, B y V', description: 'fa · ba · va', objective: 'Incorporar las familias F, B y V del español mexicano.', difficulty: 3, mechanic: 'monoListen', params: { allowedFamilies: ['F', 'B', 'V'], targetItemIds: ['fa', 'fo', 'ba', 'bu', 'va'] } },
       { title: 'Familias R, J, Ñ y CH', description: 'ra · ja · ña · cha', objective: 'Leer sílabas con R, J, Ñ y dígrafo CH.', difficulty: 4, mechanic: 'monoComplete', params: { allowedFamilies: ['R', 'J', 'Ñ', 'CH'], targetItemIds: ['ra', 'ro', 'ji', 'ña', 'cho'] } },
-      { title: 'C/QU, G/GU e Inversas', description: 'ca · que · ga · es · al', objective: 'Dominar ca/co/cu/que/qui, ga/go/gu y sílabas inversas.', difficulty: 4, mechanic: 'monoListen', params: { allowedFamilies: ['C', 'G', 'INV'], targetItemIds: ['ca', 'que', 'ga', 'es', 'al'] } },
-      { title: 'Sílabas Trabadas', description: 'pla · tra · bra', objective: 'Leer grupos consonánticos PL, TR y BR.', difficulty: 5, mechanic: 'monoBubbles', params: { allowedFamilies: ['PL', 'TR', 'BR'], targetItemIds: ['pla', 'plu', 'tre', 'tro', 'bri'] } },
+      { title: 'C/QU, G/GU e Inversas', description: 'ca · que · ga · es · al', objective: 'Dominar ca/co/cu/que/qui, ga/go/gu/gue/gui y sílabas inversas (al, el, es, en, un).', difficulty: 4, mechanic: 'monoListen', params: { allowedFamilies: ['C', 'G', 'INV'], targetItemIds: ['ca', 'que', 'ga', 'es', 'al'] } },
+      { title: 'Sílabas trabadas', description: 'pla · tra · bra', objective: 'Leer grupos consonánticos PL, TR y BR.', difficulty: 5, mechanic: 'monoBubbles', params: { allowedFamilies: ['PL', 'TR', 'BR'], targetItemIds: ['pla', 'plu', 'tre', 'tro', 'bri'] } },
     ],
 
     silabas: [
@@ -301,7 +303,7 @@ export function buildAdventureLevels(): AdventureLevel[] {
 
     abc: [
       { title: 'Rimas divertidas', description: 'Conciencia fonológica', objective: 'Identificar palabras que riman solo escuchando y mirando dibujos.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'rhyme', targetItemIds: ['rhyme_gato', 'rhyme_luna', 'rhyme_mano', 'rhyme_sopa'] } },
-      { title: 'Letra inicial', description: '¿Con qué letra empieza?', objective: 'Identificar dibujos cuyos nombres empiezan con el mismo sonido.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'initialSound', targetItemIds: ['phoneme_m', 'phoneme_s', 'phoneme_p', 'phoneme_l'] } },
+      { title: 'Sonido inicial', description: '¿Con qué sonido empieza?', objective: 'Identificar dibujos cuyos nombres empiezan con el mismo sonido.', difficulty: 1, mechanic: 'phonological', params: { phonologicalKind: 'initialSound', targetItemIds: ['phoneme_m', 'phoneme_s', 'phoneme_p', 'phoneme_l'] } },
       { title: 'Vocales A E I O U', description: 'Encuentra vocales', objective: 'Reconocer las 5 vocales por su sonido e imagen.', difficulty: 1, mechanic: 'abcPicture', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
       { title: 'Vocales mayúscula y minúscula', description: 'A↔a · E↔e', objective: 'Emparejar cada vocal mayúscula con su minúscula.', difficulty: 1, mechanic: 'abcCase', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u'], targetItemIds: ['a', 'e', 'i', 'o', 'u'] } },
       { title: 'Contar sílabas con aplausos', description: 'Segmentación oral', objective: 'Contar oralmente cuántas sílabas tiene una palabra.', difficulty: 2, mechanic: 'phonological', params: { phonologicalKind: 'syllableCount', targetItemIds: ['sylcount_sol', 'sylcount_mesa', 'sylcount_tomate'] } },
@@ -309,9 +311,9 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'Consonantes T, N, D, F', description: 'Nuevas consonantes', objective: 'Reconocer T, N, D y F (incluyendo D de Delfín).', difficulty: 2, mechanic: 'abcPicture', params: { allowedLetters: ['t', 'n', 'd', 'f'], targetItemIds: ['t', 'n', 'd', 'f'] } },
       { title: 'Burbujas de letras base', description: 'Vocales + M P S L', objective: 'Atrapar letras frecuentes en burbujas.', difficulty: 2, mechanic: 'abcBubbles', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u', 'm', 'p', 's', 'l', 't'], targetItemIds: ['m', 'p', 's', 'l', 't'] } },
       { title: 'Mayúscula y minúscula (base)', description: 'M↔m · D↔d · B↔b', objective: 'Diferenciar mayúsculas y minúsculas (reforzando b/d).', difficulty: 3, mechanic: 'abcCase', params: { allowedLetters: ['m', 'p', 's', 'l', 't', 'n', 'd', 'b'], targetItemIds: ['b', 'd', 'p', 'm', 'n'] } },
-      { title: 'Consonantes B, C, G, R, J, V', description: 'Grupo intermedio', objective: 'Asociar B, C, G, R, J y V con su sonido inicial.', difficulty: 3, mechanic: 'abcPicture', params: { allowedLetters: ['b', 'c', 'g', 'r', 'j', 'v'], targetItemIds: ['b', 'c', 'g', 'r', 'j', 'v'] } },
+      { title: 'Consonantes B, C, G, R, J, V', description: 'Grupo intermedio', objective: 'Asociar B, C, G, R, J y V con su dibujo y reconocer sus sonidos en español mexicano.', difficulty: 3, mechanic: 'abcPicture', params: { allowedLetters: ['b', 'c', 'g', 'r', 'j', 'v'], targetItemIds: ['b', 'c', 'g', 'r', 'j', 'v'] } },
       { title: 'Busca en todo el ABC (1)', description: 'Selecciona la letra', objective: 'Localizar vocales y consonantes fáciles en el abecedario completo.', difficulty: 3, mechanic: 'abcFind', params: { allowedLetters: ['a', 'e', 'i', 'o', 'u', 'm', 'p', 's', 'l', 't', 'n', 'd'], targetItemIds: ['d', 'm', 's', 'l', 'p'] } },
-      { title: 'Letras Ñ, H, Q, Y, Z', description: 'Letras especiales', objective: 'Reconocer Ñ de Ñandú, H muda, Q, Y y Z.', difficulty: 4, mechanic: 'abcPicture', params: { allowedLetters: ['nn', 'h', 'q', 'y', 'z'], targetItemIds: ['nn', 'h', 'q', 'y', 'z'] } },
+      { title: 'Letras Ñ, H, Q, Y, Z', description: 'Letras especiales', objective: 'Reconocer Ñ, H muda, Q, Y y Z.', difficulty: 4, mechanic: 'abcPicture', params: { allowedLetters: ['nn', 'h', 'q', 'y', 'z'], targetItemIds: ['nn', 'h', 'q', 'y', 'z'] } },
       { title: 'Burbujas del abecedario', description: 'Todas las letras', objective: 'Identificar cualquiera de las 27 letras del español.', difficulty: 4, mechanic: 'abcBubbles', params: { targetItemIds: ['nn', 'b', 'd', 'g', 'r', 'z'] } },
       { title: 'Mayúscula y minúscula completo', description: '27 letras', objective: 'Dominar pares mayúscula/minúscula de la A a la Z.', difficulty: 5, mechanic: 'abcCase', params: { targetItemIds: ['b', 'd', 'p', 'q', 'nn', 'g'] } },
       { title: 'Maestro del Abecedario', description: 'Las 27 letras con Ñ', objective: 'Encontrar cualquier letra del español al escuchar “Selecciona la X de Y”.', difficulty: 5, mechanic: 'abcFind', params: { targetItemIds: ['a', 'd', 'nn', 'q', 'x', 'z'] } },
@@ -416,13 +418,13 @@ export function buildAdventureLevels(): AdventureLevel[] {
       { title: 'El pingüino de cristal', description: 'Palacio de Hielo', objective: 'Escuchar la historia helada y responder preguntas.', difficulty: 2, mechanic: 'story', params: { storyId: 'pinguino_cristal', targetItemIds: ['q_pinguino_1'] } },
       { title: 'La mariposa y el faro', description: 'Cuento nivel 3', objective: 'Escuchar la narración, acompañar las palabras escritas y responder preguntas de comprensión.', difficulty: 3, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
       { title: 'El cohete de las estrellas', description: 'Aventura espacial', objective: 'Escuchar y comprender un viaje espacial interactivo.', difficulty: 3, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
-      { title: 'Cuento y frase: Sapo', description: 'Comprensión lectora', objective: 'Leer frases cortas sobre el sapo y la luna.', difficulty: 2, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sapo_salta', 'phrase_sopa_mesa'] } },
-      { title: 'Cuento y frase: Mono', description: 'Comprensión lectora', objective: 'Leer frases del mono y el pato.', difficulty: 3, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
-      { title: 'Relectura: Dinosaurio', description: 'Fluidez lectora', objective: 'Releer acompañando el texto y comprender la historia.', difficulty: 3, mechanic: 'story', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
-      { title: 'Relectura: Sirena', description: 'Fluidez lectora', objective: 'Practicar comprensión y conteo en el océano.', difficulty: 3, mechanic: 'story', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
-      { title: 'Frases de aventura', description: 'Oraciones largas', objective: 'Comprender oraciones con gato, sirena y mariposa.', difficulty: 4, mechanic: 'phraseRead', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
-      { title: 'Relectura: Mariposa y faro', description: 'Lectura autónoma', objective: 'Releer las oraciones del faro con apoyo de la narración.', difficulty: 4, mechanic: 'story', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
-      { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento espacial completo.', difficulty: 5, mechanic: 'story', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
+      { title: 'Cuento y frase: Sapo', description: 'Lectura acompañada', objective: 'Escuchar y leer frases cortas sobre el sapo y la luna.', difficulty: 2, mechanic: 'phraseRead', readingModality: 'lectura_acompanada', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_sapo_salta', 'phrase_sopa_mesa'] } },
+      { title: 'Cuento y frase: Mono', description: 'Lectura acompañada', objective: 'Escuchar y leer frases del mono y el pato.', difficulty: 3, mechanic: 'phraseRead', readingModality: 'lectura_acompanada', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N'], targetItemIds: ['phrase_mono_mapa', 'phrase_pato_pelota'] } },
+      { title: 'Relectura: Dinosaurio', description: 'Lectura acompañada', objective: 'Releer acompañando el texto y comprender la historia.', difficulty: 3, mechanic: 'story', readingModality: 'lectura_acompanada', params: { storyId: 'dado_dinosaurio', targetItemIds: ['q_dino_1'] } },
+      { title: 'Relectura: Sirena', description: 'Lectura acompañada', objective: 'Practicar comprensión y conteo en el océano.', difficulty: 3, mechanic: 'story', readingModality: 'lectura_acompanada', params: { storyId: 'sirena_perla', targetItemIds: ['q_sirena_1'] } },
+      { title: 'Frases de aventura', description: 'Oraciones acompañadas', objective: 'Comprender oraciones con gato, sirena y mariposa.', difficulty: 4, mechanic: 'phraseRead', readingModality: 'lectura_acompanada', params: { allowedFamilies: ['M', 'P', 'S', 'L', 'T', 'N', 'D', 'F', 'B', 'V', 'C', 'G', 'R', 'Ñ'], targetItemIds: ['phrase_gato_casa', 'phrase_sirena_corona'] } },
+      { title: 'Relectura: Mariposa y faro', description: 'Lectura acompañada', objective: 'Releer las oraciones del faro con apoyo de la narración.', difficulty: 4, mechanic: 'story', readingModality: 'lectura_acompanada', params: { storyId: 'mariposa_faro', targetItemIds: ['q_faro_1'] } },
+      { title: 'Gran Biblioteca LEA', description: 'Maratón de lectura', objective: 'Disfrutar y comprender el cuento espacial completo.', difficulty: 5, mechanic: 'story', readingModality: 'lectura_acompanada', params: { storyId: 'cohete_estrellas', targetItemIds: ['q_cohete_1'] } },
     ],
   };
 
@@ -433,6 +435,21 @@ export function buildAdventureLevels(): AdventureLevel[] {
       const stageNumber = idx + 1;
       const id = `${area.id}_lv_${stageNumber}`;
       const prerequisites = stageNumber === 1 ? [] : [`${area.id}_lv_${stageNumber - 1}`];
+      const readingModality: ReadingModality | undefined =
+        bp.readingModality ??
+        (area.id === 'silabas'
+          ? 'lectura_autonoma'
+          : area.id === 'cuentos'
+            ? bp.mechanic === 'story' && stageNumber <= 8
+              ? 'comprension_oral'
+              : 'lectura_acompanada'
+            : area.id === 'abc'
+              ? bp.mechanic === 'phonological'
+                ? 'comprension_oral'
+                : 'lectura_acompanada'
+              : area.id === 'mono'
+                ? 'lectura_acompanada'
+                : undefined);
       levels.push({
         id,
         area: area.id,
@@ -443,6 +460,7 @@ export function buildAdventureLevels(): AdventureLevel[] {
         difficulty: bp.difficulty,
         mechanic: bp.mechanic,
         skillId: area.skillId,
+        ...(readingModality ? { readingModality } : {}),
         prerequisites,
         params: bp.params,
       });

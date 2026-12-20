@@ -8,12 +8,14 @@ import {
   ALPHABET,
   AlphabetEntry,
   DecodablePhraseEntry,
+  isPhraseAutonomousDecodable,
   PhonologicalEntry,
   SYLLABLE_FAMILIES,
   SyllableEntry,
   WordEntry,
   DECODABLE_PHRASES,
 } from '../data/curriculum';
+import { resolvePhraseReadingMode } from '../data/curriculumProgression';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { WORLDS } from '../data/worlds';
@@ -204,9 +206,10 @@ export const LiteracyGames: React.FC<Props> = ({
     } else if (kind === 'phraseRead') {
       const data = generatePhraseRound(difficulty, Math.random, ctx);
       if(!levelParams?.phraseCompose)recordSessionSignature(sessionHistoryRef.current, data.entry.id);
-      // Cycle cleanly across all 3 pedagogical phrase modes (§21)
+      // Cycle cleanly across all 3 pedagogical phrase modes (§21), never requiring silent autonomous reading for untaught syllables.
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
-      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : levelParams?.targetItemIds?.length ? (roundNumber===1?'listen_comprehend':'read_comprehend') : modes[(roundNumber - 1) % modes.length];
+      const rawMode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : levelParams?.targetItemIds?.length ? (roundNumber===1?'listen_comprehend':'read_comprehend') : modes[(roundNumber - 1) % modes.length];
+      const mode: PhraseMode = resolvePhraseReadingMode(rawMode, isPhraseAutonomousDecodable(data.entry));
       roundData = {
         type: 'phraseRead',
         mode,

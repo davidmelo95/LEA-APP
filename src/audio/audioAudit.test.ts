@@ -70,7 +70,7 @@ test('Audio: todas las páginas de los 16 cuentos tienen narración grabada en a
   }
 });
 
-test('Audio: todas las variantes de lógica, clasificación, estudio, monosílabos, escritura y celebración resuelven en ambas voces', () => {
+test('Audio: todas las variantes de lógica, clasificación, estudio, familias silábicas, escritura y celebración resuelven en ambas voces', () => {
   const sampleObjects: WorldObjectKind[] = ['perla', 'concha', 'estrellaMar', 'coral', 'pez', 'cristal'];
   const promptsToVerify: SpeechItem[] = [
     { text: 'Cuenta los objetos y elige cuántos hay.', contentType: 'instruction' },

@@ -430,8 +430,8 @@ try{
   await page.getByRole('dialog',{name:'Acceso para padres y madres'}).waitFor({state:'hidden'});
   await page.getByTestId('home-screen').waitFor();
   await page.locator('[data-home-category="reading"]').click();
-  await click(/Monosílabos/);await page.locator('[data-family-progress="M"]').waitFor();
-  await page.goBack();await page.getByRole('button',{name:/Monosílabos/}).first().waitFor();
+  await click(/Familias silábicas/);await page.locator('[data-family-progress="M"]').waitFor();
+  await page.goBack();await page.getByRole('button',{name:/Familias silábicas/}).first().waitFor();
   await page.goBack();await page.getByTestId('home-screen').waitFor();
   await page.getByRole('button',{name:'Elegir mundos'}).click();
   await page.getByRole('heading',{name:'Explorar mundos'}).waitFor();
@@ -483,7 +483,7 @@ try{
  });
 
  await check('Atrás en actividad con progreso: permanecer y salir sin premios tardíos',async()=>{
-  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Familias silábicas/);
   await page.locator('[data-family-progress="M"]').waitFor();
   await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
   const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
@@ -500,7 +500,7 @@ try{
   await page.waitForTimeout(850);
   assert.equal(await page.getByTestId('session-result-card').count(),0);
   assert.equal(await page.getByTestId('active-gameplay-stage').count(),0);
-  await page.goBack();await page.getByRole('button',{name:/Monosílabos/}).first().waitFor();
+  await page.goBack();await page.getByRole('button',{name:/Familias silábicas/}).first().waitFor();
   await page.goBack();await page.getByTestId('home-screen').waitFor();
  });
  await check('Android simulado: color solicitado negro durante cambios de mundo',async()=>{
@@ -538,7 +538,7 @@ try{
    assert.ok(bounds.every(b=>b.x>=-1&&b.y>=-1&&b.right<=width+1&&b.bottom<=height+1),JSON.stringify(bounds));
    await page.screenshot({path:'ui-audit/tarjetas-fonologia-'+width+'x'+height+'.png'});
   }
-  await page.setViewportSize({width:844,height:390});await home();await page.locator('[data-home-category="reading"]').click();await click(/Sílabas y palabras/);
+  await page.setViewportSize({width:844,height:390});await home();await page.locator('[data-home-category="reading"]').click();await click(/Formar palabras/);
   const word=page.locator('[data-game-stage="buildWord"]');await word.waitFor();
   assert.ok(await word.locator('.lea-picture-label').first().innerText());
   assert.ok(await word.locator('.lea-audio-pill').count()>0);
@@ -1021,7 +1021,7 @@ try{
    await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));const p=db.profiles.find(p=>p.id===db.activeProfileId);p.fixedMechanicMode=true;p.updatedAt=Date.now()+10000;db.updatedAt=p.updatedAt;localStorage.setItem('lea_app_db_v2',JSON.stringify(db));});
    await home();
    const beforeEarned=await page.evaluate(()=>{const db=JSON.parse(localStorage.getItem('lea_app_db_v2'));return db.profiles.find(p=>p.id===db.activeProfileId).rewardProgress?.earnedIds??[];});
-   await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+   await page.locator('[data-home-category="reading"]').click();await click(/Familias silábicas/);
    await click(/^Escucha y elige$/);await page.locator('[data-mono-family="M"]').click();
    await page.getByTestId('active-gameplay-stage').waitFor();
    // 9. Unified HUD topbar heights across 4 representative horizontal viewports.
@@ -1248,8 +1248,8 @@ try{
    }
   }finally{await sheet.close();}
  });
- await check('Monosílabos: variedad contextual y objetivos de familia conservados',async()=>{
-  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+ await check('Familias silábicas: variedad contextual y objetivos de familia conservados',async()=>{
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Familias silábicas/);
   await page.locator('[data-family-progress="M"]').waitFor();
   await click(/^Completa la palabra$/);await page.locator('[data-mono-syllable="ma"]').click();
   const stage=page.locator('[data-game-stage="monoComplete"]');await stage.waitFor();
@@ -1276,7 +1276,7 @@ try{
    p.advancedMathSuccesses={sumas_30:2,sumas_50:2};p.updatedAt=now;db.updatedAt=now;
    localStorage.setItem('lea_app_db_v2',JSON.stringify(db));
   });
-  await home();await page.locator('[data-home-category="reading"]').click();await click(/Monosílabos/);
+  await home();await page.locator('[data-home-category="reading"]').click();await click(/Familias silábicas/);
   await click(/Crear mi propia oración/);
   const composer=page.locator('[data-game-stage="sentenceCompose"]');await composer.waitFor();
   for(let i=0;i<3;i++)await composer.locator('button.lea-tile-3d').first().click();
