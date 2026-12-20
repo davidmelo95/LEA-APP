@@ -1,10 +1,10 @@
 # LEA — Checkpoint de Auditoría Lingüística y Pedagógica
 
-> **Última actualización:** 2026-12-19 (cierre de Fase 1; UTC 2026-12-20)
+> **Última actualización:** 2026-12-19 (cierre de Fase 2 `F2.0` y Lote `V01`; UTC 2026-12-20)
 > **Plan rector:** [LEA_PLAN_MAESTRO_PEDAGOGICO.md](LEA_PLAN_MAESTRO_PEDAGOGICO.md)
-> **Estándar y modelo vigentes:** [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) · [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md)
-> **Fase actual:** **Fase 1 — Fundamentos lingüísticos y pedagógicos** (completada localmente; **0 ediciones a `src/`**).
-> **Siguiente fase exacta:** **Fase 2 (`F2.0` y `F2.1` Lote V01)** — Auditoría de las 617 palabras en `LEA_AUDITORIA_VOCABULARIO.csv`.
+> **Estándar y modelo vigentes:** [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) · [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md) · [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv)
+> **Fase actual:** **Fase 2 en curso (`F2.0` y `F2.1` Lote V01 completados — 41/618 revisadas; 0 ediciones en `src/`)**.
+> **Siguiente fase exacta:** **Fase 2 (`F2.2` Lote V02 — 42 palabras)** (`mopa`, `pupusa`, `pote`, `nata`, `dínamo`, `faro_luz`, `batea`, `batido`, `bípedo`, `valija`, `voluta`, `ribete`, `jabato`, `joropo`, `guedeja`, `guiñapo`, `brocado`, `babucha`, `botijo`, `seta`, `tiza`, `guisante` + primeras 20 entradas restantes de `WORDS`).
 
 ---
 
@@ -16,8 +16,9 @@
 - **Respaldos locales previos conservados:** `backup/pre-responsive-audit-2026-12-19` (`76c0ce7`), `backup/pre-iter2-2026-12-19` (`1b4547c`), `backup/pre-iter3-2026-12-19` (`2aab9dd`).
 - **Rama activa de trabajo:** `feat/auditoria-linguistica-pedagogica`:
   - `27e5fa4` — `docs(pedagogia): Fase 0 - diagnóstico base, plan maestro y checkpoint`
-  - Commit actual (Fase 1) — `docs(pedagogia): Fase 1 - estándar lingüístico es-MX y modelo pedagógico`
-  - **0 ediciones a `src/`, `public/`, `scripts/` ni `package.json`.**
+  - `cac0bcb` — `docs(pedagogia): Fase 1 - estándar lingüístico es-MX y modelo pedagógico`
+  - Commit actual (Fase 2: `F2.0` + `V01`) — `docs(pedagogia): Fase 2 (F2.0 y Lote V01) - matriz de 618 palabras y auditoría de 41 entradas`
+  - **0 ediciones a `src/`, `public/` ni `package.json`.**
 - **PRs abiertos previos (no tocados):** PR #26 `fix/lea-responsive-system` (`74b03b6dd816f866d1fa5eeb8ced9736869a79c8`, actualizado `2026-12-18T04:06:06Z`).
 - **Autorización de merge:** NO autorizada para esta nueva rama. Prohibido fusionar a `main` sin aprobación explícita del propietario.
 - **No rastreados ignorables:** `dist/`, `node_modules/`, `package-lock.json`, `ui-audit/`.
@@ -27,7 +28,7 @@
 ## 2. Línea base técnica verificada en `20719d0`
 
 - **Node local:** `v22.23.5` (CI usa Node `24` en `.github/workflows/lea-ci.yml` y `firebase-rules.yml`).
-- **`npm run lint`:** OK (0 errores).
+- **`npm run lint`:** OK (0 errores; se re-valida tras agregar `scripts/export-vocabulary-audit.ts`).
 - **`npm test`:** **190/190 pass** (9.42 s).
 - **`node --import tsx --test src/cloud/*.test.ts`:** **13/13 pass** (867 ms).
 - **`npm run build`:** OK (23.74 s, PWA precache 49 entradas / 13,177.68 KiB); `public/` restaurado y sin PNG temporales `public/lea-*.png`.
@@ -35,6 +36,7 @@
   - `export-practice-coverage.ts` → `ui-audit/cobertura-pedagogica.json` (OK).
   - `export-visual-audit.ts` → `ui-audit/auditoria-grafica.json`, `motivos-01..08.html`, `vocabulario-01..09.html` (OK).
   - `export-muse-pending.ts` → `ui-audit/LEA-audios-pendientes-Muse.{csv,json}` (OK, 0 pendientes contra catálogo actual).
+  - `scripts/export-vocabulary-audit.ts` → `LEA_AUDITORIA_VOCABULARIO.csv` (OK, 618 filas en 15 lotes, **idempotente** verificado por SHA-256 `af936f9919da9bd468a398ba93ff8c9e116932d06532816c28f8ccefcb6b33c1`).
 - **CI `main` run [`50570356672`](https://github.com/davidmelo95/LEA-APP/actions/runs/50570356672):** **`completed / success`** (`2026-12-20T02:38:42Z`, `0` pasos fallidos, incluyendo verificación visual y táctil simulada en Chromium).
 
 ---
@@ -43,12 +45,13 @@
 
 | Concepto | Cantidad exacta | Detalle |
 |---|---:|---|
-| `ALPHABET` | 27 | Letras A–Z con Ñ |
+| `ALPHABET` | 27 | Letras A–Z con Ñ (`abc_waffle` solo en `ALPHABET`) |
 | `SYLLABLE_FAMILIES` / sílabas | 20 / 100 | 7 *core* (`M,P,S,L,T,N,D`), 13 *expanded* (`F,B,V,R,J,Ñ,CH,C,G,INV,PL,TR,BR`) |
 | `WORDS` / `DECODABLE_WORDS` | 501 / 500 | Único oral en `WORDS`: `elefante` (`e-le-fan-te`) |
 | `PRACTICE_WORDS` / decodificables | 467 / 351 | 116 exclusivas fuera de `WORDS` |
 | `EXPANDED_WORDS` | 69 | 0 exclusivas fuera de `WORDS` |
-| **`COMBINED_UNIQUE_WORDS`** | **617** | `reconMismatches: 0`, `dupWordDifferentIds: 0`, `sharedArtKeys: 0` |
+| **`COMBINED_UNIQUE_WORDS`** | **617** | **618 filas en CSV** al incluir `abc_waffle` (`reconMismatches: 0`, `dupWordDifferentIds: 0`, `sharedArtKeys: 0`) |
+| Avance `LEA_AUDITORIA_VOCABULARIO.csv` | **41 / 618 revisadas** | `V01: 41` revisadas; `V02–V15: 577` pendientes |
 | `PHONOLOGICAL_EXERCISES` | 1,147 | `rhyme`: 79, `initialSound`: 447, `syllableCount`: 621 |
 | `DECODABLE_PHRASES` / `EXPANDED_SENTENCES` | 311 / 267 | `UNIQUE_SENTENCES`: 311, `GUIDED_SENTENCE_SYLLABLES`: 284 |
 | `WRITING_EXERCISES` / `TRACE_GUIDES` | 1,105 / 503 | `word`: 473, `blank`: 312, `sentence`: 320 |
@@ -64,23 +67,34 @@
 
 ---
 
-## 4. Entregables completados en Fase 1
+## 4. Entregables completados (Fases 1 y 2 parcial)
 
-- [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md): estándar `es-MX`, fuentes verificadas (RAE/ASALE *Ortografía* 2010, DPD/FundéuRAE, ASALE DAMER 2010, DEM Colmex 2024 vía SciELO, SEP Fases 2 y 3), tabla de equivalencias mexicanas, reglas contra sustituciones mecánicas (`pupusa`, `enchufe`/`contacto`/`clavija`, `cometa`/`papalote`, `papa`/`papá`, `waffle`, `yoyo`), taxonomía de 16 conceptos, abecedario oficial de 27 letras, matriz fonética/ortográfica (`B/V`, `S/C/Z`, `C/Q/K`, `G/J`, `GU/GÜ`, `LL/Y`, `R/RR`, `H/CH`, `Ñ`, `X`, `W/K`, diptongos/hiatos/trabadas/inversas), 17 ejemplos de segmentación real, política de escritura infantil (tilde tolerada, `Ñ≠N` y `Ü≠U` estrictas), rúbrica 1–7, 21 temas infantiles, esquema CSV de 21 columnas y criterios para Muse.
-- [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md): alineación SEP Nueva Escuela Mexicana (Lenguajes Fases 2 y 3, ed. 2024), Ferreiro y Teberosky, conciencia fonológica y asimetría del español, progresión flexible de 18 habilidades, criterio para renombrar `"Monosílabos"` conservando `id: 'mono'`, distinción de 6 modalidades de lectura/escritura, integración con Anexo O (`learningAids.ts`), diseño de 13 dimensiones separadas de evidencia adaptativa para Fase 7, variedad pedagógica y validación de 10 casos borde reales.
+- **Fase 1 (`cac0bcb`):** [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) y [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md).
+- **Fase 2 — `F2.0`:** [scripts/export-vocabulary-audit.ts](scripts/export-vocabulary-audit.ts) (read-only e idempotente) y [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv) (618 filas × 21 columnas, 15 lotes `V01`–`V15` sin omisiones ni solapes).
+- **Fase 2 — `F2.1` (Lote `V01`, 41/41 revisadas):**
+  - Clasificación 1–7: `1`: 22, `2`: 2, `3`: 1, `4`: 3, `5`: 8, `6`: 2, `7`: 3.
+  - Acción: `CONSERVAR`: 24, `SUSTITUIR`: 9, `CORREGIR`: 3, `RELEGAR_ORAL`: 3, `RETIRAR_ACTIVO`: 2.
+  - **Hallazgos clave de SVGs reales y duplicidades en `V01`:**
+    1. **`cometa`** (`VocabularyExpansionArt.tsx:442`): dibuja un *papalote* con cola (duplica `papalote` existente) → conservar como astro y rediseñar SVG en Fase 6.
+    2. **`enchufe`** (`PracticeVocabularyArt.tsx:116`): dibuja una **clavija** con dos patitas metálicas y cable (no un contacto de pared) → sustituir por `clavija`.
+    3. **Duplicados semánticos con términos `es-MX` ya existentes:** `banana` duplica `platano` (`plá-ta-no`) y `banera` duplica `tina` → `RETIRAR_ACTIVO` preservando IDs históricos.
+    4. **Riesgo de uso vulgar en México:** `chaqueta` (acepción coloquial vulgar; SVG muestra chamarra con cierre) → `SUSTITUIR` por `chamarra`.
+    5. **Correcciones de `ALPHABET`:** `oral_yoyo` (`yoyó` → `yoyo` sin tilde, DAMER `Mx`), `oral_nandu` (relegar a ampliación oral y evaluar `piña`/`niño`/`ñu` en Fase 4.2), `abc_waffle` (alinear pista `uve doble`/`doble u`), pistas vagas de `V`/`Z` y múltiples sonidos de `C`/`G`/`X`.
+    6. **Otros reemplazos/relegaciones:** `sesamo`→`ajonjoli`, `soda`→`refresco`, `nevera`→`refrigerador`, `chupete`→`chupon`, `coche`→`carro`, `rulo`→`ruleta`, `chopo`→vocablo `cho` (`ocho`/`bicho`), `silo` y `plisado`→`RELEGAR_ORAL` (el SVG de `plisado` muestra falda completa).
+  - **Candidatos de compensación silábica anotados para `F2.16` (no creados todavía en `src/`):** `niñera` (`ñe`), `lechuga` (`chu` decodificable), `ruleta` (`ru` decodificable), `ocho` o `bicho` (`cho` decodificable), `noche` (`che` decodificable).
 
 ---
 
 ## 5. Hallazgos críticos listos para atacar por fases
 
 1. **`src/data/practicePhonology.ts` (L16, L30, L42):** 28 `practice_initial_*` ambiguos mezclan grafías distintas (`B/V`, `S/Z`, `C/K`) preguntando por `"misma sílaba"` (los otros 3 de los 31 con `promptSyl !== answerSyl` son `phoneme_{m,s,l}` legítimos con `"mismo sonido"`). → **Fases 3 y 5.3**.
-2. **Vocabulario regional/poco frecuente:** 36/56 candidatos verificados presentes en los 617 vocablos. Faltan revisar los 617 completos en 15 lotes de 30–50 palabras. → **Fase 2**.
-3. **`ALPHABET` (`src/data/curriculum.ts` L94–122):** `Ñandú`, `Waffle`, `Yoyó`→`Yoyo`, pistas vagas de `V`/`Z`, explicación incompleta de sonidos múltiples en `C, G, X`. → **Fases 2 y 4.2**.
+2. **Vocabulario regional/poco frecuente:** `V01` completado (`41/618`); restan `577` filas (`V02`–`V15`), empezando por los 22 candidatos restantes de `V02`. → **Fase 2**.
+3. **`ALPHABET` (`src/data/curriculum.ts` L94–122):** `Ñandú`, `Waffle`, `Yoyó`→`Yoyo`, pistas vagas de `V`/`Z`, explicación incompleta de sonidos múltiples en `C, G, X`. → **Fase 4.2**.
 4. **Normalizaciones:** `writingPractice.ts:7` (`normalizeWritingAnswer`) borra `\u0301` y `\u0308`; `practiceVocabulary.ts:4516` (`normalizeSyllable`) borra tildes. → **Fase 3**.
 5. **Sección `"Monosílabos"` (`src/data/levels.ts:101-103`):** enseña sílabas, no monosílabos; ID interno `'mono'` debe conservarse. → **Fase 4.1**.
 6. **`inferItemCategory` (`src/engine/adaptive.ts:94`):** no separa las 13 dimensiones de evidencia lingüística. → **Fase 7.1**.
 7. **Audio:** `hello.mp3` duplicado en `buildFullAudioCatalog()`; 7 MP3 en disco y `recordedFiles.ts` fuera del catálogo; `public/audio/pending-audio-report.json` es reporte histórico del `2026-12-13`. → **Fase 8**.
-8. **Arte:** `actorGaps: ["pez"]` en auditoría visual base; falta revisión semántica humana de hojas `vocabulario-01..09.html`. → **Fase 6**.
+8. **Arte:** `actorGaps: ["pez"]` en auditoría visual base; SVG de `cometa` dibuja papalote; falta revisión semántica humana de hojas `vocabulario-01..09.html`. → **Fase 6**.
 
 ---
 
@@ -95,7 +109,7 @@
 
 ## 7. Próximo paso exacto
 
-Iniciar **Fase 2 (`F2.0` y `F2.1` Lote V01)** — Auditoría palabra por palabra de las **617 palabras únicas**:
-1. **`F2.0`:** crear un script *read-only* para exportar los 617 vocablos + las 27 entradas de `ALPHABET` junto con sus referencias cruzadas (`phrases`, `stories`, `writing`, `phonology`, `artKey`, `audio`) a `LEA_AUDITORIA_VOCABULARIO.csv` con las 21 columnas definidas en [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md).
-2. **`F2.1` (Lote V01, ~41 palabras):** auditar individualmente las 27 palabras de `ALPHABET` y el primer grupo prioritario de revisión (`BANANA`, `SÉSAMO`, `COMETA`, `BAÑERA`, `SILO`, `SODA`, `NEVERA`, `RULO`, `CHOPO`, `CHUPETE`, `ENCHUFE`, `PLISADO`, `COCHE`, `CHAQUETA`), registrando cada decisión antes de avanzar al **Lote V02**.
-3. No aplicar sustituciones masivas sin comprobar significado exacto, ilustración, segmentación, nivel, oraciones, escritura, cuentos, audio e ID histórico.
+Ejecutar **Fase 2 — `F2.2` (Lote `V02`, 42 palabras)**:
+1. Inspeccionar SVGs reales en `src/art/` y dependencias de los 22 candidatos restantes (`mopa`, `pupusa`, `pote`, `nata`, `dínamo`, `faro_luz`, `batea`, `batido`, `bípedo`, `valija`, `voluta`, `ribete`, `jabato`, `joropo`, `guedeja`, `guiñapo`, `brocado`, `babucha`, `botijo`, `seta`, `tiza`, `guisante`) más las 20 entradas iniciales restantes de `WORDS`.
+2. Registrar cada una de las 42 decisiones en `LEA_AUDITORIA_VOCABULARIO.csv` (`estado_revision = revisado`), comprobar idempotencia del exportador y actualizar plan y checkpoint antes de pasar a `V03`.
+3. Seguir sin tocar `src/` hasta llegar a `F2.17`.

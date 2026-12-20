@@ -1,10 +1,10 @@
 # LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
 
-> **Versión:** 1.1 (Fase 1 — Fundamentos lingüísticos y pedagógicos completados)
+> **Versión:** 1.2 (Fase 2 en curso — `F2.0` y Lote `V01` completados)
 > **Fecha:** 2026-12-19 (UTC 2026-12-20)
 > **Repositorio:** `davidmelo95/LEA-APP`
 > **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
-> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md) + [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) + [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md).
+> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md) + [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) + [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md) + [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv).
 > **Regla rectora:** ejecución incremental por fases, subfases y lotes pequeños, verificables y reversibles. **Prohibido ejecutar todo en una sola pasada.** La calidad educativa prevalece sobre cuotas numéricas.
 
 ---
@@ -120,32 +120,32 @@
 
 ---
 
-### Fase 2 — Auditoría y corrección del vocabulario en lotes de 30–50 palabras (Bloque B)
+### Fase 2 — Auditoría y corrección del vocabulario en lotes de 32–44 palabras (Bloque B)
 
-**Alcance total:** **617 vocablos únicos** (`WORDS` 501 + `116` exclusivas de `PRACTICE_WORDS`; `EXPANDED_WORDS` 69 incluidas en `WORDS`), más verificación de las 27 palabras modelo de `ALPHABET`.
+**Alcance total:** **618 entradas únicas** en [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv) (`617` vocablos combinados: `WORDS` 501 + `116` exclusivas de `PRACTICE_WORDS`, con `EXPANDED_WORDS` 69 incluidas en `WORDS`; **+ `abc_waffle`** exclusiva de `ALPHABET`).
 **Clasificación obligatoria (1–7):** (1) prioritario infantil, (2) complementario infantil, (3) ampliación progresiva, (4) poco frecuente/relegar, (5) regional/adaptar, (6) requiere corrección, (7) sustituir del banco activo.
-**Campos por fila en `LEA_AUDITORIA_VOCABULARIO.csv`:** `id`, `banco_origen`, `palabra_actual`, `estado_ortografico`, `uso_es_mx`, `edad_adecuada`, `categoria_semantica`, `clasificacion_1_7`, `silabas_actuales`, `silabas_verificadas`, `decodificable_o_oral`, `grafias_complejas`, `homonimia_ambiguedad`, `artKey`, `ilustracion_nota`, `audio_impacto`, `accion` (`CONSERVAR`/`CORREGIR`/`SUSTITUIR`/`RELEGAR_ORAL`/`AGREGAR`), `propuesta_es_mx`, `dependencias`, `lote`, `estado_revision`.
+**Campos por fila en `LEA_AUDITORIA_VOCABULARIO.csv` (21 columnas):** `id`, `banco_origen`, `palabra_actual`, `estado_ortografico`, `uso_es_mx`, `edad_adecuada`, `categoria_semantica`, `clasificacion_1_7`, `silabas_actuales`, `silabas_verificadas`, `decodificable_o_oral`, `grafias_complejas`, `homonimia_ambiguedad`, `artKey`, `ilustracion_nota`, `audio_impacto`, `accion` (`CONSERVAR`/`CORREGIR`/`SUSTITUIR`/`RELEGAR_ORAL`/`RETIRAR_ACTIVO`/`AGREGAR`), `propuesta_es_mx`, `dependencias`, `lote`, `estado_revision`.
 **Regla:** no hacer sustituciones masivas sin comprobar significado exacto, ilustración, segmentación, nivel, oraciones, escritura, cuentos, audio y preservación de IDs históricos.
 
-| ID | Lote | Alcance estimado | Dep. | Archivos principales | Estado | Evidencia / Commit |
+| ID | Lote | Alcance exacto | Dep. | Archivos principales | Estado | Evidencia / Commit |
 |---|---|---|---|---|---|---|
-| F2.0 | Preparación | Script read-only para volcar los 617 vocablos + referencias cruzadas (`phrases`, `stories`, `writing`, `phonology`, `artKey`, `audio`) a `LEA_AUDITORIA_VOCABULARIO.csv` | F1.6 | `scripts/`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.1 | Lote V01 (~41 palabras) | 27 palabras de `ALPHABET` + casos prioritarios de revisión (`BANANA`, `SÉSAMO`, `COMETA`, `BAÑERA`, `SILO`, `SODA`, `NEVERA`, `RULO`, `CHOPO`, `CHUPETE`, `ENCHUFE`, `PLISADO`, `COCHE`, `CHAQUETA`) | F2.0 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
-| F2.2 | Lote V02 (~41 palabras) | Resto de candidatos regionales/raros detectados (`MOPA`, `PUPUSA`, `POTE`, `NATA`, `DÍNAMO`, `FAROLA`, `BATEA`, `BATIDO`, `BÍPEDO`, `VALIJA`, `VOLUTA`, `RIBETE`, `JABATO`, `JOROPO`, `GUEDEJA`, `GUIÑAPO`, `BROCADO`, `BABUCHA`, `BOTIJO`, `SETA`, `tiza`, `guisante`) + vecinos de `V`/`B`/`Z`/`C` | F2.1 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
-| F2.3 | Lote V03 (~42 palabras) | `WORDS` bloque 1 (sílabas `M, P, S, L` iniciales) | F2.2 | `curriculum.ts` | `Pendiente` | — |
-| F2.4 | Lote V04 (~42 palabras) | `WORDS` bloque 2 (sílabas `T, N, D` iniciales) | F2.3 | `curriculum.ts` | `Pendiente` | — |
-| F2.5 | Lote V05 (~42 palabras) | `WORDS` bloque 3 (`F, B`) | F2.4 | `curriculum.ts` | `Pendiente` | — |
-| F2.6 | Lote V06 (~42 palabras) | `WORDS` bloque 4 (`V, R`) | F2.5 | `curriculum.ts` | `Pendiente` | — |
-| F2.7 | Lote V07 (~42 palabras) | `WORDS` bloque 5 (`J, Ñ`) | F2.6 | `curriculum.ts` | `Pendiente` | — |
-| F2.8 | Lote V08 (~42 palabras) | `WORDS` bloque 6 (`CH, C/QU`) | F2.7 | `curriculum.ts` | `Pendiente` | — |
-| F2.9 | Lote V09 (~42 palabras) | `WORDS` bloque 7 (`G/GU, INV`) | F2.8 | `curriculum.ts` | `Pendiente` | — |
-| F2.10 | Lote V10 (~42 palabras) | `WORDS` bloque 8 (`PL, TR, BR` + trabadas/varias) | F2.9 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
-| F2.11 | Lote V11 (~42 palabras) | `WORDS` bloque 9 (remanentes de `WORDS` + `elefante` oral) | F2.10 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
-| F2.12 | Lote V12 (~40 palabras) | `WORDS` bloque 10 (último tramo de `WORDS`, cierre de 501) | F2.11 | `curriculum.ts`, `vocabularyExpansion.ts` | `Pendiente` | — |
-| F2.13 | Lote V13 (~40 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 1 (1–40 de 116) | F2.12 | `practiceVocabulary.ts` | `Pendiente` | — |
-| F2.14 | Lote V14 (~40 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 2 (41–80 de 116) | F2.13 | `practiceVocabulary.ts` | `Pendiente` | — |
-| F2.15 | Lote V15 (~36 palabras) | Exclusivas de `PRACTICE_WORDS` tramo 3 (81–116 de 116) | F2.14 | `practiceVocabulary.ts` | `Pendiente` | — |
-| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.0 | Preparación | Script read-only e idempotente para volcar las **618 entradas** + referencias cruzadas (`fams`, `phono`, `phrases`, `writing`, `traces`, `stories`, `artKey`, `audio`) a `LEA_AUDITORIA_VOCABULARIO.csv` | F1.6 | `scripts/export-vocabulary-audit.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 618 filas × 21 cols, 0 IDs dup., SHA-256 idempotente `af936f99…` |
+| F2.1 | Lote V01 (**41** palabras) | 27 palabras de `ALPHABET` + 14 casos prioritarios (`BANANA`, `SÉSAMO`, `COMETA`, `BAÑERA`, `SILO`, `SODA`, `NEVERA`, `RULO`, `CHOPO`, `CHUPETE`, `ENCHUFE`, `PLISADO`, `COCHE`, `CHAQUETA`) | F2.0 | `LEA_AUDITORIA_VOCABULARIO.csv` (inspección `src/art/*` sin editar `src/`) | `Completado y verificado` | 41/41 revisadas · clas: `1:22, 2:2, 3:1, 4:3, 5:8, 6:2, 7:3` · acc: `CONSERVAR:24, SUSTITUIR:9, CORREGIR:3, RELEGAR_ORAL:3, RETIRAR_ACTIVO:2` |
+| F2.2 | Lote V02 (**42** palabras) | 22 candidatos regionales/raros restantes (`mopa`, `pupusa`, `pote`, `nata`, `dínamo`, `faro_luz`, `batea`, `batido`, `bípedo`, `valija`, `voluta`, `ribete`, `jabato`, `joropo`, `guedeja`, `guiñapo`, `brocado`, `babucha`, `botijo`, `seta`, `tiza`, `guisante`) + primeras 20 entradas restantes de `WORDS` | F2.1 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.3 | Lote V03 (**44** palabras) | `WORDS` restantes bloque 1 | F2.2 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.4 | Lote V04 (**44** palabras) | `WORDS` restantes bloque 2 | F2.3 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.5 | Lote V05 (**44** palabras) | `WORDS` restantes bloque 3 | F2.4 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.6 | Lote V06 (**44** palabras) | `WORDS` restantes bloque 4 | F2.5 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.7 | Lote V07 (**44** palabras) | `WORDS` restantes bloque 5 | F2.6 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.8 | Lote V08 (**44** palabras) | `WORDS` restantes bloque 6 | F2.7 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.9 | Lote V09 (**44** palabras) | `WORDS` restantes bloque 7 | F2.8 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.10 | Lote V10 (**43** palabras) | `WORDS` restantes bloque 8 | F2.9 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.11 | Lote V11 (**43** palabras) | `WORDS` restantes bloque 9 | F2.10 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.12 | Lote V12 (**43** palabras) | `WORDS` restantes bloque 10 | F2.11 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.13 | Lote V13 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 1 (1–33 de 98) | F2.12 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.14 | Lote V14 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 2 (34–66 de 98) | F2.13 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.15 | Lote V15 (**32** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 3 (67–98 de 98) | F2.14 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), compensaciones anotadas (`niñera`, `lechuga`, `ruleta`, `ocho`/`bicho`, `noche`), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
 | F2.17 | Aplicación controlada de correcciones aprobadas de vocabulario + actualización de pruebas dependientes | F2.16 | Bancos de vocabulario + refs + checkpoint | Pruebas unitarias + exportadores | `Pendiente` | — |
 
 ---
@@ -291,4 +291,4 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 ## 6. Siguiente puerta de calidad
 
-Con las **Fases 0 y 1** verificadas y commiteadas (`27e5fa4` + commit de Fase 1), la siguiente fase es **Fase 2 (`F2.0` + lotes `V01`–`V15`): Auditoría y corrección del vocabulario**. Se inicia generando `LEA_AUDITORIA_VOCABULARIO.csv` en modo *read-only* (`F2.0`) y revisando palabra por palabra el **Lote V01** (`F2.1`, ~41 palabras: 27 de `ALPHABET` + primeros casos prioritarios), sin realizar sustituciones masivas ni tocar todavía `src/` hasta completar la revisión por lotes.
+Con las **Fases 0 y 1** cerradas (`27e5fa4`, `cac0bcb`) y **`F2.0` + `F2.1` (Lote `V01`, 41/618 palabras)** verificadas en `LEA_AUDITORIA_VOCABULARIO.csv`, la siguiente tarea es **`F2.2` (Lote `V02`, 42 palabras)**: los 22 candidatos regionales/raros restantes más las primeras 20 entradas restantes de `WORDS`, manteniendo `src/` intacto hasta completar la revisión de los 15 lotes y consolidar en `F2.16`–`F2.17`.

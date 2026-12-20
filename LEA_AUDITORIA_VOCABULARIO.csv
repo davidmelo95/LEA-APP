@@ -1,0 +1,619 @@
+id,banco_origen,palabra_actual,estado_ortografico,uso_es_mx,edad_adecuada,categoria_semantica,clasificacion_1_7,silabas_actuales,silabas_verificadas,decodificable_o_oral,grafias_complejas,homonimia_ambiguedad,artKey,ilustracion_nota,audio_impacto,accion,propuesta_es_mx,dependencias,lote,estado_revision
+abeja,WORDS+ALPHABET(A),ABEJA,correcta,comun_mx,4-8,Animales,1,a-be-ja,a-be-ja,decodificable,b/j,ninguna,abeja,Abeja amarilla con rayas y alitas (clara),"sin_cambio (abc_a.mp3, word_abeja.mp3)",CONSERVAR,—,phono:3; phrases:0; writing:1; traces:1; stories:1,V01,revisado
+oral_ballena,PRACTICE_WORDS+ALPHABET(B),ballena,correcta,comun_mx,4-8,Animales,1,ba-lle-na,ba-lle-na,oral,"b, dígrafo ll (yeísmo)",fonológica b/v en practicePhonology (ballena/vaca),ballena,Ballena azul con chorrito de agua (clara),"sin_cambio (abc_b.mp3, extra_5d20bfd2.mp3)",CONSERVAR,Mantener; corregir ejercicio ambiguo ballena/vaca en Fase 3,fams:B:ba; phono:3; phrases:0; writing:0; traces:0; stories:2,V01,revisado
+casa,WORDS+ALPHABET(C),CASA,correcta,comun_mx,4-8,Casa y habitaciones,1,ca-sa,ca-sa,decodificable,c (/k/ ante a),ninguna,casa,Casa con techo rojo y puerta (clara),"revisar_pista_abc_c en Fase 4.2/8 (abc_c.mp3, word_casa.mp3)",CONSERVAR,Mantener palabra; ampliar pista ALPHABET(C) para dos sonidos /k/ y /s/ en Fase 4.2,fams:C:ca; phono:15; phrases:11; writing:23; traces:1; stories:3,V01,revisado
+oral_delfin,PRACTICE_WORDS+ALPHABET(D),delfín,correcta,comun_mx,4-8,Animales,1,del-fín,del-fín,oral,"sílabas cerradas CVC, tilde",ninguna,delfin,Delfín saltando (clara),"sin_cambio (abc_d.mp3, extra_1a2843ff.mp3)",CONSERVAR,—,phono:1; phrases:0; writing:0; traces:0; stories:2,V01,revisado
+elefante,WORDS+ALPHABET(E),ELEFANTE,correcta,comun_mx,4-8,Animales,1,e-le-fan-te,e-le-fan-te,oral,sílaba cerrada interna fan (no fa),ninguna,elefante,Elefante gris con trompa (clara),"sin_cambio (abc_e.mp3, word_elefante.mp3)",CONSERVAR,Mantener solo oral en WORDS (Anexo P); nunca extraer fa,phono:3; phrases:1; writing:2; traces:0; stories:0,V01,revisado
+oral_flor,PRACTICE_WORDS+ALPHABET(F),flor,correcta,comun_mx,4-8,Naturaleza,1,flor,flor,oral,monosílabo trabado CCVC (fl),ninguna,flor,Flor rosa con centro amarillo (clara),"sin_cambio (abc_f.mp3, extra_b8c80eb6.mp3)",CONSERVAR,—,phono:2; phrases:1; writing:2; traces:0; stories:4,V01,revisado
+gato,WORDS+ALPHABET(G),GATO,correcta,comun_mx,4-8,Animales,1,ga-to,ga-to,decodificable,g (/g/ ante a),ninguna,gato,Gato naranja con bigotes (clara),"revisar_pista_abc_g en Fase 4.2/8 (abc_g.mp3, word_gato.mp3)",CONSERVAR,Mantener palabra; ampliar pista ALPHABET(G) para /g/ y /x/ en Fase 4.2,fams:G:ga; phono:82; phrases:7; writing:15; traces:1; stories:5,V01,revisado
+oral_helado,PRACTICE_WORDS+ALPHABET(H),helado,correcta,comun_mx,4-8,Alimentos cotidianos,1,he-la-do,he-la-do,oral,h muda (sonido inicial /e/),no agrupar por sonido /h/ en fonología,helado,Cono de helado de colores (clara),"sin_cambio (abc_h.mp3, extra_c3d7d4bc.mp3)",CONSERVAR,Mantener; tratar h muda como /e/ inicial en motor fonológico Fase 3,phono:3; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oral_iguana,PRACTICE_WORDS+ALPHABET(I),iguana,correcta,comun_mx,4-8,Animales,1,i-gua-na,i-gua-na,oral,diptongo gua,ninguna,iguana,Iguana verde con crestas y cola larga (clara),"sin_cambio (abc_i.mp3, extra_1d33a506.mp3)",CONSERVAR,—,phono:1; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+jirafa,WORDS+ALPHABET(J),JIRAFA,correcta,comun_mx,4-8,Animales,1,ji-ra-fa,ji-ra-fa,decodificable,"j (/x/), r simple",ninguna,jirafa,Jirafa amarilla con manchas y cuello largo (clara),"sin_cambio (abc_j.mp3, word_jirafa.mp3)",CONSERVAR,—,fams:J:ji; phono:7; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+oral_koala,PRACTICE_WORDS+ALPHABET(K),koala,correcta,comun_mx,4-8,Animales,2,ko-a-la,ko-a-la,oral,"k (/k/), hiato o-a","fonológica c/k en practicePhonology (koala/corona, cose/koala)",koala,Koala gris con orejas peludas y hojita (clara),"sin_cambio (abc_k.mp3, extra_85bb2c19.mp3)",CONSERVAR,Mantener; corregir ejercicios ambiguos c/k en Fase 3,phono:3; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oral_leon,PRACTICE_WORDS+ALPHABET(L),león,correcta,comun_mx,4-8,Animales,1,le-ón,le-ón,oral,"hiato e-o, tilde, CVC",ninguna,leon,León con gran melena naranja (clara),"sin_cambio (abc_l.mp3, extra_2fa8a0af.mp3)",CONSERVAR,—,fams:L:le; phono:4; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+mono,WORDS+ALPHABET(M),MONO,correcta,comun_mx,4-8,Animales,1,mo-no,mo-no,decodificable,CV simples,ninguna,mono,Monito café sonriente (clara),"sin_cambio (abc_m.mp3, word_mono.mp3)",CONSERVAR,—,fams:M:mo; phono:38; phrases:2; writing:5; traces:1; stories:1,V01,revisado
+oral_naranja,PRACTICE_WORDS+ALPHABET(N),naranja,correcta,comun_mx,4-8,Frutas y verduras,1,na-ran-ja,na-ran-ja,oral,"sílaba cerrada ran, j",ninguna,naranja,Naranja cítrica con hoja verde (clara),"sin_cambio (abc_n.mp3, extra_35b508e0.mp3)",CONSERVAR,—,fams:N:na; phono:3; phrases:0; writing:0; traces:0; stories:1,V01,revisado
+oral_nandu,PRACTICE_WORDS+ALPHABET(Ñ),ñandú,correcta,poco_frecuente_mx (ave sudamericana),7-8 con contexto,Animales,4,ñan-dú,ñan-dú,oral,"ñ, CVC ñan, tilde",ninguna,nandu,Ñandú de cuello largo y plumas (puede confundirse con avestruz),"regenerar_abc_nn en Fase 8 si cambia modelo ALPHABET(Ñ) (abc_nn.mp3, extra_4e00d685.mp3)",RELEGAR_ORAL,Relegar ñandú a ampliación oral; en Fase 4.2 evaluar piña o niño (con ñ destacada) o ñu explicado como modelo de Ñ en ALPHABET,phono:1; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oso,WORDS+ALPHABET(O),OSO,correcta,comun_mx,4-8,Animales,1,o-so,o-so,decodificable,V + CV,ninguna,oso,Oso café redondeado (clara),"sin_cambio (abc_o.mp3, word_oso.mp3)",CONSERVAR,—,phono:54; phrases:0; writing:2; traces:1; stories:5,V01,revisado
+oral_perro,PRACTICE_WORDS+ALPHABET(P),perro,correcta,comun_mx,4-8,Animales,1,pe-rro,pe-rro,oral,dígrafo rr indivisible,ninguna,perro,Perrito café con orejas caídas y collar (clara),"sin_cambio (abc_p.mp3, extra_8e40a2f7.mp3)",CONSERVAR,—,fams:P:pe; phono:5; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+queso,WORDS+ALPHABET(Q),QUESO,correcta,comun_mx,4-8,Alimentos cotidianos,1,que-so,que-so,decodificable,dígrafo qu (u muda),ninguna,queso,Triángulo de queso con agujeros (clara),"sin_cambio (abc_q.mp3, word_queso.mp3)",CONSERVAR,—,fams:C:que; phono:4; phrases:0; writing:1; traces:1; stories:1,V01,revisado
+oral_raton,PRACTICE_WORDS+ALPHABET(R),ratón,correcta,comun_mx,4-8,Animales,1,ra-tón,ra-tón,oral,"r inicial fuerte /r/, CVC, tilde",ninguna,raton,Ratón gris de orejas rosadas (clara),"sin_cambio (abc_r.mp3, extra_e3407c6d.mp3)",CONSERVAR,—,phono:3; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oral_sol,PRACTICE_WORDS+ALPHABET(S),sol,correcta,comun_mx,4-8,Naturaleza,1,sol,sol,oral,monosílabo CVC,ninguna,sol,Sol dorado con rayos (clara),"sin_cambio (abc_s.mp3, extra_e2363da1.mp3)",CONSERVAR,—,phono:4; phrases:1; writing:3; traces:1; stories:5,V01,revisado
+oral_tigre,PRACTICE_WORDS+ALPHABET(T),tigre,correcta,comun_mx,4-8,Animales,1,ti-gre,ti-gre,oral,sílaba trabada gre (CCV),ninguna,tigre,Tigre naranja con rayas negras (clara),"sin_cambio (abc_t.mp3, extra_e93cc72a.mp3)",CONSERVAR,—,fams:T:ti; phono:4; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+uva,WORDS+ALPHABET(U),UVA,correcta,comun_mx,4-8,Frutas y verduras,1,u-va,u-va,decodificable,v (/b/),ninguna,uva,"Racimo de uvas moradas (clara, representa la fruta en plural visual)","sin_cambio (abc_u.mp3, word_uva.mp3)",CONSERVAR,—,phono:5; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+vaca,WORDS+ALPHABET(V),VACA,correcta,comun_mx,4-8,Animales,1,va-ca,va-ca,decodificable,"v (/b/), c (/k/)","fonológica b/v en practicePhonology (vaca/banana, ballena/vaca)",vaca,Vaca blanca con manchas negras (clara),"regenerar_abc_v en Fase 8 al mejorar pista vaga (abc_v.mp3, word_vaca.mp3)",CONSERVAR,Mantener palabra; corregir pista vaga ALPHABET(V) sin inventar /v/ en Fase 4.2 y separar b/v en Fase 3,fams:V:va; phono:6; phrases:1; writing:3; traces:1; stories:1,V01,revisado
+abc_waffle,ALPHABET(W),Waffle,extranjerismo_en_uso_mx,comun_mx (préstamo desayuno),5-8,Alimentos cotidianos,3,,waf-fle (préstamo; adapt. wa-fle),solo_alfabeto,"w (/w/), grupo fl, préstamo",no existe en WORDS/PRACTICE_WORDS,waffle,Waffle dorado con mantequilla (clara),"revisar_abc_w en Fase 4.2/8 (abc_w.mp3, extra_2e6acb72.mp3)",CORREGIR,Alinear pista uve doble/doble u en Fase 4.2 y evaluar conservar Waffle como préstamo explicado (tier 5) o incorporar kiwi como apoyo con w,phono:0; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oral_xilofono,PRACTICE_WORDS+ALPHABET(X),xilófono,correcta,comun_mx (escolar/infantil),5-8,Juguetes,2,xi-ló-fo-no,xi-ló-fo-no,oral,"x inicial (/s/), tilde esdrújula",ninguna,xilofono,Xilófono de barras de arcoíris (clara),"revisar_abc_x en Fase 4.2/8 (abc_x.mp3, extra_ed98f59f.mp3)",CONSERVAR,Mantener; ampliar pista ALPHABET(X) en Fase 4.2 mencionando México (/x/) y taxi (/ks/),phono:1; phrases:0; writing:0; traces:0; stories:1,V01,revisado
+oral_yoyo,PRACTICE_WORDS+ALPHABET(Y),yoyó,tilde_inadecuada_es_mx (DAMER Mx: yoyo),comun_mx,4-8,Juguetes,6,yo-yó,yo-yo,oral,y consonántica (yeísmo),ninguna,yoyo,Yoyó rosa con cuerda (clara; corregir etiqueta a Yoyo),"regenerar_es_mx en Fase 8 (abc_y.mp3, extra_79f90c81.mp3)",CORREGIR,"Corregir a yoyo (yo-yo, sin tilde) en ALPHABET, PRACTICE_WORDS e illustrationCatalog",phono:1; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+oral_zapato,PRACTICE_WORDS+ALPHABET(Z),zapato,correcta,comun_mx,4-8,Ropa,1,za-pa-to,za-pa-to,oral,z (seseo mexicano /s/),"fonológica s/z en practicePhonology (saca/zapato, zapato/sapo)",zapato,Zapato azul con agujetas (clara),"regenerar_abc_z en Fase 8 al mejorar pista vaga (abc_z.mp3, extra_6bed91f2.mp3)",CONSERVAR,Mantener palabra; mejorar pista ALPHABET(Z) explicando seseo mexicano en Fase 4.2 y corregir s/z en Fase 3,phono:3; phrases:0; writing:0; traces:0; stories:1,V01,revisado
+banana,WORDS,BANANA,correcta,regional_no_mx (en Mx es plátano; duplicado de id platano),4-8,Frutas y verduras,5,ba-na-na,ba-na-na,decodificable,b (/b/),duplicado semántico de platano + conflicto b/v (vaca/banana),banana,Plátano amarillo curvo (illustrationCatalog ya lo llama plátano),retirar_activo en Fase 8 (word_banana.mp3),RETIRAR_ACTIVO,Retirar del banco activo preservando ID histórico banana; conservar platano (plá-ta-no) ya existente. ba conserva 25 ejemplos,phono:15; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+sesamo,WORDS+EXPANDED_WORDS,SÉSAMO,correcta,regional_no_mx (en Mx es ajonjolí),6-8,Alimentos cotidianos,5,sé-sa-mo,sé-sa-mo,decodificable,tilde esdrújula,ninguna,sesamo,Plato con 18 semillas doradas (VocabularyExpansionArt:424; sirve para ajonjolí),retirar_activo + nuevo_ajonjoli en Fase 8 (word_sesamo.mp3),SUSTITUIR,"Sustituir en banco activo por ajonjolí (nuevo ID ajonjoli, a-jon-jo-lí, oral por jon); conservar ID histórico sesamo. se conserva 12 ejemplos",phono:6; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+cometa,WORDS+EXPANDED_WORDS,COMETA,correcta,"comun_mx solo como astro (como juguete en Mx es papalote, ya existente)",4-8,Naturaleza,6,co-me-ta,co-me-ta,decodificable,c (/k/),ilustración actual dibuja papalote (duplica id papalote),cometa,REDISEÑAR_FASE_6: VocabularyExpansionArt:442 dibuja un papalote con cola; cambiar a cometa espacial luminoso,sin_cambio (word_cometa.mp3),CORREGIR,Conservar COMETA (co-me-ta) como cuerpo celeste y rediseñar SVG a astro en Fase 6; papalote ya cubre el juguete,phono:5; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+banera,WORDS+EXPANDED_WORDS,BAÑERA,correcta,regional_no_mx (en Mx es tina; duplicado de id tina),4-8,Casa y habitaciones,5,ba-ñe-ra,ba-ñe-ra,decodificable,"b, ñ, r simple",duplicado semántico de tina + conflicto b/v (vaso/bañera),banera,Tina de baño con espuma y llave (VocabularyExpansionArt:474; duplica tina:429),retirar_activo en Fase 8 (word_banera.mp3),RETIRAR_ACTIVO,Retirar del banco activo preservando ID histórico banera; conservar tina ya existente. ñe baja a 3 -> evaluar agregar niñera (ni-ñe-ra) en F2.16,phono:3; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+silo,WORDS+PRACTICE_WORDS,SILO,correcta,poco_frecuente_infantil_mx (término agrícola),7-8 con contexto,Objetos de uso diario,4,si-lo,si-lo,decodificable,CV simples,ninguna,silo,Torre cilíndrica agrícola con techo cónico y escalera (PracticeVocabularyArt:33),conservar_en_ampliacion o retirar_basico en Fase 8 (word_silo.mp3),RELEGAR_ORAL,Relegar fuera del banco básico infantil (ampliación con contexto); si conserva 8 ejemplos,phono:3; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+soda,WORDS+PRACTICE_WORDS,SODA,correcta,regional_norte_extranjerismo (panregional Mx es refresco),4-8,Alimentos cotidianos,5,so-da,so-da,decodificable,CV simples,ninguna,soda,Vaso con bebida café burbujeante y popote (PracticeVocabularyArt:35; sirve para refresco),retirar_activo + nuevo_refresco en Fase 8 (word_soda.mp3),SUSTITUIR,"Sustituir en banco activo por refresco (nuevo ID refresco, re-fres-co, oral por fres); conservar ID histórico soda. so conserva 14 ejemplos",phono:4; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+nevera,WORDS+PRACTICE_WORDS,NEVERA,correcta,regional_no_mx (en Mx es refrigerador),4-8,Casa y habitaciones,5,ne-ve-ra,ne-ve-ra,decodificable,"v (/b/), r simple",ninguna,nevera,Refrigerador doméstico de dos puertas con manijas (PracticeVocabularyArt:54; sirve para refrigerador),retirar_activo + nuevo_refrigerador en Fase 8 (word_nevera.mp3),SUSTITUIR,"Sustituir en banco activo por refrigerador (nuevo ID refrigerador, re-fri-ge-ra-dor, oral); conservar ID histórico nevera. ve conserva 13 ejemplos",phono:4; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+rulo,WORDS+PRACTICE_WORDS,RULO,correcta,regional_no_mx (España/Cono Sur; en Mx tubo para cabello),no_infantil,Higiene,7,ru-lo,ru-lo,decodificable,r inicial fuerte /r/,ninguna,rulo,Tubo rizador morado con perforaciones (PracticeVocabularyArt:89),retirar_activo + nuevo_ruleta en Fase 8 (word_rulo.mp3),SUSTITUIR,"Retirar rulo preservando ID histórico y evaluar agregar ruleta (ru-le-ta, decodificable R,L,T) en F2.16 para sostener ru",phono:3; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+chopo,WORDS+PRACTICE_WORDS,CHOPO,correcta,regional_espana (álamo; desconocido para niños en Mx),no_infantil_mx,Naturaleza,7,cho-po,cho-po,decodificable,dígrafo ch,ninguna,chopo,Árbol frondoso alto (PracticeVocabularyArt:105),retirar_activo + nuevo_cho en Fase 8 (word_chopo.mp3),SUSTITUIR,Retirar chopo preservando ID histórico y agregar vocablo mexicano decodificable con cho (ej. ocho o-cho o bicho bi-cho) en F2.16; cho queda con chocolate y techo,phono:3; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+chupete,WORDS+PRACTICE_WORDS,CHUPETE,correcta,"regional_no_mx (en Mx es chupón, DAMER Mx)",4-8,Objetos de uso diario,5,chu-pe-te,chu-pe-te,decodificable,dígrafo ch,ninguna,chupete,Chupón de bebé con aro y tetina (PracticeVocabularyArt:106; sirve para chupón),retirar_activo + nuevo_chupon en Fase 8 (word_chupete.mp3),SUSTITUIR,"Sustituir por chupón (nuevo ID chupon, chu-pón, oral por pón) y agregar lechuga (le-chu-ga, decodificable L,CH,G) en F2.16 para sostener chu decodificable",phono:3; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+enchufe,WORDS+PRACTICE_WORDS,ENCHUFE,correcta,"poco_preciso_mx (SVG dibuja clavija de dos patitas con cable, no contacto de pared)",5-8,Casa y habitaciones,5,en-chu-fe,en-chu-fe,decodificable,"inversa en, dígrafo ch",en Mx clavija (conector con cable) ≠ contacto (toma en pared),enchufe,Clavija eléctrica con dos patitas metálicas y cable (PracticeVocabularyArt:116; corresponde a clavija),retirar_activo + nuevo_clavija en Fase 8 (word_enchufe.mp3),SUSTITUIR,"Sustituir por clavija (nuevo ID clavija, cla-vi-ja, oral por cla) conforme al SVG real; en conserva 9 ejemplos y chu se refuerza con lechuga en F2.16",phono:2; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+plisado,WORDS+PRACTICE_WORDS,PLISADO,correcta,tecnicismo_textil (adjetivo poco familiar para 6 años),8+,Ropa,4,pli-sa-do,pli-sa-do,decodificable,trabada pli (CCV),"ilustración muestra falda completa, no el concepto abstracto",plisado,Falda morada con pliegues (PracticeVocabularyArt:120; objeto real es falda),retirar_basico en Fase 8 (word_plisado.mp3),RELEGAR_ORAL,Relegar fuera del banco básico infantil; revisar ejemplo representativo PL:pli en Fase 4.3 sin forzar palabras artificiales (Estándar §9.3),fams:PL:pli; phono:1; phrases:0; writing:1; traces:0; stories:0,V01,revisado
+coche,WORDS+PRACTICE_WORDS,COCHE,correcta,parcial_mx (común en centro Mx; carro es más panregional infantil),4-8,Transporte,5,co-che,co-che,decodificable,"c (/k/), dígrafo ch",ninguna,coche,Automóvil morado de perfil (PracticeVocabularyArt:144; sirve para carro),retirar_o_complementar + nuevo_carro en Fase 8 (word_coche.mp3),SUSTITUIR,"Preferir carro (nuevo ID carro, ca-rro, oral/RR) como término principal panregional; conservar ID histórico coche y evaluar noche (no-che) en F2.16 para reforzar che",phono:3; phrases:0; writing:1; traces:1; stories:0,V01,revisado
+chaqueta,WORDS+PRACTICE_WORDS,CHAQUETA,correcta,"regional_y_riesgo_vulgar_mx (en Mx es chamarra, DAMER Mx)",inadecuada_mx,Ropa,7,cha-que-ta,cha-que-ta,decodificable,dígrafos ch y qu,acepción coloquial vulgar en México,chaqueta,Chamarra azul con cierre frontal (PracticeVocabularyArt:148; sirve para chamarra),retirar_activo + nuevo_chamarra en Fase 8 (word_chaqueta.mp3),SUSTITUIR,"Retirar chaqueta del banco activo preservando ID histórico y sustituir por chamarra (nuevo ID chamarra, cha-ma-rra, oral/RR); cha conserva 13 ejemplos",phono:3; phrases:0; writing:0; traces:0; stories:0,V01,revisado
+mopa,WORDS+PRACTICE_WORDS,MOPA,,,,,,mo-pa,,decodificable,,,mopa,Mopa de limpieza con mango,word_mopa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+pupusa,WORDS+PRACTICE_WORDS,PUPUSA,,,,,,pu-pu-sa,,decodificable,,,pupusa,Tortilla gruesa rellena de pupusa,word_pupusa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+pote,WORDS+PRACTICE_WORDS,POTE,,,,,,po-te,,decodificable,,,pote,Pote con tapa y asa,word_pote.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+nata,WORDS+PRACTICE_WORDS,NATA,,,,,,na-ta,,decodificable,,,nata,Tazón de nata con cuchara,word_nata.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+dínamo,WORDS+PRACTICE_WORDS,DÍNAMO,,,,,,dí-na-mo,,decodificable,,,dínamo,Dínamo con eje y bobina,word_dínamo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+faro_luz,WORDS+PRACTICE_WORDS,FAROLA,,,,,,fa-ro-la,,decodificable,,,faro_luz,Farola alta de calle,word_faro_luz.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+batea,WORDS+PRACTICE_WORDS,BATEA,,,,,,ba-te-a,,decodificable,,,batea,Batea de madera ovalada,word_batea.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+batido,WORDS+PRACTICE_WORDS,BATIDO,,,,,,ba-ti-do,,decodificable,,,batido,Vaso de batido de fruta,word_batido.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+bípedo,WORDS+PRACTICE_WORDS,BÍPEDO,,,,,,bí-pe-do,,decodificable,,,bípedo,Ave de dos patas,word_bípedo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+valija,WORDS+PRACTICE_WORDS,VALIJA,,,,,,va-li-ja,,decodificable,,,valija,Valija rígida con asa,word_valija.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+voluta,WORDS+PRACTICE_WORDS,VOLUTA,,,,,,vo-lu-ta,,decodificable,,,voluta,Voluta ornamental en espiral,word_voluta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+ribete,WORDS+PRACTICE_WORDS,RIBETE,,,,,,ri-be-te,,decodificable,,,ribete,Ribete decorativo de tela,word_ribete.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+jabato,WORDS+PRACTICE_WORDS,JABATO,,,,,,ja-ba-to,,decodificable,,,jabato,Cría de jabalí,word_jabato.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+joropo,WORDS+PRACTICE_WORDS,JOROPO,,,,,,jo-ro-po,,decodificable,,,joropo,Pareja bailando con música,word_joropo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+guedeja,WORDS+PRACTICE_WORDS,GUEDEJA,,,,,,gue-de-ja,,decodificable,,,guedeja,Mechón ondulado de cabello,word_guedeja.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+guiñapo,WORDS+PRACTICE_WORDS,GUIÑAPO,,,,,,gui-ña-po,,decodificable,,,guiñapo,Trapo viejo rasgado,word_guiñapo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+brocado,WORDS+PRACTICE_WORDS,BROCADO,,,,,,bro-ca-do,,decodificable,,,brocado,Tela de brocado con motivos dorados,word_brocado.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+babucha,WORDS+PRACTICE_WORDS,BABUCHA,,,,,,ba-bu-cha,,decodificable,,,babucha,Babucha de casa,word_babucha.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+botijo,WORDS+PRACTICE_WORDS,BOTIJO,,,,,,bo-ti-jo,,decodificable,,,botijo,Botijo de barro con dos picos,word_botijo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V02,pendiente
+seta,WORDS+PRACTICE_WORDS,SETA,,,,,,se-ta,,decodificable,,,seta,Seta de sombrero con lunares,word_seta.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+tiza,PRACTICE_WORDS,tiza,,,,,,ti-za,,oral,,,tiza,Tizas de colores,extra_6117d157.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V02,pendiente
+guisante,PRACTICE_WORDS,guisante,,,,,,gui-san-te,,oral,,,guisante,Vaina verde con guisantes,extra_6d4bb865.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V02,pendiente
+mama,WORDS,MAMÁ,,,,,,ma-má,,decodificable,,,mama,Mamá cariñosa sonriendo con corazón,word_mama.mp3,,,phono:69; phrases:34; writing:73; traces:1; stories:0,V02,pendiente
+mimo,WORDS,MIMO,,,,,,mi-mo,,decodificable,,,mimo,Mimo divertido con boina y camisa a rayas,word_mimo.mp3,,,fams:M:mi; phono:69; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+ama,WORDS,AMA,,,,,,a-ma,,decodificable,,,corazon,Corazón rojo brillante,word_ama.mp3,,,phono:3; phrases:3; writing:10; traces:1; stories:0,V02,pendiente
+papa,WORDS,PAPÁ,,,,,,pa-pá,,decodificable,,,papa,Papá cariñoso sonriendo,word_papa.mp3,,,fams:P:pa; phono:3; phrases:31; writing:65; traces:1; stories:0,V02,pendiente
+mapa,WORDS,MAPA,,,,,,ma-pa,,decodificable,,,mapa,Mapa del tesoro con ruta roja,word_mapa.mp3,,,phono:3; phrases:19; writing:39; traces:1; stories:4,V02,pendiente
+puma,WORDS,PUMA,,,,,,pu-ma,,decodificable,,,puma,Puma dorado esbelto sin melena,word_puma.mp3,,,fams:P:pu; phono:3; phrases:1; writing:3; traces:1; stories:0,V02,pendiente
+pipa,WORDS,PIPA,,,,,,pi-pa,,decodificable,,,pipa,Pipa de burbujas de jabón,word_pipa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+pomo,WORDS,POMO,,,,,,po-mo,,decodificable,,,pomo,Pomo dorado redondo de puerta,word_pomo.mp3,,,phono:64; phrases:1; writing:3; traces:1; stories:0,V02,pendiente
+mesa,WORDS,MESA,,,,,,me-sa,,decodificable,,,mesa,Mesa de madera con cuatro patas,word_mesa.mp3,,,phono:11; phrases:14; writing:29; traces:1; stories:3,V02,pendiente
+sapo,WORDS,SAPO,,,,,,sa-po,,decodificable,,,sapo,Sapo verde regordete con ojos grandes,word_sapo.mp3,,,fams:S:sa; phono:6; phrases:1; writing:3; traces:1; stories:1,V02,pendiente
+sopa,WORDS,SOPA,,,,,,so-pa,,decodificable,,,sopa,Plato hondo de sopa calientita,word_sopa.mp3,,,fams:S:so; phono:9; phrases:18; writing:37; traces:1; stories:3,V02,pendiente
+masa,WORDS,MASA,,,,,,ma-sa,,decodificable,,,masa,Tazón con masa de harina y rodillo,word_masa.mp3,,,phono:63; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+peso,WORDS,PESO,,,,,,pe-so,,decodificable,,,peso,Moneda de un peso con signo $1,word_peso.mp3,,,phono:11; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+suma,WORDS,SUMA,,,,,,su-ma,,decodificable,,,sumas,Signo de suma,word_suma.mp3,,,phono:3; phrases:1; writing:3; traces:1; stories:0,V02,pendiente
+piso,WORDS,PISO,,,,,,pi-so,,decodificable,,,piso,Piso de baldosas de colores,word_piso.mp3,,,phono:12; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+pala,WORDS,PALA,,,,,,pa-la,,decodificable,,,pala,Pala con mango de madera,word_pala.mp3,,,phono:14; phrases:27; writing:55; traces:1; stories:0,V02,pendiente
+loma,WORDS,LOMA,,,,,,lo-ma,,decodificable,,,loma,Loma verde ondulada con caminito,word_loma.mp3,,,phono:6; phrases:1; writing:3; traces:1; stories:0,V02,pendiente
+sala,WORDS,SALA,,,,,,sa-la,,decodificable,,,sala,"Sala acogedora con sillón, tapete y lámpara",word_sala.mp3,,,phono:6; phrases:6; writing:13; traces:1; stories:0,V02,pendiente
+pelo,WORDS,PELO,,,,,,pe-lo,,decodificable,,,pelo,Cabellera ondulada con peine,word_pelo.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V02,pendiente
+lupa,WORDS,LUPA,,,,,,lu-pa,,decodificable,,,lupa,Lupa de aumento con lente brillante,word_lupa.mp3,,,phono:3; phrases:7; writing:15; traces:1; stories:1,V02,pendiente
+lima,WORDS,LIMA,,,,,,li-ma,,decodificable,,,lima,Lima verde cítrica en rodaja,word_lima.mp3,,,phono:42; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+mula,WORDS,MULA,,,,,,mu-la,,decodificable,,,mula,Mula café amigable con orejas largas,word_mula.mp3,,,phono:59; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+paloma,WORDS,PALOMA,,,,,,pa-lo-ma,,decodificable,,,paloma,Paloma blanca con alas extendidas,word_paloma.mp3,,,phono:17; phrases:0; writing:1; traces:0; stories:0,V03,pendiente
+pato,WORDS,PATO,,,,,,pa-to,,decodificable,,,pato,Pato amarillo con pico naranja,word_pato.mp3,,,phono:40; phrases:2; writing:5; traces:1; stories:4,V03,pendiente
+tomate,WORDS,TOMATE,,,,,,to-ma-te,,decodificable,,,tomate,Tomate rojo brillante con hojitas,word_tomate.mp3,,,fams:T:to; phono:7; phrases:2; writing:5; traces:0; stories:1,V03,pendiente
+pelota,WORDS,PELOTA,,,,,,pe-lo-ta,,decodificable,,,pelota,Pelota deportiva de colores,word_pelota.mp3,,,phono:6; phrases:18; writing:37; traces:0; stories:4,V03,pendiente
+maleta,WORDS,MALETA,,,,,,ma-le-ta,,decodificable,,,maleta,Maleta de viaje azul con cintas,word_maleta.mp3,,,phono:5; phrases:6; writing:13; traces:0; stories:0,V03,pendiente
+lata,WORDS,LATA,,,,,,la-ta,,decodificable,,,lata,Lata metálica de refresco o conserva,word_lata.mp3,,,phono:30; phrases:6; writing:13; traces:1; stories:0,V03,pendiente
+tela,WORDS,TELA,,,,,,te-la,,decodificable,,,tela,Rollo de tela estampada,word_tela.mp3,,,fams:T:te; phono:16; phrases:16; writing:33; traces:1; stories:0,V03,pendiente
+moto,WORDS,MOTO,,,,,,mo-to,,decodificable,,,moto,Motocicleta roja deportiva,word_moto.mp3,,,phono:8; phrases:2; writing:5; traces:1; stories:0,V03,pendiente
+tapa,WORDS,TAPA,,,,,,ta-pa,,decodificable,,,tapa,Tapa metálica de olla con asa,word_tapa.mp3,,,phono:6; phrases:20; writing:41; traces:1; stories:0,V03,pendiente
+luna,WORDS,LUNA,,,,,,lu-na,,decodificable,,,luna,Luna creciente amarilla,word_luna.mp3,,,fams:L:lu; phono:14; phrases:11; writing:25; traces:1; stories:6,V03,pendiente
+mano,WORDS,MANO,,,,,,ma-no,,decodificable,,,mano,Mano abierta con cinco dedos,word_mano.mp3,,,fams:M:ma; phono:46; phrases:11; writing:23; traces:1; stories:1,V03,pendiente
+nene,WORDS,NENE,,,,,,ne-ne,,decodificable,,,nene,Bebé tierno sonriente,word_nene.mp3,,,fams:N:ne; phono:22; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+nota,WORDS,NOTA,,,,,,no-ta,,decodificable,,,nota,Nota musical morada,word_nota.mp3,,,fams:N:no; phono:18; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+pepino,WORDS,PEPINO,,,,,,pe-pi-no,,decodificable,,,pepino,Pepino verde fresco,word_pepino.mp3,,,phono:8; phrases:0; writing:1; traces:0; stories:0,V03,pendiente
+tuna,WORDS,TUNA,,,,,,tu-na,,decodificable,,,tuna,Tuna mexicana verde-rosada,word_tuna.mp3,,,phono:8; phrases:5; writing:11; traces:1; stories:0,V03,pendiente
+lana,WORDS,LANA,,,,,,la-na,,decodificable,,,lana,Madeja esponjosa de lana morada,word_lana.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+dedo,WORDS,DEDO,,,,,,de-do,,decodificable,,,dedo,Dedo índice señalando,word_dedo.mp3,,,fams:D:de; phono:4; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+dado,WORDS,DADO,,,,,,da-do,,decodificable,,,dado,Dado blanco con puntos,word_dado.mp3,,,fams:D:da; phono:8; phrases:7; writing:15; traces:1; stories:4,V03,pendiente
+nido,WORDS,NIDO,,,,,,ni-do,,decodificable,,,nido,Nido de ramitas con huevitos,word_nido.mp3,,,fams:N:ni; phono:17; phrases:1; writing:3; traces:1; stories:2,V03,pendiente
+dona,WORDS,DONA,,,,,,do-na,,decodificable,,,dona,Dona glaseada con chispitas,word_dona.mp3,,,fams:D:do; phono:8; phrases:5; writing:11; traces:1; stories:1,V03,pendiente
+dama,WORDS,DAMA,,,,,,da-ma,,decodificable,,,dama,Dama sonriente con sombrero elegante,word_dama.mp3,,,phono:29; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+nudo,WORDS,NUDO,,,,,,nu-do,,decodificable,,,nudo,Cuerda atada en un nudo claro,word_nudo.mp3,,,phono:15; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+moneda,WORDS,MONEDA,,,,,,mo-ne-da,,decodificable,,,moneda,Moneda dorada brillante,word_moneda.mp3,,,phono:8; phrases:12; writing:25; traces:0; stories:0,V03,pendiente
+saludo,WORDS,SALUDO,,,,,,sa-lu-do,,decodificable,,,saludo,Mano saludando con ondas de movimiento,word_saludo.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:0,V03,pendiente
+nube,WORDS,NUBE,,,,,,nu-be,,decodificable,,,nube,Nube esponjosa celeste,word_nube.mp3,,,fams:N:nu; phono:6; phrases:6; writing:13; traces:1; stories:4,V03,pendiente
+foca,WORDS,FOCA,,,,,,fo-ca,,decodificable,,,foca,Foca jugando con pelota,word_foca.mp3,,,fams:F:fo; phono:5; phrases:1; writing:3; traces:1; stories:1,V03,pendiente
+faro,WORDS,FARO,,,,,,fa-ro,,decodificable,,,faro,Faro rojo y blanco iluminando,word_faro.mp3,,,fams:F:fa; phono:4; phrases:1; writing:3; traces:1; stories:1,V03,pendiente
+pina,WORDS,PIÑA,,,,,,pi-ña,,decodificable,,,pina,Piña dorada con corona verde,word_pina.mp3,,,fams:P:pi|Ñ:ña; phono:6; phrases:1; writing:3; traces:1; stories:1,V03,pendiente
+corona,WORDS,CORONA,,,,,,co-ro-na,,decodificable,,,corona,Corona dorada con joyas,word_corona.mp3,,,phono:21; phrases:1; writing:3; traces:0; stories:3,V03,pendiente
+sirena,WORDS,SIRENA,,,,,,si-re-na,,decodificable,,,sirena,Sirena pelirroja con cola verde y top de conchas morado,word_sirena.mp3,,,phono:8; phrases:1; writing:3; traces:0; stories:2,V03,pendiente
+plato,WORDS,PLATO,,,,,,pla-to,,decodificable,,,plato,Plato redondo blanco,word_plato.mp3,,,fams:PL:pla; phono:6; phrases:1; writing:3; traces:1; stories:1,V03,pendiente
+mariposa,WORDS,MARIPOSA,,,,,,ma-ri-po-sa,,decodificable,,,mariposa,Mariposa colorida con alas abiertas,word_mariposa.mp3,,,phono:8; phrases:1; writing:2; traces:0; stories:3,V03,pendiente
+ola,WORDS,OLA,,,,,,o-la,,decodificable,,,ola,Ola azul de mar o río,word_ola.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+taco,WORDS,TACO,,,,,,ta-co,,decodificable,,,taco,Taco mexicano con lechuga y tomate,word_taco.mp3,,,fams:T:ta; phono:6; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+gota,WORDS,GOTA,,,,,,go-ta,,decodificable,,,gota,Gota cristalina de agua azul,word_gota.mp3,,,fams:G:go; phono:8; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+copa,WORDS,COPA,,,,,,co-pa,,decodificable,,,copa,Copa dorada de trofeo,word_copa.mp3,,,fams:C:co; phono:8; phrases:10; writing:21; traces:1; stories:1,V03,pendiente
+cuna,WORDS,CUNA,,,,,,cu-na,,decodificable,,,cuna,Cuna de madera para bebé,word_cuna.mp3,,,fams:C:cu; phono:6; phrases:0; writing:1; traces:1; stories:1,V03,pendiente
+bota,WORDS,BOTA,,,,,,bo-ta,,decodificable,,,bota,Bota alta amarilla de lluvia,word_bota.mp3,,,fams:B:bo; phono:16; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+lobo,WORDS,LOBO,,,,,,lo-bo,,decodificable,,,lobo,Lobo gris con orejas puntiagudas,word_lobo.mp3,,,fams:L:lo; phono:13; phrases:0; writing:1; traces:1; stories:1,V03,pendiente
+rana,WORDS,RANA,,,,,,ra-na,,decodificable,,,rana,Rana verde sobre nenúfar,word_rana.mp3,,,fams:R:ra; phono:9; phrases:0; writing:1; traces:1; stories:4,V03,pendiente
+gusano,WORDS,GUSANO,,,,,,gu-sa-no,,decodificable,,,gusano,Gusanito verde segmentado y sonriente,word_gusano.mp3,,,fams:G:gu; phono:7; phrases:0; writing:1; traces:0; stories:0,V03,pendiente
+elote,WORDS,ELOTE,,,,,,e-lo-te,,decodificable,,,elote,Elote amarillo con hojas verdes,word_elote.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V03,pendiente
+jugo,WORDS,JUGO,,,,,,ju-go,,decodificable,,,jugo,Vaso de jugo de naranja con popote,word_jugo.mp3,,,fams:J:ju; phono:3; phrases:5; writing:11; traces:1; stories:0,V04,pendiente
+ducha,WORDS,DUCHA,,,,,,du-cha,,decodificable,,,ducha,Regadera con gotitas de agua,word_ducha.mp3,,,fams:D:du; phono:3; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+muneca,WORDS,MUÑECA,,,,,,mu-ñe-ca,,decodificable,,,muneca,Muñeca con vestido rosa y coletas,word_muneca.mp3,,,fams:M:mu|Ñ:ñe; phono:8; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+pluma,WORDS,PLUMA,,,,,,plu-ma,,decodificable,,,pluma,Pluma suave morada,word_pluma.mp3,,,fams:PL:plu; phono:8; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+brocha,WORDS,BROCHA,,,,,,bro-cha,,decodificable,,,brocha,Brocha de pintura con color azul,word_brocha.mp3,,,fams:BR:bro; phono:7; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+chocolate,WORDS,CHOCOLATE,,,,,,cho-co-la-te,,decodificable,,,chocolate,Barra de chocolate con cuadros,word_chocolate.mp3,,,fams:CH:cho; phono:6; phrases:0; writing:0; traces:0; stories:1,V04,pendiente
+papa_tuberculo,WORDS+EXPANDED_WORDS,PAPA,,,,,,pa-pa,,decodificable,,,papa_tuberculo,Papa con piel café y pequeños ojos,word_papa_tuberculo.mp3,,,phono:4; phrases:10; writing:21; traces:1; stories:0,V04,pendiente
+pasa,WORDS+EXPANDED_WORDS,PASA,,,,,,pa-sa,,decodificable,,,pasa,Tres pasas oscuras arrugadas,word_pasa.mp3,,,phono:4; phrases:21; writing:43; traces:1; stories:0,V04,pendiente
+pila,WORDS+EXPANDED_WORDS,PILA,,,,,,pi-la,,decodificable,,,pila,Pila cilíndrica con terminal positivo,word_pila.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+palo,WORDS+EXPANDED_WORDS,PALO,,,,,,pa-lo,,decodificable,,,palo,Palo de madera con nudo y corte visible,word_palo.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+paleta,WORDS+EXPANDED_WORDS,PALETA,,,,,,pa-le-ta,,decodificable,,,paleta,Paleta helada rosa sobre palito,word_paleta.mp3,,,phono:12; phrases:5; writing:11; traces:0; stories:0,V04,pendiente
+tapete,WORDS+EXPANDED_WORDS,TAPETE,,,,,,ta-pe-te,,decodificable,,,tapete,Tapete rectangular con patrón y flecos,word_tapete.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+tina,WORDS+EXPANDED_WORDS,TINA,,,,,,ti-na,,decodificable,,,tina,Tina con agua y patas,word_tina.mp3,,,phono:8; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+pino,WORDS+EXPANDED_WORDS,PINO,,,,,,pi-no,,decodificable,,,pino,Pino verde de ramas triangulares,word_pino.mp3,,,phono:9; phrases:0; writing:1; traces:1; stories:1,V04,pendiente
+petalo,WORDS+EXPANDED_WORDS,PÉTALO,,,,,,pé-ta-lo,,decodificable,,,petalo,Pétalo rosa individual con nervadura,word_petalo.mp3,,,phono:6; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+duna,WORDS+EXPANDED_WORDS,DUNA,,,,,,du-na,,decodificable,,,duna,Duna de arena con curvas y sombras,word_duna.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+medusa,WORDS+EXPANDED_WORDS,MEDUSA,,,,,,me-du-sa,,decodificable,,,medusa,Medusa marina rosa con tentáculos,word_medusa.mp3,,,phono:6; phrases:0; writing:1; traces:0; stories:1,V04,pendiente
+domino,WORDS+EXPANDED_WORDS,DOMINÓ,,,,,,do-mi-nó,,decodificable,,,domino,Ficha de dominó de puntos negros,word_domino.mp3,,,phono:7; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+limonada,WORDS+EXPANDED_WORDS,LIMONADA,,,,,,li-mo-na-da,,decodificable,,,limonada,Vaso de limonada con rodaja de limón,word_limonada.mp3,,,phono:4; phrases:5; writing:10; traces:0; stories:0,V04,pendiente
+cama,WORDS+EXPANDED_WORDS,CAMA,,,,,,ca-ma,,decodificable,,,cama,"Cama con almohada, cobija y cabecera",word_cama.mp3,,,phono:5; phrases:5; writing:11; traces:1; stories:1,V04,pendiente
+coco,WORDS+EXPANDED_WORDS,COCO,,,,,,co-co,,decodificable,,,coco,Coco partido con pulpa blanca,word_coco.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+camisa,WORDS+EXPANDED_WORDS,CAMISA,,,,,,ca-mi-sa,,decodificable,,,camisa,Camisa azul con cuello y botones,word_camisa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+capa,WORDS+EXPANDED_WORDS,CAPA,,,,,,ca-pa,,decodificable,,,capa,Capa roja de tela con broche,word_capa.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+cubo,WORDS+EXPANDED_WORDS,CUBO,,,,,,cu-bo,,decodificable,,,cubo,Cubo tridimensional de madera,word_cubo.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+codo,WORDS+EXPANDED_WORDS,CODO,,,,,,co-do,,decodificable,,,codo,Brazo doblado con codo visible,word_codo.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+canica,WORDS+EXPANDED_WORDS,CANICA,,,,,,ca-ni-ca,,decodificable,,,canica,Canica de cristal con espiral de color,word_canica.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+camino,WORDS+EXPANDED_WORDS,CAMINO,,,,,,ca-mi-no,,decodificable,,,camino,Camino sinuoso entre colinas,word_camino.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:1,V04,pendiente
+cadena,WORDS+EXPANDED_WORDS,CADENA,,,,,,ca-de-na,,decodificable,,,cadena,Cadena de eslabones metálicos entrelazados,word_cadena.mp3,,,phono:6; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+fideo,WORDS+EXPANDED_WORDS,FIDEO,,,,,,fi-de-o,,decodificable,,,fideo,Tazón de fideos amarillos,word_fideo.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+foto,WORDS+EXPANDED_WORDS,FOTO,,,,,,fo-to,,decodificable,,,foto,Fotografía impresa con paisaje,word_foto.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+foco,WORDS+EXPANDED_WORDS,FOCO,,,,,,fo-co,,decodificable,,,foco,Foco eléctrico encendido,word_foco.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+bata,WORDS+EXPANDED_WORDS,BATA,,,,,,ba-ta,,decodificable,,,bata,Bata de manga larga con cinturón,word_bata.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+bote,WORDS+EXPANDED_WORDS,BOTE,,,,,,bo-te,,decodificable,,,bote,Bote pequeño cilíndrico con tapa,word_bote.mp3,,,phono:5; phrases:5; writing:11; traces:1; stories:0,V04,pendiente
+boca,WORDS+EXPANDED_WORDS,BOCA,,,,,,bo-ca,,decodificable,,,boca,Boca sonriente con labios y dientes,word_boca.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+vaso,WORDS+EXPANDED_WORDS,VASO,,,,,,va-so,,decodificable,,,vaso,Vaso transparente vacío,word_vaso.mp3,,,phono:3; phrases:5; writing:11; traces:1; stories:0,V04,pendiente
+venado,WORDS+EXPANDED_WORDS,VENADO,,,,,,ve-na-do,,decodificable,,,venado,Venado café con astas y manchas,word_venado.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:0,V04,pendiente
+avena,WORDS+EXPANDED_WORDS,AVENA,,,,,,a-ve-na,,decodificable,,,avena,Tazón de hojuelas de avena,word_avena.mp3,,,phono:4; phrases:5; writing:11; traces:1; stories:0,V04,pendiente
+rama,WORDS+EXPANDED_WORDS,RAMA,,,,,,ra-ma,,decodificable,,,rama,Rama de árbol con hojas,word_rama.mp3,,,phono:6; phrases:1; writing:3; traces:1; stories:1,V04,pendiente
+ropa,WORDS+EXPANDED_WORDS,ROPA,,,,,,ro-pa,,decodificable,,,ropa,Ropa doblada en tres prendas,word_ropa.mp3,,,phono:5; phrases:10; writing:21; traces:1; stories:0,V04,pendiente
+rosa,WORDS+EXPANDED_WORDS,ROSA,,,,,,ro-sa,,decodificable,,,rosa,Rosa roja con pétalos en espiral y tallo,word_rosa.mp3,,,fams:R:ro; phono:4; phrases:10; writing:21; traces:1; stories:2,V04,pendiente
+roca,WORDS+EXPANDED_WORDS,ROCA,,,,,,ro-ca,,decodificable,,,roca,Roca gris facetada,word_roca.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:2,V04,pendiente
+pera,WORDS+EXPANDED_WORDS,PERA,,,,,,pe-ra,,decodificable,,,pera,Pera verde con tallo y hoja,word_pera.mp3,,,phono:4; phrases:5; writing:11; traces:1; stories:0,V04,pendiente
+aro,WORDS+EXPANDED_WORDS,ARO,,,,,,a-ro,,decodificable,,,aro,Aro de juguete circular de colores,word_aro.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+arena,WORDS+EXPANDED_WORDS,ARENA,,,,,,a-re-na,,decodificable,,,arena,Montículo de arena con granitos,word_arena.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V04,pendiente
+arete,WORDS+EXPANDED_WORDS,ARETE,,,,,,a-re-te,,decodificable,,,arete,Arete dorado colgante con gema,word_arete.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+oruga,WORDS+EXPANDED_WORDS,ORUGA,,,,,,o-ru-ga,,decodificable,,,oruga,Oruga verde con segmentos y antenas,word_oruga.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+loro,WORDS+EXPANDED_WORDS,LORO,,,,,,lo-ro,,decodificable,,,loro,Loro verde con pico curvado,word_loro.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+toro,WORDS+EXPANDED_WORDS,TORO,,,,,,to-ro,,decodificable,,,toro,Toro café con cuernos y hocico,word_toro.mp3,,,phono:8; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+conejo,WORDS+EXPANDED_WORDS,CONEJO,,,,,,co-ne-jo,,decodificable,,,conejo,Conejo blanco de orejas largas,word_conejo.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:2,V05,pendiente
+cuchara,WORDS+EXPANDED_WORDS,CUCHARA,,,,,,cu-cha-ra,,decodificable,,,cuchara,Cuchara plateada con mango largo,word_cuchara.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+chile,WORDS+EXPANDED_WORDS,CHILE,,,,,,chi-le,,decodificable,,,chile,Chile rojo curvo con tallo verde,word_chile.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+goma,WORDS+EXPANDED_WORDS,GOMA,,,,,,go-ma,,decodificable,,,goma,Goma de borrar rosa y azul,word_goma.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+guiso,WORDS+EXPANDED_WORDS,GUISO,,,,,,gui-so,,decodificable,,,guiso,Guiso de verduras en cazuela,word_guiso.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+jicama,WORDS+EXPANDED_WORDS,JÍCAMA,,,,,,jí-ca-ma,,decodificable,,,jicama,Jícama de piel clara y trozo blanco,word_jicama.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+arana,WORDS+EXPANDED_WORDS,ARAÑA,,,,,,a-ra-ña,,decodificable,,,arana,Araña pequeña de ocho patas,word_arana.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+cano,WORDS+EXPANDED_WORDS,CAÑA,,,,,,ca-ña,,decodificable,,,cano,Tallos segmentados de caña de azúcar,word_cano.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+platano,WORDS+EXPANDED_WORDS,PLÁTANO,,,,,,plá-ta-no,,decodificable,,,platano,Plátano amarillo con cáscara y tallo,word_platano.mp3,,,phono:2; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+planeta_vocab,WORDS+EXPANDED_WORDS,PLANETA,,,,,,pla-ne-ta,,decodificable,,,planeta_vocab,Planeta esférico con anillo,word_planeta_vocab.mp3,,,phono:2; phrases:0; writing:1; traces:0; stories:2,V05,pendiente
+trapo,WORDS+EXPANDED_WORDS,TRAPO,,,,,,tra-po,,decodificable,,,trapo,Trapo de limpieza doblado,word_trapo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+trucha,WORDS+EXPANDED_WORDS,TRUCHA,,,,,,tru-cha,,decodificable,,,trucha,Trucha plateada con manchas y aletas,word_trucha.mp3,,,phono:2; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+trono,WORDS+EXPANDED_WORDS,TRONO,,,,,,tro-no,,decodificable,,,trono,Trono con respaldo alto y asiento dorado,word_trono.mp3,,,fams:TR:tro; phono:3; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+brocoli,WORDS+EXPANDED_WORDS,BRÓCOLI,,,,,,bró-co-li,,decodificable,,,brocoli,Brócoli verde con tallo y floretes,word_brocoli.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+vela,WORDS+EXPANDED_WORDS,VELA,,,,,,ve-la,,decodificable,,,vela,Vela encendida con flama cálida,word_vela.mp3,,,fams:V:ve; phono:9; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+mono_lazo,WORDS+EXPANDED_WORDS,MOÑO,,,,,,mo-ño,,decodificable,,,mono_lazo,Moño rosa de listón,word_mono_lazo.mp3,,,fams:Ñ:ño; phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+chaleco,WORDS+EXPANDED_WORDS,CHALECO,,,,,,cha-le-co,,decodificable,,,chaleco,Chaleco sin mangas con botones,word_chaleco.mp3,,,fams:CH:cha; phono:3; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+juguete,WORDS+EXPANDED_WORDS,JUGUETE,,,,,,ju-gue-te,,decodificable,,,juguete,Bloques de colores apilados de juguete,word_juguete.mp3,,,fams:G:gue; phono:3; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+traje,WORDS+EXPANDED_WORDS,TRAJE,,,,,,tra-je,,decodificable,,,traje,Traje azul elegante con moño,word_traje.mp3,,,fams:TR:tra; phono:1; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+diploma,WORDS+EXPANDED_WORDS,DIPLOMA,,,,,,di-plo-ma,,decodificable,,,diploma,Diploma enrollado con listón rojo,word_diploma.mp3,,,fams:PL:plo; phono:4; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+trigo,WORDS+EXPANDED_WORDS,TRIGO,,,,,,tri-go,,decodificable,,,trigo,Espiga dorada de trigo,word_trigo.mp3,,,fams:TR:tri; phono:2; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+brisa,WORDS+EXPANDED_WORDS,BRISA,,,,,,bri-sa,,decodificable,,,brisa,Brisa suave con espirales de viento y hojitas,word_brisa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+brujula,WORDS+EXPANDED_WORDS,BRÚJULA,,,,,,brú-ju-la,,decodificable,,,brujula,Brújula con aguja roja hacia el norte,word_brujula.mp3,,,fams:BR:bru; phono:3; phrases:0; writing:1; traces:0; stories:1,V05,pendiente
+uno,WORDS+EXPANDED_WORDS,UNO,,,,,,u-no,,decodificable,,,uno,Número 1 grande y brillante,word_uno.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+mesita,WORDS+PRACTICE_WORDS,MESITA,,,,,,me-si-ta,,decodificable,,,mesita,Mesa pequeña redonda,word_mesita.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+mina,WORDS+PRACTICE_WORDS,MINA,,,,,,mi-na,,decodificable,,,mina,Entrada de una mina con rieles,word_mina.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+mijo,WORDS+PRACTICE_WORDS,MIJO,,,,,,mi-jo,,decodificable,,,mijo,Espiga de mijo con granitos redondos,word_mijo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+mochila,WORDS+PRACTICE_WORDS,MOCHILA,,,,,,mo-chi-la,,decodificable,,,mochila,Mochila escolar con tirantes y bolsa,word_mochila.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:2,V05,pendiente
+molino,WORDS+PRACTICE_WORDS,MOLINO,,,,,,mo-li-no,,decodificable,,,molino,Molino de viento con cuatro aspas,word_molino.mp3,,,phono:6; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+mora,WORDS+PRACTICE_WORDS,MORA,,,,,,mo-ra,,decodificable,,,mora,Mora morada con pequeñas bolitas,word_mora.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+muro,WORDS+PRACTICE_WORDS,MURO,,,,,,mu-ro,,decodificable,,,muro,Muro de ladrillos,word_muro.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+muleta,WORDS+PRACTICE_WORDS,MULETA,,,,,,mu-le-ta,,decodificable,,,muleta,Muleta de apoyo con empuñadura,word_muleta.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+musica,WORDS+PRACTICE_WORDS,MÚSICA,,,,,,mú-si-ca,,decodificable,,,musica,Notas musicales en pentagrama,word_musica.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+museo,WORDS+PRACTICE_WORDS,MUSEO,,,,,,mu-se-o,,decodificable,,,museo,Museo con columnas y fachada clásica,word_museo.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+muneco,WORDS+PRACTICE_WORDS,MUÑECO,,,,,,mu-ñe-co,,decodificable,,,muneco,Muñeco de tela con overol,word_muneco.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+maraca,WORDS+PRACTICE_WORDS,MARACA,,,,,,ma-ra-ca,,decodificable,,,maraca,Maraca de colores con mango,word_maraca.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V05,pendiente
+pajaro,WORDS+PRACTICE_WORDS,PÁJARO,,,,,,pá-ja-ro,,decodificable,,,pajaro,Pájaro azul con alas y pico,word_pajaro.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:1,V05,pendiente
+pico,WORDS+PRACTICE_WORDS,PICO,,,,,,pi-co,,decodificable,,,pico,Pico de excavación con mango de madera,word_pico.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+polo,WORDS+PRACTICE_WORDS,POLO,,,,,,po-lo,,decodificable,,,polo,Polo de manga corta con cuello,word_polo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+pupa,WORDS+PRACTICE_WORDS,PUPA,,,,,,pu-pa,,decodificable,,,pupa,Crisálida de mariposa colgada de rama,word_pupa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V05,pendiente
+saco,WORDS+PRACTICE_WORDS,SACO,,,,,,sa-co,,decodificable,,,saco,Saco de tela atado,word_saco.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+seda,WORDS+PRACTICE_WORDS,SEDA,,,,,,se-da,,decodificable,,,seda,Rollo de seda brillante,word_seda.mp3,,,fams:S:se; phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+sudadera,WORDS+PRACTICE_WORDS,SUDADERA,,,,,,su-da-de-ra,,decodificable,,,sudadera,Sudadera con capucha y bolsillo,word_sudadera.mp3,,,fams:S:su; phono:4; phrases:0; writing:0; traces:0; stories:0,V06,pendiente
+sube,WORDS+PRACTICE_WORDS,SUBE,,,,,,su-be,,decodificable,,,sube,Flecha ascendente y escalones,word_sube.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+lavabo,WORDS+PRACTICE_WORDS,LAVABO,,,,,,la-va-bo,,decodificable,,,lavabo,Lavabo blanco con llave,word_lavabo.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+leche,WORDS+PRACTICE_WORDS,LECHE,,,,,,le-che,,decodificable,,,leche,Cartón de leche con tapa,word_leche.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+lodo,WORDS+PRACTICE_WORDS,LODO,,,,,,lo-do,,decodificable,,,lodo,Charco de lodo con salpicaduras,word_lodo.mp3,,,phono:6; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+lucha,WORDS+PRACTICE_WORDS,LUCHA,,,,,,lu-cha,,decodificable,,,lucha,Dos guantes de boxeo acolchados,word_lucha.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+techo,WORDS+PRACTICE_WORDS,TECHO,,,,,,te-cho,,decodificable,,,techo,Techo de tejas de una casa,word_techo.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+tijera,WORDS+PRACTICE_WORDS,TIJERA,,,,,,ti-je-ra,,decodificable,,,tijera,Tijeras de dos aros y hojas,word_tijera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+tubo,WORDS+PRACTICE_WORDS,TUBO,,,,,,tu-bo,,decodificable,,,tubo,Tubo azul hueco,word_tubo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+nabo,WORDS+PRACTICE_WORDS,NABO,,,,,,na-bo,,decodificable,,,nabo,Nabo blanco y morado con hojas,word_nabo.mp3,,,phono:5; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+nave,WORDS+PRACTICE_WORDS,NAVE,,,,,,na-ve,,decodificable,,,nave,Nave espacial con ventanilla,word_nave.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:2,V06,pendiente
+nevada,WORDS+PRACTICE_WORDS,NEVADA,,,,,,ne-va-da,,decodificable,,,nevada,Nubes soltando copos de nieve,word_nevada.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+nina_vocab,WORDS+PRACTICE_WORDS,NIÑA,,,,,,ni-ña,,decodificable,,,nina_vocab,Niña sonriente con coletas,word_nina_vocab.mp3,,,phono:7; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+nino_vocab,WORDS+PRACTICE_WORDS,NIÑO,,,,,,ni-ño,,decodificable,,,nino_vocab,Niño sonriente con camiseta,word_nino_vocab.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+dinero,WORDS+PRACTICE_WORDS,DINERO,,,,,,di-ne-ro,,decodificable,,,dinero,Billetes y monedas,word_dinero.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+dibujo,WORDS+PRACTICE_WORDS,DIBUJO,,,,,,di-bu-jo,,decodificable,,,dibujo,Hoja con dibujo de casa y sol,word_dibujo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:2,V06,pendiente
+duo,WORDS+PRACTICE_WORDS,DÚO,,,,,,dú-o,,decodificable,,,duo,Dos personas cantando juntas,word_duo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+faja,WORDS+PRACTICE_WORDS,FAJA,,,,,,fa-ja,,decodificable,,,faja,Faja de tela con cierre,word_faja.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+felino,WORDS+PRACTICE_WORDS,FELINO,,,,,,fe-li-no,,decodificable,,,felino,Felino con orejas y bigotes,word_felino.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+ficha,WORDS+PRACTICE_WORDS,FICHA,,,,,,fi-cha,,decodificable,,,ficha,Ficha de juego redonda con estrella,word_ficha.mp3,,,fams:F:fi; phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+bebe_vocab,WORDS+PRACTICE_WORDS,BEBÉ,,,,,,be-bé,,decodificable,,,bebe_vocab,Bebé con manta,word_bebe_vocab.mp3,,,fams:B:be; phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+veleta,WORDS+PRACTICE_WORDS,VELETA,,,,,,ve-le-ta,,decodificable,,,veleta,Veleta con flecha giratoria,word_veleta.mp3,,,phono:5; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+vibora,WORDS+PRACTICE_WORDS,VÍBORA,,,,,,ví-bo-ra,,decodificable,,,vibora,Víbora ondulada con cabeza,word_vibora.mp3,,,fams:V:vi; phono:4; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+voto,WORDS+PRACTICE_WORDS,VOTO,,,,,,vo-to,,decodificable,,,voto,Papeleta entrando a una urna,word_voto.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+reja,WORDS+PRACTICE_WORDS,REJA,,,,,,re-ja,,decodificable,,,reja,Reja de hierro con barrotes,word_reja.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+regalo,WORDS+PRACTICE_WORDS,REGALO,,,,,,re-ga-lo,,decodificable,,,regalo,Regalo envuelto con lazo,word_regalo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:1,V06,pendiente
+rio_vocab,WORDS+PRACTICE_WORDS,RÍO,,,,,,rí-o,,decodificable,,,rio_vocab,Río serpenteante entre colinas,word_rio_vocab.mp3,,,fams:R:ri; phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+risa,WORDS+PRACTICE_WORDS,RISA,,,,,,ri-sa,,decodificable,,,risa,Cara riendo con ojos cerrados,word_risa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+ruta,WORDS+PRACTICE_WORDS,RUTA,,,,,,ru-ta,,decodificable,,,ruta,Mapa de ruta con puntos de salida y llegada,word_ruta.mp3,,,fams:R:ru; phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+jefe,WORDS+PRACTICE_WORDS,JEFE,,,,,,je-fe,,decodificable,,,jefe,Persona señalando una lista de tareas,word_jefe.mp3,,,fams:J:je; phono:1; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+jicara,WORDS+PRACTICE_WORDS,JÍCARA,,,,,,jí-ca-ra,,decodificable,,,jicara,Jícara redonda de madera,word_jicara.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+joroba,WORDS+PRACTICE_WORDS,JOROBA,,,,,,jo-ro-ba,,decodificable,,,joroba,Camello de una joroba,word_joroba.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+judo,WORDS+PRACTICE_WORDS,JUDO,,,,,,ju-do,,decodificable,,,judo,Judogi blanco con cinturón,word_judo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+nu_animal,WORDS+PRACTICE_WORDS,ÑU,,,,,,ñu,,decodificable,,,nu_animal,Ñu de cuernos curvados y barba,"sil_nnu.mp3, word_nu_animal.mp3",,,fams:Ñ:ñu; phono:1; phrases:0; writing:1; traces:2; stories:0,V06,pendiente
+ninita_vocab,WORDS+PRACTICE_WORDS,NIÑITA,,,,,,ni-ñi-ta,,decodificable,,,ninita_vocab,Niñita pequeña con vestido,word_ninita_vocab.mp3,,,fams:Ñ:ñi; phono:4; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+bano_vocab,WORDS+PRACTICE_WORDS,BAÑO,,,,,,ba-ño,,decodificable,,,bano_vocab,Baño con lavabo e inodoro,word_bano_vocab.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+lena_vocab,WORDS+PRACTICE_WORDS,LEÑA,,,,,,le-ña,,decodificable,,,lena_vocab,Troncos de leña apilados,word_lena_vocab.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+chapa,WORDS+PRACTICE_WORDS,CHAPA,,,,,,cha-pa,,decodificable,,,chapa,Chapa de puerta con cerradura,word_chapa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+chelo,WORDS+PRACTICE_WORDS,CHELO,,,,,,che-lo,,decodificable,,,chelo,Violonchelo con arco,word_chelo.mp3,,,fams:CH:che; phono:5; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+quema,WORDS+PRACTICE_WORDS,QUEMA,,,,,,que-ma,,decodificable,,,quema,Hoguera pequeña,word_quema.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V06,pendiente
+quimono,WORDS+PRACTICE_WORDS,QUIMONO,,,,,,qui-mo-no,,decodificable,,,quimono,Quimono de manga ancha con cinturón,word_quimono.mp3,,,fams:C:qui; phono:3; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+aguila,WORDS+PRACTICE_WORDS,ÁGUILA,,,,,,á-gui-la,,decodificable,,,aguila,Águila de alas abiertas,word_aguila.mp3,,,phono:2; phrases:0; writing:1; traces:0; stories:0,V06,pendiente
+elfo,WORDS+PRACTICE_WORDS,ELFO,,,,,,el-fo,,decodificable,,,elfo,Elfo con orejas puntiagudas y gorro,word_elfo.mp3,,,fams:INV:el; phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+plomo,WORDS+PRACTICE_WORDS,PLOMO,,,,,,plo-mo,,decodificable,,,plomo,Lingote gris de plomo,word_plomo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+plumero,WORDS+PRACTICE_WORDS,PLUMERO,,,,,,plu-me-ro,,decodificable,,,plumero,Plumero de limpieza,word_plumero.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+trineo,WORDS+PRACTICE_WORDS,TRINEO,,,,,,tri-ne-o,,decodificable,,,trineo,Trineo de madera con patines,word_trineo.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+trofeo_vocab,WORDS+PRACTICE_WORDS,TROFEO,,,,,,tro-fe-o,,decodificable,,,trofeo_vocab,Trofeo dorado con asas,word_trofeo_vocab.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+trufa,WORDS+PRACTICE_WORDS,TRUFA,,,,,,tru-fa,,decodificable,,,trufa,Trufas de chocolate redondas,word_trufa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+brasa,WORDS+PRACTICE_WORDS,BRASA,,,,,,bra-sa,,decodificable,,,brasa,Brasas encendidas en piedras,word_brasa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+brecha,WORDS+PRACTICE_WORDS,BRECHA,,,,,,bre-cha,,decodificable,,,brecha,Grieta ancha entre dos rocas,word_brecha.mp3,,,fams:BR:bre; phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+broma,WORDS+PRACTICE_WORDS,BROMA,,,,,,bro-ma,,decodificable,,,broma,Cara de juguete con nariz de payaso,word_broma.mp3,,,phono:2; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+bruma,WORDS+PRACTICE_WORDS,BRUMA,,,,,,bru-ma,,decodificable,,,bruma,Bruma baja sobre colinas,word_bruma.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+oral_ensalada,WORDS+PRACTICE_WORDS,ENSALADA,,,,,,en-sa-la-da,,decodificable,,,ensalada,Tazón con lechuga y tomate,word_oral_ensalada.mp3,,,fams:INV:en; phono:2; phrases:0; writing:0; traces:0; stories:0,V07,pendiente
+oral_libro,WORDS+PRACTICE_WORDS,LIBRO,,,,,,li-bro,,decodificable,,,libro,Libro abierto azul,word_oral_libro.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:1,V07,pendiente
+oral_truco,WORDS+PRACTICE_WORDS,TRUCO,,,,,,tru-co,,decodificable,,,truco,Sombrero de mago con varita y estrellas,word_oral_truco.mp3,,,fams:TR:tru; phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+pupila,WORDS+PRACTICE_WORDS,PUPILA,,,,,,pu-pi-la,,decodificable,,,pupila,Ojo con pupila negra,word_pupila.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+puno_vocab,WORDS+PRACTICE_WORDS,PUÑO,,,,,,pu-ño,,decodificable,,,puno_vocab,Puño cerrado,word_puno_vocab.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+nuca,WORDS+PRACTICE_WORDS,NUCA,,,,,,nu-ca,,decodificable,,,nuca,Parte posterior del cuello y cabeza,word_nuca.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+numero_vocab,WORDS+PRACTICE_WORDS,NÚMERO,,,,,,nú-me-ro,,decodificable,,,numero_vocab,Tarjetas de números 4 y 7,word_numero_vocab.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+fila,WORDS+PRACTICE_WORDS,FILA,,,,,,fi-la,,decodificable,,,fila,Fila de tres personas,word_fila.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+figura,WORDS+PRACTICE_WORDS,FIGURA,,,,,,fi-gu-ra,,decodificable,,,figura,Figuras geométricas de colores,word_figura.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+fuga,WORDS+PRACTICE_WORDS,FUGA,,,,,,fu-ga,,decodificable,,,fuga,Tubería con fuga de agua,word_fuga.mp3,,,fams:F:fu; phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+video_vocab,WORDS+PRACTICE_WORDS,VIDEO,,,,,,vi-de-o,,decodificable,,,video_vocab,Pantalla de video con botón de reproducción,word_video_vocab.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+viruta,WORDS+PRACTICE_WORDS,VIRUTA,,,,,,vi-ru-ta,,decodificable,,,viruta,Viruta de madera enrollada,word_viruta.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+broche,WORDS+PRACTICE_WORDS,BROCHE,,,,,,bro-che,,decodificable,,,broche,Broche de flor con alfiler,word_broche.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+paquete,WORDS+PRACTICE_WORDS,PAQUETE,,,,,,pa-que-te,,decodificable,,,paquete,Paquete de cartón atado,word_paquete.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+raqueta,WORDS+PRACTICE_WORDS,RAQUETA,,,,,,ra-que-ta,,decodificable,,,raqueta,Raqueta con cordaje,word_raqueta.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+esquina,WORDS+PRACTICE_WORDS,ESQUINA,,,,,,es-qui-na,,decodificable,,,esquina,Esquina de dos calles y acera,word_esquina.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+maquina,WORDS+PRACTICE_WORDS,MÁQUINA,,,,,,má-qui-na,,decodificable,,,maquina,Máquina de coser,word_maquina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+aguja,WORDS+PRACTICE_WORDS,AGUJA,,,,,,a-gu-ja,,decodificable,,,aguja,Aguja de coser con hilo,word_aguja.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+laguna,WORDS+PRACTICE_WORDS,LAGUNA,,,,,,la-gu-na,,decodificable,,,laguna,Laguna rodeada de juncos y colinas,word_laguna.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+alga,WORDS+PRACTICE_WORDS,ALGA,,,,,,al-ga,,decodificable,,,alga,Alga marina verde,word_alga.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+escalera,WORDS+PRACTICE_WORDS,ESCALERA,,,,,,es-ca-le-ra,,decodificable,,,escalera,Escalera de mano de madera,word_escalera.mp3,,,phono:2; phrases:0; writing:0; traces:0; stories:0,V07,pendiente
+escudo,WORDS+PRACTICE_WORDS,ESCUDO,,,,,,es-cu-do,,decodificable,,,escudo,Escudo con borde y estrella,word_escudo.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+escoba,WORDS+PRACTICE_WORDS,ESCOBA,,,,,,es-co-ba,,decodificable,,,escoba,Escoba de mango y cerdas,word_escoba.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+envase,WORDS+PRACTICE_WORDS,ENVASE,,,,,,en-va-se,,decodificable,,,envase,Envase de plástico con tapa,word_envase.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+abrigo,WORDS+PRACTICE_WORDS,ABRIGO,,,,,,a-bri-go,,decodificable,,,abrigo,Abrigo largo de botones,word_abrigo.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+bruja,WORDS+PRACTICE_WORDS,BRUJA,,,,,,bru-ja,,decodificable,,,bruja,Bruja de cuento sonriente con sombrero,word_bruja.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+mole,WORDS+PRACTICE_WORDS,MOLE,,,,,,mo-le,,decodificable,,,mole,Tazón de mole con ajonjolí,word_mole.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+mota,WORDS+PRACTICE_WORDS,MOTA,,,,,,mo-ta,,decodificable,,,mota,Motita de algodón esponjosa,word_mota.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+pesa,WORDS+PRACTICE_WORDS,PESA,,,,,,pe-sa,,decodificable,,,pesa,Pesa pequeña de ejercicio,word_pesa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+pomada,WORDS+PRACTICE_WORDS,POMADA,,,,,,po-ma-da,,decodificable,,,pomada,Tarro de pomada con tapa,word_pomada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+púa,WORDS+PRACTICE_WORDS,PÚA,,,,,,pú-a,,decodificable,,,púa,Púa triangular para tocar guitarra,word_púa.mp3,,,phono:4; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+pupitre,WORDS+PRACTICE_WORDS,PUPITRE,,,,,,pu-pi-tre,,decodificable,,,pupitre,Pupitre escolar con asiento,word_pupitre.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+palapa,WORDS+PRACTICE_WORDS,PALAPA,,,,,,pa-la-pa,,decodificable,,,palapa,Palapa con techo de palma,word_palapa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V07,pendiente
+pata,WORDS+PRACTICE_WORDS,PATA,,,,,,pa-ta,,decodificable,,,pata,Pata de perro con almohadillas,word_pata.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V07,pendiente
+pito,WORDS+PRACTICE_WORDS,PITO,,,,,,pi-to,,decodificable,,,pito,Silbato de plástico con orificio,word_pito.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+paso,WORDS+PRACTICE_WORDS,PASO,,,,,,pa-so,,decodificable,,,paso,Dos huellas de pasos,word_paso.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+soga,WORDS+PRACTICE_WORDS,SOGA,,,,,,so-ga,,decodificable,,,soga,Soga enrollada con extremo suelto,word_soga.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+sofá,WORDS+PRACTICE_WORDS,SOFÁ,,,,,,so-fá,,decodificable,,,sofá,Sofá de dos plazas con cojines,word_sofá.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+sótano,WORDS+PRACTICE_WORDS,SÓTANO,,,,,,só-ta-no,,decodificable,,,sótano,Sótano bajo el piso de una casa,word_sótano.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+sábana,WORDS+PRACTICE_WORDS,SÁBANA,,,,,,sá-ba-na,,decodificable,,,sábana,Sábana extendida sobre cama,word_sábana.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+lado,WORDS+PRACTICE_WORDS,LADO,,,,,,la-do,,decodificable,,,lado,Cubo con un lado coloreado,word_lado.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+limonero,WORDS+PRACTICE_WORDS,LIMONERO,,,,,,li-mo-ne-ro,,decodificable,,,limonero,Árbol limonero con limones,word_limonero.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V08,pendiente
+limusina,WORDS+PRACTICE_WORDS,LIMUSINA,,,,,,li-mu-si-na,,decodificable,,,limusina,Limusina larga,word_limusina.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V08,pendiente
+litera,WORDS+PRACTICE_WORDS,LITERA,,,,,,li-te-ra,,decodificable,,,litera,Cama litera de dos pisos,word_litera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+loto,WORDS+PRACTICE_WORDS,LOTO,,,,,,lo-to,,decodificable,,,loto,Flor de loto con hojas,word_loto.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+lona,WORDS+PRACTICE_WORDS,LONA,,,,,,lo-na,,decodificable,,,lona,Lona de campamento,word_lona.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+tapa_olla,WORDS+PRACTICE_WORDS,TAPADERA,,,,,,ta-pa-de-ra,,decodificable,,,tapa_olla,Tapadera de olla con agarradera,word_tapa_olla.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V08,pendiente
+tejado,WORDS+PRACTICE_WORDS,TEJADO,,,,,,te-ja-do,,decodificable,,,tejado,Tejado rojo visto de lado,word_tejado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+tejido,WORDS+PRACTICE_WORDS,TEJIDO,,,,,,te-ji-do,,decodificable,,,tejido,Tejido de lana y agujas,word_tejido.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+toma,WORDS+PRACTICE_WORDS,TOMA,,,,,,to-ma,,decodificable,,,toma,Mano tomando una taza,word_toma.mp3,,,phono:3; phrases:25; writing:51; traces:1; stories:1,V08,pendiente
+nada,WORDS+PRACTICE_WORDS,NADA,,,,,,na-da,,decodificable,,,nada,Niño nadando,word_nada.mp3,,,phono:3; phrases:1; writing:3; traces:1; stories:2,V08,pendiente
+novato,WORDS+PRACTICE_WORDS,NOVATO,,,,,,no-va-to,,decodificable,,,novato,Principiante con casco y patines,word_novato.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+dorado,WORDS+PRACTICE_WORDS,DORADO,,,,,,do-ra-do,,decodificable,,,dorado,Estrella de color dorado,word_dorado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+duque,WORDS+PRACTICE_WORDS,DUQUE,,,,,,du-que,,decodificable,,,duque,Duque con corona y capa,word_duque.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+duquesa,WORDS+PRACTICE_WORDS,DUQUESA,,,,,,du-que-sa,,decodificable,,,duquesa,Duquesa de cuento con corona,word_duquesa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+fábula,WORDS+PRACTICE_WORDS,FÁBULA,,,,,,fá-bu-la,,decodificable,,,fábula,Libro de fábulas con zorro y conejo,word_fábula.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+fosa,WORDS+PRACTICE_WORDS,FOSA,,,,,,fo-sa,,decodificable,,,fosa,Fosa excavada en tierra,word_fosa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+futuro,WORDS+PRACTICE_WORDS,FUTURO,,,,,,fu-tu-ro,,decodificable,,,futuro,Calendario con flecha hacia un día futuro,word_futuro.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+babero,WORDS+PRACTICE_WORDS,BABERO,,,,,,ba-be-ro,,decodificable,,,babero,Babero infantil con broche,word_babero.mp3,,,phono:4; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+babosa,WORDS+PRACTICE_WORDS,BABOSA,,,,,,ba-bo-sa,,decodificable,,,babosa,Babosa con antenas,word_babosa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bacalao,WORDS+PRACTICE_WORDS,BACALAO,,,,,,ba-ca-la-o,,decodificable,,,bacalao,Pez bacalao,word_bacalao.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+balada,WORDS+PRACTICE_WORDS,BALADA,,,,,,ba-la-da,,decodificable,,,balada,Partitura de balada musical,word_balada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+baraja,WORDS+PRACTICE_WORDS,BARAJA,,,,,,ba-ra-ja,,decodificable,,,baraja,Baraja de cartas,word_baraja.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+batuta,WORDS+PRACTICE_WORDS,BATUTA,,,,,,ba-tu-ta,,decodificable,,,batuta,Batuta de director de música,word_batuta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bebida,WORDS+PRACTICE_WORDS,BEBIDA,,,,,,be-bi-da,,decodificable,,,bebida,Vaso de agua fresca,word_bebida.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+beso,WORDS+PRACTICE_WORDS,BESO,,,,,,be-so,,decodificable,,,beso,Dos caras dando un beso en la mejilla,word_beso.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+bobina,WORDS+PRACTICE_WORDS,BOBINA,,,,,,bo-bi-na,,decodificable,,,bobina,Bobina de hilo,word_bobina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bodega,WORDS+PRACTICE_WORDS,BODEGA,,,,,,bo-de-ga,,decodificable,,,bodega,Bodega con cajas,word_bodega.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bolero,WORDS+PRACTICE_WORDS,BOLERO,,,,,,bo-le-ro,,decodificable,,,bolero,Chaqueta bolero corta,word_bolero.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bóveda,WORDS+PRACTICE_WORDS,BÓVEDA,,,,,,bó-ve-da,,decodificable,,,bóveda,Bóveda de arco de piedra,word_bóveda.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+búfalo,WORDS+PRACTICE_WORDS,BÚFALO,,,,,,bú-fa-lo,,decodificable,,,búfalo,Búfalo con cuernos,word_búfalo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+bule,WORDS+PRACTICE_WORDS,BULE,,,,,,bu-le,,decodificable,,,bule,Bule de calabaza para agua,word_bule.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+buró,WORDS+PRACTICE_WORDS,BURÓ,,,,,,bu-ró,,decodificable,,,buró,Buró con cajones,word_buró.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+vacuna,WORDS+PRACTICE_WORDS,VACUNA,,,,,,va-cu-na,,decodificable,,,vacuna,Jeringa de vacuna con escudo,word_vacuna.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+varita,WORDS+PRACTICE_WORDS,VARITA,,,,,,va-ri-ta,,decodificable,,,varita,Varita mágica con estrella,word_varita.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+vega,WORDS+PRACTICE_WORDS,VEGA,,,,,,ve-ga,,decodificable,,,vega,Vega verde junto a un río,word_vega.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V08,pendiente
+velada,WORDS+PRACTICE_WORDS,VELADA,,,,,,ve-la-da,,decodificable,,,velada,Mesa con velas durante una velada,word_velada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+velero,WORDS+PRACTICE_WORDS,VELERO,,,,,,ve-le-ro,,decodificable,,,velero,Barco velero con vela crema,word_velero.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V08,pendiente
+vena,WORDS+PRACTICE_WORDS,VENA,,,,,,ve-na,,decodificable,,,vena,Vena azul bajo la piel,word_vena.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+verano,WORDS+PRACTICE_WORDS,VERANO,,,,,,ve-ra-no,,decodificable,,,verano,Verano con sol y sombrilla,word_verano.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+vinilo,WORDS+PRACTICE_WORDS,VINILO,,,,,,vi-ni-lo,,decodificable,,,vinilo,Disco de vinilo,word_vinilo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+visera,WORDS+PRACTICE_WORDS,VISERA,,,,,,vi-se-ra,,decodificable,,,visera,Visera deportiva,word_visera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+rábano,WORDS+PRACTICE_WORDS,RÁBANO,,,,,,rá-ba-no,,decodificable,,,rábano,Rábano rojo con hojas,word_rábano.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+ráfaga,WORDS+PRACTICE_WORDS,RÁFAGA,,,,,,rá-fa-ga,,decodificable,,,ráfaga,Ráfaga de viento moviendo hojas,word_ráfaga.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+rápido,WORDS+PRACTICE_WORDS,RÁPIDO,,,,,,rá-pi-do,,decodificable,,,rápido,Auto con líneas de velocidad,word_rápido.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+recado,WORDS+PRACTICE_WORDS,RECADO,,,,,,re-ca-do,,decodificable,,,recado,Nota breve de recado,word_recado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+regadera,WORDS+PRACTICE_WORDS,REGADERA,,,,,,re-ga-de-ra,,decodificable,,,regadera,Regadera de jardín,word_regadera.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V09,pendiente
+regata,WORDS+PRACTICE_WORDS,REGATA,,,,,,re-ga-ta,,decodificable,,,regata,Dos veleros en una regata,word_regata.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+relato,WORDS+PRACTICE_WORDS,RELATO,,,,,,re-la-to,,decodificable,,,relato,Libro abierto con texto,word_relato.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+resina,WORDS+PRACTICE_WORDS,RESINA,,,,,,re-si-na,,decodificable,,,resina,Gota de resina sobre tronco,word_resina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+retina,WORDS+PRACTICE_WORDS,RETINA,,,,,,re-ti-na,,decodificable,,,retina,Corte de ojo con retina al fondo,word_retina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+ropero,WORDS+PRACTICE_WORDS,ROPERO,,,,,,ro-pe-ro,,decodificable,,,ropero,Ropero alto de dos puertas,word_ropero.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+roto,WORDS+PRACTICE_WORDS,ROTO,,,,,,ro-to,,decodificable,,,roto,Plato roto en dos piezas,word_roto.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+rotula,WORDS+PRACTICE_WORDS,RÓTULA,,,,,,ró-tu-la,,decodificable,,,rotula,Rótula de una rodilla,word_rotula.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+rubí,WORDS+PRACTICE_WORDS,RUBÍ,,,,,,ru-bí,,decodificable,,,rubí,Rubí facetado,word_rubí.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+ruda,WORDS+PRACTICE_WORDS,RUDA,,,,,,ru-da,,decodificable,,,ruda,Planta de ruda,word_ruda.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+jalea,WORDS+PRACTICE_WORDS,JALEA,,,,,,ja-le-a,,decodificable,,,jalea,Frasco de jalea de frutas,word_jalea.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+jalapeño,WORDS+PRACTICE_WORDS,JALAPEÑO,,,,,,ja-la-pe-ño,,decodificable,,,jalapeño,Chile jalapeño verde,word_jalapeño.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V09,pendiente
+jarabe,WORDS+PRACTICE_WORDS,JARABE,,,,,,ja-ra-be,,decodificable,,,jarabe,Botella de jarabe con cuchara,word_jarabe.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+jarana,WORDS+PRACTICE_WORDS,JARANA,,,,,,ja-ra-na,,decodificable,,,jarana,Jarana de cuerdas,word_jarana.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+jinete,WORDS+PRACTICE_WORDS,JINETE,,,,,,ji-ne-te,,decodificable,,,jinete,Jinete sobre caballo,word_jinete.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+juguetería,WORDS+PRACTICE_WORDS,JUGUETERÍA,,,,,,ju-gue-te-rí-a,,decodificable,,,juguetería,Tienda de juguetes,word_juguetería.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V09,pendiente
+ñame,WORDS+PRACTICE_WORDS,ÑAME,,,,,,ña-me,,decodificable,,,ñame,Ñame de piel marrón y pulpa clara,word_ñame.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+añejo,WORDS+PRACTICE_WORDS,AÑEJO,,,,,,a-ñe-jo,,decodificable,,,añejo,Queso añejo en cuña,word_añejo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+paño,WORDS+PRACTICE_WORDS,PAÑO,,,,,,pa-ño,,decodificable,,,paño,Paño de limpieza doblado,word_paño.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+chalina,WORDS+PRACTICE_WORDS,CHALINA,,,,,,cha-li-na,,decodificable,,,chalina,Chalina ligera,word_chalina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+chamaco,WORDS+PRACTICE_WORDS,CHAMACO,,,,,,cha-ma-co,,decodificable,,,chamaco,Niño con gorra,word_chamaco.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+cheque,WORDS+PRACTICE_WORDS,CHEQUE,,,,,,che-que,,decodificable,,,cheque,Cheque de papel,word_cheque.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+chico,WORDS+PRACTICE_WORDS,CHICO,,,,,,chi-co,,decodificable,,,chico,Chico pequeño,word_chico.mp3,,,fams:CH:chi; phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+chilaca,WORDS+PRACTICE_WORDS,CHILACA,,,,,,chi-la-ca,,decodificable,,,chilaca,Chile chilaca alargado,word_chilaca.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+chivo,WORDS+PRACTICE_WORDS,CHIVO,,,,,,chi-vo,,decodificable,,,chivo,Chivo de cuernos pequeños,word_chivo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+cabaña,WORDS+PRACTICE_WORDS,CABAÑA,,,,,,ca-ba-ña,,decodificable,,,cabaña,Cabaña de troncos,word_cabaña.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+cacao,WORDS+PRACTICE_WORDS,CACAO,,,,,,ca-ca-o,,decodificable,,,cacao,Vaina abierta de cacao,word_cacao.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+canaleta,WORDS+PRACTICE_WORDS,CANALETA,,,,,,ca-na-le-ta,,decodificable,,,canaleta,Canaleta de lluvia,word_canaleta.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V09,pendiente
+canela,WORDS+PRACTICE_WORDS,CANELA,,,,,,ca-ne-la,,decodificable,,,canela,Ramas de canela,word_canela.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+canoa,WORDS+PRACTICE_WORDS,CANOA,,,,,,ca-no-a,,decodificable,,,canoa,Canoa de madera con remo,word_canoa.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V09,pendiente
+capote,WORDS+PRACTICE_WORDS,CAPOTE,,,,,,ca-po-te,,decodificable,,,capote,Capa corta con broche,word_capote.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+careta,WORDS+PRACTICE_WORDS,CARETA,,,,,,ca-re-ta,,decodificable,,,careta,Careta protectora transparente,word_careta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+casaca,WORDS+PRACTICE_WORDS,CASACA,,,,,,ca-sa-ca,,decodificable,,,casaca,Casaca con botones,word_casaca.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+caseta,WORDS+PRACTICE_WORDS,CASETA,,,,,,ca-se-ta,,decodificable,,,caseta,Caseta pequeña con ventanilla,word_caseta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+catalejo,WORDS+PRACTICE_WORDS,CATALEJO,,,,,,ca-ta-le-jo,,decodificable,,,catalejo,Catalejo extensible,word_catalejo.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V09,pendiente
+cocada,WORDS+PRACTICE_WORDS,COCADA,,,,,,co-ca-da,,decodificable,,,cocada,Dulce de coco en porciones,word_cocada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V09,pendiente
+colada,WORDS+PRACTICE_WORDS,COLADA,,,,,,co-la-da,,decodificable,,,colada,Colada de ropa limpia en cesta,word_colada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+colina,WORDS+PRACTICE_WORDS,COLINA,,,,,,co-li-na,,decodificable,,,colina,Colinas verdes,word_colina.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+comino,WORDS+PRACTICE_WORDS,COMINO,,,,,,co-mi-no,,decodificable,,,comino,Semillas de comino,word_comino.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+cono,WORDS+PRACTICE_WORDS,CONO,,,,,,co-no,,decodificable,,,cono,Cono de tráfico,word_cono.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+cosido,WORDS+PRACTICE_WORDS,COSIDO,,,,,,co-si-do,,decodificable,,,cosido,Tela cosida con puntadas,word_cosido.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+cubeta,WORDS+PRACTICE_WORDS,CUBETA,,,,,,cu-be-ta,,decodificable,,,cubeta,Cubeta con asa,word_cubeta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+cuco,WORDS+PRACTICE_WORDS,CUCO,,,,,,cu-co,,decodificable,,,cuco,Pájaro cuco,word_cuco.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+cúpula,WORDS+PRACTICE_WORDS,CÚPULA,,,,,,cú-pu-la,,decodificable,,,cúpula,Cúpula sobre edificio,word_cúpula.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+curita,WORDS+PRACTICE_WORDS,CURITA,,,,,,cu-ri-ta,,decodificable,,,curita,Curita adhesiva,word_curita.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+quesera,WORDS+PRACTICE_WORDS,QUESERA,,,,,,que-se-ra,,decodificable,,,quesera,Quesera con campana de vidrio,word_quesera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+quínoa,WORDS+PRACTICE_WORDS,QUÍNOA,,,,,,quí-no-a,,decodificable,,,quínoa,Tazón de quinoa,word_quínoa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+gajo,WORDS+PRACTICE_WORDS,GAJO,,,,,,ga-jo,,decodificable,,,gajo,Gajo de naranja,word_gajo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+galope,WORDS+PRACTICE_WORDS,GALOPE,,,,,,ga-lo-pe,,decodificable,,,galope,Caballo al galope,word_galope.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+ganado,WORDS+PRACTICE_WORDS,GANADO,,,,,,ga-na-do,,decodificable,,,ganado,Grupo de vacas en prado,word_ganado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+garabato,WORDS+PRACTICE_WORDS,GARABATO,,,,,,ga-ra-ba-to,,decodificable,,,garabato,Hoja con garabatos de colores,word_garabato.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V10,pendiente
+garaje,WORDS+PRACTICE_WORDS,GARAJE,,,,,,ga-ra-je,,decodificable,,,garaje,Garaje con automóvil,word_garaje.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+gorila,WORDS+PRACTICE_WORDS,GORILA,,,,,,go-ri-la,,decodificable,,,gorila,Gorila sentado,word_gorila.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+gotera,WORDS+PRACTICE_WORDS,GOTERA,,,,,,go-te-ra,,decodificable,,,gotera,Gotera bajo un techo,word_gotera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+guía,WORDS+PRACTICE_WORDS,GUÍA,,,,,,guí-a,,decodificable,,,guía,Guía de viaje con mapa,word_guía.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+guiño,WORDS+PRACTICE_WORDS,GUIÑO,,,,,,gui-ño,,decodificable,,,guiño,Cara haciendo un guiño,word_guiño.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+guisado,WORDS+PRACTICE_WORDS,GUISADO,,,,,,gui-sa-do,,decodificable,,,guisado,Plato de guisado,word_guisado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+alameda,WORDS+PRACTICE_WORDS,ALAMEDA,,,,,,a-la-me-da,,decodificable,,,alameda,Paseo con árboles,word_alameda.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+aleta,WORDS+PRACTICE_WORDS,ALETA,,,,,,a-le-ta,,decodificable,,,aleta,Aleta de pez,word_aleta.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+aljibe,WORDS+PRACTICE_WORDS,ALJIBE,,,,,,al-ji-be,,decodificable,,,aljibe,Aljibe de piedra con agua,word_aljibe.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+alpaca,WORDS+PRACTICE_WORDS,ALPACA,,,,,,al-pa-ca,,decodificable,,,alpaca,Alpaca de lana,word_alpaca.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+elmo,WORDS+PRACTICE_WORDS,ELMO,,,,,,el-mo,,decodificable,,,elmo,Elmo de armadura,word_elmo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+esfera,WORDS+PRACTICE_WORDS,ESFERA,,,,,,es-fe-ra,,decodificable,,,esfera,Esfera geométrica azul,word_esfera.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+espada,WORDS+PRACTICE_WORDS,ESPADA,,,,,,es-pa-da,,decodificable,,,espada,Espada de juguete de madera,word_espada.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+espuma,WORDS+PRACTICE_WORDS,ESPUMA,,,,,,es-pu-ma,,decodificable,,,espuma,Espuma de jabón,word_espuma.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+estaca,WORDS+PRACTICE_WORDS,ESTACA,,,,,,es-ta-ca,,decodificable,,,estaca,Estaca de madera,word_estaca.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+estufa,WORDS+PRACTICE_WORDS,ESTUFA,,,,,,es-tu-fa,,decodificable,,,estufa,Estufa de cocina con horno,word_estufa.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+enano,WORDS+PRACTICE_WORDS,ENANO,,,,,,e-na-no,,decodificable,,,enano,Personaje enano de cuento,word_enano.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+encaje,WORDS+PRACTICE_WORDS,ENCAJE,,,,,,en-ca-je,,decodificable,,,encaje,Encaje de tela ornamental,word_encaje.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+enfado,WORDS+PRACTICE_WORDS,ENFADO,,,,,,en-fa-do,,decodificable,,,enfado,Cara enfadada,word_enfado.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+enredo,WORDS+PRACTICE_WORDS,ENREDO,,,,,,en-re-do,,decodificable,,,enredo,Hilos enredados,word_enredo.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+ensena,WORDS+PRACTICE_WORDS,ENSEÑA,,,,,,en-se-ña,,decodificable,,,ensena,Persona enseñando en pizarra,word_ensena.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+entero,WORDS+PRACTICE_WORDS,ENTERO,,,,,,en-te-ro,,decodificable,,,entero,Manzana entera sin cortar,word_entero.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+plano,WORDS+PRACTICE_WORDS,PLANO,,,,,,pla-no,,decodificable,,,plano,Plano de una casa,word_plano.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+plateado,WORDS+PRACTICE_WORDS,PLATEADO,,,,,,pla-te-a-do,,decodificable,,,plateado,Estrella plateada,word_plateado.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V10,pendiente
+plegado,WORDS+PRACTICE_WORDS,PLEGADO,,,,,,ple-ga-do,,decodificable,,,plegado,Papel plegado en acordeón,word_plegado.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+aplica,WORDS+PRACTICE_WORDS,APLICA,,,,,,a-pli-ca,,decodificable,,,aplica,Mano aplicando pintura con brocha,word_aplica.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+duplica,WORDS+PRACTICE_WORDS,DUPLICA,,,,,,du-pli-ca,,decodificable,,,duplica,Una figura y su copia,word_duplica.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V10,pendiente
+soplo,WORDS+PRACTICE_WORDS,SOPLO,,,,,,so-plo,,decodificable,,,soplo,Cara soplando una pluma,word_soplo.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V10,pendiente
+plumaje,WORDS+PRACTICE_WORDS,PLUMAJE,,,,,,plu-ma-je,,decodificable,,,plumaje,Plumaje de ave de colores,word_plumaje.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+traba,WORDS+PRACTICE_WORDS,TRABA,,,,,,tra-ba,,decodificable,,,traba,Traba de puerta,word_traba.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+trama,WORDS+PRACTICE_WORDS,TRAMA,,,,,,tra-ma,,decodificable,,,trama,Trama de tejido cruzado,word_trama.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+trepa,WORDS+PRACTICE_WORDS,TREPA,,,,,,tre-pa,,decodificable,,,trepa,Niño trepando una escalera,word_trepa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+trío,WORDS+PRACTICE_WORDS,TRÍO,,,,,,trí-o,,decodificable,,,trío,Tres músicos juntos,word_trío.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+tripa,WORDS+PRACTICE_WORDS,TRIPA,,,,,,tri-pa,,decodificable,,,tripa,Intestino esquemático,word_tripa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+trota,WORDS+PRACTICE_WORDS,TROTA,,,,,,tro-ta,,decodificable,,,trota,Persona trotando,word_trota.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+trusa,WORDS+PRACTICE_WORDS,TRUSA,,,,,,tru-sa,,decodificable,,,trusa,Trusa infantil,word_trusa.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+brebaje,WORDS+PRACTICE_WORDS,BREBAJE,,,,,,bre-ba-je,,decodificable,,,brebaje,Poción de cuento en botella,word_brebaje.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+brida,WORDS+PRACTICE_WORDS,BRIDA,,,,,,bri-da,,decodificable,,,brida,Brida de caballo,word_brida.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+brote,WORDS+PRACTICE_WORDS,BROTE,,,,,,bro-te,,decodificable,,,brote,Brote nuevo de planta,word_brote.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+abanico,WORDS+PRACTICE_WORDS,ABANICO,,,,,,a-ba-ni-co,,decodificable,,,abanico,Abanico plegable abierto,word_abanico.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+abeto,WORDS+PRACTICE_WORDS,ABETO,,,,,,a-be-to,,decodificable,,,abeto,Abeto de ramas triangulares,word_abeto.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+abono,WORDS+PRACTICE_WORDS,ABONO,,,,,,a-bo-no,,decodificable,,,abono,Abono orgánico en tierra de planta,word_abono.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+adobe,WORDS+PRACTICE_WORDS,ADOBE,,,,,,a-do-be,,decodificable,,,adobe,Bloques de adobe apilados,word_adobe.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+adobo,WORDS+PRACTICE_WORDS,ADOBO,,,,,,a-do-bo,,decodificable,,,adobo,Tazón de adobo rojo con cuchara,word_adobo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+agave,WORDS+PRACTICE_WORDS,AGAVE,,,,,,a-ga-ve,,decodificable,,,agave,Agave de pencas puntiagudas,word_agave.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+ajo,WORDS+PRACTICE_WORDS,AJO,,,,,,a-jo,,decodificable,,,ajo,Cabeza de ajo con dientes,word_ajo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+amapola,WORDS+PRACTICE_WORDS,AMAPOLA,,,,,,a-ma-po-la,,decodificable,,,amapola,Flor de amapola roja,word_amapola.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+amasa,WORDS+PRACTICE_WORDS,AMASA,,,,,,a-ma-sa,,decodificable,,,amasa,Manos amasando masa sobre una tabla,word_amasa.mp3,,,phono:1; phrases:1; writing:3; traces:1; stories:0,V11,pendiente
+amiga,WORDS+PRACTICE_WORDS,AMIGA,,,,,,a-mi-ga,,decodificable,,,amiga,Dos amigas abrazadas,word_amiga.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:2,V11,pendiente
+anona,WORDS+PRACTICE_WORDS,ANONA,,,,,,a-no-na,,decodificable,,,anona,Anona abierta con semillas,word_anona.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+apaga,WORDS+PRACTICE_WORDS,APAGA,,,,,,a-pa-ga,,decodificable,,,apaga,Dedo apagando un interruptor,word_apaga.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+apila,WORDS+PRACTICE_WORDS,APILA,,,,,,a-pi-la,,decodificable,,,apila,Mano apilando bloques,word_apila.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+arado,WORDS+PRACTICE_WORDS,ARADO,,,,,,a-ra-do,,decodificable,,,arado,Arado de campo con reja,word_arado.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+aseo,WORDS+PRACTICE_WORDS,ASEO,,,,,,a-se-o,,decodificable,,,aseo,Cepillo y jabón de aseo,word_aseo.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+atado,WORDS+PRACTICE_WORDS,ATADO,,,,,,a-ta-do,,decodificable,,,atado,Atado de ramitas con cuerda,word_atado.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+ave,WORDS+PRACTICE_WORDS,AVE,,,,,,a-ve,,decodificable,,,ave,Ave pequeña con pico y alas,word_ave.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+bebedero,WORDS+PRACTICE_WORDS,BEBEDERO,,,,,,be-be-de-ro,,decodificable,,,bebedero,Bebedero para aves,word_bebedero.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+botana,WORDS+PRACTICE_WORDS,BOTANA,,,,,,bo-ta-na,,decodificable,,,botana,Tazón de botana de maíz,word_botana.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+botica,WORDS+PRACTICE_WORDS,BOTICA,,,,,,bo-ti-ca,,decodificable,,,botica,Botica con cruz de atención,word_botica.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+cacatua,WORDS+PRACTICE_WORDS,CACATÚA,,,,,,ca-ca-tú-a,,decodificable,,,cacatua,Cacatúa blanca con cresta amarilla,word_cacatua.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+cafetera,WORDS+PRACTICE_WORDS,CAFETERA,,,,,,ca-fe-te-ra,,decodificable,,,cafetera,Cafetera de filtro con jarra,word_cafetera.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+camote,WORDS+PRACTICE_WORDS,CAMOTE,,,,,,ca-mo-te,,decodificable,,,camote,Camote con pulpa naranja,word_camote.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+canape,WORDS+PRACTICE_WORDS,CANAPÉ,,,,,,ca-na-pé,,decodificable,,,canape,Canapé de pan con verduras,word_canape.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+capibara,WORDS+PRACTICE_WORDS,CAPIBARA,,,,,,ca-pi-ba-ra,,decodificable,,,capibara,Capibara marrón de cuerpo redondo,word_capibara.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+caramelo,WORDS+PRACTICE_WORDS,CARAMELO,,,,,,ca-ra-me-lo,,decodificable,,,caramelo,Caramelo envuelto con rayas,word_caramelo.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+caravana,WORDS+PRACTICE_WORDS,CARAVANA,,,,,,ca-ra-va-na,,decodificable,,,caravana,Caravana de dos remolques de viaje,word_caravana.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+codigo,WORDS+PRACTICE_WORDS,CÓDIGO,,,,,,có-di-go,,decodificable,,,codigo,Tarjeta con código de barras,word_codigo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+comida,WORDS+PRACTICE_WORDS,COMIDA,,,,,,co-mi-da,,decodificable,,,comida,Plato de comida con verduras y arroz,word_comida.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+copete,WORDS+PRACTICE_WORDS,COPETE,,,,,,co-pe-te,,decodificable,,,copete,Peinado con copete alto,word_copete.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V11,pendiente
+cose,WORDS+PRACTICE_WORDS,COSE,,,,,,co-se,,decodificable,,,cose,Mano cosiendo una tela,word_cose.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V11,pendiente
+cucaracha,WORDS+PRACTICE_WORDS,CUCARACHA,,,,,,cu-ca-ra-cha,,decodificable,,,cucaracha,Cucaracha marrón con seis patas,word_cucaracha.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V11,pendiente
+decora,WORDS+PRACTICE_WORDS,DECORA,,,,,,de-co-ra,,decodificable,,,decora,Mano decorando una tarjeta con estrellas,word_decora.mp3,,,phono:3; phrases:20; writing:41; traces:0; stories:0,V12,pendiente
+dibuja,WORDS+PRACTICE_WORDS,DIBUJA,,,,,,di-bu-ja,,decodificable,,,dibuja,Mano dibujando una flor,word_dibuja.mp3,,,phono:3; phrases:20; writing:41; traces:0; stories:0,V12,pendiente
+eco,WORDS+PRACTICE_WORDS,ECO,,,,,,e-co,,decodificable,,,eco,Ondas de sonido rebotando en una montaña,word_eco.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+equipo,WORDS+PRACTICE_WORDS,EQUIPO,,,,,,e-qui-po,,decodificable,,,equipo,Equipo de tres niños con balón,word_equipo.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+envio,WORDS+PRACTICE_WORDS,ENVÍO,,,,,,en-ví-o,,decodificable,,,envio,Paquete de envío con etiqueta,word_envio.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+espiga,WORDS+PRACTICE_WORDS,ESPIGA,,,,,,es-pi-ga,,decodificable,,,espiga,Espiga de trigo dorada,word_espiga.mp3,,,phono:1; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+esqui,WORDS+PRACTICE_WORDS,ESQUÍ,,,,,,es-quí,,decodificable,,,esqui,Dos esquís cruzados y bastones,word_esqui.mp3,,,phono:1; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+lava,WORDS+PRACTICE_WORDS,LAVA,,,,,,la-va,,decodificable,,,lava,Manos lavando ropa con espuma,word_lava.mp3,,,phono:3; phrases:20; writing:41; traces:1; stories:0,V12,pendiente
+seca,WORDS+PRACTICE_WORDS,SECA,,,,,,se-ca,,decodificable,,,seca,Mano secando un vaso con un paño,word_seca.mp3,,,phono:3; phrases:20; writing:41; traces:1; stories:1,V12,pendiente
+mide,WORDS+PRACTICE_WORDS,MIDE,,,,,,mi-de,,decodificable,,,mide,Mano midiendo un lápiz con regla,word_mide.mp3,,,phono:3; phrases:20; writing:41; traces:1; stories:0,V12,pendiente
+cava,WORDS+PRACTICE_WORDS,CAVA,,,,,,ca-va,,decodificable,,,cava,Pala cavando tierra,word_cava.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+pela,WORDS+PRACTICE_WORDS,PELA,,,,,,pe-la,,decodificable,,,pela,Manos pelando una naranja,word_pela.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+pide,WORDS+PRACTICE_WORDS,PIDE,,,,,,pi-de,,decodificable,,,pide,Niño pidiendo un libro a un adulto,word_pide.mp3,,,phono:3; phrases:20; writing:41; traces:1; stories:0,V12,pendiente
+saca,WORDS+PRACTICE_WORDS,SACA,,,,,,sa-ca,,decodificable,,,saca,Mano sacando un juguete de una caja,word_saca.mp3,,,phono:3; phrases:20; writing:41; traces:1; stories:0,V12,pendiente
+suda,WORDS+PRACTICE_WORDS,SUDA,,,,,,su-da,,decodificable,,,suda,Niño con sudor después de correr,word_suda.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+tira,WORDS+PRACTICE_WORDS,TIRA,,,,,,ti-ra,,decodificable,,,tira,Niño tirando una pelota a una cesta,word_tira.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+toca,WORDS+PRACTICE_WORDS,TOCA,,,,,,to-ca,,decodificable,,,toca,Dedo tocando una campana,word_toca.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:1,V12,pendiente
+baja,WORDS+PRACTICE_WORDS,BAJA,,,,,,ba-ja,,decodificable,,,baja,Niña bajando escalones,word_baja.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+muda,WORDS+PRACTICE_WORDS,MUDA,,,,,,mu-da,,decodificable,,,muda,Muda de ropa doblada,word_muda.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+meta,WORDS+PRACTICE_WORDS,META,,,,,,me-ta,,decodificable,,,meta,Meta de carrera con bandera,word_meta.mp3,,,phono:3; phrases:0; writing:1; traces:1; stories:0,V12,pendiente
+lavadora,WORDS+PRACTICE_WORDS,LAVADORA,,,,,,la-va-do-ra,,decodificable,,,lavadora,Lavadora de puerta circular,word_lavadora.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V12,pendiente
+medica,WORDS+PRACTICE_WORDS,MÉDICA,,,,,,mé-di-ca,,decodificable,,,medica,Médica con estetoscopio,word_medica.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+mimosa,WORDS+PRACTICE_WORDS,MIMOSA,,,,,,mi-mo-sa,,decodificable,,,mimosa,Mimosa con flores amarillas,word_mimosa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+morado,WORDS+PRACTICE_WORDS,MORADO,,,,,,mo-ra-do,,decodificable,,,morado,Globo morado,word_morado.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+papalote,WORDS+PRACTICE_WORDS,PAPALOTE,,,,,,pa-pa-lo-te,,decodificable,,,papalote,Papalote con cola de moños,word_papalote.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V12,pendiente
+pepita,WORDS+PRACTICE_WORDS,PEPITA,,,,,,pe-pi-ta,,decodificable,,,pepita,Semillas de calabaza peladas,word_pepita.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+pijama,WORDS+PRACTICE_WORDS,PIJAMA,,,,,,pi-ja-ma,,decodificable,,,pijama,Pijama de dos piezas,word_pijama.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+pirata,WORDS+PRACTICE_WORDS,PIRATA,,,,,,pi-ra-ta,,decodificable,,,pirata,Pirata de cuento con sombrero,word_pirata.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+remada,WORDS+PRACTICE_WORDS,REMADA,,,,,,re-ma-da,,decodificable,,,remada,Remo moviendo el agua,word_remada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+remolino,WORDS+PRACTICE_WORDS,REMOLINO,,,,,,re-mo-li-no,,decodificable,,,remolino,Remolino de agua en espiral,word_remolino.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V12,pendiente
+reposa,WORDS+PRACTICE_WORDS,REPOSA,,,,,,re-po-sa,,decodificable,,,reposa,Persona descansando en hamaca,word_reposa.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+rótulo,WORDS+PRACTICE_WORDS,RÓTULO,,,,,,ró-tu-lo,,decodificable,,,rótulo,Rótulo de tienda colgante,word_rótulo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+sonaja,WORDS+PRACTICE_WORDS,SONAJA,,,,,,so-na-ja,,decodificable,,,sonaja,Sonaja de bebé con mango,word_sonaja.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+tabique,WORDS+PRACTICE_WORDS,TABIQUE,,,,,,ta-bi-que,,decodificable,,,tabique,Tabique de barro hueco,word_tabique.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+tetera,WORDS+PRACTICE_WORDS,TETERA,,,,,,te-te-ra,,decodificable,,,tetera,Tetera de té con asa y pico,word_tetera.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+totopo,WORDS+PRACTICE_WORDS,TOTOPO,,,,,,to-to-po,,decodificable,,,totopo,Totopos triangulares,word_totopo.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+túnica,WORDS+PRACTICE_WORDS,TÚNICA,,,,,,tú-ni-ca,,decodificable,,,túnica,Túnica de manga larga,word_túnica.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+manada,WORDS+PRACTICE_WORDS,MANADA,,,,,,ma-na-da,,decodificable,,,manada,Manada de tres elefantes caminando,word_manada.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+canita_popote,WORDS+PRACTICE_WORDS,CAÑITA,,,,,,ca-ñi-ta,,decodificable,,,canita_popote,Cañita de papel a rayas para beber,word_canita_popote.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+popote,WORDS+PRACTICE_WORDS,POPOTE,,,,,,po-po-te,,decodificable,,,popote,Popote flexible doblado de color azul,word_popote.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+subida,WORDS+PRACTICE_WORDS,SUBIDA,,,,,,su-bi-da,,decodificable,,,subida,Sendero que sube por una loma,word_subida.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+sujeta,WORDS+PRACTICE_WORDS,SUJETA,,,,,,su-je-ta,,decodificable,,,sujeta,Mano sujetando el asa de una bolsa,word_sujeta.mp3,,,phono:3; phrases:0; writing:1; traces:0; stories:0,V12,pendiente
+palomita_maiz,WORDS+PRACTICE_WORDS,PALOMITA,,,,,,pa-lo-mi-ta,,decodificable,,,palomita_maiz,Palomitas de maíz en un recipiente de papel,word_palomita_maiz.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V12,pendiente
+medalla,PRACTICE_WORDS,medalla,,,,,,me-da-lla,,oral,,,medalla,Medalla dorada con cinta,extra_0037eaf3.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+mecedora,PRACTICE_WORDS,mecedora,,,,,,me-ce-do-ra,,oral,,,mecedora,Silla mecedora de madera con patines curvos,extra_53443bb7.mp3,,,phono:5; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+mejilla,PRACTICE_WORDS,mejilla,,,,,,me-ji-lla,,oral,,,mejilla,Cara sonriente con mejillas rosadas,extra_30d0e0b1.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+microfono,PRACTICE_WORDS,micrófono,,,,,,mi-cró-fo-no,,oral,,,microfono,Micrófono con rejilla y mango,extra_f87bc7db.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+momia,PRACTICE_WORDS,momia,,,,,,mo-mia,,oral,,,momia,Momia de vendas con ojos amistosos,extra_9fc10c16.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+maceta,PRACTICE_WORDS,maceta,,,,,,ma-ce-ta,,oral,,,maceta,Maceta de barro con planta,extra_3a0f3dc8.mp3,,,phono:4; phrases:0; writing:0; traces:0; stories:1,V13,pendiente
+mango,PRACTICE_WORDS,mango,,,,,,man-go,,oral,,,mango,Mango amarillo con hoja,extra_0e74ffd5.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+mascara,PRACTICE_WORDS,máscara,,,,,,más-ca-ra,,oral,,,mascara,Máscara de fiesta con dos ojos,extra_d146bfd5.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+pulpo,PRACTICE_WORDS,pulpo,,,,,,pul-po,,oral,,,pulpo,Pulpo violeta con ocho brazos,extra_4b0e2d77.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+semilla,PRACTICE_WORDS,semilla,,,,,,se-mi-lla,,oral,,,semilla,Semilla germinando con dos hojas,extra_9b700a66.mp3,,,phono:5; phrases:0; writing:0; traces:0; stories:1,V13,pendiente
+sombrero,PRACTICE_WORDS,sombrero,,,,,,som-bre-ro,,oral,,,sombrero,Sombrero con copa y ala,extra_2b24152e.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+labio,PRACTICE_WORDS,labio,,,,,,la-bio,,oral,,,labio,Labios rosados,extra_f3b52858.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+lechuza,PRACTICE_WORDS,lechuza,,,,,,le-chu-za,,oral,,,lechuza,Lechuza blanca con ojos grandes,extra_0709bc81.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+lirio,PRACTICE_WORDS,lirio,,,,,,li-rio,,oral,,,lirio,Lirio con pétalos violetas,extra_f1347580.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+luciernaga_vocab,PRACTICE_WORDS,luciérnaga,,,,,,lu-ciér-na-ga,,oral,,,luciernaga_vocab,Luciérnaga con abdomen luminoso,extra_550ca434.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+tenedor,PRACTICE_WORDS,tenedor,,,,,,te-ne-dor,,oral,,,tenedor,Tenedor de metal con cuatro dientes,extra_74d40e84.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+tobogan,PRACTICE_WORDS,tobogán,,,,,,to-bo-gán,,oral,,,tobogan,Tobogán con escalera,extra_b645c467.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+nopal,PRACTICE_WORDS,nopal,,,,,,no-pal,,oral,,,nopal,Nopal de pencas verdes,extra_b23e7733.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+nuez,PRACTICE_WORDS,nuez,,,,,,nuez,,oral,,,nuez,Nuez con cáscara acanalada,extra_871d2b23.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+dalia,PRACTICE_WORDS,dalia,,,,,,da-lia,,oral,,,dalia,Dalia rosa de muchos pétalos,extra_b529f84c.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+delantal,PRACTICE_WORDS,delantal,,,,,,de-lan-tal,,oral,,,delantal,Delantal de cocina con bolsillo,extra_660824a6.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+diamante,PRACTICE_WORDS,diamante,,,,,,dia-man-te,,oral,,,diamante,Diamante facetado,extra_9472ee14.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+diente,PRACTICE_WORDS,diente,,,,,,dien-te,,oral,,,diente,Diente blanco con raíz,extra_f1515cda.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+dos,PRACTICE_WORDS,dos,,,,,,dos,,oral,,,dos,Número dos con dos fichas,,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V13,pendiente
+duende,PRACTICE_WORDS,duende,,,,,,duen-de,,oral,,,duende,Duende con gorro verde,extra_b76613ae.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+dulce,PRACTICE_WORDS,dulce,,,,,,dul-ce,,oral,,,dulce,Caramelo envuelto,extra_594e785a.mp3,,,phono:1; phrases:1; writing:2; traces:0; stories:1,V13,pendiente
+farol,PRACTICE_WORDS,farol,,,,,,fa-rol,,oral,,,farol,Farol con vela y asa,extra_82ec99ed.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+funda,PRACTICE_WORDS,funda,,,,,,fun-da,,oral,,,funda,Funda de almohada,extra_46c3c2fd.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+bufanda,PRACTICE_WORDS,bufanda,,,,,,bu-fan-da,,oral,,,bufanda,Bufanda de rayas con flecos,extra_7d187e86.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:1,V13,pendiente
+burbuja,PRACTICE_WORDS,burbuja,,,,,,bur-bu-ja,,oral,,,burbuja,Burbuja de jabón iridiscente,extra_9a88f446.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+biberon,PRACTICE_WORDS,biberón,,,,,,bi-be-rón,,oral,,,biberon,Biberón con marcas de medida,extra_93f67e04.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+bisonte,PRACTICE_WORDS,bisonte,,,,,,bi-son-te,,oral,,,bisonte,Bisonte café con joroba y cuernos,extra_4175903b.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+vapor,PRACTICE_WORDS,vapor,,,,,,va-por,,oral,,,vapor,Vapor que sale de agua caliente,extra_2c9656e5.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V13,pendiente
+vestido,PRACTICE_WORDS,vestido,,,,,,ves-ti-do,,oral,,,vestido,Vestido rosa con falda,extra_897af7c3.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+jabon,PRACTICE_WORDS,jabón,,,,,,ja-bón,,oral,,,jabon,Jabón rosa con espuma,extra_55d64f37.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+jaula,PRACTICE_WORDS,jaula,,,,,,jau-la,,oral,,,jaula,Jaula redonda de metal,extra_71be4d04.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+joyero,PRACTICE_WORDS,joyero,,,,,,jo-ye-ro,,oral,,,joyero,Joyero abierto con collar,extra_ff43e8f3.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+chicle,PRACTICE_WORDS,chicle,,,,,,chi-cle,,oral,,,chicle,Chicle rosa en envoltura,extra_6f35b18d.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+guante,PRACTICE_WORDS,guante,,,,,,guan-te,,oral,,,guante,Guante de mano,extra_10a87bc5.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+manguera,PRACTICE_WORDS,manguera,,,,,,man-gue-ra,,oral,,,manguera,Manguera enrollada con boquilla,extra_a8b373d7.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+alce,PRACTICE_WORDS,alce,,,,,,al-ce,,oral,,,alce,Alce con astas anchas,extra_f4a093b4.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+esponja,PRACTICE_WORDS,esponja,,,,,,es-pon-ja,,oral,,,esponja,Esponja amarilla con poros,extra_b878fdef.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+unguento,PRACTICE_WORDS,ungüento,,,,,,un-güen-to,,oral,,,unguento,Tubo de ungüento con tapa,extra_73a1679b.mp3,,,fams:INV:un; phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+plaza,PRACTICE_WORDS,plaza,,,,,,pla-za,,oral,,,plaza,Plaza con fuente y bancos,extra_d0e788b5.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+plegable,PRACTICE_WORDS,plegable,,,,,,ple-ga-ble,,oral,,,plegable,Silla plegable con patas cruzadas,extra_bb837ef9.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+aplicador,PRACTICE_WORDS,aplicador,,,,,,a-pli-ca-dor,,oral,,,aplicador,Aplicador de espuma con mango,extra_d5cc2844.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+trebol,PRACTICE_WORDS,trébol,,,,,,tré-bol,,oral,,,trebol,Trébol de tres hojas,extra_ad3c4117.mp3,,,fams:TR:tre; phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_buho,PRACTICE_WORDS,búho,,,,,,bú-ho,,oral,,,buho,Búho nocturno de ojos grandes,extra_6094df70.mp3,,,fams:B:bu; phono:3; phrases:0; writing:0; traces:0; stories:1,V14,pendiente
+oral_dino,PRACTICE_WORDS,dinosaurio,,,,,,di-no-sau-rio,,oral,,,dino,Dinosaurio verde amigable con cresta,extra_082da4d2.mp3,,,fams:D:di; phono:3; phrases:0; writing:0; traces:0; stories:2,V14,pendiente
+oral_pollo,PRACTICE_WORDS,pollo,,,,,,po-llo,,oral,,,pollo,Pollito amarillo con cresta roja,extra_65b8a0f5.mp3,,,fams:P:po; phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_serpiente,PRACTICE_WORDS,serpiente,,,,,,ser-pien-te,,oral,,,serpiente,Serpiente verde ondulada,extra_3ad4f3ee.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_churro,PRACTICE_WORDS,churro,,,,,,chu-rro,,oral,,,churro,Churro dorado con azúcar,extra_0c0bd6aa.mp3,,,fams:CH:chu; phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_cumple,PRACTICE_WORDS,cumple,,,,,,cum-ple,,oral,,,cumple,Pastel de cumpleaños con velita,extra_e040221b.mp3,,,fams:PL:ple; phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_jengibre,PRACTICE_WORDS,jengibre,,,,,,jen-gi-bre,,oral,,,jengibre,Raíz de jengibre con una rodaja de pulpa amarilla,extra_be2d0439.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_limon,PRACTICE_WORDS,limón,,,,,,li-món,,oral,,,limon,Limón amarillo ovalado con hoja,extra_1b65d518.mp3,,,fams:L:li; phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_melon,PRACTICE_WORDS,melón,,,,,,me-lón,,oral,,,melon,Melón redondo con rayitas dulces,extra_515fd1f8.mp3,,,fams:M:me; phono:3; phrases:0; writing:0; traces:0; stories:1,V14,pendiente
+oral_miel,PRACTICE_WORDS,miel,,,,,,miel,,oral,,,miel,Frasco de miel dorada,extra_8578af9a.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:2,V14,pendiente
+oral_estrella,PRACTICE_WORDS,estrella,,,,,,es-tre-lla,,oral,,,estrella,Estrella dorada brillante,extra_2d14251d.mp3,,,fams:INV:es; phono:1; phrases:0; writing:0; traces:0; stories:5,V14,pendiente
+oral_fuego,PRACTICE_WORDS,fuego,,,,,,fue-go,,oral,,,fuego,Llama brillante naranja y amarilla,extra_8552c8a9.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_tulipan,PRACTICE_WORDS,tulipán,,,,,,tu-li-pán,,oral,,,tulipan,Tulipán rojo con tallo verde,extra_458a5210.mp3,,,fams:T:tu; phono:3; phrases:0; writing:0; traces:0; stories:1,V14,pendiente
+oral_volcan,PRACTICE_WORDS,volcán,,,,,,vol-cán,,oral,,,volcan,Volcán con humo y lava brillante,extra_5686a080.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_brazo,PRACTICE_WORDS,brazo,,,,,,bra-zo,,oral,,,brazo,Brazo fuerte y amigable,extra_a203f1e7.mp3,,,fams:BR:bra; phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_chef,PRACTICE_WORDS,chef,,,,,,chef,,oral,,,chef,Gorro blanco de chef sonriente,extra_a4430275.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_feria,PRACTICE_WORDS,feria,,,,,,fe-ria,,oral,,,feria,Rueda de la fortuna de feria,extra_1293ade0.mp3,,,fams:F:fe; phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_bici,PRACTICE_WORDS,bici,,,,,,bi-ci,,oral,,,bici,Bicicleta roja de dos ruedas,extra_a04c6604.mp3,,,fams:B:bi; phono:3; phrases:0; writing:0; traces:0; stories:0,V14,pendiente
+oral_tren,PRACTICE_WORDS,tren,,,,,,tren,,oral,,,tren,Locomotora de tren,extra_728b3cb4.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V14,pendiente
+oral_vuelo,PRACTICE_WORDS,vuelo,,,,,,vue-lo,,oral,,,vuelo,Avión pequeño volando entre nubes,extra_51a501d6.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+oral_almohada,PRACTICE_WORDS,almohada,,,,,,al-mo-ha-da,,oral,,,almohada,Almohada azul suave con costuras,extra_bcaec03c.mp3,,,fams:INV:al; phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_brillo,PRACTICE_WORDS,brillo,,,,,,bri-llo,,oral,,,brillo,Destellos luminosos dorados y celestes,extra_3b3486d9.mp3,,,fams:BR:bri; phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_fiesta,PRACTICE_WORDS,fiesta,,,,,,fies-ta,,oral,,,fiesta,Gorro de fiesta con confeti,extra_8f2bbed3.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_globo,PRACTICE_WORDS,globo,,,,,,glo-bo,,oral,,,globo,Globo rojo flotante,extra_093752f4.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_guitarra,PRACTICE_WORDS,guitarra,,,,,,gui-ta-rra,,oral,,,guitarra,Guitarra acústica de madera,extra_9efaf852.mp3,,,fams:G:gui; phono:3; phrases:0; writing:0; traces:0; stories:2,V15,pendiente
+oral_jarra,PRACTICE_WORDS,jarra,,,,,,ja-rra,,oral,,,jarra,Jarra de cristal con agua,extra_7a93add3.mp3,,,fams:J:ja; phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_joya,PRACTICE_WORDS,joya,,,,,,jo-ya,,oral,,,joya,Joya brillante tipo diamante rosa,extra_f1fa5a94.mp3,,,fams:J:jo; phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_lapiz,PRACTICE_WORDS,lápiz,,,,,,lá-piz,,oral,,,lapiz,Lápiz amarillo con borrador rosa,extra_220f17f9.mp3,,,fams:L:la; phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_pliego,PRACTICE_WORDS,pliego,,,,,,plie-go,,oral,,,pliego,Pliego de papel doblado,extra_195a6ff5.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_puerta,PRACTICE_WORDS,puerta,,,,,,puer-ta,,oral,,,puerta,Puerta de madera con perilla,extra_cdcd5942.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_quince,PRACTICE_WORDS,quince,,,,,,quin-ce,,oral,,,quince,Tarjeta luminosa del número 15,,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_reloj,PRACTICE_WORDS,reloj,,,,,,re-loj,,oral,,,reloj,Reloj redondo con manecillas,extra_fdc364f1.mp3,,,fams:R:re; phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+oral_rueda,PRACTICE_WORDS,rueda,,,,,,rue-da,,oral,,,rueda,Rueda negra con rin plateado,extra_911d75c0.mp3,,,phono:1; phrases:1; writing:2; traces:0; stories:1,V15,pendiente
+oral_silla,PRACTICE_WORDS,silla,,,,,,si-lla,,oral,,,silla,Silla de madera con respaldo,extra_e4107150.mp3,,,fams:S:si; phono:5; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+oral_sueter,PRACTICE_WORDS,suéter,,,,,,sué-ter,,oral,,,sueter,Suéter azul calientito de manga larga,extra_22e074f7.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+oral_taza,PRACTICE_WORDS,taza,,,,,,ta-za,,oral,,,taza,Taza azul humeante con asa,extra_0a59f42f.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+oral_trompo,PRACTICE_WORDS,trompo,,,,,,trom-po,,oral,,,trompo,Trompo colorido girando,extra_7ad17e8a.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+oral_violin,PRACTICE_WORDS,violín,,,,,,vio-lín,,oral,,,violin,Violín clásico con arco,extra_70452e6c.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:1,V15,pendiente
+fusible,PRACTICE_WORDS,fusible,,,,,,fu-si-ble,,oral,,,fusible,Fusible de vidrio con terminales metálicas,extra_603da67d.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+vocales,PRACTICE_WORDS,vocales,,,,,,vo-ca-les,,oral,,,vocales,Cinco letras vocales en tarjetas,extra_5693c5b6.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+volante,PRACTICE_WORDS,volante,,,,,,vo-lan-te,,oral,,,volante,Volante de automóvil,extra_ec0f4baa.mp3,,,fams:V:vo; phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+mosquito,PRACTICE_WORDS,mosquito,,,,,,mos-qui-to,,oral,,,mosquito,Mosquito con alas y patas finas,extra_06f59862.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+higuera,PRACTICE_WORDS,higuera,,,,,,hi-gue-ra,,oral,,,higuera,Higuera con hojas grandes e higos,extra_e4722560.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+hoguera,PRACTICE_WORDS,hoguera,,,,,,ho-gue-ra,,oral,,,hoguera,Hoguera con llamas y troncos,extra_5183acea.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+enfermera,PRACTICE_WORDS,enfermera,,,,,,en-fer-me-ra,,oral,,,enfermera,Enfermera con uniforme y estetoscopio,extra_28e1d0c4.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+trece,PRACTICE_WORDS,trece,,,,,,tre-ce,,oral,,,trece,Número trece en tarjeta,,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+triciclo,PRACTICE_WORDS,triciclo,,,,,,tri-ci-clo,,oral,,,triciclo,Triciclo de tres ruedas,extra_8e6920de.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+trozo,PRACTICE_WORDS,trozo,,,,,,tro-zo,,oral,,,trozo,Trozo triangular de sandía,extra_b9c02f6f.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+brazalete,PRACTICE_WORDS,brazalete,,,,,,bra-za-le-te,,oral,,,brazalete,Brazalete de cuentas,extra_42daf3f1.mp3,,,phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+fuego_refugio,PRACTICE_WORDS,refugio,,,,,,re-fu-gio,,oral,,,fuego_refugio,Refugio de montaña,extra_6525b246.mp3,,,phono:3; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
+válvula,PRACTICE_WORDS,válvula,,,,,,vál-vu-la,,oral,,,válvula,Válvula de tubería,extra_b2cf6c52.mp3,,,fams:V:vu; phono:1; phrases:0; writing:0; traces:0; stories:0,V15,pendiente
