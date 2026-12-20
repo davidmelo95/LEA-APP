@@ -1,10 +1,10 @@
 # LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
 
-> **Versión:** 1.0 (Fase 0 — Diagnóstico y planificación inicial)
+> **Versión:** 1.1 (Fase 1 — Fundamentos lingüísticos y pedagógicos completados)
 > **Fecha:** 2026-12-19 (UTC 2026-12-20)
 > **Repositorio:** `davidmelo95/LEA-APP`
 > **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
-> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md).
+> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md) + [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) + [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md).
 > **Regla rectora:** ejecución incremental por fases, subfases y lotes pequeños, verificables y reversibles. **Prohibido ejecutar todo en una sola pasada.** La calidad educativa prevalece sobre cuotas numéricas.
 
 ---
@@ -37,9 +37,9 @@
 ### 3.1. Estado de ramas, PR y CI
 - `main`: `20719d060b4ecb7adacab3f4acbb6f29a1e7e9bf` (merge de PR #28 `fix/responsive-ui-audit`, 16 commits de Iteraciones 1–3).
 - `backup/pre-auditoria-linguistica-2026-12-19`: `20719d0` (en `origin`).
-- `feat/auditoria-linguistica-pedagogica`: `20719d0` (rama activa).
+- `feat/auditoria-linguistica-pedagogica`: commit `27e5fa4` (Fase 0) + commit de Fase 1 (rama activa).
 - PR abierto previo (no tocado): PR #26 `fix/lea-responsive-system` (`74b03b6dd816f866d1fa5eeb8ced9736869a79c8`, actualizado `2026-12-18T04:06:06Z`). Pendiente de decisión del propietario (cerrar/archivar o revisar).
-- CI de `main` run [`50570356672`](https://github.com/davidmelo95/LEA-APP/actions/runs/50570356672): al cierre de diagnóstico local, pasos 1–11 en verde (`Comprobar TypeScript`, `Ejecutar pruebas`, `Compilar producción`, exportadores, instalación de Chromium) y paso 12 (`Verificación visual y táctil simulada`) en progreso.
+- CI de `main` run [`50570356672`](https://github.com/davidmelo95/LEA-APP/actions/runs/50570356672): **`completed / success`** (`2026-12-20T02:38:42Z`, `0` pasos fallidos, incluyendo verificación visual y táctil en Chromium).
 
 ### 3.2. Resultados de pruebas base en local (Node `v22.23.5`; CI usa Node `24`)
 | Comando | Resultado | Nota |
@@ -100,10 +100,10 @@
 | F0.3 | Inventario cuantitativo de contenidos, arquitectura y audio | F0.2 | `src/data/*`, `src/engine/*`, `src/audio/*`, `public/audio/*` | Cifras heredadas desactualizadas | Conteos verificados desde código y disco (`617`, `4,097`, `1,147`, etc.) | Script `npx tsx` + `fase0-inventory.json` | `Completado y verificado` | `4,097` MP3/voz, `hello.mp3` duplicado, 7 MP3 fuera de catálogo |
 | F0.4 | Detección inicial de anomalías lingüísticas/pedagógicas | F0.3 | `practicePhonology.ts`, `curriculum.ts`, `writingPractice.ts`, `practiceVocabulary.ts`, `levels.ts`, `adaptive.ts` | Corregir antes de planificar | Hallazgos documentados con ruta y línea exacta, sin editar código | Inspección estática y `tsx` | `Completado y verificado` | 31 `initialSound` divergentes (28 ambiguos), 36/56 vocablos sospechosos |
 | F0.5 | Línea base de pruebas, build y exportadores | F0.2 | `package.json`, `ui-audit/*` | Build ensucia `public/` | `lint`, `test`, `cloud`, `build` y 3 exportadores en verde; `public/` restaurado | `npm run lint/test/build`, `cloud`, exportadores | `Completado y verificado` | `lint` 0, `190/190`, `13/13`, `build` 23.74 s (49 precache), Node `v22.23.5` |
-| F0.6 | Verificar CI exacto en `main` (`50570356672`) | F0.1 | `.github/workflows/lea-ci.yml` | CI aún corriendo al cerrar Fase 0 | Registrar estado real (en progreso o verde) y revisar artefactos | `gh run view 50570356672` | `En validación` | Pasos 1–11 OK; paso 12 Chromium corriendo al cierre de Fase 0 |
-| F0.7 | Elaborar `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md` | F0.3–F0.5 | `LEA_PLAN_MAESTRO_PEDAGOGICO.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Omitir subfases o inflar estados | Plan completo Fases 0–10 + checkpoint fiel + commit en rama de trabajo | Revisión documental y `git status` | `Completado y verificado` | Este documento y `LEA_CHECKPOINT_PEDAGOGICO.md` |
+| F0.6 | Verificar CI exacto en `main` (`50570356672`) | F0.1 | `.github/workflows/lea-ci.yml` | CI aún corriendo al cerrar Fase 0 | Registrar estado real (en progreso o verde) y revisar artefactos | `gh run view 50570356672` | `Completado y verificado` | Run `50570356672`: `completed / success` (`2026-12-20T02:38:42Z`, `0` fallos) |
+| F0.7 | Elaborar `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md` | F0.3–F0.5 | `LEA_PLAN_MAESTRO_PEDAGOGICO.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | Omitir subfases o inflar estados | Plan completo Fases 0–10 + checkpoint fiel + commit en rama de trabajo | Revisión documental y `git status` | `Completado y verificado` | Commit `27e5fa4` |
 
-> **Nota sobre inspección en vivo de Fase 0:** la verificación visual base de `20719d0` (mismo árbol que `65dedf0` en PR #28) cuenta con hojas de contacto recién generadas en `ui-audit/` (`motivos-01..08.html`, `vocabulario-01..09.html`) y el job Chromium `50570356672` en ejecución. La inspección interactiva actividad por actividad en navegador real se ejecuta de forma dirigida en Fases 5, 6 y 9.
+> **Nota sobre inspección en vivo de Fase 0:** la verificación visual base de `20719d0` (mismo árbol que `65dedf0` en PR #28) cuenta con hojas de contacto recién generadas en `ui-audit/` (`motivos-01..08.html`, `vocabulario-01..09.html`) y el job Chromium `50570356672` aprobado en `success`. La inspección interactiva actividad por actividad en navegador real se ejecuta de forma dirigida en Fases 5, 6 y 9.
 
 ---
 
@@ -111,12 +111,12 @@
 
 | ID | Tarea | Dep. | Archivos | Riesgos | Criterios de aceptación | Pruebas | Estado | Evidencia / Commit |
 |---|---|---|---|---|---|---|---|---|
-| F1.1 | Consultar fuentes oficiales (RAE, ASALE, DPD, DEM de Colmex, AML, Diccionario de americanismos, SEP Lenguajes fases 2 y 3) | F0.7 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Mezclar normas de España/Cono Sur o modismos locales | Citas verificables por decisión clave (`seseo`, `yeísmo`, `B/V`, `yoyo`/`yoyó`, `ñ`, `x`, tildes, abecedario de 27 letras) | Revisión de fuentes web verificadas | `Pendiente` | — |
-| F1.2 | Formalizar estándar lingüístico `es-MX` (léxico, registro infantil 4–8 años, ortografía, acentuación, signos, mayúsculas con tilde) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Prohibir palabras útiles por sesgo excesivo | Reglas operativas de adaptación vs conservación vs explicación contextual (ej. `pupusa`, `enchufe`/`contacto`, `cometa`, `papa`/`papá`) | Checklist de coherencia contra ejemplos reales | `Pendiente` | — |
-| F1.3 | Definir taxonomía lingüística operativa (letra, nombre, grafema, fonema, dígrafo, sonido inicial, sílaba oral/escrita, acento, tilde, rima, lectura oral vs decodificable) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Confundir objetivo auditivo y ortográfico | Matriz clara de equivalencias permitidas y prohibidas por habilidad | Revisión cruzada con 28 casos de `practicePhonology` | `Pendiente` | — |
-| F1.4 | Definir modelo pedagógico (progresión flexible de 18 habilidades, etapas de alfabetización inicial, apoyos sin frustración, bienestar) | F1.1 | `LEA_MODELO_PEDAGOGICO.md` | Secuencia rígida que frene a una niña de 6 años | Mapa de prerrequisitos, tipos de ayuda y criterios de lectura autónoma vs acompañada vs oral | Revisión contra `AGENTS.md` y Anexos M–R | `Pendiente` | — |
-| F1.5 | Definir rúbrica de clasificación de vocabulario (categorías 1–7) y criterios de evaluación adaptativa | F1.2–F1.4 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`, `LEA_MODELO_PEDAGOGICO.md` | Descartar IDs históricos | Criterios reproducibles para lotes F2 y diseño de F7 | Revisión con 10 casos borde | `Pendiente` | — |
-| F1.6 | Actualizar checkpoint y commit de Fase 1 | F1.1–F1.5 | `LEA_CHECKPOINT_PEDAGOGICO.md` | Cambios prematuros en `src/` | Sin ediciones masivas en `src/`; checkpoint refleja Fase 1 verificada | `git diff --stat` | `Pendiente` | — |
+| F1.1 | Consultar fuentes oficiales (RAE, ASALE, DPD, DEM de Colmex, AML, Diccionario de americanismos, SEP Lenguajes fases 2 y 3) | F0.7 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Mezclar normas de España/Cono Sur o modismos locales | Citas verificables por decisión clave (`seseo`, `yeísmo`, `B/V`, `yoyo`/`yoyó`, `ñ`, `x`, tildes, abecedario de 27 letras) | Revisión de fuentes web verificadas (DAMER, SEP 2024, refs RAE/DPD/DEM/AML) | `Completado y verificado` | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` §2 (acceso directo a `rae.es`/`dem.colmex.mx` anotado como limitación) |
+| F1.2 | Formalizar estándar lingüístico `es-MX` (léxico, registro infantil 4–8 años, ortografía, acentuación, signos, mayúsculas con tilde) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Prohibir palabras útiles por sesgo excesivo | Reglas operativas de adaptación vs conservación vs explicación contextual (ej. `pupusa`, `enchufe`/`contacto`, `cometa`, `papa`/`papá`) | Checklist de coherencia contra ejemplos reales | `Completado y verificado` | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` §1, §3, §8 |
+| F1.3 | Definir taxonomía lingüística operativa (letra, nombre, grafema, fonema, dígrafo, sonido inicial, sílaba oral/escrita, acento, tilde, rima, lectura oral vs decodificable) | F1.1 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` | Confundir objetivo auditivo y ortográfico | Matriz clara de equivalencias permitidas y prohibidas por habilidad | Revisión cruzada con 28 casos de `practicePhonology` | `Completado y verificado` | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` §4–§7 |
+| F1.4 | Definir modelo pedagógico (progresión flexible de 18 habilidades, etapas de alfabetización inicial, apoyos sin frustración, bienestar) | F1.1 | `LEA_MODELO_PEDAGOGICO.md` | Secuencia rígida que frene a una niña de 6 años | Mapa de prerrequisitos, tipos de ayuda y criterios de lectura autónoma vs acompañada vs oral | Revisión contra `AGENTS.md` y Anexos M–R | `Completado y verificado` | `LEA_MODELO_PEDAGOGICO.md` §1–§8 |
+| F1.5 | Definir rúbrica de clasificación de vocabulario (categorías 1–7) y criterios de evaluación adaptativa | F1.2–F1.4 | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`, `LEA_MODELO_PEDAGOGICO.md` | Descartar IDs históricos | Criterios reproducibles para lotes F2 y diseño de F7 | Revisión con 10 casos borde | `Completado y verificado` | `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` §9 + `LEA_MODELO_PEDAGOGICO.md` §9 (10 casos borde) |
+| F1.6 | Actualizar checkpoint y commit de Fase 1 | F1.1–F1.5 | `LEA_CHECKPOINT_PEDAGOGICO.md` | Cambios prematuros en `src/` | Sin ediciones masivas en `src/`; checkpoint refleja Fase 1 verificada | `git diff --stat` | `Completado y verificado` | Solo 4 `.md` en commit de Fase 1 (0 cambios en `src/`) |
 
 ---
 
@@ -291,4 +291,4 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 ## 6. Siguiente puerta de calidad
 
-Al validar y commitear esta **Fase 0**, la siguiente fase es **Fase 1 (`F1.1`–`F1.6`): Fundamentos lingüísticos y pedagógicos**, produciendo `LEA_ESTANDAR_LINGUISTICO_ES_MX.md` y `LEA_MODELO_PEDAGOGICO.md` con respaldo en fuentes oficiales, **antes** de editar masivamente bancos o actividades.
+Con las **Fases 0 y 1** verificadas y commiteadas (`27e5fa4` + commit de Fase 1), la siguiente fase es **Fase 2 (`F2.0` + lotes `V01`–`V15`): Auditoría y corrección del vocabulario**. Se inicia generando `LEA_AUDITORIA_VOCABULARIO.csv` en modo *read-only* (`F2.0`) y revisando palabra por palabra el **Lote V01** (`F2.1`, ~41 palabras: 27 de `ALPHABET` + primeros casos prioritarios), sin realizar sustituciones masivas ni tocar todavía `src/` hasta completar la revisión por lotes.
