@@ -1,6 +1,6 @@
 import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { getSyllableExamples } from './syllablePractice';
-import { PRACTICE_WORDS } from '../data/practiceVocabulary';
+import { isArtKeyActiveForChild } from '../data/vocabularyPolicy';
 import {
   ALPHABET,
   AlphabetEntry,
@@ -18,8 +18,8 @@ import {
   SyllableEntry,
   VOWELS,
   WordEntry,
-  WORDS,
-  DECODABLE_WORDS,
+  ACTIVE_WORDS,
+  ACTIVE_DECODABLE_WORDS,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { selectAdaptiveItem } from './adaptive';
@@ -345,12 +345,12 @@ export function generateWordRound(
       if (tiered.length > 0) pool = tiered;
     }
   } else {
-    pool = DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
+    pool = ACTIVE_DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
   }
   if(!pool.length && ctx?.levelParams?.allowedFamilies?.length) throw new Error('No hay palabras decodificables para las familias seleccionadas');
   const strictTargets=new Set(ctx?.levelParams?.strictStudyTargets?ctx.levelParams.targetItemIds:[]);
   if(strictTargets.size){const filtered=pool.filter(w=>strictTargets.has(w.id));if(filtered.length)pool=filtered;}
-  const activePool = pool.length > 0 ? pool : DECODABLE_WORDS.slice(0, 10);
+  const activePool = pool.length > 0 ? pool : ACTIVE_DECODABLE_WORDS.slice(0, 10);
 
   const selection = selectAdaptiveItem(
     activePool,
@@ -558,7 +558,7 @@ const BASE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
   { artKey: 'tren', word: 'tren' },
 ];
 
-export const UNIQUE_IMAGE_GALLERY=Array.from(new Map([...BASE_IMAGE_GALLERY,...Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!=='area').map(e=>({artKey:e.id,word:e.word}))].map(e=>[e.artKey,e])).values());
+export const UNIQUE_IMAGE_GALLERY=Array.from(new Map([...BASE_IMAGE_GALLERY,...Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!=='area'&&isArtKeyActiveForChild(e.id)).map(e=>({artKey:e.id,word:e.word}))].map(e=>[e.artKey,e])).values());
 
 export function generateMemoryDeck(
   rawVariant: LegacyMemoryVariant,
@@ -710,7 +710,7 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'palabra_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = DECODABLE_WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
+    const uniqueWords = ACTIVE_DECODABLE_WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
@@ -828,7 +828,7 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'sonido_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = WORDS.filter((w) => {
+    const uniqueWords = ACTIVE_WORDS.filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
@@ -1041,7 +1041,7 @@ const CLASSIFY_GROUPS: {
   {
     id: 'frutas',
     label: 'Frutas y comida',
-    examples: ['pina', 'banana'],
+    examples: ['pina', 'platano'],
     matches: [
       { artKey: 'naranja', label: 'naranja' },
       { artKey: 'uva', label: 'uva' },
@@ -1092,8 +1092,8 @@ const CLASSIFY_GROUPS: {
 export const EXPANDED_CLASSIFY_GROUPS=[
   ...CLASSIFY_GROUPS,
   ...([{id:'animales_extra',label:'animales',category:'animal'},{id:'comida_extra',label:'alimentos',category:'comida'},{id:'vehiculos_extra',label:'vehículos',category:'transporte'},{id:'lugares_extra',label:'lugares',category:'lugar'}] as const).map(group=>{
-    const matches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category===group.category).map(e=>({artKey:e.id,label:e.word}));
-    const nonMatches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!==group.category&&e.category!=='area'&&e.category!=='fantasia'&&e.category!=='persona').map(e=>({artKey:e.id,label:e.word}));
+    const matches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category===group.category&&isArtKeyActiveForChild(e.id)).map(e=>({artKey:e.id,label:e.word}));
+    const nonMatches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!==group.category&&e.category!=='area'&&e.category!=='fantasia'&&e.category!=='persona'&&isArtKeyActiveForChild(e.id)).map(e=>({artKey:e.id,label:e.word}));
     return {id:group.id,label:group.label,examples:matches.slice(0,2).map(e=>e.artKey),matches:matches.slice(2),nonMatches};
   })
 ].filter(g=>g.matches.length>0&&g.nonMatches.length>=3);
@@ -1238,12 +1238,17 @@ export function generateLogicRound(
     }
     const largeCats = [...galleryByCat.entries()].filter(([, list]) => list.length >= total);
 
+    const usedBaseOdd = new Set((sessionHistory?.oddKeys ?? []).map((x) => x.split(':')[0]));
+    const usedBaseMain = new Set((sessionHistory?.mainKeys ?? []).map((x) => x.split(':').at(-1) ?? x));
+    const lastBaseOdd = lastOddKey?.split(':')[0];
+    const lastBaseMain = lastMainKey?.split(':').at(-1);
+
     const pickUnusedArt = (pool: string[], excludeKey?: string): string => {
-      const fresh = pool.filter((k) => !usedOdd.has(k) && !usedMain.has(k) && k !== excludeKey && k !== lastOddKey && k !== lastMainKey);
+      const fresh = pool.filter((k) => !usedBaseOdd.has(k) && !usedBaseMain.has(k) && k !== excludeKey && k !== lastBaseOdd && k !== lastBaseMain);
       if (fresh.length) return pickRandom(fresh, rng);
-      const nonLast = pool.filter((k) => !usedOdd.has(k) && k !== excludeKey && k !== lastOddKey);
+      const nonLast = pool.filter((k) => !usedBaseOdd.has(k) && k !== excludeKey && k !== lastBaseOdd);
       if (nonLast.length) return pickRandom(nonLast, rng);
-      return pickRandom(pool.filter((k) => k !== excludeKey && k !== lastOddKey), rng);
+      return pickRandom(pool.filter((k) => k !== excludeKey && k !== lastBaseOdd), rng);
     };
 
     if (trait === 'category' && largeCats.length >= 2) {

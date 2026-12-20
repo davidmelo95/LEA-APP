@@ -4,7 +4,7 @@ import { createDefaultProfile } from '../storage/storage';
 import { getLevelsForArea, ALL_AREAS, getNextRecommendedLevel, getReadingPrerequisite, getGuidedRecommendation } from '../data/levels';
 import { getPostSessionContinuation, planSessionRoundMechanics } from './sessionPlanner';
 import { createInitialItemMastery, recordAttemptOnItem, selectAdaptiveItem } from './adaptive';
-import { getGuidedSentences, WORDS, DECODABLE_PHRASES, GUIDED_SENTENCE_SYLLABLES, SYLLABLE_FAMILIES, getControlledPhrasePool, getWordsForFamilies } from '../data/curriculum';
+import { getGuidedSentences, WORDS, ACTIVE_DECODABLE_WORDS, DECODABLE_PHRASES, GUIDED_SENTENCE_SYLLABLES, SYLLABLE_FAMILIES, getControlledPhrasePool, getWordsForFamilies } from '../data/curriculum';
 import { generateAdaptiveSyllableRound, generatePhraseRound, generateMathOpRound } from './exerciseGenerator';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
 import { ACTORS } from '../art/RevisedWorldScenes';
@@ -184,12 +184,12 @@ test('La composición libre guiada permite múltiples resultados compatibles, no
 });
 
 
-test('El nivel avanzado permite las 500 palabras y el repaso de prerrequisitos se enfoca en la sílaba que falta',()=>{
+test('El nivel avanzado permite las palabras decodificables activas (420) y el repaso de prerrequisitos se enfoca en la sílaba que falta',()=>{
   const p=createDefaultProfile();
   p.completedLevels=getLevelsForArea('mono').map(l=>l.id);
   const advanced=getLevelsForArea('silabas').find(l=>l.title==='Palabras de 4 sílabas y trabadas')!;
   assert.ok(advanced);
-  assert.equal(getWordsForFamilies(advanced.params.allowedFamilies??[]).length,500);
+  assert.equal(getWordsForFamilies(advanced.params.allowedFamilies??[]).length,ACTIVE_DECODABLE_WORDS.length);
   for(const entries of Object.values(SYLLABLE_FAMILIES))for(const {syllable} of entries){
     if(syllable==='vu')continue;
     p.itemMastery[syllable]={...createInitialItemMastery(syllable,'syllable','mono','read_syllables'),attempts:2,firstTryCorrect:2,correct:2,recentMastery:100,mastery:100};

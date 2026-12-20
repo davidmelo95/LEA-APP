@@ -1,4 +1,4 @@
-import {DECODABLE_WORDS,DECODABLE_PHRASES,GUIDED_SENTENCE_SYLLABLES} from './curriculum';
+import {ACTIVE_DECODABLE_WORDS,DECODABLE_PHRASES,GUIDED_SENTENCE_SYLLABLES} from './curriculum';
 import type {ConcreteDifficulty,ItemMastery} from '../types/lea';
 
 export type WritingMode='word'|'blank'|'sentence';
@@ -7,7 +7,7 @@ export const normalizeWritten=(s:string)=>s.normalize('NFC').toLocaleUpperCase('
 export const normalizeWritingAnswer=(s:string)=>normalizeWritten(s).normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
 const split=(s:string)=>s.split(/\s+/).map(normalizeWritten).filter(Boolean);
 const clean=(s:string)=>/^[A-ZÁÉÍÓÚÜÑ]+$/.test(s);
-const wordExercises:WritingExercise[]=DECODABLE_WORDS.filter(w=>w.word.length>=2&&w.word.length<=7&&clean(normalizeWritten(w.word))).map(w=>({id:'write_word_'+w.id,mode:'word',difficulty:w.tier,words:[normalizeWritten(w.word)],missing:[0],spoken:w.word,families:w.requiredFamilies,art:w.artKey}));
+const wordExercises:WritingExercise[]=ACTIVE_DECODABLE_WORDS.filter(w=>w.word.length>=2&&w.word.length<=7&&clean(normalizeWritten(w.word))).map(w=>({id:'write_word_'+w.id,mode:'word',difficulty:w.tier,words:[normalizeWritten(w.word)],missing:[0],spoken:w.word,families:w.requiredFamilies,art:w.artKey}));
 const phrases=DECODABLE_PHRASES.filter(p=>{const words=split(p.phrase);return words.length>=2&&words.length<=8&&words.every(w=>w.length<=9&&clean(w));});
 const phraseExercises:WritingExercise[]=phrases.flatMap(p=>{
  const words=split(p.phrase),long=words.map((w,i)=>({w,i})).filter(x=>x.w.length>=2).sort((a,b)=>b.w.length-a.w.length);

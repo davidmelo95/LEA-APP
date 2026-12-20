@@ -1,5 +1,12 @@
 # Historial de cambios de LEA
 
+## 20 de diciembre de 2026 — Auditoría lingüística y pedagógica `es-MX`: Fases 0, 1 y 2 (`feat/auditoria-linguistica-pedagogica`, sin fusionar)
+- **Fase 0–1 (`27e5fa4`, `cac0bcb`):** respaldo `backup/pre-auditoria-linguistica-2026-12-19`, [LEA_PLAN_MAESTRO_PEDAGOGICO.md](LEA_PLAN_MAESTRO_PEDAGOGICO.md), [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md), [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) y [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md).
+- **Fase 2 (`F2.0`–`F2.17`):** auditoría palabra por palabra de las `618/618` entradas ([LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv): `CONSERVAR:527, RELEGAR_ORAL:41, SUSTITUIR:29, RETIRAR_ACTIVO:15, CORREGIR:6`), nueva política léxica [src/data/vocabularyPolicy.ts](src/data/vocabularyPolicy.ts) y bancos jugables `ACTIVE_*` (`421` palabras activas, `420` decodificables activas, `532` únicas activas, `982` ejercicios fonológicos activos, `1,026` escritura, `468` trazos, `791` temas de estudio) preservando intactos los IDs históricos (`WORDS` 501 / `DECODABLE_WORDS` 500 / `PRACTICE_WORDS` 467).
+- **Cuarentena §40:** `34` reemplazos/refuerzos `es-MX` registrados en `PENDING_ES_MX_REPLACEMENTS` con `audioStatus: 'pendiente_muse'` sin inyectarse antes de sus SVGs (Fase 6) y grabaciones Muse (Fase 8). `0` MP3 regenerados.
+- **Fixes incluidos:** `SYLLABLE_FAMILIES.PL:pli` (`plisado` → `aplica`), `CLASSIFY_GROUPS.frutas` (`banana` → `platano`) y normalización de claves base en `pickUnusedArt` de `oddOne` (`cognitiveVariety.test.ts` `seed=8`).
+- **Validación local (Node `v22.23.5`):** `lint` (`0`), `npm test` (`193/193`), `src/cloud/*.test.ts` (`13/13`), `build` PWA (`49` precache), CSV idempotente y exportadores OK (`0` pendientes Muse en catálogo actual). Pendientes: Fases 3–10, CI Node 24, pruebas físicas Android/audio/Firebase y autorización para fusionar a `main`.
+
 ## 13 de diciembre de 2026 — plan integral autorizado (Anexo L)
 - CI del PR #6 previo aprobada; ampliar de manera incremental sin fusionar revisiones no comprobadas.
 - Continuidad de Inicio por área/familia, refuerzo con retorno al objetivo de lectura, selección adaptativa con evidencia y menor repetición.

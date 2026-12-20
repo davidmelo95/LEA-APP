@@ -1,4 +1,5 @@
 import type {WordEntry} from './curriculum';
+import { isWordActiveForChild } from './vocabularyPolicy';
 export interface PracticeWord {id:string;word:string;syllables:string[];artKey:string}
 /** Exact syllable boundaries; oral vocabulary is not automatically assigned to decoding. */
 export const PRACTICE_WORDS:PracticeWord[]=[
@@ -4520,3 +4521,5 @@ for(const [family,values] of Object.entries({C:['ca','co','cu','que','qui'],G:['
 const familyTier=(f:string)=>['M','P','S'].includes(f)?1:['L','T','N'].includes(f)?2:['D','F','B','V'].includes(f)?3:['PL','TR','BR'].includes(f)?5:4;
 /** Only fully decodable entries enter the word-building bank. No closed or complex syllables are silently simplified. */
 export const PRACTICE_DECODABLE_WORDS:WordEntry[]=PRACTICE_WORDS.flatMap(w=>{const normalized=w.syllables.map(normalizeSyllable);if(normalized.some(s=>!familyMap[s]&&!/^[aeiou]$/.test(s)))return [];const requiredFamilies=[...new Set(normalized.map(s=>familyMap[s]).filter(Boolean))];if(!requiredFamilies.length)return [];const tier=Math.max(...requiredFamilies.map(familyTier),w.syllables.length>=4?3:1) as WordEntry['tier'];return [{...w,word:w.word.toUpperCase(),requiredFamilies,tier}];});
+export const ACTIVE_PRACTICE_WORDS:PracticeWord[]=PRACTICE_WORDS.filter(w=>isWordActiveForChild(w.id));
+export const ACTIVE_PRACTICE_DECODABLE_WORDS:WordEntry[]=PRACTICE_DECODABLE_WORDS.filter(w=>isWordActiveForChild(w.id));

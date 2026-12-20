@@ -1,4 +1,4 @@
-import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
+import {ALPHABET,DECODABLE_PHRASES,SYLLABLE_FAMILIES,ACTIVE_DECODABLE_WORDS,getWordsForFamilies,PHONOLOGICAL_EXERCISES} from '../data/curriculum';
 import {ALL_AREAS,ADVENTURE_LEVELS,type AdventureLevel,type LevelParams} from '../data/levels';
 import {TRACE_GUIDES} from '../data/strokes';
 import {WRITING_EXERCISES,type WritingMode} from '../data/writingPractice';
@@ -80,7 +80,7 @@ for(const area of ['sumas','restas'] as const)for(const max of [3,5,10,15,20]){
  const steps=[step('visual',add?'Junta los objetos':'Quita los objetos',area,add?'sumVisual':'subVisual',d,params),step('stars','Calcula y elige',area,add?'sumStars':'subStars',d,params)];
  topics.push({id:area+':'+max,group:area,title:(add?'Sumas que dan ':'Restas desde ')+max,sample:add?'1 + '+(max-1):max+' − 1',art:area,steps});
 }
-for(const w of DECODABLE_WORDS.filter(w=>!w.requiredFamilies.length||getWordsForFamilies(w.requiredFamilies).some(candidate=>candidate.id===w.id))){
+for(const w of ACTIVE_DECODABLE_WORDS.filter(w=>!w.requiredFamilies.length||getWordsForFamilies(w.requiredFamilies).some(candidate=>candidate.id===w.id))){
  const params={allowedFamilies:w.requiredFamilies,targetItemIds:[w.id],strictStudyTargets:true,wordMaxTier:w.tier};
  const steps=[step('word','Construye la palabra','silabas','buildWord',w.tier,params)];
  const label=w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
@@ -108,7 +108,7 @@ for(const l of ADVENTURE_LEVELS.filter(l=>['silabas','cuentos','memorama','rompe
  const scope={...l.params};
  // Only opt into exact target filtering when the target pool is known and nonempty.
  if(l.mechanic==='buildWord'){
-  const allowed=scope.allowedFamilies?.length?getWordsForFamilies(scope.allowedFamilies):DECODABLE_WORDS;
+  const allowed=scope.allowedFamilies?.length?getWordsForFamilies(scope.allowedFamilies):ACTIVE_DECODABLE_WORDS;
   const ids=scope.targetItemIds.filter(id=>allowed.some(w=>w.id===id));
   if(ids.length){scope.targetItemIds=ids;scope.strictStudyTargets=true}
  }
@@ -116,7 +116,7 @@ for(const l of ADVENTURE_LEVELS.filter(l=>['silabas','cuentos','memorama','rompe
  const first:StudyStep={id:'practice',label:l.title,level:{...l,params:scope},evidence:l.area==='silabas'&&l.mechanic==='buildWord'&&!!scope.strictStudyTargets};
  const steps=[first];
  if(l.mechanic==='buildWord'&&scope.strictStudyTargets){
-  const traces=TRACE_GUIDES.filter(g=>g.category==='palabras'&&DECODABLE_WORDS.some(w=>scope.targetItemIds.includes(w.id)&&w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()===g.label)).map(g=>g.id);
+  const traces=TRACE_GUIDES.filter(g=>g.category==='palabras'&&ACTIVE_DECODABLE_WORDS.some(w=>scope.targetItemIds.includes(w.id)&&w.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()===g.label)).map(g=>g.id);
   if(traces.length)steps.push(traceStep(traces,'palabras',l.difficulty));
  }
  if(l.mechanic==='phraseRead'&&scope.targetItemIds.some(id=>DECODABLE_PHRASES.some(p=>p.id===id))){const ids=scope.targetItemIds.filter(id=>DECODABLE_PHRASES.some(p=>p.id===id));steps.push({...first,id:'order',label:'Ordena la frase',level:{...l,params:{...scope,allowedPhraseIds:ids,phraseOrderOnly:true}},evidence:false})}

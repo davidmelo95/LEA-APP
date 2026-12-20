@@ -1,6 +1,6 @@
 # LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
 
-> **Versión:** 1.6 (Fase 2 auditoría `618/618` completada — lista para `F2.16`–`F2.17`)
+> **Versión:** 1.7 (Fase 2 `F2.0`–`F2.17` completada y verificada — lista para Fase 3)
 > **Fecha:** 2026-12-19 (UTC 2026-12-20)
 > **Repositorio:** `davidmelo95/LEA-APP`
 > **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
@@ -145,8 +145,17 @@
 | F2.13 | Lote V13 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 1 (1–33 de 98) | F2.12 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 33/33 revisadas · clas: `1:27, 2:5, 5:1` · acc: `CONSERVAR:32, SUSTITUIR:1` (`tobogan`→`resbaladilla`) · SHA-256 `bb7fbf26…` |
 | F2.14 | Lote V14 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 2 (34–66 de 98) | F2.13 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 33/33 revisadas · clas: `1:25, 2:4, 3:3, 6:1` · acc: `CONSERVAR:32, CORREGIR:1` (`oral_limon`) · SHA-256 `bb7fbf26…` |
 | F2.15 | Lote V15 (**32** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 3 (67–98 de 98) | F2.14 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 32/32 revisadas (**`618/618`**) · clas: `1:25, 2:2, 3:4, 4:1` · acc: `CONSERVAR:31, RELEGAR_ORAL:1` (`fusible`) · SHA-256 `bb7fbf26…` |
-| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), compensaciones/ganancias (`niñera`, `lechuga`, `ruleta`, `ocho`/`bicho`, `noche`, `chícharo`, `pavo`, `guerrero`, `perilla`, `playera`, `costal`, `fogata`, `feliz` oral `fe`, `silbato`, `enojo`, `plumilla`, `farmacia`, `meñique` para `Ñ:ñi`, `resbaladilla`; retiro de `elmo`, riesgos Mx `mota`/`pito`/`fosa` y regionalismos `colada`/`paño`; `"Dame mi pomo."`, alineación `copa` vs `trofeo_vocab` / frases `"lava la copa"`, espejo SVG `lima`/`oral_limon`, diferenciación `caramelo`/`dulce` y `hoguera`/`fogata`), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.17 | Aplicación controlada de correcciones aprobadas de vocabulario + actualización de pruebas dependientes | F2.16 | Bancos de vocabulario + refs + checkpoint | Pruebas unitarias + exportadores | `Pendiente` | — |
+| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas honestas sin palabras artificiales, registro de `34` reemplazos/refuerzos (`PENDING_ES_MX_REPLACEMENTS` en cuarentena §40) y `6` notas `CORREGIR` (`LEXICAL_CORRECTION_NOTES`), preservación de IDs históricos y métricas exactas | F2.15 | `src/data/vocabularyPolicy.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 618/618 revisadas (`CONSERVAR:527, RELEGAR_ORAL:41, SUSTITUIR:29, RETIRAR_ACTIVO:15, CORREGIR:6`) · 85 exclusiones activas · 34 specs `pendiente_muse` (24 reúso SVG + 10 SVG Fase 6) · 0 palabras artificiales |
+| F2.17 | Aplicación controlada de correcciones aprobadas de vocabulario + actualización de pruebas dependientes | F2.16 | `vocabularyPolicy.ts`, `curriculum.ts`, `practiceVocabulary.ts`, `syllablePractice.ts`, `writingPractice.ts`, `strokes.ts`, `topicStudy.ts`, `exerciseGenerator.ts`, `export-practice-coverage.ts`, `vocabularyPolicy.test.ts` + 4 tests | `Completado y verificado` | `lint` 0 · `npm test` `193/193` · `src/cloud/*.test.ts` `13/13` · `build` OK (`49` precache) · CSV idempotente SHA-256 `5d91b5b5…` · `oddOne` `pickUnusedArt` corregido (`seed=8`) · `PL:pli`=`aplica` · `frutas`=`platano` |
+
+#### Resumen consolidado de las 21 categorías temáticas (`total` / `activas = CONSERVAR+CORREGIR`)
+`Objetos de uso diario` 89/68 · `Naturaleza` 74/68 · `Animales` 72/66 · `Casa y habitaciones` 59/51 · `Alimentos cotidianos` 46/38 · `Ropa` 40/27 · `Frutas y verduras` 36/32 · `Acciones cotidianas` 32/31 · `Escuela` 31/29 · `Juguetes` 29/28 · `Cuerpo humano` 18/14 · `Deportes` 15/9 · `Transporte` 15/14 · `Higiene` 14/13 · `Familia` 13/13 · `Útiles escolares` 9/8 · `Oficios` 8/8 · `Emociones` 6/5 · `Formas` 6/5 · `Colores` 3/3 · `Relaciones espaciales` 3/3.
+
+#### Balance activo `es-MX` vs histórico preservado tras `F2.17`
+- **Histórico preservado:** `WORDS` 501 · `DECODABLE_WORDS` 500 · `PRACTICE_WORDS` 467 · `PRACTICE_DECODABLE_WORDS` 351 · `617` vocablos únicos (`elefante` solo oral).
+- **Activo `es-MX`:** `ACTIVE_WORDS` **421** · `ACTIVE_DECODABLE_WORDS` **420** · `ACTIVE_PRACTICE_WORDS` **386** · `ACTIVE_PRACTICE_DECODABLE_WORDS` **275** · **`532`** vocablos únicos · `PHONOLOGICAL_EXERCISES` **982** (`20` conflictos iniciales restantes vs `28` previos) · `WRITING_EXERCISES` **1,026** · `TRACE_GUIDES` **468** · `STUDY_TOPICS` **791**.
+- **Brechas honestas actuales (`< 3` contextuales):** `vu:1`, `ñe:2`, `ñi:1`, `ñu:1`, `cho:2`, `chu:2`, `el:1`, `un:1` (`0` sílabas vacías; `decodingBySyllable=0` en `vu`, `chu`, `un`; `chu` recupera decodificable con `lechuga` en Fases 6/8).
+- **Dependencias residuales de las 85 excluidas:** `phono:0; writing:0; traces:0` en las 85; única excepción `pomo` (`phrases:1; writing:2`) por `"Dame mi pomo."` (`phrase_exp_dame_pomo`), programada para **Fase 5.5**.
 
 ---
 
@@ -291,4 +300,4 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 ## 6. Siguiente puerta de calidad
 
-Con las **Fases 0 y 1** cerradas (`27e5fa4`, `cac0bcb`) y los **15 lotes léxicos `V01`–`V15` (`618/618` palabras, `0` pendientes)** verificados en `LEA_AUDITORIA_VOCABULARIO.csv`, la siguiente tarea es **`F2.16`–`F2.17`** (consolidación léxica y aplicación controlada de correcciones aprobadas en `src/data/*`, preservando todos los IDs históricos), antes de entrar a la **Fase 3** (`src/engine/linguisticsEsMx.ts`).
+Con las **Fases 0, 1 y 2 (`F2.0`–`F2.17`) completadas y verificadas** (`LEA_AUDITORIA_VOCABULARIO.csv` `618/618`, `src/data/vocabularyPolicy.ts`, bancos `ACTIVE_*`, `npm test` `193/193`, `src/cloud/*.test.ts` `13/13`, `npm run build` OK y rama respaldada en `origin`), la siguiente puerta de calidad es la **Fase 3 (`src/engine/linguisticsEsMx.ts`)**: `F3.0`–`F3.14`, resolución de los `20` `practice_initial_*` ambiguos restantes, corrección de `normalizeWritingAnswer` (`\u0308`) y suite independiente `src/engine/linguisticsEsMx.test.ts`.

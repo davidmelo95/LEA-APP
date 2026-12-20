@@ -1,4 +1,4 @@
-import { ALL_SYLLABLES, WORDS, numberToSpanish } from './curriculum';
+import { ALL_SYLLABLES, ACTIVE_WORDS, numberToSpanish } from './curriculum';
 
 export interface TracePoint {
   x: number; // normalized 0..100
@@ -466,7 +466,7 @@ const addedSyllables:TraceGuide[]=ALL_SYLLABLES.flatMap(s=>{
   const strokes=buildTextTrace(label);
   return strokes?[{id,label,spokenText:'Traza la sílaba '+s.syllable,category:'silabas',difficulty:s.tier<=2?3:4,strokes}]:[];
 });
-const addedWords:TraceGuide[]=WORDS.filter(w=>w.word.length<=5&&w.word.length>=2).flatMap(w=>{
+const addedWords:TraceGuide[]=ACTIVE_WORDS.filter(w=>w.word.length<=5&&w.word.length>=2).flatMap(w=>{
   const label=w.word.toUpperCase(),id='pal_'+label;
   if(existingIds.has(id))return [];
   const strokes=buildTextTrace(label);

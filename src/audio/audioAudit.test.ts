@@ -49,7 +49,8 @@ test('Audio: los 9 pares de fonología antes ambiguos ahora resuelven correctame
   assert.equal(findRecordedText('ñu', 'palabras'), 'word_nu_animal.mp3');
 });
 
-test('Audio: los 1,147 ejercicios fonológicos resuelven clip grabado existente en ambas voces', () => {
+test('Audio: todos los ejercicios fonológicos activos (982) resuelven clip grabado existente en ambas voces', () => {
+  assert.equal(PHONOLOGICAL_EXERCISES.length, 982);
   for (const ex of PHONOLOGICAL_EXERCISES) {
     const clip = audioEngine.resolveRecordedClip({ text: ex.promptSpoken, contentType: 'phonological' });
     assert.ok(clip, `Sin clip para ejercicio fonológico ${ex.id}: ${ex.promptSpoken}`);

@@ -1,6 +1,7 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
-import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS } from './practiceVocabulary';
+import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS, ACTIVE_PRACTICE_WORDS } from './practiceVocabulary';
+import { isWordActiveForChild } from './vocabularyPolicy';
 import { buildPracticePhonology } from './practicePhonology';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
 
@@ -255,7 +256,7 @@ export const SYLLABLE_FAMILIES: Record<string, SyllableEntry[]> = {
   PL: [
     { syllable: 'pla', family: 'PL', word: 'plato', artKey: 'plato', tier: 5 },
     { syllable: 'ple', family: 'PL', word: 'cumple', artKey: 'cumple', tier: 5 },
-    { syllable: 'pli', family: 'PL', word: 'plisado', artKey: 'plisado', tier: 5 },
+    { syllable: 'pli', family: 'PL', word: 'aplica', artKey: 'aplica', tier: 5 },
     { syllable: 'plo', family: 'PL', word: 'diploma', artKey: 'diploma', tier: 5 },
     { syllable: 'plu', family: 'PL', word: 'pluma', artKey: 'pluma', tier: 5 },
   ],
@@ -395,9 +396,12 @@ export const DECODABLE_WORDS=WORDS.filter(w=>w.syllables.every(raw=>{
   const s=raw.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
   return /^[aeiou]$/.test(s)||Object.hasOwn(SYLLABLE_MAP,s);
 }));
+/** Active child-facing vocabulary (es-MX policy), excluding retired/relegated/substituted legacy IDs. */
+export const ACTIVE_WORDS: WordEntry[] = WORDS.filter((w) => isWordActiveForChild(w.id));
+export const ACTIVE_DECODABLE_WORDS: WordEntry[] = DECODABLE_WORDS.filter((w) => isWordActiveForChild(w.id));
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
   const allowed = new Set(allowedFamilies);
-  const exact = DECODABLE_WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));
+  const exact = ACTIVE_DECODABLE_WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));
   return exact;
 }
 
@@ -587,7 +591,7 @@ export const PHONOLOGICAL_EXERCISES: PhonologicalEntry[] = [
     ],
     tier: 4,
   },
-  ...buildPracticePhonology(WORDS,PRACTICE_WORDS),
+  ...buildPracticePhonology(ACTIVE_WORDS, ACTIVE_PRACTICE_WORDS),
 ];
 
 export const DECODABLE_PHRASES: DecodablePhraseEntry[] = [
