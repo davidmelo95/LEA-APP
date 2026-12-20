@@ -1,5 +1,6 @@
 import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { getSyllableExamples } from './syllablePractice';
+import { comparePhonological, toPhonologicalEsMx } from './linguisticsEsMx';
 import { isArtKeyActiveForChild } from '../data/vocabularyPolicy';
 import {
   ALPHABET,
@@ -283,8 +284,8 @@ export function generateSyllableChoices(
   rng: () => number = Math.random,
   confusedIds: string[] = [],
 ): SyllableEntry[] {
-  // In Latin American Spanish B and V are homophones; never put identical spoken syllables in competition.
-  const equivalent=(s:SyllableEntry)=>s.syllable!==target.syllable&&s.syllable.replace(/^v/,'b')===target.syllable.replace(/^v/,'b');
+  // In Mexican Spanish B/V, S/C/Z, C/Q/K and G/J share pronunciations; never put spoken homophones in competition.
+  const equivalent=(s:SyllableEntry)=>s.syllable!==target.syllable&&comparePhonological(s.syllable,target.syllable);
   const safePool=pool.filter(s=>!equivalent(s));
   const fullPool = safePool.length >= optionCount ? safePool : (SYLLABLE_FAMILIES[target.family] ?? safePool).filter(s=>!equivalent(s));
   const distractors: SyllableEntry[] = [];
@@ -696,7 +697,7 @@ export function generateMemoryDeck(
     const picked:{s:SyllableEntry;example:ReturnType<typeof getSyllableExamples>[number]}[]=[];
     const syllables=shuffle(Object.values(SYLLABLE_FAMILIES).flat().filter(s=>s.tier<=difficulty),rng);
     for(const s of syllables){
-      const sound=s.syllable.replace(/^v/,'b');
+      const sound=toPhonologicalEsMx(s.syllable);
       if(seenSound.has(sound))continue;
       const example=shuffle(getSyllableExamples(s.syllable).filter(w=>w.position===0&&!seenArt.has(w.artKey)),rng)[0];
       if(!example)continue;

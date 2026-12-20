@@ -1,8 +1,16 @@
 import {TRACE_GUIDES,sampleTraceStroke,type TracePoint} from '../data/strokes';
+import {stripAcuteAccentOnly} from './linguisticsEsMx';
 type Ink=TracePoint[][];
 const variants=TRACE_GUIDES.filter(g=>g.category==='letras'&&g.label.length===1).flatMap(g=>{
  const plain={letter:g.label,strokes:g.strokes};
- if('AEIOU'.includes(g.label))return [plain,{letter:g.label.normalize('NFC')+'\u0301',strokes:[...g.strokes,[{x:50,y:12},{x:62,y:3}]]}];
+ if('AEIOU'.includes(g.label)){
+  const withAcute={letter:g.label.normalize('NFC')+'\u0301',strokes:[...g.strokes,[{x:50,y:12},{x:62,y:3}]]};
+  if(g.label==='U'){
+   const withDieresis={letter:'Ü',strokes:[...g.strokes,[{x:38,y:8},{x:42,y:8}],[{x:58,y:8},{x:62,y:8}]]};
+   return [plain,withAcute,withDieresis];
+  }
+  return [plain,withAcute];
+ }
  return [plain];
 });
 variants.push({letter:'I',strokes:[[{x:50,y:18},{x:50,y:82}]]});
@@ -47,6 +55,7 @@ for(const [letter,lines] of Object.entries(lowercase)){
  const strokes=parse(lines),upper=letter.toUpperCase();
  variants.push({letter:upper,strokes});
  if('aeiou'.includes(letter))variants.push({letter:(upper+'\u0301').normalize('NFC'),strokes:[...strokes,[{x:48,y:29},{x:62,y:17}]]});
+ if(letter==='u')variants.push({letter:'Ü',strokes:[...strokes,[{x:38,y:24},{x:42,y:24}],[{x:58,y:24},{x:62,y:24}]]});
  if(letter==='n')variants.push({letter:'Ñ',strokes:[...strokes,[{x:34,y:28},{x:43,y:22},{x:55,y:28},{x:65,y:22}]]});
 }
 variants.push({letter:'L',strokes:parse(['50,15 50,81'])});
@@ -58,7 +67,7 @@ function distance(a:TracePoint[],b:TracePoint[]){return a.reduce((n,p)=>n+Math.m
  *  It reports uncertainty instead of declaring a child's handwriting incorrect. */
 export function recognizeHandwrittenLetter(ink:Ink,expected?:string):string|null{
  const p=shape(ink);if(!p||ink.flat().length<2)return null;
- const fold=(letter:string)=>letter.normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
+ const fold=(letter:string)=>stripAcuteAccentOnly(letter);
  const scores=new Map<string,number>();
  for(const t of templates){const d=(distance(p,t.points)+distance(t.points,p))/2;const letter=fold(t.letter);scores.set(letter,Math.min(scores.get(letter)??Infinity,d));}
  const rank=[...scores].sort((a,b)=>a[1]-b[1]);const best=rank[0],next=rank[1];

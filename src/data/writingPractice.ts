@@ -1,10 +1,11 @@
 import {ACTIVE_DECODABLE_WORDS,DECODABLE_PHRASES,GUIDED_SENTENCE_SYLLABLES} from './curriculum';
+import {stripAcuteAccentOnly,validateWrittenAnswer,type WritingValidationMode} from '../engine/linguisticsEsMx';
 import type {ConcreteDifficulty,ItemMastery} from '../types/lea';
 
 export type WritingMode='word'|'blank'|'sentence';
 export interface WritingExercise {id:string;mode:WritingMode;difficulty:ConcreteDifficulty;words:string[];missing:number[];spoken:string;families:string[];art?:string}
 export const normalizeWritten=(s:string)=>s.normalize('NFC').toLocaleUpperCase('es').replace(/[.,!?¿¡;:]/g,'').trim();
-export const normalizeWritingAnswer=(s:string)=>normalizeWritten(s).normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
+export const normalizeWritingAnswer=(s:string)=>stripAcuteAccentOnly(normalizeWritten(s));
 const split=(s:string)=>s.split(/\s+/).map(normalizeWritten).filter(Boolean);
 const clean=(s:string)=>/^[A-ZÁÉÍÓÚÜÑ]+$/.test(s);
 const wordExercises:WritingExercise[]=ACTIVE_DECODABLE_WORDS.filter(w=>w.word.length>=2&&w.word.length<=7&&clean(normalizeWritten(w.word))).map(w=>({id:'write_word_'+w.id,mode:'word',difficulty:w.tier,words:[normalizeWritten(w.word)],missing:[0],spoken:w.word,families:w.requiredFamilies,art:w.artKey}));
@@ -27,7 +28,7 @@ export function writingPool(mode:WritingMode,difficulty:ConcreteDifficulty,maste
  const familiar=pool.filter(x=>{const id=x.id.replace(/^write_(blank|sentence)_/,'');const syllables=GUIDED_SENTENCE_SYLLABLES[id];return syllables?.every(s=>(mastery[s]?.recentMastery??0)>=70);});
  return [...pool].sort((a,b)=>(mastery[a.id]?.mastery??45)-(mastery[b.id]?.mastery??45)||Number(familiar.includes(b))-Number(familiar.includes(a))||Math.abs(a.difficulty-difficulty)-Math.abs(b.difficulty-difficulty)||(mastery[a.id]?.lastPracticedAt??0)-(mastery[b.id]?.lastPracticedAt??0));
 }
-export function writingAnswersMatch(ex:WritingExercise,answers:Record<number,string>){return ex.missing.every(i=>normalizeWritingAnswer(answers[i]??'')===normalizeWritingAnswer(ex.words[i]));}
+export function writingAnswersMatch(ex:WritingExercise,answers:Record<number,string>,mode:WritingValidationMode='initial_tolerant'){return ex.missing.every(i=>validateWrittenAnswer(answers[i]??'',ex.words[i],mode).accepted);}
 
 /** The next form of writing opens after several distinct autonomous successes. */
 export function nextWritingMode(mode:WritingMode,mastery:Record<string,ItemMastery>={}):WritingMode{

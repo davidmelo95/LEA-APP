@@ -1,5 +1,6 @@
 import type {WordEntry} from './curriculum';
 import { isWordActiveForChild } from './vocabularyPolicy';
+import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
 export interface PracticeWord {id:string;word:string;syllables:string[];artKey:string}
 /** Exact syllable boundaries; oral vocabulary is not automatically assigned to decoding. */
 export const PRACTICE_WORDS:PracticeWord[]=[
@@ -4514,7 +4515,7 @@ export const PRACTICE_WORDS:PracticeWord[]=[
     "artKey": "palomita_maiz"
   }
 ];
-export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+export const normalizeSyllable = getWrittenSyllableKey;
 const basicFamilies=['M','P','S','L','T','N','D','F','B','V','R','J','Ñ','CH'];
 const familyMap:Record<string,string>=Object.fromEntries(basicFamilies.flatMap(f=>[...'aeiou'].map(v=>[f.toLowerCase()+v,f])));
 for(const [family,values] of Object.entries({C:['ca','co','cu','que','qui'],G:['ga','go','gu','gue','gui'],INV:['al','el','es','en','un'],PL:['pla','ple','pli','plo','plu'],TR:['tra','tre','tri','tro','tru'],BR:['bra','bre','bri','bro','bru']}))for(const value of values)familyMap[value]=family;

@@ -43,4 +43,9 @@ test('acepta minúsculas manuscritas y mayúsculas sin aprobar letras claramente
  assert.equal(recognizeHandwrittenLetter([], 'A'),null);
  const ex=WRITING_EXERCISES.find(e=>e.id==='write_blank_mi_mama_me_ama')!;
  assert.equal(writingAnswersMatch(ex,{1:'MaMá',3:'aMa'}),true);
+ assert.equal(writingAnswersMatch(ex,{1:'mama',3:'ama'},'strict_orthography'),false);
+ assert.equal(writingAnswersMatch({...ex,words:['PINGÜINO'],missing:[0]},{0:'pinguino'}),false);
+ assert.equal(writingAnswersMatch({...ex,words:['PINGÜINO'],missing:[0]},{0:'pingüino'}),true);
+ const uDieresis=[...TRACE_GUIDES.find(g=>g.id==='vocal_U')!.strokes,[{x:38,y:8},{x:42,y:8}],[{x:58,y:8},{x:62,y:8}]];
+ assert.equal(recognizeHandwrittenLetter(uDieresis,'Ü'),'Ü');
 });
