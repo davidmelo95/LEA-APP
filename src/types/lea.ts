@@ -561,8 +561,42 @@ export interface RewardEconomy {
   /** Fresh learning required after a parent voluntarily relocks a garment. */
   relocked: Record<string,number>;
 }
+export type CollectibleCategory = 'wearable' | 'furniture' | 'sticker' | 'treasure' | 'trophy';
+
+export interface RewardFocusTarget {
+  section: 'tesoros' | 'vestidor' | 'casita' | 'estampitas' | 'logros';
+  itemId: string;
+  worldId?: WorldId;
+  slot?: WardrobeSlot | RoomSlot;
+  subView?: 'items' | 'outfits';
+}
+
+export interface GrantedCollectibleRecord {
+  id: string;
+  category: CollectibleCategory;
+  name: string;
+  worldId?: WorldId;
+  grantedAt: number;
+  sessionId: string;
+  target: RewardFocusTarget;
+}
+
+export interface RewardDispenserState {
+  /** Counts completed 4-activity (and short 1..5 educational) sessions awaiting the 2nd session grant. */
+  shortSessionProgress: 0 | 1;
+  /** Most recent granted categories (max 8) for balanced non-monopolizing alternation. */
+  recentCategories: CollectibleCategory[];
+  /** Earned merit IDs (trophies, mission/mastered items, etc.) waiting to be delivered 1 per eligible session. */
+  pendingMeritIds: string[];
+  /** Last processed session ID for strict idempotency across reloads/replays. */
+  lastProcessedSessionId?: string;
+  /** Last granted collectible record for display/sync integrity. */
+  lastGranted?: GrantedCollectibleRecord;
+}
+
 export interface RewardProgress {
   economy?: RewardEconomy;
+  dispenser?: RewardDispenserState;
   sessionsByArea: Partial<Record<AreaId,number>>;
   /** Lifetime learning sessions by world; separate from recreational activity. */
   learningByWorld?: Partial<Record<WorldId,number>>;
@@ -574,6 +608,8 @@ export interface RewardProgress {
   room: Partial<Record<RoomSlot,string>>;
   /** Room-space coordinates in the 360 × 300 illustration, independent of viewport. */
   roomPositions?: Partial<Record<RoomSlot,{x:number;y:number}>>;
+  /** Free pet coordinates in the 360 × 300 room illustration, independent of viewport. */
+  petPosition?: {x:number;y:number};
   goalId?: string;
 }
 

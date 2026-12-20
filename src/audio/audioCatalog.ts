@@ -309,20 +309,23 @@ export const RECORDED_CLIP_FILES: ReadonlySet<string> = MUSE_RECORDED_FILES;
  * si el mismo texto apunta a archivos distintos, se omite (no adivinar).
  */
 export const CLIP_BY_EXACT_SPOKEN_TEXT: ReadonlyMap<string, string> = (() => {
-  const byText = new Map<string, string | null>();
+  const byText = new Map<string, { fileName: string; category: AudioCatalogEntry['category'] } | null>();
   for (const e of buildFullAudioCatalog()) {
-    if(e.status !== 'grabado_por_auditar') continue;
+    if (e.status !== 'grabado_por_auditar') continue;
     const prev = byText.get(e.spokenText);
-    if (prev === undefined) byText.set(e.spokenText, e.fileName);
-    else if (prev !== e.fileName) byText.set(e.spokenText, null);
+    if (prev === undefined) {
+      byText.set(e.spokenText, { fileName: e.fileName, category: e.category });
+    } else if (prev !== null && prev.fileName !== e.fileName && prev.category !== e.category) {
+      byText.set(e.spokenText, null);
+    }
   }
   const out = new Map<string, string>();
-  for (const [text, file] of byText) if (file) out.set(text, file);
+  for (const [text, entry] of byText) if (entry) out.set(text, entry.fileName);
   return out;
 })();
 
 
-// Tolerate differences in case, punctuation and spacing, but never guess between ambiguous clips.
+// Tolerate differences in case, punctuation and spacing, but never guess between ambiguous cross-category clips.
 export function supplementalClipFile(text:string):string {
   const key=normalizeClipText(text);
   let hash=2166136261;
@@ -333,13 +336,20 @@ export function normalizeClipText(text:string):string {
   return text.normalize('NFC').toLocaleLowerCase('es-MX').replace(/[¿?¡!.,;:"“”]/g,' ').replace(/\s+/g,' ').trim();
 }
 export const CLIP_BY_NORMALIZED_TEXT: ReadonlyMap<string,string> = (() => {
-  const map = new Map<string,string|null>();
-  for(const [spoken,file] of CLIP_BY_EXACT_SPOKEN_TEXT) {
-    const key=normalizeClipText(spoken);
-    const old=map.get(key);
-    map.set(key,old===undefined||old===file?file:null);
+  const map = new Map<string,{ fileName: string; category: AudioCatalogEntry['category'] }|null>();
+  for (const e of buildFullAudioCatalog()) {
+    if (e.status !== 'grabado_por_auditar') continue;
+    const key = normalizeClipText(e.spokenText);
+    const old = map.get(key);
+    if (old === undefined) {
+      map.set(key, { fileName: e.fileName, category: e.category });
+    } else if (old !== null && old.fileName !== e.fileName && old.category !== e.category) {
+      map.set(key, null);
+    }
   }
-  return new Map([...map].filter((p):p is [string,string]=>p[1]!==null));
+  const out = new Map<string, string>();
+  for (const [k, entry] of map) if (entry) out.set(k, entry.fileName);
+  return out;
 })();
 
 /** Prefer the correct category when a word is also an isolated syllable (e.g. "la"). */

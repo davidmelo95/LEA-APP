@@ -155,3 +155,102 @@ La revisión anterior 8ff723c6 obtuvo CI exitosa 50227430635; no valida esta fas
 - Firebase multipartes y sincronización opcional con conflictos protegidos; correcciones de incorporación de dispositivo y detección de premios en 54f4e13c. Login/respaldo reales confirmados, sincronización física pendiente.
 - Rediseño general de Mis tesoros rechazado y revertido. Implementación aislada de tres conceptos aprobados: Vestidor, Casita, Trofeos; resultado físico no aceptado todavía.
 - Relevo documentado en LEA_RELEVO_ANTIGRAVITY.md, respaldo de main y autorización expresa para integración de continuidad. Pendiente responsividad integral, CI exacta y aceptación real.
+
+## 2026-12-19 — auditoría responsiva Bloque 1 (`fix/responsive-ui-audit`)
+- Base `76c0ce7` (respaldo `backup/pre-responsive-audit-2026-12-19`). Modo horizontal confirmado por el propietario (A1).
+- Casita: contenedor exacto `6:5` sin franjas moradas ni mascota flotando, 8 pestañas adaptables sin recorte, `Quitar decoración` fijo y catálogo utilizable en `568×320`–`1920×1080`. Coordenadas `360×300` preservadas.
+- Vestidor, Trofeos, Mascotas, Tesoros, Estampitas y menú de colección ajustados en horizontal compacto sin alterar proporciones en tablet/escritorio ni datos/audio/Firebase.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y revisión visual de capturas en Chromium. Siguiente: Bloque 2 (Inicio, modales, submenús y Aventura).
+
+## 2026-12-19 — auditoría responsiva Bloque 2 (`fix/responsive-ui-audit`)
+- Selector de mundos (`world-preview-modal`) reorganizado en 2 columnas con scroll independiente sin desbordamiento en `568×320`/`640×360` y altura cómoda en escritorio.
+- Inicio en `568×320` despeja `.lea-bottom-nav` (+16 px) sin estilos por mundo; `MonoSelectorHub`, `StudyHub`, submenús y `AdventureMap` compactados en horizontal.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b2`. Siguiente: Bloque 3 (gameplay, celebraciones y modal de salida).
+
+## 2026-12-19 — auditoría responsiva Bloque 3 (`fix/responsive-ui-audit`)
+- `.lea-ambient-pet` oculto en escenarios `< 380 px` y medido con altura real para evitar recortes (incl. `game-cuentos-1` a `1280×800`).
+- `MagicalBubbleStage`: distribución en 1 fila en escenarios anchos/bajos y repulsión en píxeles sin solapamientos en `sumas` lv 15.
+- `.lea-trace-dock` compacto sin desbordamiento en `568×320`; `SessionResultCard` sin bordes verdes heredados en estrellas y con `"Más actividades"` visible.
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y `after-b3`. Siguiente: Bloque 4 (Padres, Onboarding y pantalla de giro).
+
+## 2026-12-19 — auditoría responsiva Bloque 4 (`fix/responsive-ui-audit`)
+- `AdultGateModal` en 2 columnas en horizontal baja (`<= 450 px`, sin desbordamiento a `568×320`/`640×360`); `ParentPanel` con cabecera compacta en una sola fila.
+- `OnboardingWizard` paso 1 en 2 columnas desde `520 px` y espaciado ajustado para mostrar `Siguiente` completo (`nextBottom: 305 <= 320` en `568×320`).
+- `LandscapeGate` sin desbordamiento oculto en vertical (`scrollHeight === innerHeight` exacto en `320×568`, `360×640`, `390×844` y `768×1024`).
+- Verificación local (Node v22.23.5): `lint`, `test` (166/166), `build` y capturas `after-b4` (`v2`). Siguiente: Bloque 5 (`scripts/verify-ui.mjs`, suite completa y cierre documental).
+
+## 2026-12-19 — auditoría responsiva Bloque 5 y cierre local (`fix/responsive-ui-audit`)
+- `scripts/verify-ui.mjs`: soporte opcional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `Diseños aprobados` alineado a modo horizontal (decisión A1: `568×320`–`1920×1080`) y nueva regresión `Responsividad móvil horizontal y pantalla de giro`.
+- `src/index.css:2465`: restaurado `min-height: 34px` en `.lea-trace-actions button` tras fallo `smallTargets: ["trace_done"]` en 30 casos de `escritura` (`568×320` y `844×390`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`166/166`), `build` (`7.57s`), 3 exportaciones sin faltantes ni pendientes Muse, `verify-ui.mjs` (`90/90` comprobaciones y `990/990` casos en lotes acotados por límite local de 600 s; `partB` revalidado tras corrección de trazos) y `after-final` (`pageErrors=0`, 0 hallazgos reales; 8 avisos esperados por borde CSS en `room-casita`).
+- Pendientes: CI en Node 24 sobre el SHA final, revisión visual del propietario, pruebas físicas Android/Firebase y autorización explícita para fusionar a `main`.
+
+
+
+
+
+
+
+## 2026-12-19 — Iteración 2 Bloque A: premios en celebración y HUD unificado (`fix/responsive-ui-audit`)
+- Corregida la pantalla de finalización (`SessionResultCard` + `finishSession` con `dbRef.current`): SVG real por premio (trofeo, prenda, mueble, estampita, tesoro), selector multi-premio (`1/N`), `+N ★` y celebración de estrella cuando no hay desbloqueo nuevo, sin recorte en `568×320`.
+- Unificada altura exacta (`--lea-hud-btn-h`: `38–48 px`) en `Regresar`, `Inicio`, `Ayuda` y `Sonido`, con `Regresar` `1.48×` más ancho en las 8 resoluciones horizontales (`568×320`–`1920×1080`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`167/167`, +1 prueba multi-premio), `build` y auditoría `iter2-after-a` (`pageErrors=0`, `24` pantallas).
+
+
+## 2026-12-19 — Iteración 2 Bloque B: Tesoros, Vestidor 1:1 + selector y Casita con mascota libre (`fix/responsive-ui-audit`)
+- Tesoros con padding interno equilibrado (`8–12 px`, estable entre `1280` y `1920`) y pestañas de filtro en una sola fila.
+- Vestidor, Conjuntos y Casita con tarjetas cuadradas `1:1` sin leyendas visibles `"Ganado"`/`"Por ganar"`/`"Puesto"`/`"Colocado"`, diferenciación visual por opacidad, borde e iconos/precio `★`, y etiquetas `aria-label` accesibles.
+- Vestidor incorpora selector superior `Prendas individuales` | `Conjuntos temáticos` manteniendo la vista previa de mascota y sin conjuntos al final del listado de prendas.
+- Mascota arrastrable libremente en Casita (normal y ampliada) con `rewardProgress.petPosition` en espacio `360×300`, compatible con perfiles heredados y sincronización (`syncPolicy.ts`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `src/cloud/*.test.ts` (`12/12`), `build`, `iter2-after-b` (`pageErrors=0`, `33` pantallas) y prueba real de arrastre/recarga (`153,226 → 254,75 → 306,0 → 306,0`).
+
+
+## 2026-12-19 — Iteración 2 Bloque C: Mi aventura, Monosílabos y Ajustes (`fix/responsive-ui-audit`)
+- Mi aventura redistribuido en 2 columnas horizontales con camino visual de etapas, `Repaso mágico` y extras (`Misiones mágicas` y `Biblioteca de aventuras`) en paralelo.
+- Monosílabos compacto: franja horizontal `Forma tus oraciones`, 3 modos + `¡De todo un poco!` en fila, y cuadrículas multi-columna de familias y sílabas.
+- Ajustes (`ParentPanel` / `CloudBackupPanel`) con mayor densidad móvil horizontal (`2/3/4` columnas, 4 KPIs en línea, ayudas auditiva/visual emparejadas, voces lado a lado y deslizadores `2×2`).
+- Validación local (Node `v22.23.5`): `lint`, `test` (`170/170`), `build` y auditoría `iter2-after-c` (`pageErrors=0`, `40` pantallas, `0` desbordamientos).
+
+
+## 2026-12-19 — Iteración 2 Bloque D: Escritura, Memorama dinámico, Clasificar y El diferente (`fix/responsive-ui-audit`)
+- `Escribe la palabra` reorganizado en 2 zonas con ilustración visible y celdas adaptadas al espacio real (`ResizeObserver`); `Traza la palabra` añade insignia ilustrada junto al modelo.
+- Nuevo `src/engine/boardLayout.ts`: `computeMemoryGrid` (Memorama equilibrado para `4..24` cartas en las 8 resoluciones) y `computeBalancedSquareGrid` (fichas cuadradas proporcionales en `El diferente`).
+- `Clasificar objetos` renovado con nidos pastel temáticos del mundo activo, tarjetas estilo Polaroid inclinadas, ranura `?`/emparejada y bandeja táctil.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`171/171`), `build` (`4.14s`) y auditoría `iter2-after-d` (`pageErrors=0`, `52` pantallas, `ISSUES: []`).
+
+
+## 2026-12-19 — Iteración 2 Bloque E: cobertura `verify-ui.mjs`, etiqueta restaurada y cierre documental (`fix/responsive-ui-audit`)
+- Restaurada la etiqueta `'Crear mi propia oración · '+creative.length` en `src/App.tsx:1736` tras detectarse en `partA2`.
+- Actualizado `scripts/verify-ui.mjs`: aserciones del selector superior de Vestidor (`Prendas individuales` | `Conjuntos temáticos`), `[740,360]` en `Diseños aprobados` y nuevo check integral `'Iteración 2: premios en celebración, HUD unificado, tarjetas 1:1, mascota libre y juegos adaptativos'`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`171/171`), `src/cloud/*.test.ts` (`12/12`), `build` (`5.45s`), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse) y `verify-ui.mjs` en 4 lotes (`partA1` `54/54` previo a `src/App.tsx:1736`, `partA2` `36/36`, `partB` `450/450`, `partC` `540/540` = `92/92` comprobaciones y `990/990` casos, `0` errores, `0` 404). Sin `firebase` CLI local (reglas delegadas a CI `Seguridad Firebase LEA`).
+- Actualizados todos los documentos de continuidad afectados (`LEA_ESPECIFICACION.md`, `LEA_RELEVO_ANTIGRAVITY.md`, `LEA_ESTADO_ACTUAL.md`, `LEA_DESARROLLO.md`, `LEA_CUMPLIMIENTO.md`, `LEA_AUDITORIA_CIERRE.md`, `LEA_PENDIENTES.md` y `CHANGELOG.md`). Sin fusión a `main`.
+
+
+
+## 2026-12-19 — Iteración 3 Bloque F: fixes CI, auditoría de audio y variedad en «El diferente» (`fix/responsive-ui-audit`)
+- Corregidos los 2 fallos de CI `50518530634` (`rotate-screen` detached en `scripts/verify-ui.mjs` y `flex: none` / `min-height: 36px` para `trace_done` en `844×390`).
+- Audio sin silencios: colisiones sólo entre categorías distintas (`9` prompts de fonología recuperados), alias verificados en ambas voces (`4098`/`4098` MP3), `playerAudio` reutilizable con `unlock()`, ignorado limpio de `AbortError`/silencio intencional, fallback offline `CacheStorage`, `clipFile` exacto en cuentos y nuevo `src/audio/audioAudit.test.ts`.
+- «El diferente» (`oddOne`): 5 rasgos alternados (`object`, `category`, `size`, `color`, `orientation`), historial por sesión sin repeticiones consecutivas, 6 objetivos distintos por sesión y test automatizado de 30 sesiones.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`178/178`), `build` OK.
+
+## 2026-12-19 — Iteración 3 Bloque G: recompensas equilibradas y celebración única (`fix/responsive-ui-audit`)
+- Dispensador equilibrado (`grantSessionReward`): 1 coleccionable nuevo por sesión educativa elegible (`6+` = 1/sesión, `1..5`/4 = 1 cada 2 sesiones, juegos excluidos, méritos simultáneos en `pendingMeritIds`, idempotencia por `sessionId`, agotamiento sin duplicados, estrellas intactas).
+- Celebración sin tarjeta duplicada: eliminada `.lea-next-gift`; la tarjeta izquierda `.lea-result-prize-card` navega directamente al destino exacto (Vestidor/Conjuntos/Casita/Estampitas/Trofeos/Tesoros) con resaltado dorado temporal (`3.5s`).
+- 16/16 pruebas obligatorias añadidas (`motivation.test.ts`, `storage.test.ts`, `syncPolicy.test.ts`). Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` OK y capturas reales en Chromium (`568×320` y `1280×800`).
+
+## 2026-12-19 — Iteración 3 Bloque H: gestos en Trofeos, padding móvil y escritura en tablet (`fix/responsive-ui-audit`)
+- Trofeos: deslizamiento horizontal táctil/ratón con `turnTo`, clamp en bordes, toque seguro en tarjetas y respeto a `reducedMotion` (`data-reduced-motion="true"`, `animationName: none`).
+- Padding y visibilidad móvil (`568×320` y `844×390`): `Estampitas` `0/16` recortes y fila 2 dentro del marco del libro; `Tesoros` pestañas `Todos`/`Fantasía`/`Aventuras` sin recorte; `Vestidor` filtros en una fila, detalle compacto y azulejo resaltado `inView: true` tras navegar desde la celebración.
+- Escritura tablet/PC sin regresiones en ninguna de las 8 resoluciones (`writingRegression: []`): `<canvas>` `754×628` (`1280×800`) y `860×717` (`1920×1080`); celdas de palabra `126×156` en `1024×768`–`1920×1080`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`5.81s`, 49 precache), Chromium `verify-h.mjs` (`errors: []`).
+
+## 2026-12-19 — Iteración 3 Bloque I: optimización densa móvil de Ajustes (`fix/responsive-ui-audit`)
+- Eliminada fila duplicada `← Todos los ajustes` (fusionada en `<header>`, `44px → 38px`) y reemplazados quiebres `sm:` (`640px`) por cuadrículas semánticas desde `520px`.
+- Reducción de altura `scrollH` a `568×320`: `progreso` `-43%` (`2008→1142`), `perfiles` `-39%` (`525→320`), `aprendizaje` `-28%` (`1170→839`), `voz` `-44%` (`866→489`, `2/2` voces visibles), `mundos` `-33%` (`475→320`), `accesibilidad` `-33%` (`475→320`, `4/4` visibles), `premios` `-46%` (`1261→680`, `4/4` ritmos visibles), `respaldo` `-28%` (`617→446`). `0` overflow horizontal en las 8 resoluciones y sin regresiones en `1280×800`.
+- Validación local (Node `v22.23.5`): `lint`, `test` (`190/190`), `build` (`4.91s`, 49 precache), Chromium `verify-i.mjs` (`errors: []`).
+
+## 2026-12-19 — Iteración 3 Bloque J: `verify-ui.mjs`, proporción Estampitas, Anexo AE y cierre documental (`fix/responsive-ui-audit`)
+- Ajustada proporción `.96` de `.lea-book-stamps .lea-sticker` bajo `max-height: 430px` (`src/index.css`) y reubicado `audioNotice` debajo de `voice-selector-grid` (`src/components/ParentPanel.tsx`).
+- Añadido check integral `'Iteración 3'` y `await home()` en `'Iteración 2'` dentro de `scripts/verify-ui.mjs`.
+- Validación local (Node `v22.23.5`, lotes acotados): `lint` (0), `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` (`7.24s`, 49 precache), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse), y `verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos, `0` errores, `0` 404; `escritura` lv 5/8 en `844×390` `smallTargets: []`; `rotate-screen` `OK`; 4 avisos esperados en `rompecabezas` 25/36 a `568×320` aprobados por `zoomVerified`). Sin `firebase` CLI local.
+- Formalizado **Anexo AE** en `LEA_ESPECIFICACION.md` y actualizados todos los documentos de continuidad. Sin fusión a `main`.

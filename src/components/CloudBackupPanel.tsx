@@ -18,10 +18,10 @@ export function CloudBackupPanel({cloud}:{cloud:CloudBackupController}) {
     document.body.appendChild(a);a.click();a.remove();
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  const buttonClass='rounded-xl bg-indigo-700 px-3 py-2 font-bold text-white disabled:opacity-50';
-  return <section data-testid="cloud-backup" className="space-y-3 rounded-3xl bg-white p-4 shadow-sm text-slate-800">
-    <h2 className="text-lg font-bold">Mi cuenta y respaldo en la nube</h2>
-    <p className="text-sm">Opcional, solo para adultos. LEA conserva siempre el guardado local y funciona sin cuenta ni internet.</p>
+  const buttonClass='rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50';
+  return <section data-testid="cloud-backup" className="lea-parent-card lea-parent-cloud-card space-y-2 rounded-2xl bg-white p-4 shadow-sm text-slate-800">
+    <h2 className="text-base font-bold leading-tight">Mi cuenta y respaldo en la nube</h2>
+    <p className="text-xs text-slate-600">Opcional, solo para adultos. LEA conserva siempre el guardado local y funciona sin cuenta ni internet.</p>
     {!cloud.user ? <button type="button" disabled={!cloud.ready||cloud.busy} className={buttonClass} onClick={()=>void cloud.signIn()}>Iniciar sesión con Google</button> : <>
       <p className="break-all text-sm font-semibold">{cloud.user.email??'Cuenta de Google conectada'}</p>
       {!cloud.enabled ? <>

@@ -1,10 +1,8 @@
 import { getLearningAids,canRequestAid } from './engine/learningAids';
-import { starBalance } from './data/motivation';
-import { finishRewardProgress, normalizeRewardProgress, newlyEarnedPrizes, isLearningRewardArea, learningCredit, earnsWorldTreasure } from './data/motivation';
+import { finishRewardProgress, grantSessionReward, normalizeRewardProgress, isLearningRewardArea, learningCredit, starBalance } from './data/motivation';
 import { normalizePet, canEquipOutfit } from './data/pets';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
-import { ACCESSORIES } from './art/CompanionArt';
 import {
   BottomNavIcon,
   CategoryArtIcon,
@@ -56,7 +54,6 @@ import {
   getGuidedRecommendation,
   LevelParams,
 } from './data/levels';
-import { pickNextWorldReward } from './data/rewardsCatalog';
 import { INTERACTIVE_STORIES } from './data/stories';
 import { TraceCategory } from './data/strokes';
 import { ALL_WORLD_IDS, WORLDS } from './data/worlds';
@@ -132,9 +129,10 @@ interface SessionResultState {
   subtitle: string;
   unlockedReward: WorldRewardItem | null;
   isNewReward: boolean;
+  grantedReward: import('./types/lea').GrantedCollectibleRecord | null;
+  shortSessionProgress?: 0 | 1;
   lastMeta: ActivePlayMeta;
   continuation: PostSessionAction;
-  newPrizeIds?: string[];
   creditedStars?: number;
 }
 
@@ -387,13 +385,18 @@ export function App() {
     if(router.view.kind!=='play'||!activeProfile.accessibility.showCompanion)return;
     let frame=0;
     const place=()=>{const pet=ambientPetRef.current,stage=pet?.parentElement;if(!pet||!stage)return;const bounds=stage.getBoundingClientRect(),scene=stage.parentElement?.querySelector('[data-scene-world]');if(!scene)return;
+      if(bounds.height<380){pet.style.visibility='hidden';return;}
       const obstacles=Array.from(scene.querySelectorAll('[data-organic-touch],[data-landscape-prop],[data-organic-anchor]:not([data-organic-anchor="terrain"]) > g')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>8&&b.height>8&&b.width<bounds.width*.65&&b.height<bounds.height*.9);
-      const w=Math.min(108,Math.max(48,bounds.width*.09)),h=w*1.12,pad=8;
+      const w=Math.min(108,Math.max(48,bounds.width*.09)),pad=8;
+      pet.style.width=w+'px';
+      const realH=Math.max(w*1.18,pet.getBoundingClientRect().height||w*1.35);
       const preferred=activeWorldId==='deseos'?[.43,.48,.35,.55,.08,.83]:[.035,.86,.15,.73,.30,.60,.46];
-      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:bounds.height-h-bounds.height*bottom})));
-      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+h+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
+      const candidates=preferred.flatMap(x=>[.02,.09,.17].map(bottom=>({x:Math.min(bounds.width-w-pad,Math.max(pad,bounds.width*x)),y:Math.min(bounds.height-realH-pad,Math.max(pad,bounds.height-realH-bounds.height*bottom))})));
+      const overlap=(x:number,y:number,b:DOMRect)=>Math.max(0,Math.min(bounds.left+x+w+pad,b.right)-Math.max(bounds.left+x-pad,b.left))*Math.max(0,Math.min(bounds.top+y+realH+pad,b.bottom)-Math.max(bounds.top+y-pad,b.top));
       const best=candidates.map((p,i)=>({...p,score:obstacles.reduce((sum,b)=>sum+overlap(p.x,p.y,b),0)+i*.01})).sort((a,b)=>a.score-b.score)[0];
-      if(!best)return;pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';pet.style.width=w+'px';pet.style.visibility=best.score>w*h*.18?'hidden':'visible';
+      if(!best){pet.style.visibility='hidden';return;}
+      pet.style.left=best.x+'px';pet.style.bottom='auto';pet.style.top=best.y+'px';
+      pet.style.visibility=(best.y<pad||best.y+realH>bounds.height-2||best.score>w*realH*.18)?'hidden':'visible';
     };
     const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place)};
     schedule();window.addEventListener('resize',schedule);const observer=new ResizeObserver(schedule);if(ambientPetRef.current?.parentElement)observer.observe(ambientPetRef.current.parentElement);
@@ -408,13 +411,24 @@ export function App() {
     window.addEventListener('pointerup',enter);
     return()=>window.removeEventListener('pointerup',enter);
   },[]);
-  // Retry Web Audio on all screens after a touch; some installed browsers suspend it on resume.
+  // Retry Web Audio and HTMLAudioElement on all screens after a gesture; some mobile browsers suspend or re-lock them on resume.
   useEffect(() => {
-    const unlock = () => { musicEngine.unlockAndStart(); if(router.view.kind==='play'&&audioEngine.wasAutoplayBlocked())void audioEngine.replayPrompt(); };
-    window.addEventListener('pointerup',unlock,{passive:true});
-    window.addEventListener('keydown',unlock);
-    return () => { window.removeEventListener('pointerup',unlock); window.removeEventListener('keydown',unlock); };
-  }, [router.view.kind]);
+    const unlock = () => {
+      musicEngine.unlockAndStart();
+      audioEngine.unlock();
+      if (router.getCurrentView().kind === 'play' && audioEngine.consumeAutoplayRetry()) {
+        void audioEngine.replayPrompt();
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('pointerup', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('pointerup', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [router]);
 
   // Load persisted database, request persistent storage, clean legacy caches, and open OnboardingWizard if new profile
   useEffect(() => {
@@ -729,13 +743,15 @@ export function App() {
       const boardCompleted=isCompletionBasedArea(meta.area)&&totalItems>0;
       const mastered = boardCompleted||didMasterLevel(autonomousAccuracy);
 
-      // Pick a distinct, non-repetitive collectible reward from the active world (10 per world = 320 total)
+      const beforeProfile = dbRef.current.profiles.find((p) => p.id === dbRef.current.activeProfileId) ?? activeProfile;
       const learningReward = isLearningRewardArea(meta.area) && totalItems > 0;
-      const credit=learningCredit(activeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
-      const earnedTreasure=learningReward&&earnsWorldTreasure(activeProfile,worldUsed,credit);
-      const pickedReward = earnedTreasure ? pickNextWorldReward(worldUsed, activeProfile.unlockedRewardIds ?? []) : null;
+      const credit=learningCredit(beforeProfile,{area:meta.area,totalItems,autonomousAccuracy,timestamp:now,levelId:meta.levelId,studyTopicId:meta.studyTopicId,studyStepId:meta.studyStepId,gameType:meta.primaryMechanic+(meta.levelParams?.writingMode?':'+meta.levelParams.writingMode:meta.writingCategory?':'+meta.writingCategory+(meta.levelParams?.targetItemIds.some(id=>/^num_[1-9][0-9]$/.test(id))?':two':''):''),monoMode:meta.area==='mono'?meta.monoMode:undefined,mathChallenge:meta.levelParams?.mathMin&&meta.levelParams.mathMax?{min:meta.levelParams.mathMin,max:meta.levelParams.mathMax}:undefined,assessment:!meta.levelParams?.phraseCompose});
+      const sessionId = `sess_${now}_${renderedSessionKey}`;
 
-      let updatedProfileSnapshot: Profile = activeProfile;
+      let updatedProfileSnapshot: Profile = beforeProfile;
+      let grantedReward: import('./types/lea').GrantedCollectibleRecord | null = null;
+      let unlockedWorldReward: WorldRewardItem | null = null;
+      let shortSessionProgress: 0 | 1 = beforeProfile.rewardProgress?.dispenser?.shortSessionProgress ?? 0;
       updateActiveProfile((p) => {
         const currentSkill =
           p.skills[meta.skillId] ?? createInitialSkillProgress(meta.skillId, meta.area, now);
@@ -757,16 +773,6 @@ export function App() {
         // A narrow study topic contributes real mastery and session evidence, but cannot
         // on its own promote/demote the entire broad skill difficulty.
         const updatedSkill=meta.studyTopicId?{...sessionSkill,level:currentSkill.level}:sessionSkill;
-        const nextCollectibles = {
-          ...p.collectibles,
-          [worldUsed]: (p.collectibles[worldUsed] || 0) + (earnedTreasure ? 1 : 0),
-        };
-
-        const prevRewardIds = p.unlockedRewardIds ?? [];
-        const nextUnlockedRewardIds =
-          pickedReward?.isNew && !prevRewardIds.includes(pickedReward.reward.id)
-            ? [...prevRewardIds, pickedReward.reward.id]
-            : prevRewardIds;
 
         const nextAreaStars = {
           ...p.areaStars,
@@ -804,7 +810,7 @@ export function App() {
         const nextSessions = [
           ...p.sessions,
           {
-            id: `sess_${now}`,
+            id: sessionId,
             timestamp: now,
             area: meta.area,
             studyTopicId:meta.studyTopicId,
@@ -825,12 +831,6 @@ export function App() {
         ].slice(-80);
 
         const nextTotalStarsEarned = (p.totalStarsEarned ?? 0) + (learningReward ? Math.floor(stars*credit.units/4) : 0);
-        const unlockedAccessories = Array.from(
-          new Set<CompanionAccessoryId>([
-            ...p.unlockedAccessories,
-            ...(learningReward ? ACCESSORIES.filter((a) => nextTotalStarsEarned >= Math.max(12,a.unlockStars*5)&&!Object.prototype.hasOwnProperty.call(p.rewardProgress?.economy?.relocked??{},'legacy_'+a.id)).map((a) => a.id) : []),
-          ]),
-        );
 
         const advancedMathSuccesses={...(p.advancedMathSuccesses??{})};
         if(!meta.studyTopicId&&meta.levelParams?.mathMin&&meta.levelParams.mathMax&&autonomousAccuracy>=85){const key=meta.area+'_'+meta.levelParams.mathMax;const previous=(p.sessions??[]).filter(s=>s.area===meta.area&&s.mathChallenge?.max===meta.levelParams?.mathMax&&s.autonomousAccuracy>=85).length;advancedMathSuccesses[key]=Math.max(advancedMathSuccesses[key]??0,previous)+1;}
@@ -845,15 +845,30 @@ export function App() {
           levelBestAccuracy: nextLevelBestAccuracy,
           levelStars: nextLevelStars,
           totalStarsEarned: nextTotalStarsEarned,
-          collectibles: nextCollectibles,
-          unlockedRewardIds: nextUnlockedRewardIds,
           sessions: nextSessions,
-          unlockedAccessories,
           updatedAt: now,
         };
-        nextProfile.rewardProgress=finishRewardProgress(p,nextProfile,meta.area,meta.storyId,learningReward?worldUsed:undefined,credit);
-        updatedProfileSnapshot = nextProfile;
-        return nextProfile;
+        const beforeSnap = normalizeRewardProgress(p);
+        nextProfile.rewardProgress = finishRewardProgress(
+          { ...p, rewardProgress: beforeSnap },
+          nextProfile,
+          meta.area,
+          meta.storyId,
+          learningReward ? worldUsed : undefined,
+          credit,
+        );
+        const dispensed = grantSessionReward(p, nextProfile, {
+          sessionId,
+          area: meta.area,
+          worldId: worldUsed,
+          totalItems,
+          now,
+        });
+        grantedReward = dispensed.granted;
+        unlockedWorldReward = dispensed.unlockedWorldReward;
+        shortSessionProgress = dispensed.shortSessionProgress;
+        updatedProfileSnapshot = dispensed.profile;
+        return dispensed.profile;
       });
 
       if (
@@ -883,11 +898,12 @@ export function App() {
         { autonomousAccuracy, stars },
       );
 
-      // Exact star & reward Spanish narration (Spec §17)
+      // Exact star & reward Spanish narration (Spec §17 + Anexo AE)
       const announcement = buildStarRewardAnnouncement(
         stars,
-        pickedReward?.reward ?? null,
-        pickedReward?.isNew ?? false,
+        unlockedWorldReward,
+        Boolean(unlockedWorldReward),
+        Boolean(grantedReward && !unlockedWorldReward),
       );
       audioEngine.playSfx('fanfare');
       audioEngine.playSequence(announcement.items);
@@ -901,12 +917,13 @@ export function App() {
         area: meta.area,
         stars,
         subtitle: statusNote,
-        unlockedReward: pickedReward?.reward ?? null,
-        isNewReward: pickedReward?.isNew ?? false,
+        unlockedReward: unlockedWorldReward,
+        isNewReward: Boolean(unlockedWorldReward),
+        grantedReward,
+        shortSessionProgress,
         lastMeta: meta,
         continuation,
-        newPrizeIds:newlyEarnedPrizes(activeProfile,updatedProfileSnapshot).map(a=>a.id),
-        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(activeProfile.totalStarsEarned??0)),
+        creditedStars:Math.max(0,(updatedProfileSnapshot.totalStarsEarned??0)-(beforeProfile.totalStarsEarned??0)),
       });
     },
     [activeProfile, activeWorldId, updateActiveProfile, canAcceptGameEvent, renderedSessionKey],
@@ -1620,17 +1637,23 @@ export function App() {
         <div className="lea-preview-overlay" role="dialog" aria-modal="true" aria-label="Revisión de mundos">
           <section className="lea-preview-panel">
             <header><h2>Explorar mundos</h2><button className="lea-iconbtn" type="button" onClick={() => {setShowWorldPreview(false);router.closeOverlay();}} aria-label="Cerrar">×</button></header>
-            <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
-            <div className="mt-4 border-t border-[#ded6e8] pt-3"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
-            <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
-            <div className="lea-preview-list">
-              {Object.values(WORLDS).map((item) => (
-                <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
-                  <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
-                  <strong>{item.name}</strong>
-                  {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
-                </button>
-              ))}
+            <div className="lea-preview-content">
+              <div className="lea-preview-prefs">
+                <WorldPreferences settings={activeProfile.worldRotation} onChange={settings=>{ manualWorldSettingsRef.current=true; updateActiveProfile(p=>({...p,worldRotation:settings,updatedAt:Date.now()})); setPreviewWorldId(null); setActiveWorldId(selectNextWorld(settings).nextWorldId); }}/>
+              </div>
+              <div className="lea-preview-worlds">
+                <div className="lea-preview-worlds-heading"><h3 className="font-bold">Probar un escenario</h3><p>Vista previa para una sola sesión. No cambia tus preferencias guardadas.</p></div>
+                <button className="lea-preview-auto" type="button" onClick={() => { setPreviewWorldId(null); setActiveWorldId(selectNextWorld(activeProfile.worldRotation).nextWorldId); setShowWorldPreview(false);router.closeOverlay(); }}>Volver a rotación automática</button>
+                <div className="lea-preview-list">
+                  {Object.values(WORLDS).map((item) => (
+                    <button type="button" key={item.id} aria-pressed={previewWorldId === item.id} onClick={() => { setPreviewWorldId(item.id); setActiveWorldId(item.id); setShowWorldPreview(false);router.closeOverlay(); }}>
+                      <span style={{ backgroundColor: item.palette.soft, borderColor: item.palette.accent }} aria-hidden="true" />
+                      <strong>{item.name}</strong>
+                      {previewWorldId === item.id && <span aria-label="Seleccionado">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -1677,6 +1700,7 @@ export function App() {
           />
           <RewardsAlbum
             section={router.view.section}
+            focus={router.view.focus}
             onOpenSection={(section)=>router.navigate({kind:"album",section}, {replace:router.view.kind==="album" && !!router.view.section})}
             profile={activeProfile}
             totalStars={totalStars}
@@ -1721,7 +1745,7 @@ export function App() {
               </button>
             }
           />
-          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card mb-3 flex flex-col gap-2 p-3"><strong className="text-base">Forma tus oraciones</strong><p className="text-xs">Usa las sílabas que ya reconoces sin ayuda.</p><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica tus sílabas para desbloquear oraciones'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length+' combinaciones':'Aprende más sílabas para crear tus oraciones'}</button></section> })()}
+          {(() => { const phrases=getGuidedSentences(activeProfile.itemMastery); const creative=creativeSentencePool(phrases); return <section className="lea-card lea-mono-sentence-banner"><div className="lea-mono-sentence-heading"><strong>Forma tus oraciones</strong><p>Con sílabas que ya dominas sin ayuda.</p></div><div className="lea-mono-sentence-actions"><button type="button" disabled={!phrases.length} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Armar oraciones con mis sílabas',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:phrases.map(p=>p.id),allowedPhraseIds:phrases.map(p=>p.id),phraseOrderOnly:true}})}>{phrases.length?'Armar oraciones · '+phrases.length+' disponibles':'Practica sílabas para desbloquear'}</button><button type="button" disabled={creative.length<2} className="lea-collection-secondary" onClick={()=>launchPlayMeta({area:'silabas',skillId:'read_words',title:'Crear mi propia oración',gameFamily:'literacy',primaryMechanic:'phraseRead',literacyKind:'phraseRead',levelParams:{targetItemIds:[],allowedPhraseIds:creative.map(p=>p.id),phraseCompose:true}})}>{creative.length>=2?'Crear mi propia oración · '+creative.length:'Aprende más sílabas para crear'}</button></div></section> })()}
           <MonoSelectorHub
             itemMastery={activeProfile.itemMastery}
             onStart={(sel: MonoLaunchSelection) => {
@@ -2333,9 +2357,10 @@ export function App() {
           outfitId={activeProfile.outfitId}
           rewardProfile={activeProfile}
           learningRewards={isLearningRewardArea(sessionResult.area)}
-          newPrizeIds={sessionResult.newPrizeIds}
+          grantedReward={sessionResult.grantedReward}
+          shortSessionProgress={sessionResult.shortSessionProgress}
           creditedStars={sessionResult.creditedStars}
-          onOpenRewards={()=>{setSessionResult(null);router.navigate({kind:'album'},{replace:true});}}
+          onOpenRewards={(target)=>{setSessionResult(null);router.navigate(target?{kind:'album',section:target.section,focus:target}:{kind:'album'},{replace:true});}}
           stars={sessionResult.stars}
           worldId={activeWorldId}
           unlockedReward={sessionResult.unlockedReward}

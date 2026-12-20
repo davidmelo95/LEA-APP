@@ -30,23 +30,23 @@ interface DriftState {
  * Generates well-separated initial positions across the open stage so bubbles/stars never overlap
  * and are immediately visible and tappable on every resolution (320px to 1920px).
  */
-function buildInitialDriftStates(count: number): DriftState[] {
-  const cols = count <= 2 ? 2 : count <= 4 ? 2 : count <= 6 ? 3 : 4;
-  const rows = Math.ceil(count / cols);
+function buildInitialDriftStates(count: number, cols: number): DriftState[] {
+  const safeCols = Math.max(1, cols);
+  const rows = Math.max(1, Math.ceil(count / safeCols));
   return Array.from({ length: count }, (_, i) => {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const cellW = 76 / cols;
+    const col = i % safeCols;
+    const row = Math.floor(i / safeCols);
+    const cellW = 80 / safeCols;
     const cellH = 66 / rows;
-    const x = 12 + cellW * (col + 0.5) + ((i % 2 === 0 ? -1 : 1) * Math.min(4, cellW * 0.14));
-    const y = 17 + cellH * (row + 0.5) + ((i % 3 === 0 ? -1 : 1) * Math.min(4, cellH * 0.14));
+    const x = 10 + cellW * (col + 0.5) + (rows === 1 ? 0 : (i % 2 === 0 ? -1 : 1) * Math.min(3, cellW * 0.1));
+    const y = rows === 1 ? 50 + (i % 2 === 0 ? -5 : 5) : 17 + cellH * (row + 0.5) + ((i % 3 === 0 ? -1 : 1) * Math.min(3, cellH * 0.1));
     const dirX = i % 2 === 0 ? 1 : -1;
     const dirY = i % 3 === 0 ? -1 : 1;
     return {
-      x: Math.max(14, Math.min(86, x)),
+      x: Math.max(12, Math.min(88, x)),
       y: Math.max(18, Math.min(82, y)),
-      vx: dirX * (2.6 + (i % 3) * 0.8),
-      vy: dirY * (2.1 + ((i + 1) % 3) * 0.7),
+      vx: dirX * (2.4 + (i % 3) * 0.6),
+      vy: rows === 1 ? dirY * 1.4 : dirY * (1.9 + ((i + 1) % 3) * 0.5),
       phase: i * 1.15,
     };
   });
@@ -66,82 +66,12 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
   const fit = useViewportFit();
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage,setStage] = useState({width:300,height:300});
-  useEffect(()=>{ const el=stageRef.current;if(!el)return;const measure=()=>setStage({width:el.clientWidth,height:el.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[]);
-  const [positions, setPositions] = useState<DriftState[]>(() => buildInitialDriftStates(items.length));
-  const statesRef = useRef<DriftState[]>(positions);
+  const stageSizeRef = useRef(stage);
+  useEffect(()=>{ const el=stageRef.current;if(!el)return;const measure=()=>{const next={width:el.clientWidth,height:el.clientHeight};stageSizeRef.current=next;setStage(next);};measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[]);
 
-  // Reset layout cleanly when the set of item IDs changes
-  const idsKey = items.map((i) => i.id).join('|');
-  useEffect(() => {
-    const next = buildInitialDriftStates(items.length);
-    statesRef.current = next;
-    setPositions(next);
-  }, [idsKey, items.length]);
-
-  useEffect(() => {
-    if (reducedMotion || disabled) return;
-    let rafId = 0;
-    let lastTs = performance.now();
-
-    const step = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
-      lastTs = now;
-
-      const cur = statesRef.current;
-      const next = cur.map((b, idx) => {
-        let nx = b.x + b.vx * dt;
-        let ny = b.y + b.vy * dt + Math.sin(now * 0.0014 + b.phase) * 0.06;
-        let nvx = b.vx;
-        let nvy = b.vy;
-
-        // Soft gentle bounce inside safe visible playfield bounds so no bubble is ever clipped offscreen
-        if (nx < 14) {
-          nx = 14;
-          nvx = Math.abs(nvx);
-        } else if (nx > 86) {
-          nx = 86;
-          nvx = -Math.abs(nvx);
-        }
-
-        if (ny < 18) {
-          ny = 18;
-          nvy = Math.abs(nvy);
-        } else if (ny > 82) {
-          ny = 82;
-          nvy = -Math.abs(nvy);
-        }
-
-        // Gentle repulsion from nearby bubbles so labels remain crisp and tappable
-        for (let j = 0; j < cur.length; j++) {
-          if (j === idx) continue;
-          const other = cur[j];
-          const dx = nx - other.x;
-          const dy = ny - other.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 0.1 && dist < 20) {
-            const push = (20 - dist) * 0.04;
-            nx += (dx / dist) * push;
-            ny += (dy / dist) * push;
-          }
-        }
-
-        return {
-          ...b,
-          x: Math.max(13, Math.min(87, nx)),
-          y: Math.max(17, Math.min(83, ny)),
-          vx: nvx,
-          vy: nvy,
-        };
-      });
-
-      statesRef.current = next;
-      setPositions(next);
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [reducedMotion, disabled, idsKey]);
+  const isWideShort = stage.height > 0 && stage.height < 210 && stage.width / Math.max(1, stage.height) >= 2.1;
+  const cols = isWideShort ? Math.max(1, Math.min(items.length, 4)) : items.length <= 4 ? 2 : items.length <= 6 ? 3 : 4;
+  const rows = Math.max(1, Math.ceil(items.length / cols));
 
   const idealSize = fit.isUltraCompactHeight
     ? items.length <= 4
@@ -159,10 +89,94 @@ export const MagicalBubbleStage: React.FC<MagicalBubbleStageProps> = ({
           ? 102
           : 88;
 
-  const cols=items.length<=4?2:items.length<=6?3:4;
-  const rows=Math.max(1,Math.ceil(items.length/cols));
-  const bubbleSize=Math.max(24,Math.min(idealSize,stage.width/cols*.75,stage.height/rows*.72));
-  const starSize=bubbleSize*1.08;
+  const bubbleSize = Math.max(24, Math.min(idealSize, (stage.width / cols) * 0.72, (stage.height / rows) * 0.72));
+  const starSize = Math.min(bubbleSize * 1.06, (stage.width / cols) * 0.78, (stage.height / rows) * 0.78);
+  const diameterRef = useRef(variant === 'star' ? starSize : bubbleSize);
+  diameterRef.current = variant === 'star' ? starSize : bubbleSize;
+
+  const [positions, setPositions] = useState<DriftState[]>(() => buildInitialDriftStates(items.length, cols));
+  const statesRef = useRef<DriftState[]>(positions);
+
+  // Reset layout cleanly when the set of item IDs or grid columns change
+  const idsKey = items.map((i) => i.id).join('|');
+  useEffect(() => {
+    const next = buildInitialDriftStates(items.length, cols);
+    statesRef.current = next;
+    setPositions(next);
+  }, [idsKey, items.length, cols]);
+
+  useEffect(() => {
+    if (reducedMotion || disabled) return;
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const cur = statesRef.current;
+      const { width: sw, height: sh } = stageSizeRef.current;
+      const safeW = Math.max(1, sw);
+      const safeH = Math.max(1, sh);
+      const dPx = diameterRef.current;
+      const marginX = Math.min(48, ((dPx / 2 + 10) / safeW) * 100);
+      const marginY = Math.min(48, ((dPx / 2 + 8) / safeH) * 100);
+      const minDistPx = dPx * 1.1;
+
+      const next = cur.map((b, idx) => {
+        let nx = b.x + b.vx * dt;
+        let ny = b.y + b.vy * dt + Math.sin(now * 0.0014 + b.phase) * 0.05;
+        let nvx = b.vx;
+        let nvy = b.vy;
+
+        // Soft gentle bounce inside safe visible playfield bounds so no bubble is ever clipped offscreen
+        if (nx < marginX) {
+          nx = marginX;
+          nvx = Math.abs(nvx);
+        } else if (nx > 100 - marginX) {
+          nx = 100 - marginX;
+          nvx = -Math.abs(nvx);
+        }
+
+        if (ny < marginY) {
+          ny = marginY;
+          nvy = Math.abs(nvy);
+        } else if (ny > 100 - marginY) {
+          ny = 100 - marginY;
+          nvy = -Math.abs(nvy);
+        }
+
+        // Pixel-space repulsion so stars/bubbles never overlap on wide-short or compact stages
+        for (let j = 0; j < cur.length; j++) {
+          if (j === idx) continue;
+          const other = cur[j];
+          const dxPx = ((nx - other.x) / 100) * safeW;
+          const dyPx = ((ny - other.y) / 100) * safeH;
+          const distPx = Math.hypot(dxPx, dyPx);
+          if (distPx > 0.1 && distPx < minDistPx) {
+            const pushPx = (minDistPx - distPx) * 0.45;
+            nx += ((dxPx / distPx) * pushPx * 100) / safeW;
+            ny += ((dyPx / distPx) * pushPx * 100) / safeH;
+          }
+        }
+
+        return {
+          ...b,
+          x: Math.max(marginX, Math.min(100 - marginX, nx)),
+          y: Math.max(marginY, Math.min(100 - marginY, ny)),
+          vx: nvx,
+          vy: nvy,
+        };
+      });
+
+      statesRef.current = next;
+      setPositions(next);
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [reducedMotion, disabled, idsKey]);
   const fontSizeClass =
     items.some((i) => i.label.length >= 3)
       ? fit.isUltraCompactHeight

@@ -384,3 +384,31 @@ test('Trazos: levantamientos y salida del área no revierten el avance ni exigen
  assert.equal(next,pts.length);
  assert.equal(advancePracticeSegment(pts,next,{x:86,y:80},{x:99,y:20}),pts.length);
 });
+
+import { computeMemoryGrid, computeBalancedSquareGrid } from './boardLayout';
+test('computeMemoryGrid y computeBalancedSquareGrid mantienen proporciones equilibradas sin recorte en 8 resoluciones', () => {
+  const viewports: ReadonlyArray<[number, number]> = [
+    [528, 210], [600, 240], [700, 240], [800, 260],
+    [870, 280], [980, 620], [1220, 650], [1840, 900],
+  ];
+  for (const totalCards of [4, 6, 8, 10, 12, 16, 20, 24]) {
+    for (const [w, h] of viewports) {
+      const g = computeMemoryGrid(totalCards, w, h);
+      assert.ok(g.cols * g.rows >= totalCards, `${totalCards} @ ${w}x${h}`);
+      assert.ok(g.cols * g.cardW + (g.cols - 1) * g.gap <= w + 1, `ancho ${totalCards} @ ${w}x${h}: ${JSON.stringify(g)}`);
+      assert.ok(g.rows * g.cardH + (g.rows - 1) * g.gap <= h + 1, `alto ${totalCards} @ ${w}x${h}: ${JSON.stringify(g)}`);
+      const ratio = g.cardW / g.cardH;
+      assert.ok(ratio >= 0.7 && ratio <= 1.4, `ratio ${ratio} @ ${totalCards} ${w}x${h}`);
+      assert.ok(Math.min(g.cardW, g.cardH) >= 34, `muy chica ${totalCards} @ ${w}x${h}: ${JSON.stringify(g)}`);
+    }
+  }
+  for (const count of [4, 6]) {
+    for (const [w, h] of viewports) {
+      const sq = computeBalancedSquareGrid(count, w, h, 156);
+      assert.ok(sq.cols * sq.rows >= count);
+      assert.ok(sq.cols * sq.tileSize + (sq.cols - 1) * sq.gap <= w + 1);
+      assert.ok(sq.rows * sq.tileSize + (sq.rows - 1) * sq.gap <= h + 1);
+      assert.ok(sq.tileSize >= 36 && sq.tileSize <= 156);
+    }
+  }
+});

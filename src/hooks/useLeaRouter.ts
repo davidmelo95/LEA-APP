@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AreaId, ConcreteDifficulty, HomeCategoryId, LogicKind, MemoryVariant } from '../types/lea';
+import { AreaId, ConcreteDifficulty, HomeCategoryId, LogicKind, MemoryVariant, RewardFocusTarget } from '../types/lea';
 import type {StudyGroup} from '../engine/topicStudy';
 import { audioEngine } from '../audio/audioEngine';
 
@@ -29,7 +29,7 @@ export type ViewState =
       reviewMode?: boolean;
       sessionKey: number;
     }
-  | { kind: 'album'; section?: AlbumSection }
+  | { kind: 'album'; section?: AlbumSection; focus?: RewardFocusTarget }
   | { kind: 'parent' };
 
 function encodeViewHash(view: ViewState): string {

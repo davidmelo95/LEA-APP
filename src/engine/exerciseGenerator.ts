@@ -953,6 +953,16 @@ export function generatePuzzlePieces(
 
 /* ==================== LOGIC & COGNITIVE GAMES (ALL 11 MECHANICS) ==================== */
 
+export type OddOneTrait = 'object' | 'category' | 'size' | 'color' | 'orientation';
+export type OddOneVariant = 'normal' | 'large' | 'small' | 'tinted' | 'flipped';
+
+export interface LogicSessionHistory {
+  oddKeys: string[];
+  mainKeys: string[];
+  oddTraits: OddOneTrait[];
+  lastOddIndex: number | null;
+}
+
 export interface LogicRound {
   kind: LogicKind;
   itemId: string;
@@ -968,7 +978,16 @@ export interface LogicRound {
   patternOptions?: WorldObjectKind[];
   correctObject?: WorldObjectKind;
   // oddOne
-  oddItems?: { id: string; kind: WorldObjectKind; isOdd: boolean }[];
+  oddItems?: {
+    id: string;
+    kind: WorldObjectKind;
+    artKey?: string;
+    variant?: OddOneVariant;
+    tintBg?: string;
+    tintBorder?: string;
+    oddTrait?: OddOneTrait;
+    isOdd: boolean;
+  }[];
   // sequence (growing/temporal order)
   orderPrompt?: string;
   orderItems?: { id: string; label: string; value: number; artKey?: string; worldObj?: WorldObjectKind }[];
@@ -1102,12 +1121,46 @@ export const ALL_LOGIC_KINDS: LogicKind[] = [
   'soundSeq',
 ];
 
+const ODD_ASYMMETRIC_KEYS: readonly string[] = [
+  'pato', 'tren', 'bici', 'zapato', 'guitarra', 'elefante', 'leon', 'delfin',
+  'taza', 'mano', 'conejo', 'gato', 'perro', 'vaca', 'mono', 'oso', 'rana', 'bota', 'pala',
+];
+
+const ODD_COLOR_TINTS: readonly { bg: string; border: string }[] = [
+  { bg: '#dbeafe', border: '#2563eb' },
+  { bg: '#fce7f3', border: '#db2777' },
+  { bg: '#fef3c7', border: '#d97706' },
+  { bg: '#dcfce7', border: '#16a34a' },
+  { bg: '#ede9fe', border: '#7c3aed' },
+];
+
+const ALL_ODD_TRAITS: readonly OddOneTrait[] = ['object', 'category', 'size', 'color', 'orientation'];
+
+function placeOddAtVariedIndex<T>(
+  normals: T[],
+  odd: T,
+  lastOddIndex: number | null,
+  rng: () => number,
+): { items: T[]; oddIndex: number } {
+  const total = normals.length + 1;
+  const candidateIndices = Array.from({ length: total }, (_, idx) => idx);
+  const allowed =
+    total > 1 && lastOddIndex !== null
+      ? candidateIndices.filter((idx) => idx !== lastOddIndex)
+      : candidateIndices;
+  const oddIndex = pickRandom(allowed, rng);
+  const shuffledNormals = shuffle(normals, rng);
+  const items = [...shuffledNormals.slice(0, oddIndex), odd, ...shuffledNormals.slice(oddIndex)];
+  return { items, oddIndex };
+}
+
 export function generateLogicRound(
   difficulty: ConcreteDifficulty,
   worldObjects: WorldObjectKind[],
   forcedKind?: LogicKind,
   rng: () => number = Math.random,
   roundIndex = 1,
+  sessionHistory?: LogicSessionHistory,
 ): LogicRound {
   const kind = forcedKind ?? ALL_LOGIC_KINDS[(roundIndex - 1) % ALL_LOGIC_KINDS.length];
   const uniqueObjs = Array.from(new Set(worldObjects));
@@ -1155,19 +1208,211 @@ export function generateLogicRound(
   }
 
   if (kind === 'oddOne') {
-    const [mainObj, oddObj] = sampleUnique(safeObjs, 2, undefined, rng);
     const total = difficulty <= 2 ? 4 : 6;
-    const items = Array.from({ length: total - 1 }, (_, i) => ({
-      id: `same_${i}`,
-      kind: mainObj,
-      isOdd: false,
-    }));
-    items.push({ id: 'odd_target', kind: oddObj, isOdd: true });
+    const usedOdd = new Set(sessionHistory?.oddKeys ?? []);
+    const usedMain = new Set(sessionHistory?.mainKeys ?? []);
+    const lastOddKey = sessionHistory?.oddKeys.at(-1);
+    const lastMainKey = sessionHistory?.mainKeys.at(-1);
+    const lastTrait = sessionHistory?.oddTraits.at(-1);
+    const traitCounts = new Map<OddOneTrait, number>(ALL_ODD_TRAITS.map((t) => [t, 0]));
+    for (const t of sessionHistory?.oddTraits ?? []) traitCounts.set(t, (traitCounts.get(t) ?? 0) + 1);
+
+    const eligibleTraits = ALL_ODD_TRAITS.filter((t) => t !== lastTrait);
+    const minTraitCount = Math.min(...eligibleTraits.map((t) => traitCounts.get(t) ?? 0));
+    const preferredTraits = eligibleTraits.filter((t) => (traitCounts.get(t) ?? 0) === minTraitCount);
+    const trait = pickRandom(preferredTraits.length ? preferredTraits : eligibleTraits, rng);
+
+    const fallbackKind = safeObjs[0];
+    let mainKey = '';
+    let oddKey = '';
+    let normals: NonNullable<LogicRound['oddItems']> = [];
+    let oddItem: NonNullable<LogicRound['oddItems']>[number];
+
+    const galleryByCat = new Map<string, string[]>();
+    for (const entry of UNIQUE_IMAGE_GALLERY) {
+      const cat = ILLUSTRATION_CATALOG[entry.artKey]?.category;
+      if (!cat || cat === 'area') continue;
+      const list = galleryByCat.get(cat) ?? [];
+      list.push(entry.artKey);
+      galleryByCat.set(cat, list);
+    }
+    const largeCats = [...galleryByCat.entries()].filter(([, list]) => list.length >= total);
+
+    const pickUnusedArt = (pool: string[], excludeKey?: string): string => {
+      const fresh = pool.filter((k) => !usedOdd.has(k) && !usedMain.has(k) && k !== excludeKey && k !== lastOddKey && k !== lastMainKey);
+      if (fresh.length) return pickRandom(fresh, rng);
+      const nonLast = pool.filter((k) => !usedOdd.has(k) && k !== excludeKey && k !== lastOddKey);
+      if (nonLast.length) return pickRandom(nonLast, rng);
+      return pickRandom(pool.filter((k) => k !== excludeKey && k !== lastOddKey), rng);
+    };
+
+    if (trait === 'category' && largeCats.length >= 2) {
+      const mainCatEntry = pickRandom(largeCats, rng);
+      const otherCats = largeCats.filter(([c]) => c !== mainCatEntry[0]);
+      const oddCatEntry = pickRandom(otherCats, rng);
+      const mainPool = mainCatEntry[1].filter((k) => k !== lastMainKey);
+      const chosenNormals = sampleUnique(
+        mainPool.length >= total - 1 ? mainPool : mainCatEntry[1],
+        total - 1,
+        undefined,
+        rng,
+      );
+      const oddArt = pickUnusedArt(oddCatEntry[1]);
+      mainKey = `cat:${mainCatEntry[0]}:${chosenNormals[0]}`;
+      oddKey = oddArt;
+      normals = chosenNormals.map((artKey, i) => ({
+        id: `same_${i}`,
+        kind: fallbackKind,
+        artKey,
+        variant: 'normal',
+        oddTrait: 'category',
+        isOdd: false,
+      }));
+      oddItem = {
+        id: 'odd_target',
+        kind: fallbackKind,
+        artKey: oddArt,
+        variant: 'normal',
+        oddTrait: 'category',
+        isOdd: true,
+      };
+    } else if (trait === 'size') {
+      const pool = UNIQUE_IMAGE_GALLERY.map((g) => g.artKey);
+      const chosenArt = pickUnusedArt(pool);
+      const isLarge = rng() < 0.5;
+      mainKey = `size:${chosenArt}`;
+      oddKey = `${chosenArt}:${isLarge ? 'large' : 'small'}`;
+      normals = Array.from({ length: total - 1 }, (_, i) => ({
+        id: `same_${i}`,
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: isLarge ? 'small' : 'large',
+        oddTrait: 'size',
+        isOdd: false,
+      }));
+      oddItem = {
+        id: 'odd_target',
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: isLarge ? 'large' : 'small',
+        oddTrait: 'size',
+        isOdd: true,
+      };
+    } else if (trait === 'color') {
+      const pool = UNIQUE_IMAGE_GALLERY.map((g) => g.artKey);
+      const chosenArt = pickUnusedArt(pool);
+      const tint = ODD_COLOR_TINTS[Math.floor(rng() * ODD_COLOR_TINTS.length)];
+      mainKey = `color:${chosenArt}`;
+      oddKey = `${chosenArt}:${tint.bg}`;
+      normals = Array.from({ length: total - 1 }, (_, i) => ({
+        id: `same_${i}`,
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: 'normal',
+        tintBg: '#fffdf8',
+        tintBorder: '#e2d7c5',
+        oddTrait: 'color',
+        isOdd: false,
+      }));
+      oddItem = {
+        id: 'odd_target',
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: 'tinted',
+        tintBg: tint.bg,
+        tintBorder: tint.border,
+        oddTrait: 'color',
+        isOdd: true,
+      };
+    } else if (trait === 'orientation') {
+      const validAsym = ODD_ASYMMETRIC_KEYS.filter((k) => Boolean(ILLUSTRATION_CATALOG[k]));
+      const chosenArt = pickUnusedArt(validAsym);
+      mainKey = `orient:${chosenArt}`;
+      oddKey = `${chosenArt}:flipped`;
+      normals = Array.from({ length: total - 1 }, (_, i) => ({
+        id: `same_${i}`,
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: 'normal',
+        oddTrait: 'orientation',
+        isOdd: false,
+      }));
+      oddItem = {
+        id: 'odd_target',
+        kind: fallbackKind,
+        artKey: chosenArt,
+        variant: 'flipped',
+        oddTrait: 'orientation',
+        isOdd: true,
+      };
+    } else {
+      const unusedOddWorldObjs = safeObjs.filter((o) => !usedOdd.has(o) && o !== lastOddKey);
+      const unusedMainWorldObjs = safeObjs.filter((o) => !usedMain.has(o) && o !== lastMainKey);
+      if (unusedOddWorldObjs.length > 0 && unusedMainWorldObjs.length > 0 && safeObjs.length >= 2) {
+        const oddObj = pickRandom(unusedOddWorldObjs, rng);
+        const mainPool = unusedMainWorldObjs.filter((o) => o !== oddObj);
+        const mainObj = mainPool.length
+          ? pickRandom(mainPool, rng)
+          : pickRandom(safeObjs.filter((o) => o !== oddObj), rng);
+        mainKey = mainObj;
+        oddKey = oddObj;
+        normals = Array.from({ length: total - 1 }, (_, i) => ({
+          id: `same_${i}`,
+          kind: mainObj,
+          variant: 'normal',
+          oddTrait: 'object',
+          isOdd: false,
+        }));
+        oddItem = {
+          id: 'odd_target',
+          kind: oddObj,
+          variant: 'normal',
+          oddTrait: 'object',
+          isOdd: true,
+        };
+      } else {
+        const pool = UNIQUE_IMAGE_GALLERY.map((g) => g.artKey);
+        const mainArt = pickUnusedArt(pool);
+        const oddArt = pickUnusedArt(pool, mainArt);
+        mainKey = mainArt;
+        oddKey = oddArt;
+        normals = Array.from({ length: total - 1 }, (_, i) => ({
+          id: `same_${i}`,
+          kind: fallbackKind,
+          artKey: mainArt,
+          variant: 'normal',
+          oddTrait: 'object',
+          isOdd: false,
+        }));
+        oddItem = {
+          id: 'odd_target',
+          kind: fallbackKind,
+          artKey: oddArt,
+          variant: 'normal',
+          oddTrait: 'object',
+          isOdd: true,
+        };
+      }
+    }
+
+    const { items, oddIndex } = placeOddAtVariedIndex(
+      normals,
+      oddItem,
+      sessionHistory?.lastOddIndex ?? null,
+      rng,
+    );
+    if (sessionHistory) {
+      sessionHistory.oddKeys.push(oddKey);
+      sessionHistory.mainKeys.push(mainKey);
+      sessionHistory.oddTraits.push(trait);
+      sessionHistory.lastOddIndex = oddIndex;
+    }
+
     return {
       kind: 'oddOne',
-      itemId: `logic_odd_${mainObj}_${oddObj}`,
+      itemId: `logic_odd_${trait}_${mainKey}_${oddKey}`,
       promptText: 'Mira bien todos los dibujos y toca el que es DIFERENTE.',
-      oddItems: shuffle(items, rng),
+      oddItems: items,
     };
   }
 
