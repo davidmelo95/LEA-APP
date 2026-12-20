@@ -1,6 +1,6 @@
 # LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
 
-> **Versión:** 1.5 (Fase 2 en curso — Bloque 2 `V07`–`V10` completado, `434/618`)
+> **Versión:** 1.6 (Fase 2 auditoría `618/618` completada — lista para `F2.16`–`F2.17`)
 > **Fecha:** 2026-12-19 (UTC 2026-12-20)
 > **Repositorio:** `davidmelo95/LEA-APP`
 > **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
@@ -140,12 +140,12 @@
 | F2.8 | Lote V08 (**44** palabras) | `WORDS` restantes bloque 6 | F2.7 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 44/44 revisadas · clas: `1:16, 2:11, 3:7, 4:8, 7:2` · acc: `CONSERVAR:34, RELEGAR_ORAL:8, RETIRAR_ACTIVO:1, SUSTITUIR:1` (`pito`→`silbato`, `fosa`) · SHA-256 `64c1f5e9…` |
 | F2.9 | Lote V09 (**44** palabras) | `WORDS` restantes bloque 7 | F2.8 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 44/44 revisadas · clas: `1:15, 2:12, 3:8, 4:8, 5:1` · acc: `CONSERVAR:35, RELEGAR_ORAL:8, RETIRAR_ACTIVO:1` (`paño`) · SHA-256 `64c1f5e9…` |
 | F2.10 | Lote V10 (**43** palabras) | `WORDS` restantes bloque 8 | F2.9 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 43/43 revisadas (`434/618`) · clas: `1:20, 2:9, 3:10, 4:1, 5:2, 7:1` · acc: `CONSERVAR:39, RETIRAR_ACTIVO:2, RELEGAR_ORAL:1, SUSTITUIR:1` (`colada`, `elmo` inexistente, `enfado`→`enojo`) · SHA-256 `64c1f5e9…` |
-| F2.11 | Lote V11 (**43** palabras) | `WORDS` restantes bloque 9 | F2.10 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.12 | Lote V12 (**43** palabras) | `WORDS` restantes bloque 10 | F2.11 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.13 | Lote V13 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 1 (1–33 de 98) | F2.12 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.14 | Lote V14 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 2 (34–66 de 98) | F2.13 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.15 | Lote V15 (**32** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 3 (67–98 de 98) | F2.14 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
-| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), compensaciones/ganancias (`niñera`, `lechuga`, `ruleta`, `ocho`/`bicho`, `noche`, `chícharo`, `pavo`, `guerrero`, `perilla`, `playera`, `costal`, `fogata`, `feliz` oral `fe`, `silbato`, `enojo`, `plumilla`; retiro de palabra inexistente `elmo`, riesgos Mx `mota`/`pito`/`fosa` y regionalismos `colada`/`paño` + revisión de `"Dame mi pomo."`, alineación `copa` vs `trofeo_vocab` / frases `"lava la copa"`, y SVG de `lima` dulce mexicana), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
+| F2.11 | Lote V11 (**43** palabras) | `WORDS` restantes bloque 9 | F2.10 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 43/43 revisadas · clas: `1:19, 2:9, 3:9, 4:5, 5:1` · acc: `CONSERVAR:37, RELEGAR_ORAL:5, SUSTITUIR:1` (`botica`→`farmacia`) · SHA-256 `bb7fbf26…` |
+| F2.12 | Lote V12 (**43** palabras) | `WORDS` restantes bloque 10 | F2.11 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 43/43 revisadas · clas: `1:27, 2:10, 3:2, 4:3, 5:1` · acc: `CONSERVAR:39, RELEGAR_ORAL:3, SUSTITUIR:1` (`canita_popote`→`meñique`) · SHA-256 `bb7fbf26…` |
+| F2.13 | Lote V13 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 1 (1–33 de 98) | F2.12 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 33/33 revisadas · clas: `1:27, 2:5, 5:1` · acc: `CONSERVAR:32, SUSTITUIR:1` (`tobogan`→`resbaladilla`) · SHA-256 `bb7fbf26…` |
+| F2.14 | Lote V14 (**33** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 2 (34–66 de 98) | F2.13 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 33/33 revisadas · clas: `1:25, 2:4, 3:3, 6:1` · acc: `CONSERVAR:32, CORREGIR:1` (`oral_limon`) · SHA-256 `bb7fbf26…` |
+| F2.15 | Lote V15 (**32** palabras) | Exclusivas restantes de `PRACTICE_WORDS` tramo 3 (67–98 de 98) | F2.14 | `LEA_AUDITORIA_VOCABULARIO.csv` | `Completado y verificado` | 32/32 revisadas (**`618/618`**) · clas: `1:25, 2:2, 3:4, 4:1` · acc: `CONSERVAR:31, RELEGAR_ORAL:1` (`fusible`) · SHA-256 `bb7fbf26…` |
+| F2.16 | Consolidación léxica | Revisión de cobertura por categoría infantil mexicana (21 temas), brechas de sílabas sin palabras artificiales (`vu`, `ñi`, `ñu`, `el`, `un`), compensaciones/ganancias (`niñera`, `lechuga`, `ruleta`, `ocho`/`bicho`, `noche`, `chícharo`, `pavo`, `guerrero`, `perilla`, `playera`, `costal`, `fogata`, `feliz` oral `fe`, `silbato`, `enojo`, `plumilla`, `farmacia`, `meñique` para `Ñ:ñi`, `resbaladilla`; retiro de `elmo`, riesgos Mx `mota`/`pito`/`fosa` y regionalismos `colada`/`paño`; `"Dame mi pomo."`, alineación `copa` vs `trofeo_vocab` / frases `"lava la copa"`, espejo SVG `lima`/`oral_limon`, diferenciación `caramelo`/`dulce` y `hoguera`/`fogata`), preservación de IDs históricos y cierre de métricas reales | F2.15 | `curriculum.ts`, `practiceVocabulary.ts`, `vocabularyExpansion.ts`, `LEA_AUDITORIA_VOCABULARIO.csv` | `Pendiente` | — |
 | F2.17 | Aplicación controlada de correcciones aprobadas de vocabulario + actualización de pruebas dependientes | F2.16 | Bancos de vocabulario + refs + checkpoint | Pruebas unitarias + exportadores | `Pendiente` | — |
 
 ---
@@ -291,4 +291,4 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 ## 6. Siguiente puerta de calidad
 
-Con las **Fases 0 y 1** cerradas (`27e5fa4`, `cac0bcb`) y **`F2.0` + Lotes `V01`–`V10` (`434/618` palabras)** verificados en `LEA_AUDITORIA_VOCABULARIO.csv`, la siguiente tarea es **Bloque 3 (`F2.11`–`F2.15`: Lotes `V11`–`V15`, 184 palabras → `618/618`)**, manteniendo `src/` intacto hasta completar la revisión de los 15 lotes y consolidar en `F2.16`–`F2.17`.
+Con las **Fases 0 y 1** cerradas (`27e5fa4`, `cac0bcb`) y los **15 lotes léxicos `V01`–`V15` (`618/618` palabras, `0` pendientes)** verificados en `LEA_AUDITORIA_VOCABULARIO.csv`, la siguiente tarea es **`F2.16`–`F2.17`** (consolidación léxica y aplicación controlada de correcciones aprobadas en `src/data/*`, preservando todos los IDs históricos), antes de entrar a la **Fase 3** (`src/engine/linguisticsEsMx.ts`).
