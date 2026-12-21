@@ -76,3 +76,78 @@ describe('Strict Spanish audio engine (§14: no English fallback & natural norma
     assert.equal(picked.lang, 'es-MX');
   });
 });
+
+import {
+  getDistinctSignatureCount,
+  hasConsecutiveRepeat,
+} from './sessionDeduplicator';
+import {
+  isObjectiveScopedPlan,
+  planSessionRoundMechanics,
+} from './sessionPlanner';
+
+describe('Fase 7.2: variedad pedagógica equilibrada y alcance del objetivo', () => {
+  it('usa rng determinista y alterna categorías evitando rachas monótonas', () => {
+    const history = createSessionHistory();
+    const candidates = [
+      { id: 'a1', cat: 'listen' },
+      { id: 'a2', cat: 'listen' },
+      { id: 'b1', cat: 'visual' },
+      { id: 'b2', cat: 'visual' },
+      { id: 'c1', cat: 'build' },
+      { id: 'c2', cat: 'build' },
+    ];
+    const picked: typeof candidates = [];
+    for (let i = 0; i < 6; i++) {
+      const res = pickUniqueSessionItem(
+        history,
+        candidates,
+        (x) => x.id,
+        undefined,
+        { rng: () => 0, getCategory: (x) => x.cat },
+      );
+      picked.push(res.item);
+    }
+    assert.equal(getDistinctSignatureCount(history), 6);
+    assert.equal(hasConsecutiveRepeat(history), false);
+    for (let i = 1; i < picked.length; i++) {
+      assert.notEqual(picked[i].cat, picked[i - 1].cat, `Categoría repetida consecutivamente en ${i}`);
+    }
+  });
+
+  it('planSessionRoundMechanics evita repeticiones consecutivas en sumas/restas y rota entre sesiones sin salir del objetivo', () => {
+    const sumPlan0 = planSessionRoundMechanics('sumas', 'sumVisual', 6, { sessionIndex: 0 });
+    const sumPlan1 = planSessionRoundMechanics('sumas', 'sumVisual', 6, { sessionIndex: 1 });
+    assert.equal(isObjectiveScopedPlan('sumas', 'sumVisual', sumPlan0), true);
+    assert.equal(isObjectiveScopedPlan('sumas', 'sumVisual', sumPlan1), true);
+    assert.notEqual(sumPlan0[0].mechanic, sumPlan1[0].mechanic);
+
+    const subPlan = planSessionRoundMechanics('restas', 'subStars', 6, { sessionIndex: 0 });
+    assert.equal(isObjectiveScopedPlan('restas', 'subStars', subPlan), true);
+
+    const monoPlan = planSessionRoundMechanics('mono', 'monoListen', 6, { sessionIndex: 1 });
+    assert.equal(isObjectiveScopedPlan('mono', 'monoListen', monoPlan), true);
+
+    const numBig = planSessionRoundMechanics('numeros', 'findNum', 6, { numericMax: 20 });
+    assert.equal(isObjectiveScopedPlan('numeros', 'findNum', numBig, { numericMax: 20 }), true);
+
+    const concrete = planSessionRoundMechanics('sumas', 'sumVisual', 6, { concreteMathOnly: true });
+    assert.equal(isObjectiveScopedPlan('sumas', 'sumVisual', concrete, { concreteMathOnly: true }), true);
+
+    const buildWord = planSessionRoundMechanics('silabas', 'buildWord', 6, { sessionIndex: 2 });
+    assert.equal(isObjectiveScopedPlan('silabas', 'buildWord', buildWord), true);
+
+    const phono = planSessionRoundMechanics('abc', 'phonological', 6, { sessionIndex: 2 });
+    assert.equal(isObjectiveScopedPlan('abc', 'phonological', phono), true);
+
+    const fixed = planSessionRoundMechanics('mono', 'monoListen', 6, { fixedMechanicMode: true, sessionIndex: 3 });
+    assert.equal(isObjectiveScopedPlan('mono', 'monoListen', fixed, { fixedMechanicMode: true }), true);
+
+    // Verifica que isObjectiveScopedPlan rechace contaminación fuera de objetivo
+    assert.equal(
+      isObjectiveScopedPlan('silabas', 'buildWord', [{ roundIndex: 0, mechanic: 'phraseRead', label: 'Leer frase' }]),
+      false,
+    );
+  });
+});
+

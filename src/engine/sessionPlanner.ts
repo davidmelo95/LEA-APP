@@ -73,6 +73,7 @@ export function planSessionRoundMechanics(
     hasAllowedFamilies?: boolean;
     numericMax?: number;
     concreteMathOnly?: boolean;
+    sessionIndex?: number;
   },
 ): SessionRoundPlan[] {
   const fixed = Boolean(options?.fixedMechanicMode);
@@ -101,13 +102,13 @@ export function planSessionRoundMechanics(
   } else if (area === 'sumas') {
     cycle =
       primaryMechanic === 'sumStars'
-        ? ['sumStars', 'sumVisual', 'sumStars', 'sumStars', 'sumVisual', 'sumStars']
-        : ['sumVisual', 'sumVisual', 'sumStars', 'sumVisual', 'sumStars', 'sumVisual'];
+        ? ['sumStars', 'sumVisual', 'sumStars', 'sumVisual', 'sumStars', 'sumVisual']
+        : ['sumVisual', 'sumStars', 'sumVisual', 'sumStars', 'sumVisual', 'sumStars'];
   } else if (area === 'restas') {
     cycle =
       primaryMechanic === 'subStars'
-        ? ['subStars', 'subVisual', 'subStars', 'subStars', 'subVisual', 'subStars']
-        : ['subVisual', 'subVisual', 'subStars', 'subVisual', 'subStars', 'subVisual'];
+        ? ['subStars', 'subVisual', 'subStars', 'subVisual', 'subStars', 'subVisual']
+        : ['subVisual', 'subStars', 'subVisual', 'subStars', 'subVisual', 'subStars'];
   } else if (area === 'mono') {
     if (primaryMechanic === 'monoListen') {
       cycle = ['monoListen', 'monoBubbles', 'monoComplete', 'monoListen', 'monoBubbles', 'monoComplete'];
@@ -139,8 +140,9 @@ export function planSessionRoundMechanics(
           : ['pattern', 'sequence', 'differences', 'maze', 'soundSeq', 'classify', 'hidden', 'oddOne'];
     const first = (logicPool.includes(primaryMechanic as LogicKind) ? primaryMechanic : logicPool[0]) as LogicKind;
     const rotated = [first, ...logicPool.filter((k) => k !== first)];
+    const offset = options?.sessionIndex && options.sessionIndex > 0 ? options.sessionIndex % rotated.length : 0;
     return Array.from({ length: totalRounds }, (_, i) => {
-      const lk = rotated[i % rotated.length];
+      const lk = rotated[(i + offset) % rotated.length];
       return {
         roundIndex: i,
         mechanic: lk,
@@ -151,15 +153,74 @@ export function planSessionRoundMechanics(
   }
 
   if(options?.concreteMathOnly&&(area==='sumas'||area==='restas'))cycle=[area==='sumas'?'sumVisual':'subVisual'];
-  if(area==='numeros'&&(options?.numericMax??0)>10){cycle=cycle.filter(m=>m!=='count');if(!cycle.length)cycle=['findNum','bubblesNum','stars'];}
+  if(area==='numeros'&&(options?.numericMax??0)>10){
+    cycle=cycle.filter(m=>m!=='count');
+    if(!cycle.length)cycle=['findNum','bubblesNum','stars'];
+    if(new Set(cycle).size>=2){
+      const compact:string[]=[];
+      for(const m of cycle){if(compact[compact.length-1]!==m)compact.push(m);}
+      while(compact.length>1&&compact[0]===compact[compact.length-1])compact.pop();
+      cycle=compact;
+    }
+  }
+  const canRotate =
+    Boolean(options?.sessionIndex && options.sessionIndex > 0) &&
+    !fixed &&
+    !options?.concreteMathOnly &&
+    area !== 'silabas' &&
+    primaryMechanic !== 'phonological' &&
+    new Set(cycle).size >= 2;
+  const offset = canRotate ? (options!.sessionIndex! % cycle.length) : 0;
   return Array.from({ length: totalRounds }, (_, i) => {
-    const mech = cycle[i % cycle.length];
+    const mech = cycle[(i + offset) % cycle.length];
     return {
       roundIndex: i,
       mechanic: mech,
       label: MECHANIC_LABELS[mech] ?? mech,
     };
   });
+}
+
+/**
+ * Verifica que un plan de rondas respeta estrictamente el objetivo educativo seleccionado
+ * y evita repeticiones consecutivas cuando existen al menos 2 mecánicas compatibles.
+ */
+export function isObjectiveScopedPlan(
+  area: AreaId,
+  primaryMechanic: string,
+  plan: SessionRoundPlan[],
+  options?: {
+    fixedMechanicMode?: boolean;
+    numericMax?: number;
+    concreteMathOnly?: boolean;
+  },
+): boolean {
+  if (plan.length === 0) return false;
+  const allowed = NEXT_MECHANIC_BY_AREA[area] ?? [primaryMechanic];
+  for (const step of plan) {
+    if (!allowed.includes(step.mechanic) && step.mechanic !== primaryMechanic) return false;
+    if (area === 'silabas' && step.mechanic !== primaryMechanic) return false;
+    if (area === 'abc' && primaryMechanic === 'phonological' && step.mechanic !== 'phonological') return false;
+    if (area === 'abc' && primaryMechanic !== 'phonological' && step.mechanic === 'phonological') return false;
+    if (options?.numericMax && options.numericMax > 10 && area === 'numeros' && step.mechanic === 'count') return false;
+    if (options?.concreteMathOnly && (area === 'sumas' || area === 'restas')) {
+      const expected = area === 'sumas' ? 'sumVisual' : 'subVisual';
+      if (step.mechanic !== expected) return false;
+    }
+    if (options?.fixedMechanicMode && step.mechanic !== primaryMechanic) return false;
+  }
+  const hasVariety =
+    !options?.fixedMechanicMode &&
+    !options?.concreteMathOnly &&
+    area !== 'silabas' &&
+    !(area === 'abc' && primaryMechanic === 'phonological') &&
+    new Set(plan.map((p) => p.mechanic)).size >= 2;
+  if (hasVariety) {
+    for (let i = 1; i < plan.length; i++) {
+      if (plan[i].mechanic === plan[i - 1].mechanic) return false;
+    }
+  }
+  return true;
 }
 
 const NEXT_MECHANIC_BY_AREA: Record<AreaId, string[]> = {

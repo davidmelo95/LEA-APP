@@ -127,3 +127,106 @@ test('dispenser state survives JSON backup serialization round-trip and remains 
     assert.equal(legacyParsed.data.profiles[0].rewardProgress?.dispenser, undefined);
   }
 });
+
+import { normalizeProfile } from './storage';
+import { createInitialItemMastery } from '../engine/adaptive';
+
+test('F7.3: migración pedagógica v0→v1 es idempotente y preserva progreso, estrellas, premios y compras', () => {
+  const legacy = createDefaultProfile({ name: 'Sofía' });
+  delete legacy.pedagogicalMigrationVersion;
+  legacy.totalStarsEarned = 42;
+  legacy.areaStars = { abc: 3, silabas: 2 };
+  legacy.completedLevels = ['abc_lv_1', 'mono_lv_1'];
+  legacy.unlockedRewardIds = ['hadas_r1', 'hadas_r2'];
+  legacy.itemMastery = {
+    practice_initial_vela: {
+      ...createInitialItemMastery('practice_initial_vela', 'letter', 'abc', 'read_abc', 1000),
+      attempts: 3,
+      recentMastery: 33,
+      confusions: { bebe: 2 },
+    },
+    banana: {
+      ...createInitialItemMastery('banana', 'word', 'silabas', 'read_words', 1000),
+      attempts: 2,
+      firstTryCorrect: 2,
+      recentMastery: 100,
+    },
+    phrase_exp_dame_pomo: {
+      ...createInitialItemMastery('phrase_exp_dame_pomo', 'phrase', 'silabas', 'read_words', 1000),
+      attempts: 1,
+      recentMastery: 100,
+    },
+    ma: {
+      ...createInitialItemMastery('ma', 'syllable', 'mono', 'read_syllables', 1000),
+      attempts: 4,
+      firstTryCorrect: 4,
+      recentMastery: 100,
+    },
+  };
+  legacy.recentAttempts = [
+    { id: 'a1', timestamp: 1000, area: 'abc', skillId: 'read_abc', itemId: 'practice_initial_vela', correct: false, firstTry: true, assisted: false, confusedWith: 'bebe', responseMs: 1200 },
+    { id: 'a2', timestamp: 1200, area: 'mono', skillId: 'read_syllables', itemId: 'ma', correct: true, firstTry: true, assisted: false, responseMs: 800 },
+  ];
+
+  const once = normalizeProfile(legacy);
+  const twice = normalizeProfile(once);
+  assert.deepEqual(twice, once);
+
+  assert.equal(once.pedagogicalMigrationVersion, 1);
+  assert.equal(once.updatedAt, legacy.updatedAt);
+  assert.equal(once.totalStarsEarned, 42);
+  assert.deepEqual(once.completedLevels, ['abc_lv_1', 'mono_lv_1']);
+  assert.deepEqual(once.unlockedRewardIds, ['hadas_r1', 'hadas_r2']);
+  assert.equal(Object.keys(once.itemMastery).length, 4);
+
+  assert.equal(once.itemMastery.practice_initial_vela.category, 'phoneme');
+  assert.equal(once.itemMastery.practice_initial_vela.evidenceQuality, 'inconclusive_legacy');
+  assert.equal(once.itemMastery.banana.evidenceQuality, 'historical_retired');
+  assert.equal(once.itemMastery.phrase_exp_dame_pomo.evidenceQuality, 'historical_retired');
+  assert.equal(once.itemMastery.ma.evidenceQuality, undefined);
+  assert.equal(once.recentAttempts[0].evidenceQuality, 'inconclusive_legacy');
+  assert.equal(once.recentAttempts[1].evidenceQuality, undefined);
+});
+
+test('F7.4: evidenceByDimension, pedagogicalMigrationVersion y telemetría de contexto sobreviven ida y vuelta JSON', () => {
+  const db = createInitialDatabase(null);
+  const enriched = {
+    ...db,
+    profiles: [
+      {
+        ...db.profiles[0],
+        evidenceByDimension: {
+          decoding: {
+            dimension: 'decoding' as const,
+            attempts: 4,
+            autonomousAttempts: 4,
+            autonomousCorrect: 3,
+            assistedCorrect: 0,
+            recentAutonomous: [true, true, false, true],
+            mastery: 75,
+            lastPracticedAt: 1700000000000,
+          },
+        },
+        itemMastery: {
+          ma: {
+            ...createInitialItemMastery('ma', 'syllable', 'mono', 'read_syllables', 1700000000000),
+            distinctContextKeys: ['monoListen:ma', 'monoComplete:ma'],
+            distinctSessionIds: ['sess_1', 'sess_2'],
+            evidenceQuality: 'valid' as const,
+          },
+        },
+      },
+    ],
+  };
+
+  const parsed = parseBackupJson(serializeBackupJson(enriched));
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    const p = parsed.data.profiles[0];
+    assert.equal(p.pedagogicalMigrationVersion, 1);
+    assert.equal(p.evidenceByDimension?.decoding?.mastery, 75);
+    assert.deepEqual(p.itemMastery.ma.distinctContextKeys, ['monoListen:ma', 'monoComplete:ma']);
+    assert.equal(p.itemMastery.ma.evidenceQuality, 'valid');
+  }
+});
+

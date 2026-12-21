@@ -1,11 +1,11 @@
 # LEA — Checkpoint de Auditoría Lingüística y Pedagógica
 
-> **Última actualización:** 2026-12-20 (cierre de Fase 6 `F6.1`–`F6.6` — **auditoría semántica visual e iconográfica, 34 SVGs en `EsMxVisualArt.tsx` y `LEA_AUDITORIA_ILUSTRACIONES.md`**)
-> **Plan rector:** [LEA_PLAN_MAESTRO_PEDAGOGICO.md](LEA_PLAN_MAESTRO_PEDAGOGICO.md) (`v2.1`)
+> **Última actualización:** 2026-12-21 (cierre de Fase 7 `F7.1`–`F7.5` — **13 dimensiones de evidencia, variedad pedagógica protegida, migración idempotente v0→v1 y compatibilidad offline/respaldos/Firebase**)
+> **Plan rector:** [LEA_PLAN_MAESTRO_PEDAGOGICO.md](LEA_PLAN_MAESTRO_PEDAGOGICO.md) (`v2.2`)
 > **Documentos clave:** [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) · [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md) · [LEA_MATRIZ_CURRICULAR.md](LEA_MATRIZ_CURRICULAR.md) · [LEA_CATALOGO_DE_ACTIVIDADES.md](LEA_CATALOGO_DE_ACTIVIDADES.md) · [LEA_AUDITORIA_ILUSTRACIONES.md](LEA_AUDITORIA_ILUSTRACIONES.md) · [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv)
-> **Módulos centrales:** [src/data/vocabularyPolicy.ts](src/data/vocabularyPolicy.ts) · [src/engine/linguisticsEsMx.ts](src/engine/linguisticsEsMx.ts) · [src/data/curriculumProgression.ts](src/data/curriculumProgression.ts) · [src/art/EsMxVisualArt.tsx](src/art/EsMxVisualArt.tsx) · [src/art/visualAudit.test.ts](src/art/visualAudit.test.ts)
-> **Fase actual:** **Fase 6 — Completada y verificada (`F6.1`–`F6.6`: inspeccionadas las 9 hojas de vocabulario + 8 hojas de 32 mundos en Chromium; 34 SVGs pastel orgánicos en `EsMxVisualArt.tsx` [10 nuevos en cuarentena §40, 4 semánticos obligatorios, 3 refinados, 17 mejoras activas]; 7 archivos SHA-1 intactos; `actorGaps: ["pez"]` documentado)**.
-> **Siguiente fase exacta:** **Fase 7 — Aprendizaje adaptativo, integridad del progreso y migraciones (`F7.1`–`F7.5`)**.
+> **Módulos centrales:** [src/engine/adaptive.ts](src/engine/adaptive.ts) · [src/engine/sessionPlanner.ts](src/engine/sessionPlanner.ts) · [src/engine/sessionDeduplicator.ts](src/engine/sessionDeduplicator.ts) · [src/engine/pedagogicalMigration.ts](src/engine/pedagogicalMigration.ts) · [src/storage/storage.ts](src/storage/storage.ts) · [src/cloud/syncPolicy.ts](src/cloud/syncPolicy.ts)
+> **Fase actual:** **Fase 7 — Completada y verificada (`F7.1`–`F7.5`: 13 dimensiones separadas sin confundir oralidad con lectura autónoma, ayudas ≠ dominio, guarda de ambigüedad y antimemorización repetitiva, variedad sin repeticiones consecutivas incl. `numericMax > 10`, migración v0→v1 idempotente preservando `DB_VERSION = 4` y compatibilidad total JSON/Firebase sin tocar `firestore.rules`)**.
+> **Siguiente fase exacta:** **Fase 8 — Auditoría completa del catálogo de audio y paquete para Muse (`F8.1`–`F8.5`)**.
 
 ---
 
@@ -22,52 +22,46 @@
   - `c936483` — Fase 3 (`F3.0`–`F3.14`): motor lingüístico `es-MX`, fonología sin ambigüedad y diéresis
   - `a6340bd` — Fase 4 (`F4.1`–`F4.5`): reestructuración curricular, abecedario `es-MX` y modalidad lectora verificada
   - `656b350` — Fase 5 (`F5.1`–`F5.12`): auditoría por familia de actividades y catálogo pedagógico §18
-  - Commit actual — `feat(pedagogia): Fase 6 (F6.1-F6.6) - auditoría visual, 34 SVGs es-MX y rediseños semánticos`
+  - `fbc4257` — Fase 6 (`F6.1`–`F6.6`): auditoría visual, 34 SVGs `es-MX` y `LEA_AUDITORIA_ILUSTRACIONES.md`
+  - Commit actual — `feat(pedagogia): Fase 7 (F7.1-F7.5) - evidencias en 13 dimensiones, variedad pedagógica y migraciones idempotentes`
 - **PRs abiertos previos (no tocados):** PR #26 `fix/lea-responsive-system` (`74b03b6`).
 - **Autorización de merge:** NO autorizada. Prohibido fusionar a `main` sin aprobación explícita del propietario.
 - **No rastreados ignorables:** `dist/`, `node_modules/`, `package-lock.json`, `ui-audit/`.
 
 ---
 
-## 2. Verificación ejecutada en cierre de Fase 6 (`F6.1`–`F6.6`)
+## 2. Verificación ejecutada en cierre de Fase 7 (`F7.1`–`F7.5`)
 
 - **Node local:** `v22.23.5` (CI usa Node `24`; sin `firebase` CLI local).
-- **Verificación visual real en Chromium (`/usr/bin/google-chrome`):** inspeccionadas `vocabulario-01..09.png` (antes), `motivos-01..08.png` (32 mundos completos), `fase6-after-34.png` (tras 2 pasadas de pulido en `nudo` y `trapo`), `fase6-pairs-compare.png` y `after-vocabulario-02/04/06/08.png`.
 - **`npm run lint` (`tsc --noEmit`):** OK (`0` errores).
-- **`npm test`:** **`220/220` pass** (`0` fallos; incluye +2 pruebas independientes Fase 6/§40 en [src/art/visualAudit.test.ts](src/art/visualAudit.test.ts) y los 7 hashes SHA-1 intactos en `mobileUX.test.ts`).
-- **`node --import tsx --test src/cloud/*.test.ts`:** **`13/13` pass** (`0` fallos).
-- **`npm run build`:** OK (`6.75 s`, PWA precache `49` entradas / `13,237.12 KiB`); `public/` restaurado y sin `public/lea-*.png`.
+- **`npm test`:** **`229/229` pass** (`0` fallos; incluye nuevas pruebas de Fase 7 en `adaptive.test.ts`, `sessionDeduplicator.test.ts` y `storage.test.ts`, más los 7 hashes SHA-1 intactos en `mobileUX.test.ts`).
+- **`node --import tsx --test src/cloud/*.test.ts`:** **`14/14` pass** (`0` fallos; nueva prueba `F7.4` de `evidenceByDimension` + `encodeCloudBackup`/`splitSnapshot`/`joinSnapshot`).
+- **`npm run build`:** OK (`26.14 s`, PWA precache `49` entradas / `13,246.45 KiB`); `public/` restaurado y sin `public/lea-*.png`.
 - **Exportadores:**
   - `scripts/export-vocabulary-audit.ts` (×2 idempotente): SHA-256 `a19af2a3765fbf2ebc5fb27fc01e63ba9334848470a2dc4a6f4b6045a713b324`.
   - `scripts/export-practice-coverage.ts`: `gallery: 472`, `phonological: { rhyme: 73, initialSound: 371, syllableCount: 536 }`, `sentences: 311`.
   - `scripts/export-visual-audit.ts`: `{"vocabulary":617,"decodable":500,"educationalKeys":628,"missing":[],"worlds":32,"worldMissing":[],"actorGaps":["pez"],"activitySlots":320,"rewardSlots":320}`.
   - `scripts/export-muse-pending.ts`: **`2`** pendientes transparentes §40 (`0` regresiones de audio).
 
-*(CI Node 24 para esta rama, `scripts/verify-ui.mjs` en Fase 9, emulador Firebase, pruebas físicas Android, aprobación estética humana y escucha humana de MP3 de Muse siguen pendientes.)*
+*(CI Node 24 para esta rama, `scripts/verify-ui.mjs` en Fase 9, emulador Firebase, sincronización física multidispositivo, pruebas físicas Android, aprobación estética humana y escucha humana de MP3 de Muse siguen pendientes.)*
 
 ---
 
-## 3. Logros exactos de Fase 6 (`F6.1`–`F6.6`)
+## 3. Logros exactos de Fase 7 (`F7.1`–`F7.5`)
 
-- **Nuevo módulo [src/art/EsMxVisualArt.tsx](src/art/EsMxVisualArt.tsx):** 34 SVGs artesanales en estilo pastel orgánico (`viewBox="0 0 64 64"`), conectados en `EduIllustration.tsx` con prioridad antes de `OrganicCardArt`:
-  - **10 nuevas (`new_art_fase6`, cuarentena §40):** `ruleta`, `ocho_vocab`, `pavo`, `guerrero`, `menique`, `lechuga`, `ninera`, `noche`, `bicho`, `feliz`.
-  - **4 correcciones semánticas obligatorias (`LEXICAL_CORRECTION_NOTES`):** `cometa` (cometa celeste, `category: 'naturaleza'`), `copa` (copa de cristal con pie), `lima` (lima dulce mexicana), `limon` (limón verde mexicano).
-  - **3 refinamientos (`refineInFase6`):** `pote`→frasco de vidrio, `polo`→playera infantil cuello redondo, `quema`→fogata cálida.
-  - **17 mejoras visuales activas:** `brazo`, `brocha`, `codo`, `dulce`, `elfo`, `ninita_vocab`, `mesita`, `nudo`, `puno_vocab`, `pipa`, `sueter`, `tela`, `traje`, `trapo`, `zapato` (`ALPHABET Z`), `bano_vocab`, `miel`.
-- **Cuarentena §40 (`src/data/vocabularyPolicy.ts`):** `PENDING_ES_MX_NEW_ART_KEYS` excluye las 10 claves nuevas de `isArtKeyActiveForChild`, manteniendo intactas `UNIQUE_IMAGE_GALLERY` (`472`, 100 % con clip Muse) y `EXPANDED_CLASSIFY_GROUPS`.
-- **Metadatos actualizados:** `illustrationCatalog.ts` (+10 entradas y 6 `meaning`), `VocabularyExpansionArt.tsx` (`cometa`), `PracticeVocabularyArt.tsx` (7 `meaning`).
-- **Auditoría de 32 mundos (`F6.5`):** `motivos-01..08.html` inspeccionadas; 0 faltantes, 7 archivos SHA-1 intactos; `actorGaps: ["pez"]` y observaciones textuales menores (`cometaJuguete` `"Cometa"`→`"Papalote"`, `"zapato Cristal"`, `"pocion"`, `"Camion"`) documentadas sin tocar archivos bloqueados.
-- **Documentación y pruebas:** creado [LEA_AUDITORIA_ILUSTRACIONES.md](LEA_AUDITORIA_ILUSTRACIONES.md) y añadidas 2 pruebas independientes en [src/art/visualAudit.test.ts](src/art/visualAudit.test.ts).
+- **13 dimensiones de evidencia (`src/types/lea.ts`, `src/engine/adaptive.ts`, `src/App.tsx`):** `ALL_EVIDENCE_DIMENSIONS` (`13` dimensiones §30), `inferEvidenceDimensions`, `createInitialDimensionEvidence`, `recordAttemptOnDimension` y `recordAttemptOnDimensions`. La comprensión oral (`cuentos` y `listen_phrase_*`) jamás alimenta `autonomous_reading`. Los 8 puntos de `onAttemptLog` en `App.tsx` envían `mechanic`, `memoryVariant`, `writingMode` y `sessionId`.
+- **Guardas §31 y categoría fonológica:** `inferItemCategory` corrige `practice_initial_*`, `practice_rhyme_*` y `practice_count_*` → `'phoneme'`. Ayudas (`assisted: true`) nunca suman `mastery` ni dominio autónomo. Intentos ambiguos (`ambiguous: true`) se descartan sin generar confusiones ni bajar dominio. Antimemorización repetitiva (`distinctContextKeys`, `distinctSessionIds`, `sameContextStreak`, `isConsolidatedMastery` y `applySessionOutcomeToSkill(..., { distinctContextCount })`). Recuperación limpia de ítems `inconclusive_legacy`.
+- **Variedad pedagógica protegida (`src/engine/sessionPlanner.ts`, `src/engine/sessionDeduplicator.ts`):** ciclos alternados sin repeticiones consecutivas en `sumas`/`restas`, compactación automática al filtrar `'count'` en `numericMax > 10` (bug real detectado y corregido por `isObjectiveScopedPlan`), rotación opcional por `sessionIndex`, `rng` determinista y balance de categorías `getCategory` en `pickUniqueSessionItem`.
+- **Migración idempotente v0→v1 y nube/respaldos (`src/engine/pedagogicalMigration.ts`, `src/storage/storage.ts`, `src/cloud/syncPolicy.ts`):** `DB_VERSION = 4` intacto, `pedagogicalMigrationVersion: 1` por perfil, `classifyLegacyItemEvidence` marca `historical_retired` (`banana`, `phrase_exp_dame_pomo`, etc.) e `inconclusive_legacy` (`practice_initial_*` ambiguos pre-Fase 3 con confusión/bajo dominio) y repara `category: 'letter' → 'phoneme'` sin borrar ni reducir nada; `canJoinSharedAutomatically` protege `evidenceByDimension`; `firestore.rules` intacto.
 
 ---
 
-## 4. Pendientes clave para Fases 7–8
+## 4. Pendientes clave para Fase 8
 
-1. **Fase 7:** separar 13 dimensiones de evidencia en `adaptive.ts`, migraciones idempotentes, variedad en `sessionPlanner.ts`/`sessionDeduplicator.ts` y compatibilidad offline/respaldos/Firebase.
-2. **Fase 8:** `hello.mp3` duplicado, 7 MP3 fuera de catálogo, `num_2`/`num_13`/`num_15`, 2 `extra_*` históricos, banderas `ALPHABET` (`nn`/`w`/`y` incl. 5 clips de `Yoyó`→`Yoyo`), `extra_37117591.mp3`, `extra_8817d11a.mp3`, `story_mono_mapa_p2.mp3`, las 34 entradas `PENDING_ES_MX_REPLACEMENTS` (10 ya con SVG nuevo listo), 8 entregables Muse y guardia §40.
+- Resolver diagnóstico de `hello.mp3` duplicado, 7 MP3 fuera de catálogo, `num_2`/`num_13`/`num_15`, 2 `extra_*` históricos, banderas `ALPHABET` (`nn`/`w`/`y` incl. 5 clips de `Yoyó`→`Yoyo`), `extra_37117591.mp3`, `extra_8817d11a.mp3`, `story_mono_mapa_p2.mp3`, las 34 entradas `PENDING_ES_MX_REPLACEMENTS` (10 ya con SVG nuevo listo en `EsMxVisualArt.tsx`), alias heredados, **8 entregables oficiales para Muse** (lotes femenino/masculino separados) y guardia §40.
 
 ---
 
 ## 5. Próximo paso exacto
 
-Iniciar **Fase 7 — Aprendizaje adaptativo, integridad del progreso y migraciones (`F7.1`–`F7.5`)**: separar las 13 dimensiones de evidencia en `src/engine/adaptive.ts`, proteger variedad pedagógica en `sessionPlanner.ts`/`sessionDeduplicator.ts`, marcar evidencia histórica ambigua con migraciones idempotentes y validar persistencia offline, respaldos JSON y `src/cloud/*.test.ts` (sin tocar `firestore.rules`).
+Iniciar **Fase 8 — Auditoría completa del catálogo de audio y paquete para Muse (`F8.1`–`F8.5`)** (sin regenerar audios por cuenta propia).
