@@ -5,6 +5,7 @@ import {CategoryArtIcon,HOME_CATEGORIES,StarGlyphIcon,CategoryArtKind} from '../
 import {ADVENTURE_LEVELS,ALL_AREAS,AdventureLevel,getLevelsForArea,getLevelStatus, isCompletionBasedArea,getNextRecommendedLevel,isLevelUnlocked} from '../data/levels';
 import {getAdaptiveReviewItems} from '../engine/adaptive';
 import {audioEngine} from '../audio/audioEngine';
+import {numberToSpanish} from '../data/curriculum';
 import {AreaId,HomeCategoryId,Profile,LevelStatus} from '../types/lea';
 
 interface Props{profile:Profile;initialArea?:AreaId;onPlayLevel:(level:AdventureLevel)=>void;onStartAdaptiveReview:()=>void;onOpenFreePractice:(area:AreaId)=>void;onStory:(id:string)=>void}
@@ -34,7 +35,7 @@ export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onSt
     <h2 className="lea-adventure-hero-title">{nextInfo.title} · Nivel {recommended.stageNumber}</h2>
     <p className="lea-adventure-hero-sub"><strong>{recommended.title}</strong> — {recommended.objective}</p>
    </div>
-   <div className="lea-adventure-hero-actions flex gap-2"><button type="button" aria-label="Escuchar objetivo del siguiente nivel" className="lea-collection-small" onClick={()=>audioEngine.playSequence([{text:`Siguiente aventura: ${nextInfo.title}, nivel ${recommended.stageNumber}. ${recommended.title}. ${recommended.objective}`}])}><Volume2 size={20}/></button><button type="button" className="lea-collection-primary" data-testid="play-recommended-level" onClick={()=>play(recommended)}><Play size={18} fill="currentColor"/> ¡A jugar!</button></div>
+   <div className="lea-adventure-hero-actions flex gap-2"><button type="button" aria-label="Escuchar objetivo del siguiente nivel" className="lea-collection-small" onClick={()=>audioEngine.playSequence([{clipFile:nextInfo.clipFile,text:nextInfo.spokenIntro},{text:'Mi aventura. Elige tu siguiente nivel.'}])}><Volume2 size={20}/></button><button type="button" className="lea-collection-primary" data-testid="play-recommended-level" onClick={()=>play(recommended)}><Play size={18} fill="currentColor"/> ¡A jugar!</button></div>
   </section>
 
   <div className="lea-adventure-workspace">
@@ -71,7 +72,7 @@ export const AdventureMap:React.FC<Props>=({profile,initialArea,onPlayLevel,onSt
       <div className="flex items-center flex-wrap gap-1.5 mt-0.5"><span className="lea-stepping-status" data-status={status}>{isCompletionBasedArea(area)&&status==='mastered'?'Completado':STATUS[status]}</span><Stars count={profile.levelStars?.[l.id]??0}/></div>
      </div>
      <div className="flex items-center gap-1 shrink-0">
-      <button type="button" className="lea-collection-small lea-stepping-btn" aria-label={'Escuchar nivel '+l.stageNumber} onClick={()=>audioEngine.playSequence([{text:unlocked?`Nivel ${l.stageNumber}: ${l.title}. ${l.objective}`:`Nivel ${l.stageNumber} bloqueado. ${isCompletionBasedArea(area)?'Completa':'Domina'} primero el nivel ${l.stageNumber-1}.`}])}><Volume2 size={16}/></button>
+      <button type="button" className="lea-collection-small lea-stepping-btn" aria-label={'Escuchar nivel '+l.stageNumber} onClick={()=>audioEngine.playSequence(unlocked?[{clipFile:areaInfo.clipFile,text:areaInfo.spokenIntro},{text:numberToSpanish(l.stageNumber),contentType:'number'}]:[{text:'Mi aventura. Elige tu siguiente nivel.'}])}><Volume2 size={16}/></button>
       <button type="button" disabled={!unlocked} aria-label={'Jugar nivel '+l.stageNumber} onClick={()=>play(l)} className="lea-collection-small lea-stepping-btn" style={{background:unlocked?'#d9c7ed':'#efedf0'}}>{unlocked?<Play size={17} fill="currentColor"/>:<Lock size={16}/>}</button>
      </div>
     </div>})}</div>

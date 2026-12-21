@@ -244,7 +244,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     // releases missing or stalled clips. Ignore completion after leaving this round.
     const epoch=feedbackEpoch.current,responseMs=Date.now()-startTimeRef.current;
     const advance=()=>{if(epoch!==feedbackEpoch.current)return;advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;if(epoch===feedbackEpoch.current)onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs})},250)};
-    void audioEngine.playFeedbackSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
+    void audioEngine.playFeedbackSequence(manual?[{text:'¡Buen intento! Vamos al siguiente trazo para seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
   };
   const position=(e:{clientX:number;clientY:number},element:HTMLCanvasElement):TracePoint=>{
     const b=element.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};

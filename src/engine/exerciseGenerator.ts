@@ -2,6 +2,7 @@ import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { getSyllableExamples } from './syllablePractice';
 import { comparePhonological, getInitialPhoneme, getWrittenSyllableKey, toPhonologicalEsMx } from './linguisticsEsMx';
 import { isConcreteImageArtKey, NON_CLASSIFY_MEMBER_ART_KEYS } from '../data/vocabularyPolicy';
+import { PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS } from '../audio/audioGovernance';
 import {
   ACTIVE_DECODABLE_PHRASES,
   ALPHABET,
@@ -1151,6 +1152,11 @@ export const EXPANDED_CLASSIFY_GROUPS=[
   })
 ].filter(g=>g.matches.length>0&&g.nonMatches.length>=3);
 
+/** Grupos activos en runtime: excluye cuarentena §40 (lugares_extra) hasta recibir clip Muse dedicado. */
+export const ACTIVE_CLASSIFY_GROUPS = EXPANDED_CLASSIFY_GROUPS.filter(
+  (g) => !PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS.has(g.id),
+);
+
 const SHAPE_BANK: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string; article: 'un' | 'una' }[] = [
   { id: 'circle', label: 'círculo', article: 'un' },
   { id: 'square', label: 'cuadrado', article: 'un' },
@@ -1498,7 +1504,7 @@ export function generateLogicRound(
   }
 
   if (kind === 'classify') {
-    const grp = pickRandom(EXPANDED_CLASSIFY_GROUPS, rng);
+    const grp = pickRandom(ACTIVE_CLASSIFY_GROUPS, rng);
     const good = pickRandom(grp.matches, rng);
     const bads = sampleUnique(grp.nonMatches, difficulty <= 2 ? 2 : 3, undefined, rng);
     return {

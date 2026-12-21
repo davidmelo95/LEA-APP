@@ -6,6 +6,7 @@ import {
   VOICE_PACKS,
 } from './voiceCatalog';
 import { buildFullAudioCatalog, findRecordedText, normalizeClipText, supplementalClipFile, RECORDED_CLIP_FILES } from './audioCatalog';
+import { BLOCKED_CONTRADICTORY_CLIP_FILES } from './audioGovernance';
 import { musicEngine } from './musicEngine';
 import { numberToSpanish } from '../data/curriculum';
 
@@ -106,6 +107,8 @@ const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries(
  ['Lógica',{text:'Lógica. Descubre patrones y dónde hay más.',clipFile:'extra_391d3a09.mp3'}],
  ['Cuentos',{text:'Cuentos interactivos. Escucha, toca las palabras y decide la historia.',clipFile:'extra_888e24f9.mp3'}],
  ['¿A dónde viaja primero el gato astronauta?',{text:'¿Qué aventura vamos a descubrir hoy?',clipFile:'phrase_rg_3.mp3'}], // Temporal §40 hasta Fase 8 (regenerar con Muse).
+ ['Toca el punto verde. Sigue el camino.',{text:'Sigue el camino azul con tu dedo empezando en el número uno.',clipFile:'inst_writing.mp3'}], // Respaldo §40 hasta grabación dedicada.
+ ['Vamos a seguir practicando.',{text:'¡Buen intento! Vamos al siguiente trazo para seguir practicando.',clipFile:supplementalClipFile('¡Buen intento! Vamos al siguiente trazo para seguir practicando.')}],
 ].map(([key,value])=>[normalizeClipText(key as string),value as SpeechItem]));
 
 
@@ -553,19 +556,23 @@ class LeaAudioEngine {
   public resolveRecordedClip(item: SpeechItem): string | undefined {
     const voiceId = normalizeVoiceId(this.settings.voiceId);
     if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
+    const allowed = (clip: string | undefined): string | undefined =>
+      clip && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(clip) ? clip : undefined;
     const categories = {instruction:'instrucciones',letter:'letras',syllable:'silabas',word:'palabras',number:'numeros',math:'operaciones',phrase:'frases_lectura',story:'cuentos',phonological:'fonologia'} as const;
-    const exact = findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined);
+    const exact = allowed(findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined));
     // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
     // exact spoken text wins.
     if (exact) {
       return exact;
     }
-    if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
-    const supplemental=supplementalClipFile(item.text);
-    if(RECORDED_CLIP_FILES.has(supplemental))return supplemental;
-    // An isolated syllable pronounced as a word is acoustically identical (e.g. la); never use a letter name.
-    if(item.contentType==='word')return findRecordedText(item.text,'silabas');
-    if(item.contentType==='syllable')return findRecordedText(item.text,'palabras');
+    if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile) && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(item.clipFile)) return item.clipFile;
+    if (item.contentType !== 'letter') {
+      const supplemental=supplementalClipFile(item.text);
+      if(RECORDED_CLIP_FILES.has(supplemental) && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(supplemental))return supplemental;
+    }
+    // An isolated syllable or number word is acoustically identical (e.g. la, dos, ocho); never use a letter name.
+    if(item.contentType==='word')return allowed(findRecordedText(item.text,'silabas')??findRecordedText(item.text,'numeros'));
+    if(item.contentType==='syllable')return allowed(findRecordedText(item.text,'palabras'));
     return undefined;
   }
 

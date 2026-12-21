@@ -1,7 +1,100 @@
 import React from 'react';
 import {EduIllustration} from '../art/EduIllustration';
 import {ListenSpeakerIcon} from '../art/CategoryIcons';
-import {audioEngine} from '../audio/audioEngine';
+import {audioEngine, type SpeechItem} from '../audio/audioEngine';
+import {RECORDED_CLIP_FILES} from '../audio/audioCatalog';
+
+const ACTIVITY_CARD_SPEECH_MAP: Record<string, SpeechItem> = {
+  // Categorías principales
+  'reading:vocales': { clipFile: 'inst_phonological.mp3', text: 'Escucha con atención los sonidos de las palabras y elige el dibujo.' },
+  abc: { clipFile: 'extra_dc7a0e3b.mp3', text: 'Abecedario. Explora y encuentra todas las letras y sonidos.' },
+  mono: { clipFile: 'inst_mono_choose.mp3', text: 'Elige la familia de sílabas que quieres practicar.' },
+  silabas: { clipFile: 'inst_word_build.mp3', text: 'Escucha la palabra y toca sus sílabas en orden.' },
+  frases: { clipFile: 'inst_phrase_read.mp3', text: 'Lee o toca cada palabra para escucharla y elige el dibujo correcto.' },
+  cuentos: { clipFile: 'extra_888e24f9.mp3', text: 'Cuentos interactivos. Escucha, toca las palabras y decide la historia.' },
+  'writing:trazos': { clipFile: 'extra_51794338.mp3', text: 'Escritura. Sigue el camino brillante con tu dedo.' },
+  'writing:figuras': { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  'writing:vocales': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
+  'writing:numeros': { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  'writing:dosCifras': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
+  'writing:numerosDos': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
+  'writing:writeWord': { clipFile: 'inst_word_build.mp3', text: 'Escucha la palabra y toca sus sílabas en orden.' },
+  'writing:writeBlank': { clipFile: 'inst_mono_complete.mp3', text: 'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?' },
+  'writing:writeSentence': { clipFile: 'extra_aa78cbdf.mp3', text: 'Ahora toca las palabras en orden para armar la frase.' },
+  'writing:silabas': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
+  conteo: { clipFile: 'inst_count.mp3', text: 'Toca cada dibujo uno por uno y cuenta en voz alta conmigo.' },
+  sumas: { clipFile: 'extra_b03f1ce4.mp3', text: 'Sumas. Vamos a juntar objetos y descubrir el total.' },
+  restas: { clipFile: 'extra_777e5677.mp3', text: 'Restas. Vamos a quitar objetos y ver cuántos quedan.' },
+  burbujas: { clipFile: 'extra_7264ef8e.mp3', text: 'Números. Vamos a contar y encontrar números.' },
+  memorama: { clipFile: 'extra_1c3c9aa9.mp3', text: 'Memorama. Voltea las tarjetas y encuentra cada pareja.' },
+  rompecabezas: { clipFile: 'extra_6c32ce60.mp3', text: 'Rompecabezas. Coloca cada pieza en su lugar.' },
+  logica: { clipFile: 'extra_391d3a09.mp3', text: 'Lógica. Descubre patrones y dónde hay más.' },
+  repaso: { clipFile: 'extra_affbac61.mp3', text: 'Mi aventura. Elige tu siguiente nivel.' },
+  // Palabras y frases
+  buildWord: { clipFile: 'inst_word_build.mp3', text: 'Escucha la palabra y toca sus sílabas en orden.' },
+  phraseRead: { clipFile: 'inst_phrase_read.mp3', text: 'Lee o toca cada palabra para escucharla y elige el dibujo correcto.' },
+  // Números, sumas y restas
+  count: { clipFile: 'inst_count.mp3', text: 'Toca cada dibujo uno por uno y cuenta en voz alta conmigo.' },
+  findNum: { clipFile: 'inst_find_num.mp3', text: 'Busca el número que vas a escuchar.' },
+  bubblesNum: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
+  stars: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
+  sumVisual: { clipFile: 'extra_b03f1ce4.mp3', text: 'Sumas. Vamos a juntar objetos y descubrir el total.' },
+  sumStars: { clipFile: 'extra_b03f1ce4.mp3', text: 'Sumas. Vamos a juntar objetos y descubrir el total.' },
+  subVisual: { clipFile: 'extra_777e5677.mp3', text: 'Restas. Vamos a quitar objetos y ver cuántos quedan.' },
+  subStars: { clipFile: 'extra_777e5677.mp3', text: 'Restas. Vamos a quitar objetos y ver cuántos quedan.' },
+  // Abecedario
+  phonological: { clipFile: 'inst_phonological.mp3', text: 'Escucha con atención los sonidos de las palabras y elige el dibujo.' },
+  abcFind: { clipFile: 'inst_abc_picture.mp3', text: 'Escucha la letra y toca el dibujo que va con ella.' },
+  abcPicture: { clipFile: 'inst_abc_picture.mp3', text: 'Escucha la letra y toca el dibujo que va con ella.' },
+  abcBubbles: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
+  abcCase: { clipFile: 'inst_abc_explore.mp3', text: 'Toca cualquier letra para escuchar su nombre y su palabra.' },
+  abcExplore: { clipFile: 'inst_abc_explore.mp3', text: 'Toca cualquier letra para escuchar su nombre y su palabra.' },
+  // Escritura
+  trazos: { clipFile: 'extra_51794338.mp3', text: 'Escritura. Sigue el camino brillante con tu dedo.' },
+  figuras: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  vocales: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  numeros: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  letras: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  palabras: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  // Memorama (12 variantes)
+  imagen_imagen: { clipFile: 'extra_f14e2434.mp3', text: 'Voltea dos tarjetas y encuentra los dibujos iguales.' },
+  letra_letra: { clipFile: 'extra_8c6acd88.mp3', text: 'Encuentra las parejas de letras iguales.' },
+  mayus_minus: { clipFile: 'extra_d36f6947.mp3', text: 'Une cada letra MAYÚSCULA con su minúscula.' },
+  letra_dibujo: { clipFile: 'extra_b5a333c0.mp3', text: 'Une cada letra con el dibujo que empieza con ella.' },
+  silaba_silaba: { clipFile: 'extra_9a04ffec.mp3', text: 'Encuentra las parejas de sílabas iguales.' },
+  silaba_imagen: { clipFile: 'extra_81ad50cb.mp3', text: 'Une cada sílaba con su dibujo.' },
+  palabra_imagen: { clipFile: 'extra_dc36e9a1.mp3', text: 'Lee la palabra y únela con su dibujo.' },
+  numero_cantidad: { clipFile: 'extra_ce668bad.mp3', text: 'Une cada número con la cantidad exacta de dibujos.' },
+  suma_resultado: { clipFile: 'extra_15cdd4fa.mp3', text: 'Une cada suma con su resultado correcto.' },
+  resta_resultado: { clipFile: 'extra_83cc3b05.mp3', text: 'Une cada resta con su resultado correcto.' },
+  sonido_imagen: { clipFile: 'extra_b2f7a534.mp3', text: 'Escucha el sonido y únelo con su dibujo.' },
+  sonido_letra: { clipFile: 'extra_cbc363d0.mp3', text: 'Escucha la letra y únela con su tarjeta.' },
+  // Lógica (11 variantes)
+  compare: { clipFile: 'extra_cf4d4466.mp3', text: '¿En qué caja hay MÁS dibujos? Toca la que tiene más.' },
+  pattern: { clipFile: 'extra_f8d949e3.mp3', text: 'Observa el orden. ¿Qué dibujo sigue en el patrón?' },
+  oddOne: { clipFile: 'extra_13f46867.mp3', text: 'Mira bien todos los dibujos y toca el que es DIFERENTE.' },
+  sequence: { clipFile: 'extra_b23e6975.mp3', text: 'Toca los grupos del más pequeño al más grande.' },
+  classify: { clipFile: 'extra_dce8548e.mp3', text: '¿Cuál de estos pertenece al grupo de Frutas y comida?' },
+  differences: { clipFile: 'extra_e079764f.mp3', text: 'Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!' },
+  hidden: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
+  shadows: { clipFile: 'extra_9dcff8a7.mp3', text: '¿De qué dibujo es esta sombra mágica? Tócalo.' },
+  shapes: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
+  maze: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  soundSeq: { clipFile: 'extra_1d0abf2a.mp3', text: 'Escucha el orden.' },
+};
+
+export function resolveActivityCardSpeech(activity: string, title: string, sub: string): SpeechItem {
+  const direct = ACTIVITY_CARD_SPEECH_MAP[activity];
+  if (direct) return direct;
+  if (activity.startsWith('puzzle:')) {
+    return { clipFile: 'extra_6c32ce60.mp3', text: 'Rompecabezas. Coloca cada pieza en su lugar.' };
+  }
+  const storyClip = `story_${activity}_p1.mp3`;
+  if (RECORDED_CLIP_FILES.has(storyClip)) {
+    return { clipFile: storyClip, text: `${title}. ${sub}`, contentType: 'story' };
+  }
+  return { clipFile: 'hello.mp3', text: '¡Hola! Elige un juego para aprender y divertirte.' };
+}
 
 type Part={art:string}|{label:string;kind?:'bubble'|'star'|'tile'|'plain'};
 const A=(art:string):Part=>({art});
@@ -58,7 +151,7 @@ const StoryScene=({activity,parts,cover}:{activity:string;parts:Part[];cover?:st
  </svg>;
 };
 
-export const ActivityCard:React.FC<{activity:string;title:string;sub:string;onClick:()=>void;cover?:string;bg?:string;'data-category-item'?:string;type?:'button'}>=({activity,title,sub,onClick,cover,bg,'data-category-item':category})=>{
+export const ActivityCard:React.FC<{activity:string;title:string;sub:string;onClick:()=>void;cover?:string;bg?:string;spoken?:SpeechItem;'data-category-item'?:string;type?:'button'}>=({activity,title,sub,onClick,cover,bg,spoken,'data-category-item':category})=>{
  const special=['maze','shadows','differences','hidden','classify'].includes(activity);
  const colors=['#f3e4ed','#e1eee3','#e5ebf7','#faecd1'];
  const color=colors[Array.from(activity).reduce((n,ch)=>n+ch.charCodeAt(0),0)%colors.length];
@@ -68,6 +161,6 @@ export const ActivityCard:React.FC<{activity:string;title:string;sub:string;onCl
    <div className="lea-activity-picture" aria-hidden="true">{special?<MiniScene activity={activity}/>:<StoryScene activity={activity} parts={parts} cover={cover}/>}</div>
    <strong>{title}</strong>
   </button>
-  <button type="button" className="lea-activity-speak" aria-label={'Oír explicación: '+title} onClick={()=>{void audioEngine.playSequence([{text:title+'. '+sub}])}}><ListenSpeakerIcon size={20}/></button>
+  <button type="button" className="lea-activity-speak" aria-label={'Oír explicación: '+title} onClick={()=>{void audioEngine.playSequence([spoken??resolveActivityCardSpeech(activity,title,sub)])}}><ListenSpeakerIcon size={20}/></button>
  </article>;
 };
