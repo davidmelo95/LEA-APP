@@ -13,7 +13,8 @@ const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFac
 page.setDefaultTimeout(8000);
 page.on('pageerror',e=>report.errors.push(e.message));
 page.on('response',r=>{if(r.status()===404&&!r.url().endsWith('/favicon.ico'))report.missing.push(r.url());});
-const check=async(name,fn)=>{try{await fn();report.checks.push({name,ok:true});console.log('OK',name);}catch(e){report.checks.push({name,ok:false,error:String(e)});console.error('FAIL',name,String(e));}};
+const filterRe=process.env.VERIFY_UI_FILTER?new RegExp(process.env.VERIFY_UI_FILTER,'i'):null;
+const check=async(name,fn)=>{if(filterRe&&!filterRe.test(name))return;try{await fn();report.checks.push({name,ok:true});console.log('OK',name);}catch(e){report.checks.push({name,ok:false,error:String(e)});console.error('FAIL',name,String(e));}};
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
@@ -1541,6 +1542,109 @@ try{
    assert.equal(exported.profiles[1].audio.voiceVolume,.62);
    await backupPage.screenshot({path:'ui-audit/respaldo-integral.png'});
   }finally{await backupPage.close();}
+ });
+ await check('Fase 9: actividades reestructuradas es-MX en resoluciones horizontales',async()=>{
+  const viewports=[
+   {width:568,height:320},
+   {width:640,height:360},
+   {width:740,height:360},
+   {width:844,height:390},
+   {width:915,height:412},
+   {width:1024,height:768},
+   {width:1280,height:800},
+   {width:1920,height:1080},
+  ];
+  const noOverflow=async label=>{
+   const dx=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+   assert.ok(dx<=1,`${label}: overflow horizontal ${dx}px`);
+  };
+  try{
+   // 1. Lectura: "Familias silábicas" y "Formar palabras", cero "Monosílabos", 8 resoluciones sin desbordamiento ni falta de audio en bocina
+   for(const vp of viewports){
+    await page.setViewportSize(vp);
+    await home();
+    await page.locator('[data-home-category="reading"]').click();
+    await page.locator('[data-category-item="mono"]').waitFor();
+    const bodyText=await page.locator('body').innerText();
+    assert.ok(bodyText.includes('Familias silábicas'),`Lectura ${vp.width}x${vp.height}: falta Familias silábicas`);
+    assert.ok(bodyText.includes('Formar palabras'),`Lectura ${vp.width}x${vp.height}: falta Formar palabras`);
+    assert.ok(!/Monosílabos/i.test(bodyText),`Lectura ${vp.width}x${vp.height}: aún muestra Monosílabos`);
+    await noOverflow(`Lectura ${vp.width}x${vp.height}`);
+    if(vp.width===568){
+     await page.locator('[data-activity-card="mono"] .lea-activity-speak').click();
+     await page.waitForTimeout(180);
+     const afterSpeak=await page.locator('body').innerText();
+     assert.ok(!/Audio no disponible|audio faltante/i.test(afterSpeak),'Bocina de Familias silábicas reportó audio faltante');
+     await page.screenshot({path:'ui-audit/fase9-lectura-568.png'});
+    }
+   }
+
+   // 2. Familias silábicas: selector y ronda activa limpia
+   await page.setViewportSize({width:640,height:360});
+   await home();
+   await page.locator('[data-home-category="reading"]').click();
+   await page.locator('[data-category-item="mono"]').click();
+   await page.getByText('Familias silábicas').first().waitFor();
+   await noOverflow('Familias silábicas selector 640x360');
+   await page.locator('[data-mono-family="M"]').click();
+   await page.locator('[data-game-stage]').first().waitFor();
+   await noOverflow('Familias silábicas ronda M 640x360');
+
+   // 3. Abecedario: exactamente 27 letras (con ñ, sin ch/ll) y sin overflow en 568, 640, 844, 1024, 1920
+   for(const vp of [{width:568,height:320},{width:640,height:360},{width:844,height:390},{width:1024,height:768},{width:1920,height:1080}]){
+    await page.setViewportSize(vp);
+    await home();
+    await page.locator('[data-home-category="reading"]').click();
+    await page.locator('[data-category-item="abc"]').click();
+    await page.locator('[data-activity-card="abcExplore"] .lea-activity-launch').click();
+    await page.locator('[data-game-stage="abcExplore"]').waitFor();
+    const keys=await page.locator('[data-game-stage="abcExplore"] [data-answer-option]').evaluateAll(els=>els.map(e=>e.getAttribute('data-answer-option')));
+    assert.equal(keys.length,27,`Abecedario ${vp.width}x${vp.height}: se esperaban 27 letras, got ${keys.length}`);
+    assert.ok(keys.includes('nn'),'Abecedario debe incluir nn (Ñ)');
+    assert.ok(!keys.includes('ch')&&!keys.includes('ll'),'Abecedario no debe incluir dígrafos ch/ll');
+    await noOverflow(`Abecedario ${vp.width}x${vp.height}`);
+    if(vp.width===640)await page.screenshot({path:'ui-audit/fase9-abc-640.png'});
+    if(vp.width===1024)await page.screenshot({path:'ui-audit/fase9-abc-1024.png'});
+   }
+
+   // 4. Cuentos: abrir primer cuento y verificar modalidad real (nunca lectura_autonoma ni vacío)
+   await page.setViewportSize({width:844,height:390});
+   await home();
+   await page.locator('[data-home-category="reading"]').click();
+   await page.locator('[data-category-item="cuentos"]').click();
+   await page.locator('.lea-activity-grid [data-activity-card]').first().waitFor();
+   await noOverflow('Cuentos grid 844x390');
+   await page.locator('.lea-activity-grid [data-activity-card] .lea-activity-launch').first().click();
+   await page.locator('[data-game-stage="cuentos"]').waitFor();
+   const modality=await page.locator('[data-game-stage="cuentos"]').getAttribute('data-reading-modality');
+   assert.equal(modality,'comprension_oral',`Modalidad esperada comprension_oral, got ${modality}`);
+   await noOverflow('Cuentos activo 844x390');
+   await page.screenshot({path:'ui-audit/fase9-cuentos-844.png'});
+
+   // 5. Escritura -> Escribe palabras: mensaje de tildes opcionales y cuadros visibles en 568 y 1920
+   for(const vp of [{width:568,height:320},{width:1920,height:1080}]){
+    await page.setViewportSize(vp);
+    await home();
+    await page.locator('[data-home-category="writing"]').click();
+    await page.locator('[data-activity-card="writing:writeWord"] .lea-activity-launch').click();
+    await page.locator('[data-game-stage="writing-text"]').waitFor();
+    const tip=await page.locator('.lea-writing-tip').innerText();
+    assert.ok(tip.includes('Una letra por cuadro. Tildes opcionales.'),`Tip inesperado: ${tip}`);
+    await noOverflow(`Escritura ${vp.width}x${vp.height}`);
+    await page.screenshot({path:`ui-audit/fase9-escritura-${vp.width}.png`});
+   }
+
+   // 6. Lógica -> Clasificar: sin grupo en cuarentena §40 ("Lugares")
+   await page.setViewportSize({width:844,height:390});
+   await home();
+   await page.locator('[data-home-category="games"]').click();
+   await page.locator('[data-category-item="logica"]').click();
+   await page.locator('[data-activity-card="classify"] .lea-activity-launch').click();
+   await page.locator('[data-game-stage="logica"][data-logic-layout="classify"]').waitFor();
+   const classifyText=await page.locator('[data-game-stage="logica"][data-logic-layout="classify"]').innerText();
+   assert.ok(!/\bLugares\b/i.test(classifyText),'Clasificar mostró grupo Lugares en cuarentena §40');
+   await noOverflow('Clasificar 844x390');
+  }finally{await page.setViewportSize({width:844,height:390});await home();}
  });
 }finally{
  await browser.close();

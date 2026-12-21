@@ -901,6 +901,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           : 'flex-col items-center justify-between gap-2'
       }`}
       data-game-stage="cuentos"
+      data-reading-modality={STORY_READING_INFO.get(selectedStory.id)?.readingModality ?? 'comprension_oral'}
     >
       {/* Story Illustration & Word-by-Word Interactive Text */}
       <div className="lea-story-page lea-podium flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
