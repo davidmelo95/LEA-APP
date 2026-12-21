@@ -154,12 +154,34 @@ export const EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS: ReadonlySet<string> = new
   [...EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS].map((id) => (id === 'oral_nandu' ? 'nandu' : id)),
 );
 
+/**
+ * Fase 6 (§40): 10 claves de arte nuevas creadas para PENDING_ES_MX_REPLACEMENTS
+ * (`kind: 'new_art_fase6'`). Se registran en ILLUSTRATION_CATALOG y
+ * RENDERED_ILLUSTRATION_KEYS para validación SVG, pero permanecen en cuarentena
+ * fuera de UNIQUE_IMAGE_GALLERY y EXPANDED_CLASSIFY_GROUPS hasta Fase 8 (Muse MP3).
+ */
+export const PENDING_ES_MX_NEW_ART_KEYS: ReadonlySet<string> = new Set([
+  'ruleta',
+  'ocho_vocab',
+  'pavo',
+  'guerrero',
+  'menique',
+  'lechuga',
+  'ninera',
+  'noche',
+  'bicho',
+  'feliz',
+]);
+
 export function isWordActiveForChild(id: string): boolean {
   return !EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(id);
 }
 
 export function isArtKeyActiveForChild(artKey: string): boolean {
-  return !EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS.has(artKey);
+  return (
+    !EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS.has(artKey) &&
+    !PENDING_ES_MX_NEW_ART_KEYS.has(artKey)
+  );
 }
 
 /** 6 entradas clasificadas CORREGIR en la auditoría léxica, trazadas a su fase exacta. */

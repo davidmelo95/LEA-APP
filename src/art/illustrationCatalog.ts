@@ -1,3 +1,4 @@
+import { ES_MX_NEW_ART_CATALOG } from './EsMxVisualArt';
 import { PRACTICE_ILLUSTRATIONS } from './PracticeVocabularyArt';
 import { EXPANSION_ILLUSTRATIONS } from './VocabularyExpansionArt';
 
@@ -27,6 +28,7 @@ export interface IllustrationCatalogEntry {
  * MUST exist here and MUST have a dedicated visual renderer in EduIllustration.tsx.
  */
 export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
+  ...ES_MX_NEW_ART_CATALOG,
   ...EXPANSION_ILLUSTRATIONS,
   ...PRACTICE_ILLUSTRATIONS,
   // Areas
@@ -85,11 +87,11 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   helado: { id: 'helado', word: 'helado', meaning: 'Cono de helado de colores', category: 'comida', available: true },
   jengibre: { id: 'jengibre', word: 'jengibre', meaning: 'Raíz de jengibre con una rodaja de pulpa amarilla', category: 'comida', available: true },
   jugo: { id: 'jugo', word: 'jugo', meaning: 'Vaso de jugo de naranja con popote', category: 'comida', available: true },
-  lima: { id: 'lima', word: 'lima', meaning: 'Lima verde cítrica en rodaja', category: 'comida', available: true },
-  limon: { id: 'limon', word: 'limón', meaning: 'Limón amarillo ovalado con hoja', category: 'comida', available: true },
+  lima: { id: 'lima', word: 'lima', meaning: 'Lima dulce mexicana amarillo-verdosa con ápice y rodaja', category: 'comida', available: true },
+  limon: { id: 'limon', word: 'limón', meaning: 'Limón verde mexicano redondo con mitad jugosa y hoja', category: 'comida', available: true },
   masa: { id: 'masa', word: 'masa', meaning: 'Tazón con masa de harina y rodillo', category: 'comida', available: true },
   melon: { id: 'melon', word: 'melón', meaning: 'Melón redondo con rayitas dulces', category: 'comida', available: true },
-  miel: { id: 'miel', word: 'miel', meaning: 'Frasco de miel dorada', category: 'comida', available: true },
+  miel: { id: 'miel', word: 'miel', meaning: 'Frasco de miel dorada con palito mielero y panal', category: 'comida', available: true },
   naranja: { id: 'naranja', word: 'naranja', meaning: 'Naranja cítrica con hoja verde', category: 'comida', available: true },
   pepino: { id: 'pepino', word: 'pepino', meaning: 'Pepino verde fresco', category: 'comida', available: true },
   pina: { id: 'pina', word: 'piña', meaning: 'Piña dorada con corona verde', category: 'comida', available: true },
@@ -153,7 +155,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   brocha: { id: 'brocha', word: 'brocha', meaning: 'Brocha de pintura con color azul', category: 'objeto', available: true },
   brujula: { id: 'brujula', word: 'brújula', meaning: 'Brújula con aguja roja hacia el norte', category: 'objeto', available: true },
   chaleco: { id: 'chaleco', word: 'chaleco', meaning: 'Chaleco sin mangas con botones', category: 'objeto', available: true },
-  copa: { id: 'copa', word: 'copa', meaning: 'Copa dorada de trofeo', category: 'objeto', available: true },
+  copa: { id: 'copa', word: 'copa', meaning: 'Copa de cristal transparente con pie', category: 'objeto', available: true },
   corazon: { id: 'corazon', word: 'amor', meaning: 'Corazón rojo brillante', category: 'objeto', available: true },
   corona: { id: 'corona', word: 'corona', meaning: 'Corona dorada con joyas', category: 'objeto', available: true },
   cuna: { id: 'cuna', word: 'cuna', meaning: 'Cuna de madera para bebé', category: 'objeto', available: true },
@@ -181,7 +183,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   pala: { id: 'pala', word: 'pala', meaning: 'Pala con mango de madera', category: 'objeto', available: true },
   pelota: { id: 'pelota', word: 'pelota', meaning: 'Pelota deportiva de colores', category: 'objeto', available: true },
   peso: { id: 'peso', word: 'peso', meaning: 'Moneda de un peso con signo $1', category: 'objeto', available: true },
-  pipa: { id: 'pipa', word: 'pipa', meaning: 'Pipa de burbujas de jabón', category: 'objeto', available: true },
+  pipa: { id: 'pipa', word: 'pipa', meaning: 'Pipa de juguete pastel con burbujas de jabón', category: 'objeto', available: true },
   plato: { id: 'plato', word: 'plato', meaning: 'Plato redondo blanco', category: 'objeto', available: true },
   pliego: { id: 'pliego', word: 'pliego', meaning: 'Pliego de papel doblado', category: 'objeto', available: true },
   pomo: { id: 'pomo', word: 'pomo', meaning: 'Pomo dorado redondo de puerta', category: 'objeto', available: true },
@@ -202,7 +204,7 @@ export const ILLUSTRATION_CATALOG: Record<string, IllustrationCatalogEntry> = {
   violin: { id: 'violin', word: 'violín', meaning: 'Violín clásico con arco', category: 'objeto', available: true },
   xilofono: { id: 'xilofono', word: 'xilófono', meaning: 'Xilófono de barras de arcoíris', category: 'objeto', available: true },
   yoyo: { id: 'yoyo', word: 'yoyó', meaning: 'Yoyó rosa con cuerda', category: 'objeto', available: true },
-  zapato: { id: 'zapato', word: 'zapato', meaning: 'Zapato azul con agujetas', category: 'objeto', available: true },
+  zapato: { id: 'zapato', word: 'zapato', meaning: 'Zapato infantil azul con puntera crema y agujetas', category: 'objeto', available: true },
 };
 
 export function hasValidatedIllustration(artKey: string): boolean {

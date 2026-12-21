@@ -1,10 +1,10 @@
 # LEA — Plan Maestro de Auditoría, Reestructuración y Perfeccionamiento Lingüístico y Pedagógico
 
-> **Versión:** 2.0 (Fases 0, 1, 2, 3, 4 y 5 completadas y verificadas — lista para Fase 6)
+> **Versión:** 2.1 (Fases 0, 1, 2, 3, 4, 5 y 6 completadas y verificadas — lista para Fase 7)
 > **Fecha:** 2026-12-20
 > **Repositorio:** `davidmelo95/LEA-APP`
 > **Estándar lingüístico objetivo:** español mexicano (`es-MX`), natural, cotidiano, infantil (4–8 años, foco principal: niña mexicana de 6 años).
-> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md) + [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) + [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md) + [LEA_MATRIZ_CURRICULAR.md](LEA_MATRIZ_CURRICULAR.md) + [LEA_CATALOGO_DE_ACTIVIDADES.md](LEA_CATALOGO_DE_ACTIVIDADES.md) + [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv).
+> **Fuente de verdad operativa:** este documento + [LEA_CHECKPOINT_PEDAGOGICO.md](LEA_CHECKPOINT_PEDAGOGICO.md) + [LEA_ESTANDAR_LINGUISTICO_ES_MX.md](LEA_ESTANDAR_LINGUISTICO_ES_MX.md) + [LEA_MODELO_PEDAGOGICO.md](LEA_MODELO_PEDAGOGICO.md) + [LEA_MATRIZ_CURRICULAR.md](LEA_MATRIZ_CURRICULAR.md) + [LEA_CATALOGO_DE_ACTIVIDADES.md](LEA_CATALOGO_DE_ACTIVIDADES.md) + [LEA_AUDITORIA_ILUSTRACIONES.md](LEA_AUDITORIA_ILUSTRACIONES.md) + [LEA_AUDITORIA_VOCABULARIO.csv](LEA_AUDITORIA_VOCABULARIO.csv).
 > **Regla rectora:** ejecución incremental por fases, subfases y lotes pequeños, verificables y reversibles. **Prohibido ejecutar todo en una sola pasada.** La calidad educativa prevalece sobre cuotas numéricas.
 
 ---
@@ -222,12 +222,12 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 | ID | Lote visual | Dep. | Artefactos / Archivos | Estado | Evidencia / Commit |
 |---|---|---|---|---|---|
-| F6.1 | Hojas `vocabulario-01.html` a `vocabulario-03.html` (~210 dibujos) | F5.12 | `ui-audit/vocabulario-01..03.html`, `src/art/*` | `Pendiente` | — |
-| F6.2 | Hojas `vocabulario-04.html` a `vocabulario-06.html` (~210 dibujos) | F6.1 | `ui-audit/vocabulario-04..06.html`, `src/art/*` | `Pendiente` | — |
-| F6.3 | Hojas `vocabulario-07.html` a `vocabulario-09.html` (~208 dibujos) | F6.2 | `ui-audit/vocabulario-07..09.html`, `src/art/*` | `Pendiente` | — |
-| F6.4 | Palabras sustituidas/nuevas y `ALPHABET` (verificar correspondencia semántica 1:1) | F6.3 | `src/art/*`, `curriculum.ts` | `Pendiente` | — |
-| F6.5 | Revisión puntual de `actorGaps: ["pez"]` y consistencia de motivos en actividades (`motivos-01..08.html`) sin reintroducir ampliación Q | F6.3 | `worldMotifs.ts`, `src/art/*`, `ui-audit/motivos-01..08.html` | `Pendiente` | — |
-| F6.6 | Rediseño/corrección de SVGs defectuosos + `LEA_AUDITORIA_ILUSTRACIONES.md` + re-exportación visual + checkpoint | F6.4–F6.5 | `src/art/*`, `LEA_AUDITORIA_ILUSTRACIONES.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | `Pendiente` | — |
+| F6.1 | Hojas `vocabulario-01.html` a `vocabulario-03.html` (~210 dibujos) | F5.12 | `ui-audit/vocabulario-01..03.html`, `src/art/EsMxVisualArt.tsx` | `Completado y verificado` | Inspeccionadas en Chrome; rediseñados `brazo`, `brocha`, `codo`, `cometa`, `copa`, `dulce`, `elfo`, `bano_vocab` |
+| F6.2 | Hojas `vocabulario-04.html` a `vocabulario-06.html` (~210 dibujos) | F6.1 | `ui-audit/vocabulario-04..06.html`, `src/art/EsMxVisualArt.tsx` | `Completado y verificado` | Inspeccionadas en Chrome; rediseñados `lima`, `limon`, `miel`, `mesita`, `ninita_vocab`, `nudo`, `pipa`, `polo`, `pote`, `puno_vocab`, `quema`; `papalote` y `enchufe` verificados |
+| F6.3 | Hojas `vocabulario-07.html` a `vocabulario-09.html` (~208 dibujos) | F6.2 | `ui-audit/vocabulario-07..09.html`, `src/art/EsMxVisualArt.tsx` | `Completado y verificado` | Inspeccionadas en Chrome; rediseñados `sueter`, `tela`, `traje`, `trapo`, `zapato`; 10 iconos de área verificados |
+| F6.4 | Palabras sustituidas/nuevas y `ALPHABET` (verificar correspondencia semántica 1:1) | F6.3 | `src/art/EsMxVisualArt.tsx`, `src/data/vocabularyPolicy.ts`, `illustrationCatalog.ts` | `Completado y verificado` | `ALPHABET` 27/27 (`Z: zapato` mejorado); `PENDING_ES_MX_REPLACEMENTS` 34/34 válidos (`10` nuevos en cuarentena §40, `3` refinados, `21` reusados) |
+| F6.5 | Revisión puntual de `actorGaps: ["pez"]` y consistencia de motivos en actividades (`motivos-01..08.html`) sin reintroducir ampliación Q | F6.3 | `ui-audit/motivos-01..08.html`, `mobileUX.test.ts` | `Completado y verificado` | 8 hojas (32 mundos) inspeccionadas; `worldMissing: []`, 7 SHA-1 intactos; `actorGaps: ["pez"]` y etiquetas menores documentadas sin tocar archivos bloqueados |
+| F6.6 | Rediseño/corrección de SVGs defectuosos + `LEA_AUDITORIA_ILUSTRACIONES.md` + re-exportación visual + checkpoint | F6.4–F6.5 | `src/art/EsMxVisualArt.tsx`, `visualAudit.test.ts`, `LEA_AUDITORIA_ILUSTRACIONES.md`, `LEA_CHECKPOINT_PEDAGOGICO.md` | `Completado y verificado` | `34` SVGs únicos (`fase6-after-34.png`, 2 pasadas en `nudo`/`trapo`), `visualAudit.test.ts` (+2 pruebas §40), `LEA_AUDITORIA_ILUSTRACIONES.md` creado |
 
 ---
 
@@ -300,4 +300,4 @@ Cada familia documenta: habilidad, prerrequisitos, estímulo, acción, correcci�
 
 ## 6. Siguiente puerta de calidad
 
-Con las **Fases 0, 1, 2, 3, 4 y 5 (`F5.1`–`F5.12`) completadas y verificadas** (12 familias de actividades auditadas y documentadas en [LEA_CATALOGO_DE_ACTIVIDADES.md](LEA_CATALOGO_DE_ACTIVIDADES.md), `buildWord` sin duplicados por tilde ni homófonos, `phrase_exp_dame_pomo` excluida preservando `311` IDs históricos, Memorama sin colisiones fonéticas, `cuentos_lv_6`→`"El reino de cristal"`, `cohete_estrellas` `e2` corregido §40, `UNIQUE_IMAGE_GALLERY` `472`, `EXPANDED_CLASSIFY_GROUPS` depurado, `"una estrella"` §40, `npm test` `218/218`, `src/cloud/*.test.ts` `13/13`, `npm run build` OK `6.89s`, CSV SHA-256 `a19af2a3…` y `2` pendientes transparentes Muse), la siguiente puerta de calidad es la **Fase 6 (auditoría semántica visual e iconográfica por lotes `F6.1`–`F6.6`)**: inspeccionar `vocabulario-01..09.html` y `motivos-01..08.html`, crear los 10 SVGs nuevos de `PENDING_ES_MX_REPLACEMENTS`, refinar/redibujar `frasco`/`playera`/`fogata`/`cometa`/`copa`/`lima`/`oral_limon`, revisar `actorGaps: ["pez"]` y documentar `LEA_AUDITORIA_ILUSTRACIONES.md`.
+Con las **Fases 0, 1, 2, 3, 4, 5 y 6 (`F6.1`–`F6.6`) completadas y verificadas** (9 hojas de vocabulario y 8 hojas de 32 mundos inspeccionadas en Chromium, 34 SVGs artesanales en [src/art/EsMxVisualArt.tsx](src/art/EsMxVisualArt.tsx) [`10` nuevos en cuarentena §40, `4` correcciones semánticas obligatorias, `3` refinamientos `refineInFase6`, `17` mejoras activas], 7 archivos SHA-1 intactos, `actorGaps: ["pez"]` documentado y [LEA_AUDITORIA_ILUSTRACIONES.md](LEA_AUDITORIA_ILUSTRACIONES.md) creado), la siguiente puerta de calidad es la **Fase 7 (`F7.1`–`F7.5`)**: separar las 13 dimensiones de evidencia en `src/engine/adaptive.ts`, proteger la variedad pedagógica en `sessionPlanner.ts`/`sessionDeduplicator.ts`, marcar evidencia histórica ambigua mediante migraciones idempotentes y verificar compatibilidad offline PWA, respaldos JSON y `src/cloud/*.test.ts` (sin tocar `firestore.rules`).

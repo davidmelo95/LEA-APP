@@ -47,3 +47,75 @@ test('Redibujos de fase 3 mantienen catálogo y formas distinguibles',()=>{
  const shapes=keys.map(key=>{assert.ok(ORGANIC_ART_KEYS.has(key),key);assert.ok(ILLUSTRATION_CATALOG[key]?.available,key);const svg=eduMarkup(key);assert.match(svg,/<path /);assert.ok(!svg.includes('data-missing-illustration'),key);return svg.slice(svg.indexOf('>')+1);});
  assert.equal(new Set(shapes).size,keys.length);
  });
+
+import {ES_MX_VISUAL_ART_KEYS} from './EsMxVisualArt';
+import {RENDERED_ILLUSTRATION_KEYS} from './EduIllustration';
+import {PENDING_ES_MX_NEW_ART_KEYS,PENDING_ES_MX_REPLACEMENTS,isArtKeyActiveForChild} from '../data/vocabularyPolicy';
+import {EXPANDED_CLASSIFY_GROUPS,UNIQUE_IMAGE_GALLERY} from '../engine/exerciseGenerator';
+
+const shapeOf=(key:string)=>{const markup=eduMarkup(key);return markup.slice(markup.indexOf('>')+1);};
+
+test('Fase 6: 34 SVGs nuevos/rediseñados producen formas únicas con <path>, sin fallback y con pares separados',()=>{
+ assert.equal(ES_MX_VISUAL_ART_KEYS.size,34);
+ const keys=[...ES_MX_VISUAL_ART_KEYS];
+ const shapes=keys.map(key=>{
+  assert.ok(ILLUSTRATION_CATALOG[key]?.available,`Falta en catálogo: ${key}`);
+  assert.ok(RENDERED_ILLUSTRATION_KEYS.has(key),`Falta en renderizador: ${key}`);
+  const markup=eduMarkup(key);
+  assert.match(markup,/<path\b/,`Sin <path>: ${key}`);
+  assert.ok(markup.includes('data-art-valid="true"'),`Sin data-art-valid: ${key}`);
+  assert.ok(!markup.includes('data-missing-illustration'),`Fallback detectado: ${key}`);
+  return markup.slice(markup.indexOf('>')+1);
+ });
+ assert.equal(new Set(shapes).size,34);
+
+ // Pares semánticos obligatorios y duplicados detectados en hojas vocabulario-01..08
+ const distinctPairs:[string,string][]=[
+  ['cometa','papalote'],
+  ['copa','trofeo_vocab'],
+  ['lima','limon'],
+  ['dulce','caramelo'],
+  ['elfo','duende'],
+  ['ninita_vocab','nina_vocab'],
+  ['mesita','mesa'],
+ ];
+ for(const [a,b] of distinctPairs){
+  assert.notEqual(shapeOf(a),shapeOf(b),`Par idéntico: ${a} vs ${b}`);
+ }
+
+ // Metadatos semánticos actualizados
+ assert.equal(ILLUSTRATION_CATALOG.cometa.category,'naturaleza');
+ assert.match(ILLUSTRATION_CATALOG.cometa.meaning,/celeste/i);
+ assert.match(ILLUSTRATION_CATALOG.copa.meaning,/cristal/i);
+ assert.match(ILLUSTRATION_CATALOG.lima.meaning,/dulce/i);
+ assert.match(ILLUSTRATION_CATALOG.limon.meaning,/verde/i);
+});
+
+test('Fase 6 §40: las 10 claves nuevas de PENDING_ES_MX_REPLACEMENTS existen en catálogo/renderizador pero permanecen en cuarentena fuera de bancos activos',()=>{
+ const specNewKeys=PENDING_ES_MX_REPLACEMENTS
+  .filter(entry=>entry.artStrategy.kind==='new_art_fase6')
+  .map(entry=>entry.artStrategy.artKey);
+ assert.equal(specNewKeys.length,10);
+ assert.deepEqual([...PENDING_ES_MX_NEW_ART_KEYS].sort(),[...specNewKeys].sort());
+
+ // Las 34 entradas de PENDING_ES_MX_REPLACEMENTS (10 nuevas + 3 refinadas + 21 reutilizadas) tienen arte válido
+ assert.equal(PENDING_ES_MX_REPLACEMENTS.length,34);
+ for(const entry of PENDING_ES_MX_REPLACEMENTS){
+  const key=entry.artStrategy.artKey;
+  assert.ok(ILLUSTRATION_CATALOG[key]?.available,`Sin catálogo para ${entry.id}:${key}`);
+  assert.ok(RENDERED_ILLUSTRATION_KEYS.has(key),`Sin renderizador para ${entry.id}:${key}`);
+  const markup=eduMarkup(key);
+  assert.ok(markup.includes('data-art-valid="true"'),`Arte inválido para ${entry.id}:${key}`);
+  assert.ok(!markup.includes('data-missing-illustration'),`Fallback para ${entry.id}:${key}`);
+ }
+
+ // Ninguna de las 10 claves nuevas se filtra a bancos jugables activos hasta Fase 8 (audios Muse)
+ const galleryKeys=new Set(UNIQUE_IMAGE_GALLERY.map(g=>g.artKey));
+ const classifyKeys=new Set(EXPANDED_CLASSIFY_GROUPS.flatMap(g=>[...g.examples,...g.matches.map(m=>m.artKey),...g.nonMatches.map(n=>n.artKey)]));
+ for(const key of PENDING_ES_MX_NEW_ART_KEYS){
+  assert.equal(isArtKeyActiveForChild(key),false,`No debe activarse antes de Fase 8: ${key}`);
+  assert.equal(galleryKeys.has(key),false,`No debe filtrarse a UNIQUE_IMAGE_GALLERY: ${key}`);
+  assert.equal(classifyKeys.has(key),false,`No debe filtrarse a EXPANDED_CLASSIFY_GROUPS: ${key}`);
+ }
+});
+
