@@ -139,10 +139,11 @@ export function planSessionRoundMechanics(
           ? ['pattern', 'sequence', 'classify', 'compare', 'shadows', 'differences']
           : ['pattern', 'sequence', 'differences', 'maze', 'soundSeq', 'classify', 'hidden', 'oddOne'];
     const first = (logicPool.includes(primaryMechanic as LogicKind) ? primaryMechanic : logicPool[0]) as LogicKind;
-    const rotated = [first, ...logicPool.filter((k) => k !== first)];
-    const offset = options?.sessionIndex && options.sessionIndex > 0 ? options.sessionIndex % rotated.length : 0;
+    const tail = logicPool.filter((k) => k !== first);
+    const offset = options?.sessionIndex && options.sessionIndex > 0 && tail.length > 0 ? options.sessionIndex % tail.length : 0;
+    const sequence = [first, ...tail.slice(offset), ...tail.slice(0, offset)];
     return Array.from({ length: totalRounds }, (_, i) => {
-      const lk = rotated[(i + offset) % rotated.length];
+      const lk = sequence[i % sequence.length];
       return {
         roundIndex: i,
         mechanic: lk,
@@ -170,9 +171,22 @@ export function planSessionRoundMechanics(
     area !== 'silabas' &&
     primaryMechanic !== 'phonological' &&
     new Set(cycle).size >= 2;
-  const offset = canRotate ? (options!.sessionIndex! % cycle.length) : 0;
+  const first = cycle[0];
+  const others = Array.from(new Set(cycle)).filter((m) => m !== first);
+  if (canRotate && others.length >= 2) {
+    const offset = options!.sessionIndex! % others.length;
+    const rotOthers = [...others.slice(offset), ...others.slice(0, offset)];
+    return Array.from({ length: totalRounds }, (_, i) => {
+      const mech = i % 3 === 0 ? first : rotOthers[(i - Math.floor(i / 3) - 1) % rotOthers.length];
+      return {
+        roundIndex: i,
+        mechanic: mech,
+        label: MECHANIC_LABELS[mech] ?? mech,
+      };
+    });
+  }
   return Array.from({ length: totalRounds }, (_, i) => {
-    const mech = cycle[(i + offset) % cycle.length];
+    const mech = cycle[i % cycle.length];
     return {
       roundIndex: i,
       mechanic: mech,

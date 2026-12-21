@@ -25,32 +25,25 @@
   - `fbc4257` — Fase 6 (`F6.1`–`F6.6`): auditoría visual, 34 SVGs `es-MX` y `LEA_AUDITORIA_ILUSTRACIONES.md`
   - `917c62d` — Fase 7 (`F7.1`–`F7.5`): evidencias en 13 dimensiones, variedad pedagógica y migraciones idempotentes
   - `47e70e1` — Fase 8 (`F8.1`–`F8.5`): auditoría integral de audio, guardas §40 y paquete oficial para Muse
-  - Commit actual — `feat(qa): Fase 9 (F9.1-F9.5) - matriz de 36 pruebas independientes, auditoría generativa y verificación Chromium`
+  - `9b0ba32` — Fase 9 (`F9.1`–`F9.5`): matriz de 36 pruebas independientes, auditoría generativa y verificación Chromium (`firebase-rules.yml` `50904777632` verde `1m04s`; `lea-ci.yml` `50904772733` halló rotación errónea en ronda 1 y timeout `15m0s`)
+  - Commit actual — `fix(planner): conservar mecánica elegida en ronda 1 al rotar sesiones y ampliar timeout de CI`
 - **PRs abiertos previos (no tocados):** PR #26 `fix/lea-responsive-system` (`74b03b6`).
 - **Autorización de merge:** NO autorizada. Prohibido fusionar a `main` sin aprobación explícita del propietario.
 - **No rastreados ignorables:** `dist/`, `node_modules/`, `package-lock.json`, `ui-audit/`.
 
 ---
 
-## 2. Verificación ejecutada en cierre de Fase 9 (`F9.1`–`F9.5`)
+## 2. Verificación ejecutada en cierre de Fase 9 (`F9.1`–`F9.5`) y corrección de CI
 
+- **Causa raíz real corregida tras CI `50904772733` (`src/engine/sessionPlanner.ts`):** cuando `sessionIndex > 0`, `planSessionRoundMechanics` rotaba también `cycle[0]` fuera de `primaryMechanic` (convirtiendo ronda 1 de `monoComplete` en `monoListen`). Ahora la ronda 0 siempre respeta la mecánica elegida (`first`), rotando únicamente las rondas posteriores (`tail` en `logica`, `others` en áreas generales con ≥2 alternativas sin repeticiones consecutivas). Se añadieron regresiones en [src/engine/sessionDeduplicator.test.ts](src/engine/sessionDeduplicator.test.ts) (`sumVisual`, `monoComplete` `0..2`, `logica`/`classify` `0..1`). Además, `.github/workflows/lea-ci.yml` subió `timeout-minutes: 15` → `25` para ejecutar `scripts/verify-ui.mjs` completo sin filtro con holgura.
 - **Node local:** `v22.23.5` (CI usa Node `24`; sin `firebase` CLI local).
 - **`npm run lint` (`tsc --noEmit`):** OK (`0` errores).
-- **`npm test` (con `set -eo pipefail`):** **`272/272` pass, `0` fail** (`5` suites, `32.3 s`), incluyendo **`38/38`** pruebas nuevas:
-  - [src/engine/linguisticMatrix36.test.ts](src/engine/linguisticMatrix36.test.ts) (`M01`–`M36`, independientes del generador; verificado `independentRhymeSuffix`, `resolvePhraseReadingMode`, `oddOne` con 4+ rasgos, `M32` `normalizeProfile` + `rewardProgress.spentStars`, `M34` `encodeCloudBackup`/`splitSnapshot`/`joinSnapshot`, `M36` 13 dimensiones + antimemorización).
-  - [src/engine/generativePedagogicalAudit.test.ts](src/engine/generativePedagogicalAudit.test.ts) (`Bloque A` exhaustivo sobre bancos finitos activos + `Bloque B` multi-semilla `1..15` con dificultades `1..5`, familias, perfiles previos, ayudas `LearningAids`, `12` memoramas con tope único `4` pares en dificultad `1` Anexo N, `11` lógicas, `planSessionRoundMechanics`, `checkAmbiguousDistractors` `30/30` válidas y `pickUniqueSessionItem`).
+- **`npm test` (con `set -eo pipefail`):** **`272/272` pass, `0` fail** (`5` suites, `26.56 s`), incluyendo **`38/38`** pruebas nuevas (`linguisticMatrix36.test.ts` + `generativePedagogicalAudit.test.ts`).
 - **`node --import tsx --test src/cloud/*.test.ts`:** **`14/14` pass** (`0` fail).
-- **`npm run build`:** OK (`5.10 s`, PWA precache `49` entradas / `13,269.99 KiB`); `public/` restaurado y sin `public/lea-*.png`.
-- **5 exportadores idempotentes:**
-  - `export-vocabulary-audit.ts`: SHA-256 `a19af2a3765fbf2ebc5fb27fc01e63ba9334848470a2dc4a6f4b6045a713b324` (intacto).
-  - `export-practice-coverage.ts`: OK (`orderedPositiveSums: 4950`, `positiveSubtractions: 4950`).
-  - `export-visual-audit.ts`: `{"vocabulary":617,"decodable":500,"educationalKeys":628,"missing":[],"worlds":32,"worldMissing":[],"actorGaps":["pez"],"activitySlots":320,"rewardSlots":320}`.
-  - `export-muse-pending.ts`: **`2`** pendientes transparentes §40.
-  - `export-muse-package.ts`: `git diff --stat muse-entrega/ LEA_AUDITORIA_AUDIO.md LEA_AUDITORIA_VOCABULARIO.csv` vacío (100 % idempotente).
-- **Verificación real en Chromium (`/usr/bin/google-chrome`, `scripts/verify-ui.mjs`):**
-  - Ejecución completa sin filtro: alcanzó el límite local de `600 s` avanzando activamente sobre los `135` PNG de 27 mundos (`OK` en las 9 primeras comprobaciones hasta `Torre Encantada`, escribiendo hasta `bloque1-arquera-1920x1080.png`). Por ello se agregó el filtro opcional `VERIFY_UI_FILTER` (sin efecto en CI cuando no está definido).
-  - Ejecución focalizada (`VERIFY_UI_FILTER="Fase 9|Familias silábicas|Abecedario|Trazos|Iteración 3|Respaldo|Composición creativa|Estudio temático"`): **`19/20` OK**, `errors: []`, `missing: []`, con **`Fase 9: actividades reestructuradas es-MX en resoluciones horizontales` OK** (8 resoluciones horizontales `568×320`–`1920×1080`, `"Familias silábicas"`/`"Formar palabras"` sin `"Monosílabos"`, bocina sin aviso faltante, ronda familia `M` `640×360`, Abecedario `27` letras `nn` sin `ch`/`ll`, Cuento activo `data-reading-modality="comprension_oral"`, Escritura `"Una letra por cuadro. Tildes opcionales."` y Clasificar sin `"Lugares"` §40). Único fallo transitorio inicial: `Familias silábicas: variedad contextual` (`Timeout 8000ms` esperando `monoComplete`), revalidado **`1/1` OK** aislado (`10 s`) y **`2/2` OK** tras `Actividades visuales` (`errors: []`, `missing: []`).
-  - **Inspección visual directa de 6 capturas (`view_file`):** `ui-audit/fase9-lectura-568.png`, `ui-audit/fase9-abc-640.png`, `ui-audit/fase9-abc-1024.png`, `ui-audit/fase9-cuentos-844.png`, `ui-audit/fase9-escritura-568.png` y `ui-audit/fase9-escritura-1920.png` — sin recortes, superposiciones ni distorsiones.
+- **`npm run build`:** OK (`6.15 s`, PWA precache `49` entradas / `13,270.26 KiB`); `public/` restaurado y sin `public/lea-*.png`.
+- **5 exportadores idempotentes (verificados en `9b0ba32`, sin cambios en datos/audio en este parche):** `LEA_AUDITORIA_VOCABULARIO.csv` SHA-256 `a19af2a3765fbf2ebc5fb27fc01e63ba9334848470a2dc4a6f4b6045a713b324`, `export-muse-pending.ts` `2`, `muse-entrega/` sin diff.
+- **Reproducción exacta en Chromium (`/usr/bin/google-chrome`, `VERIFY_UI_FILTER`):** **`4/4` OK**, `errors: []`, `missing: []` (`Estudio temático` → `Atrás en actividad con progreso` → `Familias silábicas: variedad contextual` → `Fase 9`).
+- **Inspección visual directa de 6 capturas (`view_file`):** `ui-audit/fase9-lectura-568.png`, `ui-audit/fase9-abc-640.png`, `ui-audit/fase9-abc-1024.png`, `ui-audit/fase9-cuentos-844.png`, `ui-audit/fase9-escritura-568.png` y `ui-audit/fase9-escritura-1920.png` — sin recortes, superposiciones ni distorsiones.
 - **Archivos protegidos intactos:** `public/audio/*`, `Muse Audios/*`, `firestore.rules`, `package-lock.json` y los 7 archivos bloqueados por SHA-1 (`UNTOUCHED OK`).
 
 *(Nota honesta sin modificar alcance de Fase 8: `src/components/ActivityCard.tsx:21` conserva `'writing:writeWord'` → `inst_word_build.mp3` ["Escucha la palabra y toca sus sílabas en orden."]; queda registrada para evaluación en Fase 10 / futura iteración Muse.)*

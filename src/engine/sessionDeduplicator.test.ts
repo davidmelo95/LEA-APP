@@ -120,7 +120,25 @@ describe('Fase 7.2: variedad pedagógica equilibrada y alcance del objetivo', ()
     const sumPlan1 = planSessionRoundMechanics('sumas', 'sumVisual', 6, { sessionIndex: 1 });
     assert.equal(isObjectiveScopedPlan('sumas', 'sumVisual', sumPlan0), true);
     assert.equal(isObjectiveScopedPlan('sumas', 'sumVisual', sumPlan1), true);
-    assert.notEqual(sumPlan0[0].mechanic, sumPlan1[0].mechanic);
+    assert.equal(sumPlan0[0].mechanic, 'sumVisual');
+    assert.equal(sumPlan1[0].mechanic, 'sumVisual');
+
+    const monoComplete0 = planSessionRoundMechanics('mono', 'monoComplete', 6, { sessionIndex: 0 });
+    const monoComplete1 = planSessionRoundMechanics('mono', 'monoComplete', 6, { sessionIndex: 1 });
+    const monoComplete2 = planSessionRoundMechanics('mono', 'monoComplete', 6, { sessionIndex: 2 });
+    assert.equal(monoComplete0[0].mechanic, 'monoComplete');
+    assert.equal(monoComplete1[0].mechanic, 'monoComplete');
+    assert.equal(monoComplete2[0].mechanic, 'monoComplete');
+    assert.notEqual(monoComplete0[1].mechanic, monoComplete1[1].mechanic);
+    assert.equal(isObjectiveScopedPlan('mono', 'monoComplete', monoComplete0), true);
+    assert.equal(isObjectiveScopedPlan('mono', 'monoComplete', monoComplete1), true);
+    assert.equal(isObjectiveScopedPlan('mono', 'monoComplete', monoComplete2), true);
+
+    const logic0 = planSessionRoundMechanics('logica', 'classify', 6, { difficulty: 2, sessionIndex: 0 });
+    const logic1 = planSessionRoundMechanics('logica', 'classify', 6, { difficulty: 2, sessionIndex: 1 });
+    assert.equal(logic0[0].mechanic, 'classify');
+    assert.equal(logic1[0].mechanic, 'classify');
+    assert.notEqual(logic0[1].mechanic, logic1[1].mechanic);
 
     const subPlan = planSessionRoundMechanics('restas', 'subStars', 6, { sessionIndex: 0 });
     assert.equal(isObjectiveScopedPlan('restas', 'subStars', subPlan), true);
