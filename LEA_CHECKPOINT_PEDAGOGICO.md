@@ -26,16 +26,18 @@
   - `917c62d` — Fase 7 (`F7.1`–`F7.5`): evidencias en 13 dimensiones, variedad pedagógica y migraciones idempotentes
   - `47e70e1` — Fase 8 (`F8.1`–`F8.5`): auditoría integral de audio, guardas §40 y paquete oficial para Muse
   - `9b0ba32` — Fase 9 (`F9.1`–`F9.5`): matriz de 36 pruebas independientes, auditoría generativa y verificación Chromium (`firebase-rules.yml` `50904777632` verde `1m04s`; `lea-ci.yml` `50904772733` halló rotación errónea en ronda 1 y timeout `15m0s`)
-  - Commit actual — `fix(planner): conservar mecánica elegida en ronda 1 al rotar sesiones y ampliar timeout de CI`
+  - `b771ae8` — Fix `sessionPlanner.ts` ronda 1 + timeout `25 m` (`firebase-rules.yml` `50909047776` verde `51s`; `lea-ci.yml` `50909043636` tuvo **`0` `FAIL`** incl. `OK Atrás en actividad con progreso`, `32/32` mundos y `990/990` casos, pero alcanzó `25m0s` en ejecución serial)
+  - Commit actual — `ci(verify-ui): particionar auditoría Chromium en 3 grupos paralelos (core, worlds, levels) sin omitir pruebas`
 - **PRs abiertos previos (no tocados):** PR #26 `fix/lea-responsive-system` (`74b03b6`).
 - **Autorización de merge:** NO autorizada. Prohibido fusionar a `main` sin aprobación explícita del propietario.
 - **No rastreados ignorables:** `dist/`, `node_modules/`, `package-lock.json`, `ui-audit/`.
 
 ---
 
-## 2. Verificación ejecutada en cierre de Fase 9 (`F9.1`–`F9.5`) y corrección de CI
+## 2. Verificación ejecutada en cierre de Fase 9 (`F9.1`–`F9.5`) y paralelización de CI
 
-- **Causa raíz real corregida tras CI `50904772733` (`src/engine/sessionPlanner.ts`):** cuando `sessionIndex > 0`, `planSessionRoundMechanics` rotaba también `cycle[0]` fuera de `primaryMechanic` (convirtiendo ronda 1 de `monoComplete` en `monoListen`). Ahora la ronda 0 siempre respeta la mecánica elegida (`first`), rotando únicamente las rondas posteriores (`tail` en `logica`, `others` en áreas generales con ≥2 alternativas sin repeticiones consecutivas). Se añadieron regresiones en [src/engine/sessionDeduplicator.test.ts](src/engine/sessionDeduplicator.test.ts) (`sumVisual`, `monoComplete` `0..2`, `logica`/`classify` `0..1`). Además, `.github/workflows/lea-ci.yml` subió `timeout-minutes: 15` → `25` para ejecutar `scripts/verify-ui.mjs` completo sin filtro con holgura.
+- **Partición paralela de Chromium sin omisiones (`scripts/verify-ui.mjs`, `.github/workflows/lea-ci.yml`):** `VERIFY_UI_GROUP` divide matemáticamente las comprobaciones en `core` ⊔ `worlds` (`Bloques de cuento y aventura` + `Mundo *`) ⊔ `levels` (`Auditoría de las once áreas`), con `reporte-<group>.json` y guarda contra ejecuciones vacías (`!report.checks.length`). Job `validate` (`15 m`) compila y publica `lea-build-bundle`; matriz `verify-ui` (`[core, worlds, levels]`, `20 m` c/u, `fail-fast: false`) corre los 3 en paralelo. Smoke local `VERIFY_UI_GROUP=core VERIFY_UI_FILTER="Fase 9"` OK (`reporte-core.json`).
+- **Causa raíz real corregida tras CI `50904772733` (`src/engine/sessionPlanner.ts`):** ronda 0 siempre respeta la mecánica elegida (`first`), rotando únicamente las rondas posteriores (`tail` en `logica`, `others` en áreas generales con ≥2 alternativas sin repeticiones consecutivas); regresiones en [src/engine/sessionDeduplicator.test.ts](src/engine/sessionDeduplicator.test.ts).
 - **Node local:** `v22.23.5` (CI usa Node `24`; sin `firebase` CLI local).
 - **`npm run lint` (`tsc --noEmit`):** OK (`0` errores).
 - **`npm test` (con `set -eo pipefail`):** **`272/272` pass, `0` fail** (`5` suites, `26.56 s`), incluyendo **`38/38`** pruebas nuevas (`linguisticMatrix36.test.ts` + `generativePedagogicalAudit.test.ts`).

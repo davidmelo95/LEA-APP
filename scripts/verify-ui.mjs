@@ -13,8 +13,12 @@ const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFac
 page.setDefaultTimeout(8000);
 page.on('pageerror',e=>report.errors.push(e.message));
 page.on('response',r=>{if(r.status()===404&&!r.url().endsWith('/favicon.ico'))report.missing.push(r.url());});
+const groupName=process.env.VERIFY_UI_GROUP||'';
+const isWorldsCheck=name=>/^Bloques de cuento y aventura|^Mundo /.test(name);
+const isLevelsCheck=name=>/^Auditoría de las once áreas/.test(name);
+const matchesGroup=name=>!groupName||(groupName==='worlds'?isWorldsCheck(name):groupName==='levels'?isLevelsCheck(name):groupName==='core'?!isWorldsCheck(name)&&!isLevelsCheck(name):(()=>{throw new Error('VERIFY_UI_GROUP desconocido: '+groupName);})());
 const filterRe=process.env.VERIFY_UI_FILTER?new RegExp(process.env.VERIFY_UI_FILTER,'i'):null;
-const check=async(name,fn)=>{if(filterRe&&!filterRe.test(name))return;try{await fn();report.checks.push({name,ok:true});console.log('OK',name);}catch(e){report.checks.push({name,ok:false,error:String(e)});console.error('FAIL',name,String(e));}};
+const check=async(name,fn)=>{if(!matchesGroup(name)||(filterRe&&!filterRe.test(name)))return;try{await fn();report.checks.push({name,ok:true});console.log('OK',name);}catch(e){report.checks.push({name,ok:false,error:String(e)});console.error('FAIL',name,String(e));}};
 const home=async(world='hadas')=>{await page.goto(base+'/?autostart=1&world='+world);await page.getByTestId('home-screen').waitFor();};
 const click=async(name)=>page.getByRole('button',{name}).first().click();
 try{
@@ -1649,6 +1653,7 @@ try{
 }finally{
  await browser.close();
  await writeFile('ui-audit/reporte.json',JSON.stringify(report,null,2));
+ if(groupName)await writeFile('ui-audit/reporte-'+groupName+'.json',JSON.stringify(report,null,2));
 }
 console.log(JSON.stringify(report,null,2));
-if(report.checks.some(c=>!c.ok)||report.errors.length||report.missing.length)process.exitCode=1;
+if(!report.checks.length||report.checks.some(c=>!c.ok)||report.errors.length||report.missing.length)process.exitCode=1;

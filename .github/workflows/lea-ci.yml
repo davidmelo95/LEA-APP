@@ -10,7 +10,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,20 +37,50 @@ jobs:
       - name: Exportar locuciones pendientes de Muse
         if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
         run: npx tsx scripts/export-muse-pending.ts
-      - name: Instalar Chromium para pruebas de navegador
+      - name: Publicar compilación y reportes para Chromium
         if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lea-build-bundle
+          retention-days: 1
+          path: |
+            dist/
+            ui-audit/
+  verify-ui:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [core, worlds, levels]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Instalar dependencias
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Descargar compilación y reportes
+        uses: actions/download-artifact@v4
+        with:
+          name: lea-build-bundle
+          path: .
+      - name: Verificar artefactos previos
+        run: test -f dist/index.html && test -f ui-audit/auditoria-grafica.json
+      - name: Instalar Chromium para pruebas de navegador
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Verificación visual y táctil simulada
-        if: ${{ success() }}
+      - name: Verificación visual y táctil simulada (${{ matrix.group }})
         run: |
           npm exec vite preview -- --host 127.0.0.1 --port 4173 > /tmp/lea-preview.log 2>&1 &
-          node scripts/verify-ui.mjs
-      - name: Capturas y reporte
+          VERIFY_UI_GROUP=${{ matrix.group }} node scripts/verify-ui.mjs
+      - name: Capturas y reporte (${{ matrix.group }})
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: lea-auditoria-visual
+          name: lea-auditoria-visual-${{ matrix.group }}
           path: ui-audit/
           if-no-files-found: warn
