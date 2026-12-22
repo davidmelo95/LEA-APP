@@ -230,3 +230,16 @@ CI del diseño global rechazado 30138c7b falló en navegador (50433440804); fue 
   3. `Iteración 3` check: aislado `completedLevels: []` / `dispenser` de `Composición creativa`, excluidos `start_*` gratuitos al contar coleccionables nuevos, y espera determinista con `[data-answer-option="odd_target"]`.
   4. `ParentPanel > Voz` en `568×320`: `audioNotice` encima de `voice-selector-grid` podía empujar las 2 voces fuera de `320px` tras actividad previa -> movido debajo de `voice-selector-grid` (verificado `2/2` voces visibles e `Iteración 3` `OK`).
 - **Resultados finales locales (Node `v22.23.5`):** `lint` (0), `test` (`190/190`), `src/cloud/*.test.ts` (`13/13`), `build` (`7.24s`, `49` precache), exportaciones (`617`/`500`/`628`, `0` faltantes, `0` pendientes Muse), `verify-ui.mjs` (`92/92` comprobaciones y `990/990` casos en lotes acotados, `0` errores, `0` 404). Sin `firebase` CLI local.
+
+## Auditoría de cierre lingüística y pedagógica `es-MX` (`feat/auditoria-linguistica-pedagogica`, 21-12-2026)
+- **Hallazgos críticos/altos cerrados (ver detalle completo en [LEA_AUDITORIA_LINGUISTICA.md](LEA_AUDITORIA_LINGUISTICA.md)):**
+  1. `28` `practice_initial_*` con grafías mixtas + `2` singletons (`oral_zapato`, `oral_koala`) → motor `linguisticsEsMx.ts` (`0` conflictos en `367`).
+  2. `85` vocablos regionales/raros excluidos del banco activo (`618/618` auditadas, `421`/`420`/`532` activas, `34` reemplazos en cuarentena §40, IDs históricos preservados).
+  3. Diéresis `Ü` preservada (`Ñ ≠ N`, `Ü ≠ U`), `buildWord` sin duplicados/homófonos, Memorama sin colisiones fonéticas, `311/311` frases sin familias faltantes, guarda `resolvePhraseReadingMode` (`18` frases) y `16/16` cuentos `comprension_oral`.
+  4. `13` dimensiones adaptativas §30, guardas §31, migración `v0→v1` idempotente (`DB_VERSION = 4`), `syncPolicy.ts` protegiendo `evidenceByDimension`.
+  5. `8,194` MP3 verificados (`0` cabeceras rotas, `0` `<2,500 B`, `1` anomalía `word_masa.mp3` `2.61×`), `8` clips contradictorios bloqueados, cuarentena `lugares_extra`, silencios UI resueltos y paquete oficial `muse-entrega/` (`122`/voz, `0` regeneraciones).
+  6. **Bug real detectado por CI `50904772733` (`9b0ba32`):** `sessionPlanner.ts` rotaba la ronda 1 fuera de `primaryMechanic` con `sessionIndex > 0`; corregido en `b771ae8` fijando ronda `0` a la mecánica elegida.
+  7. **Timeout serial de CI (`50909043636`):** partición paralela disjunta `VERIFY_UI_GROUP` (`core` ⊔ `worlds` ⊔ `levels`) en `e9f2a97`, sin omitir pruebas.
+- **Evidencia certificada en SHA `e9f2a97`:** `lint` (`0`), `npm test` (`272/272`), `src/cloud/*.test.ts` (`14/14`), `build` (`6.15 s` / `49` precache / `13,270.26 KiB`), `Validación LEA` ([50914622746](https://github.com/davidmelo95/LEA-APP/actions/runs/50914622746): `4/4` `success`, `0` `FAIL`, `"errors": []`, `"missing": []`) y `Seguridad Firebase LEA` ([50914626640](https://github.com/davidmelo95/LEA-APP/actions/runs/50914626640): `emulator` `success`, `53 s`).
+- **Brechas residuales honestas:** `ActivityCard.tsx:21` (`'writing:writeWord'` → `inst_word_build.mp3`), `actorGaps: ["pez"]` y 4 etiquetas dentro de SHA-1, grabación Muse (`122`/voz) y escucha humana (`175` clips), pruebas físicas Android/offline y sincronización física Firebase. Sin fusión a `main`.
+

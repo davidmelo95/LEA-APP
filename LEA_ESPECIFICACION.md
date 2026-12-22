@@ -889,3 +889,43 @@ Prevalece sobre criterios anteriores incompatibles respecto a la entrega de reco
 ### AE.7 Optimización densa móvil de Ajustes (`ParentPanel`)
 - Fusión del botón `'Todos los ajustes'` en `<header>` (`hdrH`: `44px → 38px`) eliminando la fila redundante superior; cuadrículas semánticas desde `520px` (sustituyendo quiebres `sm:` de `640px`); `voz` prioriza las 2 voces oficiales lado a lado seguidas de 4 deslizadores y la barra compacta de Muse; `respaldo` empareja nube e instalación/JSON en 2 columnas.
 - Reducción de `scrollH` en `568×320`: `progreso` `2008→1142` (`-43%`), `perfiles` `525→320` (`-39%`), `aprendizaje` `1170→839` (`-28%`), `voz` `866→489` (`-44%`, `2/2` voces), `mundos` `475→320` (`-33%`, `4/4` grupos y rotación), `accesibilidad` `475→320` (`-33%`, `4/4` interruptores), `premios` `1261→680` (`-46%`, `4/4` ritmos), `respaldo` `617→446` (`-28%`). Desbordamiento horizontal `0` en las 8 resoluciones y amplitud preservada en tablet/PC.
+
+---
+
+## Anexo AF — Auditoría, reestructuración y perfeccionamiento lingüístico y pedagógico integral `es-MX` (21 de diciembre de 2026)
+
+Prevalece sobre criterios lingüísticos o curriculares anteriores incompatibles, sin revocar requisitos de preservación histórica, bienestar infantil, economía de estrellas ni arquitectura offline/Firebase. Detalle completo en [LEA_AUDITORIA_LINGUISTICA.md](LEA_AUDITORIA_LINGUISTICA.md).
+
+### AF.1 Estándar `es-MX` y política léxica
+- Español mexicano natural, cotidiano e infantil (4–8 años; foco principal niña mexicana de 6 años) como estándar oficial de contenido, consignas y voz (`LEA_ESTANDAR_LINGUISTICO_ES_MX.md`).
+- Auditoría individual de `618/618` entradas (`LEA_AUDITORIA_VOCABULARIO.csv`, SHA-256 `a19af2a3…`): `CONSERVAR: 527`, `CORREGIR: 6`, `SUSTITUIR: 29`, `RELEGAR_ORAL: 41`, `RETIRAR_ACTIVO: 15`. Bancos jugables `ACTIVE_*` (`421`/`420`/`532` únicas activas, `85` excluidas) manteniendo intactos los IDs históricos (`WORDS: 501`, `DECODABLE_WORDS: 500`, `PRACTICE_WORDS: 467`). `34` reemplazos/refuerzos en cuarentena §40 hasta recibir sus audios Muse (`PENDING_ES_MX_REPLACEMENTS`).
+
+### AF.2 Motor lingüístico centralizado (`src/engine/linguisticsEsMx.ts`)
+- Distinción explícita entre letra, nombre, grafema, fonema, dígrafo, sílaba oral/escrita, acento, tilde, rima tónica y decodificabilidad real sin subcadenas (`617/617` silabeos verificados, `0` discrepancias).
+- Tratamiento riguroso de `B/V`, seseo `S/C/Z`, `C/Q/K`, `G/J`, `GU/GÜ`, yeísmo `LL/Y` + `Y` vocálica, `R/RR`, `H` muda, `Ñ ≠ N`, `X/W/K`, diptongos, triptongos e hiatos.
+- Eliminados los `28` conflictos de grafía mixta en `practice_initial_*` (`oral_zapato`/`oral_koala` retirados; `980` fonológicos activos, `0` conflictos). Escritura `initial_tolerant` (tolera omisión de tilde mostrando siempre el modelo acentuado) vs `strict_orthography`, manteniendo **`Ñ ≠ N`** y **`Ü ≠ U`** estrictos.
+
+### AF.3 Progresión curricular y nomenclatura
+- `"Monosílabos"` se presenta como **`"Familias silábicas"`** (conservando `id: 'mono'`); `id: 'silabas'` como **`"Palabras y frases"`** / **`"Formar palabras"`**.
+- `ALPHABET` conserva exactamente **27 letras oficiales RAE/ASALE** (sin `CH`/`LL` como letras), distinguiendo nombre y sonido; sincronía §40 en `Y` (`word: 'Yoyó'`, `preferredSpellingEsMx: 'Yoyo'`).
+- `curriculumProgression.ts`: `18` habilidades flexibles acíclicas, `20` familias / `100` sílabas en `6` estructuras + `12` grupos futuros (`forceFiveSyllables: false`), `verifyPhraseDecoding` (`0` familias faltantes en `311/311` frases), `resolvePhraseReadingMode` (`18` frases degradadas a `listen_comprehend`) y `STORY_READING_INFO` (`16/16` cuentos `comprension_oral`, `data-reading-modality` en menú y escenario activo).
+
+### AF.4 Actividades y planificación de sesiones
+- `12` familias de actividades auditadas y documentadas (`LEA_CATALOGO_DE_ACTIVIDADES.md`): `buildWord` con clave escrita (`0` duplicados/homófonos), Memorama sin colisiones fonéticas (`letra_dibujo`, `silaba_silaba`), `phrase_exp_dame_pomo` excluida (`310` frases activas / `283` guiadas / `1,024` escritura), `UNIQUE_IMAGE_GALLERY` (`472`), concordancia singular en matemáticas, `shapes` `"una estrella"` (§40), `cuentos_lv_6` y `cohete_estrellas` `e2`.
+- **`sessionPlanner.ts`:** la ronda `0` conserva siempre la mecánica explícitamente elegida (`primaryMechanic`) incluso cuando `sessionIndex > 0`; solo rotan las rondas posteriores sin repeticiones consecutivas (bug real detectado y corregido tras CI `50904772733`).
+
+### AF.5 Ilustraciones `es-MX` (`src/art/EsMxVisualArt.tsx`)
+- `34` SVGs en estilo pastel orgánico (`10` nuevas en cuarentena §40, `4` correcciones semánticas obligatorias: `cometa`, `copa`, `lima`, `limon`; `3` refinamientos: `pote`, `polo`, `quema`; `17` mejoras activas incl. `zapato`). Preservados `32` mundos (`worldMissing: []`) y los `7` archivos bloqueados por SHA-1.
+
+### AF.6 Evidencias adaptativas (13 dimensiones) y migración idempotente
+- `ALL_EVIDENCE_DIMENSIONS` (`13` dimensiones §30), `inferEvidenceDimensions` (oralidad nunca contamina `autonomous_reading`), guardas §31 (ayudas ≠ dominio autónomo, ambigüedad descartada, antimemorización `isConsolidatedMastery`).
+- `pedagogicalMigration.ts` (`PEDAGOGICAL_MIGRATION_VERSION = 1`, `DB_VERSION = 4` conservado): marca `historical_retired`/`inconclusive_legacy` y corrige `letter`→`'phoneme'` de forma idempotente sin borrar historial, estrellas, premios ni compras; `canJoinSharedAutomatically` protege `evidenceByDimension` (`firestore.rules` intacto).
+
+### AF.7 Gobernanza de audio §40 y paquete oficial para Muse
+- `8,194` MP3 verificados (`4,097`/voz: `630` `orig_630` + `3,467` `lote2_3467`, `0` cabeceras rotas, `0` `<2,500 B`, `1` anomalía `word_masa.mp3` `2.61×`, **`0`** MP3 regenerados ni eliminados).
+- Partición exacta por voz: `CONSERVAR: 3,573`, `REUTILIZAR: 10`, `REGENERAR` (origen en disco preservado): `8`, `RETIRAR_ACTIVO: 331`, `REVISION_AUDITIVA_PENDIENTE: 175`. Paquete oficial `muse-entrega/`: **`114` `NUEVA` + `8` `REGENERAR` = `122`/voz (`244` totales)**; `8` `BLOCKED_CONTRADICTORY_CLIP_FILES`, cuarentena `lugares_extra` (`ACTIVE_CLASSIFY_GROUPS`) y silencios UI corregidos (`ActivityCard`, `AdventureMap`, `StudyHub`, `WritingTraceGame`, `word`→`numeros`).
+
+### AF.8 Matriz de 36 pruebas, auditoría generativa y CI paralela 3×
+- `linguisticMatrix36.test.ts` (`M01`–`M36`) + `generativePedagogicalAudit.test.ts` (`Bloque A` exhaustivo + `Bloque B` multi-semilla `1..15`), total `272/272` unitarias y `14/14` de nube.
+- `scripts/verify-ui.mjs` añade bloque `Fase 9` (8 resoluciones horizontales `568×320`–`1920×1080`) y partición `VERIFY_UI_GROUP` (`core` ⊔ `worlds` ⊔ `levels`, `reporte-<group>.json` y guarda no-vacía), ejecutada en paralelo en `.github/workflows/lea-ci.yml` (`50914622746` `4/4` `success`, `50914626640` `success` sobre `e9f2a97`).
+
