@@ -70,3 +70,20 @@ test('rutas ajenas al respaldo están cerradas por defecto',async()=>{
  await assertFails(setDoc(doc(db,'leaAccounts','adult-a'),{name:'demo'}));
  await assertFails(setDoc(doc(db,'other','demo'),{value:1}));
 });
+test('propietario Google puede eliminar atómicamente un archivo de conflicto y sus partes; terceros no',async()=>{
+ const a=google('adult-a'),b=google('adult-b'),anon=env.unauthenticatedContext().firestore();
+ const archiveId='archive-123456789012345678901234';
+ const refA=doc(a,'leaAccounts','adult-a','deviceBackups',archiveId);
+ await assertSucceeds(batch(a,refA,1,hash,3).commit());
+ for(const other of [b,anon]){
+  const forbidden=doc(other,'leaAccounts','adult-a','deviceBackups',archiveId);
+  const badDel=writeBatch(other);badDel.delete(part(forbidden,0));badDel.delete(forbidden);
+  await assertFails(badDel.commit());
+ }
+ const del=writeBatch(a);
+ for(let i=0;i<3;i++)del.delete(part(refA,i));
+ del.delete(refA);
+ await assertSucceeds(del.commit());
+ assert.equal((await getDoc(refA)).exists(),false);
+ assert.equal((await getDocs(collection(refA,'parts'))).size,0);
+});

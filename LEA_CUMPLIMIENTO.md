@@ -264,3 +264,9 @@ Responsividad: no cumple aún expectativas del propietario; conceptos de tres sa
 - **Evidencia local (`Node v22.23.5`):** `npm run lint` (`0`), `npm test` (`272/272`, `pipefail`), `src/cloud/*.test.ts` (`14/14`), `npm run build` (`20.61 s`, `49` precache / `13,280.67 KiB`, `dist/sw.js` `v4` únicamente, `public/` restaurado con `4,219`+`4,219` MP3), `export-muse-package.ts` idempotente SHA-256 (`3,687+10+0+338+184=4,219`).
 - **No certificado todavía:** Chromium/CI/Netlify de Fase 11 en PR #29 (en ejecución), escucha humana de los **`184`** MP3 (`7` clips cortos Lote 3 + `word_masa.mp3` `2.61×`), pruebas físicas Android/offline (`v4`), sincronización física Firebase y aprobación explícita de fusión a `main`.
 
+
+## Cierre PR #29 (`5f6c42d`) y Firebase Fase 3 (`feat/firebase-fase3-reconcile-retention`, 22-12-2026)
+- **PR #29 fusionado y certificado en `main` (`5f6c42d`):** `Validación LEA` ([51084504181](https://github.com/davidmelo95/LEA-APP/actions/runs/51084504181)) **`4/4 success`** (`4,219` + `4,219` = `8,438` MP3, `0` pendientes Muse, caché `v4`).
+- **Firebase Fase 3 (Anexo AG):** implementada conciliación 3 vías/2 vías (`reconcileProgress.ts`, `baseSnapshotStore.ts`), retención Spark con borrado atómico (`retentionPolicy.ts`, `firebaseClient.ts`) y preferencias locales por dispositivo (`devicePreferences.ts`), sin tocar `firestore.rules` ni `DB_VERSION = 4`.
+- **Evidencia local (`Node v22.23.5`):** `lint` `0`, `npm test` `283/283`, `src/cloud/*.test.ts` `25/25`, `build` `19.26 s` (`49` precache / `13,313.43 KiB`, `v4` OK), Chromium `3/3` `OK` (`Actividades visuales`, `Iteración 3`, `Respaldo`, `errors: []`, `missing: []`).
+- **Requiere validación externa/física:** CI/emulador/Netlify del nuevo PR, prueba real de sincronización en 2 dispositivos Android/escritorio, escucha humana de `184` MP3 y aprobación explícita de fusión a `main`.

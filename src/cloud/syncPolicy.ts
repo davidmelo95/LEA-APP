@@ -2,6 +2,7 @@ import type { LeaDatabase } from '../types/lea';
 import { snapshotDigest } from './snapshotParts';
 import { WARDROBE } from '../data/motivation';
 import { normalizeProfile } from '../storage/storage';
+import { stripDevicePreferencesForHash } from './devicePreferences';
 const FREE_JOIN_PRIZES=new Set(WARDROBE.filter(item=>item.rule.kind==='free').map(item=>item.id));
 export type SyncBase={localHash:string;remoteDigest:string;revision:number};
 export type RemoteHead={digest:string;localRevision:number};
@@ -13,9 +14,13 @@ function ordered(value:unknown):unknown {
 }
 // Storage stamps change on hydration; educational data, including profile timestamps,
 // remain part of the fingerprint. Never compare a subset of the star economy.
-export function progressHash(db:LeaDatabase) {
+export function progressHash(db:LeaDatabase, options?:{ignoreDevicePreferences?:boolean}) {
   const {updatedAt:_,...progress}=db;
-  return snapshotDigest(JSON.stringify(ordered({...progress,profiles:progress.profiles.map(normalizeProfile)})));
+  const source=options?.ignoreDevicePreferences
+    ? stripDevicePreferencesForHash({...progress,profiles:progress.profiles.map(normalizeProfile)})
+    : {...progress,profiles:progress.profiles.map(normalizeProfile)};
+  const {updatedAt:__,...canonical}=source;
+  return snapshotDigest(JSON.stringify(ordered(canonical)));
 }
 export function planSync(localHash:string,remote:RemoteHead|null,base:SyncBase|null):SyncDecision {
   if(!base)return remote?'conflict':'initialize';

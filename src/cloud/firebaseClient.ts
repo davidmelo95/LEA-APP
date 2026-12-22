@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, doc, getDocsFromServer, getDocFromServer, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, getDocFromServer, getFirestore, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { type BackupRecord } from './backupPolicy';
 import { splitSnapshot, joinSnapshot, snapshotDigest, MAX_PARTS } from './snapshotParts';
 
@@ -79,6 +79,35 @@ export async function readCopy(uid:string,id:string):Promise<CloudCopy|null>{
   });
   assertAccount(uid);
   return result;
+}
+export type CloudCopyHead = { id: string; digest: string; localRevision: number; partCount: number; savedAt: number };
+export async function listCopyHeads(uid: string): Promise<CloudCopyHead[]> {
+  assertAccount(uid);
+  const result = await getDocsFromServer(collection(store(), 'leaAccounts', uid, 'deviceBackups'));
+  assertAccount(uid);
+  const heads: CloudCopyHead[] = [];
+  for (const d of result.docs) {
+    const data = d.data();
+    const localRevision = Number(data.localRevision);
+    if (!Number.isSafeInteger(localRevision) || localRevision <= 0) continue;
+    const savedAt = data.savedAt?.toMillis?.() ?? 0;
+    const partCount = Number.isInteger(data.partCount) ? Number(data.partCount) : 0;
+    const digest = typeof data.digest === 'string' ? data.digest : '';
+    heads.push({ id: d.id, digest, localRevision, partCount, savedAt });
+  }
+  return heads.sort((a, b) => b.savedAt - a.savedAt);
+}
+export async function deleteCopy(uid: string, id: string): Promise<void> {
+  assertAccount(uid);
+  if (id === SHARED_ID) throw new Error('No se permite eliminar la copia compartida activa.');
+  const ref = copyRef(uid, id);
+  const partsSnap = await getDocsFromServer(collection(ref, 'parts'));
+  assertAccount(uid);
+  const batch = writeBatch(store());
+  for (const p of partsSnap.docs) batch.delete(p.ref);
+  batch.delete(ref);
+  await batch.commit();
+  assertAccount(uid);
 }
 export async function listCopies(uid: string): Promise<CloudCopy[]> {
   assertAccount(uid);
