@@ -91,7 +91,7 @@ test('Fase 6: 34 SVGs nuevos/rediseñados producen formas únicas con <path>, si
  assert.match(ILLUSTRATION_CATALOG.limon.meaning,/verde/i);
 });
 
-test('Fase 6 §40: las 10 claves nuevas de PENDING_ES_MX_REPLACEMENTS existen en catálogo/renderizador pero permanecen en cuarentena fuera de bancos activos',()=>{
+test('Fase 11: las 10 claves nuevas de PROMOTED_ES_MX_REPLACEMENTS tienen arte válido y están activas tras Lote 3 de Muse',()=>{
  const specNewKeys=PENDING_ES_MX_REPLACEMENTS
   .filter(entry=>entry.artStrategy.kind==='new_art_fase6')
   .map(entry=>entry.artStrategy.artKey);
@@ -109,13 +109,18 @@ test('Fase 6 §40: las 10 claves nuevas de PENDING_ES_MX_REPLACEMENTS existen en
   assert.ok(!markup.includes('data-missing-illustration'),`Fallback para ${entry.id}:${key}`);
  }
 
- // Ninguna de las 10 claves nuevas se filtra a bancos jugables activos hasta Fase 8 (audios Muse)
+ // Todas activas tras Lote 3; ocho_vocab y feliz se excluyen de UNIQUE_IMAGE_GALLERY por no ser objetos concretos.
  const galleryKeys=new Set(UNIQUE_IMAGE_GALLERY.map(g=>g.artKey));
  const classifyKeys=new Set(EXPANDED_CLASSIFY_GROUPS.flatMap(g=>[...g.examples,...g.matches.map(m=>m.artKey),...g.nonMatches.map(n=>n.artKey)]));
+ const nonConcreteNew=new Set(['ocho_vocab','feliz']);
  for(const key of PENDING_ES_MX_NEW_ART_KEYS){
-  assert.equal(isArtKeyActiveForChild(key),false,`No debe activarse antes de Fase 8: ${key}`);
-  assert.equal(galleryKeys.has(key),false,`No debe filtrarse a UNIQUE_IMAGE_GALLERY: ${key}`);
-  assert.equal(classifyKeys.has(key),false,`No debe filtrarse a EXPANDED_CLASSIFY_GROUPS: ${key}`);
+  assert.equal(isArtKeyActiveForChild(key),true,`Debe estar activa tras Lote 3: ${key}`);
+  if(nonConcreteNew.has(key)){
+   assert.equal(galleryKeys.has(key),false,`No concreto fuera de UNIQUE_IMAGE_GALLERY: ${key}`);
+   assert.equal(classifyKeys.has(key),false,`No concreto fuera de EXPANDED_CLASSIFY_GROUPS: ${key}`);
+  }else{
+   assert.equal(galleryKeys.has(key),true,`Concreto promovido debe estar en UNIQUE_IMAGE_GALLERY: ${key}`);
+  }
  }
 });
 

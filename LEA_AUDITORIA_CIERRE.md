@@ -243,3 +243,12 @@ CI del diseño global rechazado 30138c7b falló en navegador (50433440804); fue 
 - **Evidencia certificada en SHA `e9f2a97`:** `lint` (`0`), `npm test` (`272/272`), `src/cloud/*.test.ts` (`14/14`), `build` (`6.15 s` / `49` precache / `13,270.26 KiB`), `Validación LEA` ([50914622746](https://github.com/davidmelo95/LEA-APP/actions/runs/50914622746): `4/4` `success`, `0` `FAIL`, `"errors": []`, `"missing": []`) y `Seguridad Firebase LEA` ([50914626640](https://github.com/davidmelo95/LEA-APP/actions/runs/50914626640): `emulator` `success`, `53 s`).
 - **Brechas residuales honestas:** `ActivityCard.tsx:21` (`'writing:writeWord'` → `inst_word_build.mp3`), `actorGaps: ["pez"]` y 4 etiquetas dentro de SHA-1, grabación Muse (`122`/voz) y escucha humana (`175` clips), pruebas físicas Android/offline y sincronización física Firebase. Sin fusión a `main`.
 
+## Auditoría de cierre Fase 11 — Lote 3 de Muse (`1a8c318`, 22-12-2026)
+- **Hallazgos resueltos durante Fase 11:**
+  1. `LOTE3_DELIVERED_REWARD_IDS` explícitos en `audioGovernance.ts` para evitar perder los `6` premios P3 (`hielo_r4`, `reinoDragones_r1..r5`) al sincronizar `recordedFiles.ts`.
+  2. `known` en `audioCatalog.ts` excluye `letter_name_*` para evitar que `"a"` (`extra_e40c292c.mp3`) y `"Ese"` (`extra_6799a9e4.mp3`) se clasificaran `RETIRAR_ACTIVO` al agregar los `27` nombres de letra.
+  3. `cohete_estrellas` `e2` limpio (`extra_37117591.mp3`), `letra_Y` en `strokes.ts` apuntando a `abc_y_v2.mp3`, `ActivityCard.tsx:21` (`writing:writeWord`) alineada a su clip dedicado y metadatos `previousText`/`category` limpios en `MUSE_AUDIO_RETIRAR.csv` para los `6` archivos sustituidos.
+  4. `34` reemplazos `es-MX` promovidos con resguardo (§40): excluidos de `TRACE_GUIDES` (`addedWords`) y como *prompt* `initialSound` al no incluir Lote 3 esos clips; `ocho_vocab` y `feliz` excluidos de `UNIQUE_IMAGE_GALLERY`.
+- **Resultados locales (`Node v22.23.5`):** `lint` (`0`), `npm test` (`272/272`, `pipefail`), `src/cloud/*.test.ts` (`14/14`), `build` (`20.61 s`, `49` precache / `13,280.67 KiB`, `v4` OK), `export-muse-package.ts` idempotente SHA-256 (`3,687+10+0+338+184=4,219`, `0` pendientes).
+- **Brechas residuales honestas:** escucha humana de los `184` clips (`7` cortos de Lote 3 + `word_masa.mp3` `2.61×`), `actorGaps: ["pez"]` y 4 etiquetas dentro de SHA-1, pruebas físicas Android/offline (`v4`) y sincronización física Firebase. Sin fusión a `main`.
+

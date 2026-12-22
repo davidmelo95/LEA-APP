@@ -16,7 +16,7 @@ import { STUDY_GROUPS } from '../engine/topicStudy';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { ALL_AREAS } from '../data/levels';
 import { numberToSpanish } from '../data/curriculum';
-import { BLOCKED_CONTRADICTORY_CLIP_FILES } from './audioGovernance';
+import { BLOCKED_CONTRADICTORY_CLIP_FILES, LOTE3_SHORT_CLIP_REVIEW_FILES } from './audioGovernance';
 import { resolveActivityCardSpeech } from '../components/ActivityCard';
 import type { WorldObjectKind } from '../types/lea';
 
@@ -58,10 +58,10 @@ test('Audio: los 9 pares de fonología antes ambiguos ahora resuelven correctame
   assert.equal(findRecordedText('ñu', 'palabras'), 'word_nu_animal.mp3');
 });
 
-test('Audio: todos los ejercicios fonológicos activos (980) resuelven clip grabado existente en ambas voces', () => {
-  assert.equal(PHONOLOGICAL_EXERCISES.length, 980);
+test('Audio: todos los ejercicios fonológicos activos (1,015) resuelven clip grabado existente en ambas voces', () => {
+  assert.equal(PHONOLOGICAL_EXERCISES.length, 1015);
   for (const ex of PHONOLOGICAL_EXERCISES) {
-    const clip = audioEngine.resolveRecordedClip({ text: ex.promptSpoken, contentType: 'phonological' });
+    const clip = audioEngine.resolveRecordedClip({ clipFile: ex.clipFile, text: ex.promptSpoken, contentType: 'phonological' });
     assert.ok(clip, `Sin clip para ejercicio fonológico ${ex.id}: ${ex.promptSpoken}`);
     assert.ok(existsInBothVoices(clip), `Clip ausente en alguna voz: ${clip}`);
   }
@@ -70,7 +70,7 @@ test('Audio: todos los ejercicios fonológicos activos (980) resuelven clip grab
 test('Audio: todas las páginas de los 16 cuentos tienen narración grabada en ambas voces', () => {
   for (const story of INTERACTIVE_STORIES) {
     story.pages.forEach((page, idx) => {
-      const clipFile = `story_${story.id}_p${idx + 1}.mp3`;
+      const clipFile = page.clipFile ?? `story_${story.id}_p${idx + 1}.mp3`;
       assert.ok(RECORDED_CLIP_FILES.has(clipFile), `No registrado: ${clipFile}`);
       assert.ok(existsInBothVoices(clipFile), `Falta en alguna voz: ${clipFile}`);
       const resolved = audioEngine.resolveRecordedClip({ clipFile, text: page.fullText, contentType: 'story' });
@@ -159,13 +159,13 @@ test('Audio: SpeechQueueController reproduce en secuencia sin solapamiento y can
   assert.ok(events.includes('end:c'), 'La nueva instrucción debe completarse');
 });
 
-test('Fase 8: integridad binaria de los 8,194 MP3 y preservación exacta de los 630 originales por voz', () => {
+test('Fase 11: integridad binaria de los 8,438 MP3 y preservación exacta de los 630 originales por voz', () => {
   const origManifest = JSON.parse(
     fs.readFileSync(path.resolve('public/audio/femenina-natural/manifest.json'), 'utf8'),
   ) as { clips: { file: string; bytes: number }[] };
   assert.equal(origManifest.clips.length, 630);
   const mp3Files = [...voiceFiles[0]].filter((f) => f.endsWith('.mp3')).sort();
-  assert.equal(mp3Files.length, 4097);
+  assert.equal(mp3Files.length, 4219);
 
   for (const clip of origManifest.clips) {
     assert.ok(existsInBothVoices(clip.file), `Falta archivo original en alguna voz: ${clip.file}`);
@@ -192,8 +192,8 @@ test('Fase 8: integridad binaria de los 8,194 MP3 y preservación exacta de los 
   }
 });
 
-test('Fase 8 §40: clips contradictorios bloqueados, letras aisladas y palabras-número', () => {
-  assert.equal(BLOCKED_CONTRADICTORY_CLIP_FILES.size, 8);
+test('Fase 11 §40: 14 clips contradictorios/sustituidos bloqueados, aislamiento letter/word y palabras-número', () => {
+  assert.equal(BLOCKED_CONTRADICTORY_CLIP_FILES.size, 14);
   for (const blocked of BLOCKED_CONTRADICTORY_CLIP_FILES) {
     assert.ok(existsInBothVoices(blocked), `Clip bloqueado debe seguir preservado en disco: ${blocked}`);
     assert.equal(
@@ -219,9 +219,66 @@ test('Fase 8 §40: clips contradictorios bloqueados, letras aisladas y palabras-
     undefined,
   );
 
-  // Aislamiento de categoría 'letter': no filtrar clips de 'palabras'
-  assert.equal(audioEngine.resolveRecordedClip({ text: 'a', contentType: 'letter' }), undefined);
-  assert.equal(audioEngine.resolveRecordedClip({ text: 'ese', contentType: 'letter' }), undefined);
+  // Nombres oficiales aislados de letra (Lote 3) vs palabras homónimas (sin fuga desde palabras)
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'a', contentType: 'letter' }), 'letter_name_a.mp3');
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'ese', contentType: 'letter' }), 'letter_name_s.mp3');
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'M', contentType: 'letter' }), 'letter_name_m.mp3');
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'a', contentType: 'word' }), 'extra_e40c292c.mp3');
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'ese', contentType: 'word' }), 'extra_6799a9e4.mp3');
+  assert.equal(audioEngine.resolveRecordedClip({ text: 'gato', contentType: 'letter' }), undefined);
+
+  // Clips dedicados recién conectados por Lote 3 (`1a8c318`)
+  assert.equal(
+    audioEngine.resolveRecordedClip({ text: 'Toca la figura que es una estrella.', contentType: 'instruction' }),
+    'extra_8817d11a.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip({ text: '¿A dónde viaja primero el gato astronauta?', contentType: 'story' }),
+    'extra_37117591.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip({
+      clipFile: 'story_mono_mapa_p2_v2.mp3',
+      text: 'En la isla encuentra un melón y una piña.',
+      contentType: 'story',
+    }),
+    'story_mono_mapa_p2_v2.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip({ clipFile: 'abc_y_v2.mp3', text: 'Y, de Yoyo.', contentType: 'letter' }),
+    'abc_y_v2.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip({ clipFile: 'sel_y_v2.mp3', text: 'Selecciona la Y de Yoyo.', contentType: 'letter' }),
+    'sel_y_v2.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip({
+      clipFile: 'phono_practice_count_oral_yoyo_v2.mp3',
+      text: '¿Cuántas sílabas tiene la palabra yoyo?',
+      contentType: 'phonological',
+    }),
+    'phono_practice_count_oral_yoyo_v2.mp3',
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip(resolveActivityCardSpeech('writing:writeWord', 'Escribe', 'sub')),
+    audioEngine.resolveRecordedClip({ text: 'Escucha y escribe la palabra.', contentType: 'instruction' }),
+  );
+  assert.equal(
+    audioEngine.resolveRecordedClip(resolveActivityCardSpeech('maze', 'Laberinto', 'sub')),
+    audioEngine.resolveRecordedClip({ text: 'Recorre el laberinto hasta llegar al tesoro.', contentType: 'instruction' }),
+  );
+  for (const rewardMsg of [
+    '¡Conseguiste un nuevo muñeco de nieve!',
+    '¡Conseguiste un nuevo ramo tropical!',
+    '¡Conseguiste una nueva tabla de surf!',
+    '¡Conseguiste un nuevo ukelele!',
+    '¡Conseguiste un nuevo collar de flores!',
+    '¡Conseguiste un nuevo coco tropical!',
+  ]) {
+    const clip = audioEngine.resolveRecordedClip({ text: rewardMsg });
+    assert.ok(clip && existsInBothVoices(clip), `Falta anuncio dedicado de premio Lote 3: ${rewardMsg}`);
+  }
 
   // Palabras-número resuelven a num_*.mp3; 'uno' conserva word_uno.mp3
   assert.equal(audioEngine.resolveRecordedClip({ text: 'dos', contentType: 'word' }), 'num_2.mp3');
@@ -233,9 +290,13 @@ test('Fase 8 §40: clips contradictorios bloqueados, letras aisladas y palabras-
   assert.equal(audioEngine.resolveRecordedClip({ text: 'uno', contentType: 'number' }), 'num_1.mp3');
 });
 
-test('Fase 8 §40: lugares_extra queda en cuarentena en runtime y el resto de clasificación tiene consigna real', () => {
+test('Fase 11 §40: lugares_extra activado con extra_a173f550.mp3 y todos los grupos tienen consigna real', () => {
   assert.ok(EXPANDED_CLASSIFY_GROUPS.some((g) => g.id === 'lugares_extra'));
-  assert.equal(ACTIVE_CLASSIFY_GROUPS.some((g) => g.id === 'lugares_extra'), false);
+  assert.equal(ACTIVE_CLASSIFY_GROUPS.some((g) => g.id === 'lugares_extra'), true);
+  assert.equal(
+    audioEngine.resolveRecordedClip({ text: '¿Cuál de estos pertenece al grupo de Lugares?', contentType: 'instruction' }),
+    'extra_a173f550.mp3',
+  );
 
   for (const grp of ACTIVE_CLASSIFY_GROUPS) {
     const prompt = `¿Cuál de estos pertenece al grupo de ${grp.label}?`;
@@ -247,20 +308,9 @@ test('Fase 8 §40: lugares_extra queda en cuarentena en runtime y el resto de cl
       assert.notEqual(clip, 'inst_catch.mp3', `Grupo activo ${grp.id} no debe caer a inst_catch.mp3`);
     }
   }
-
-  const sampleObjects: WorldObjectKind[] = ['perla', 'concha', 'estrellaMar', 'coral', 'pez', 'cristal'];
-  for (let seed = 1; seed <= 40; seed++) {
-    let s = seed * 48271;
-    const rng = () => {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      return s / 4294967296;
-    };
-    const round = generateLogicRound(3, sampleObjects, 'classify', rng, seed);
-    assert.ok(!round.itemId.startsWith('logic_classify_lugares_extra_'), `lugares_extra en cuarentena apareció en semilla ${seed}`);
-  }
 });
 
-test('Fase 8: UI (ActivityCard, AdventureMap, StudyHub y WritingTraceGame) sin altavoces mudos', () => {
+test('Fase 11: UI (ActivityCard, AdventureMap, StudyHub y WritingTraceGame) sin altavoces mudos', () => {
   const activityKeys = [
     'reading:vocales', 'abc', 'mono', 'silabas', 'frases', 'cuentos',
     'writing:trazos', 'writing:figuras', 'writing:vocales', 'writing:numeros',
@@ -297,6 +347,7 @@ test('Fase 8: UI (ActivityCard, AdventureMap, StudyHub y WritingTraceGame) sin a
 
   // WritingTraceGame pista y avance manual
   for (const txt of [
+    'Toca el punto verde y sigue el camino.',
     'Toca el punto verde. Sigue el camino.',
     'Vamos a seguir practicando.',
     '¡Buen intento! Vamos al siguiente trazo para seguir practicando.',
@@ -312,7 +363,7 @@ test('Fase 8: UI (ActivityCard, AdventureMap, StudyHub y WritingTraceGame) sin a
   }
 });
 
-test('Fase 8: integridad de los 8 entregables oficiales para Muse y lotes por voz', () => {
+test('Fase 11: integridad de los 8 entregables oficiales para Muse (0 pendientes, 7 clips cortos P1_alta)', () => {
   const requiredFiles = [
     'muse-entrega/MUSE_AUDIO_NUEVOS.csv',
     'muse-entrega/MUSE_AUDIO_REGENERAR.csv',
@@ -356,13 +407,22 @@ test('Fase 8: integridad de los 8 entregables oficiales para Muse y lotes por vo
   const p = manifest.diskPartitionByState;
   assert.equal(
     p.CONSERVAR + p.REUTILIZAR + p.REGENERAR_OLD_ON_DISK + p.RETIRAR_ACTIVO + p.REVISION_AUDITIVA_PENDIENTE,
-    4097,
+    4219,
   );
   assert.equal(manifest.binaryAudit.badHeadersCount, 0);
   assert.equal(manifest.binaryAudit.tinyFilesCount, 0);
   assert.equal(manifest.inventoryOriginPerVoice.orig_630, 630);
   assert.equal(manifest.inventoryOriginPerVoice.lote2_3467, 3467);
-  assert.equal(manifest.deliverableCounts.REGENERAR, 8);
-  assert.equal(manifest.deliverableCounts.NUEVA, 114);
+  assert.equal(manifest.inventoryOriginPerVoice.lote3_122, 122);
+  assert.equal(manifest.deliverableCounts.REGENERAR, 0);
+  assert.equal(manifest.deliverableCounts.NUEVA, 0);
+  assert.equal(manifest.catalogSnapshot.pendingCatalogFiles.length, 0);
+
+  const revCsv = fs.readFileSync(path.resolve('muse-entrega/MUSE_AUDIO_REVISION_PENDIENTE.csv'), 'utf8');
+  for (const shortFile of LOTE3_SHORT_CLIP_REVIEW_FILES) {
+    const row = revCsv.split('\n').find((line) => line.includes(`"${shortFile}"`));
+    assert.ok(row, `Falta clip corto Lote 3 en revisión humana: ${shortFile}`);
+    assert.ok(row.includes('"P1_alta"'), `Clip corto Lote 3 debe tener prioridad P1_alta: ${shortFile}`);
+  }
 });
 

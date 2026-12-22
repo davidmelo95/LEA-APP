@@ -13,9 +13,9 @@ Aplicación web educativa progresiva (PWA) diseñada en **español mexicano (`es
 - **Navegación sin necesidad de leer**: instrucciones habladas al entrar, botón grande para repetir audio, pista visual amable y acompañante animado.
 - **Motor adaptativo local sin frustración**: **13 dimensiones** de evidencia independientes (oralidad separada de lectura autónoma), ayudas ≠ dominio autónomo, descartado de intentos ambiguos y antimemorización repetitiva, conservando la ronda 1 elegida al rotar sesiones.
 - **Rotación dinámica de mundos**: 32 mundos (15 grupo Niña y 17 grupo Niño), 320 asignaciones de objetos y 320 tesoros con identificadores preservados, además de 34 SVGs `es-MX` en estilo pastel orgánico (`src/art/EsMxVisualArt.tsx`).
-- **Voz en español mexicano (Muse)**: **`4,097` MP3 por voz** (`8,194` totales, preservando intactos los **1,260 MP3 originales**: 630 `femenina-natural` y 630 `masculina`), descarga offline, guardas §40 y paquete oficial en `muse-entrega/` (`122` clips por voz por grabar/regenerar).
+- **Voz en español mexicano (Muse)**: **`4,219` MP3 por voz** (`8,438` totales: `630` `orig_630` + `3,467` `lote2_3467` + `122` `lote3_122` integrados en Fase 11 desde `1a8c318`, preservando intactos los **1,260 MP3 originales**), **`0` pendientes de catálogo**, descarga offline (`lea-voice-*-v4`) y escucha humana dirigida pendiente sobre `184` clips en `muse-entrega/MUSE_AUDIO_REVISION_PENDIENTE.csv`.
 - **Panel de Padres protegido**: puerta de adultos, múltiples perfiles, métricas de dominio, configuración de voces/mundos/accesibilidad y respaldo JSON; respaldo y sincronización opcionales con Google/Firebase (`evidenceByDimension` protegido; prueba física multidispositivo pendiente).
-- **PWA instalable y offline**: Service Worker, manifest y caché local en IndexedDB (`DB_VERSION = 4`) + `localStorage`.
+- **PWA instalable y offline**: Service Worker (`lea-voice-*-v4`), manifest y caché local en IndexedDB (`DB_VERSION = 4`) + `localStorage`.
 
 ## Comandos de desarrollo
 
@@ -34,7 +34,7 @@ npm start        # Servir dist/ en producción con Express (puerto 3000)
 
 ## Documentación técnica y auditoría `es-MX`
 
-- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística (incluye **Anexo AF**).
+- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística (incluye **Anexo AF** + **AF.9 Fase 11**).
 - `LEA_DESARROLLO.md`: registro detallado de lo implementado, arquitectura, pruebas, limitaciones honestas y siguientes pasos.
 - `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md`: plan rector por fases y checkpoint operativo.
 - `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`: estándar léxico, fonológico y ortográfico mexicano.
@@ -43,7 +43,7 @@ npm start        # Servir dist/ en producción con Express (puerto 3000)
 - `LEA_AUDITORIA_LINGUISTICA.md`: informe consolidado de hallazgos, métricas §47 y evidencias CI.
 - `LEA_AUDITORIA_VOCABULARIO.csv`: auditoría fila por fila de las `618` entradas.
 - `LEA_AUDITORIA_ILUSTRACIONES.md`: auditoría semántica visual y `34` SVGs `es-MX`.
-- `LEA_AUDITORIA_AUDIO.md` y `muse-entrega/`: auditoría binaria de `8,194` MP3 y lotes oficiales para Muse.
+- `LEA_AUDITORIA_AUDIO.md` y `muse-entrega/`: auditoría binaria de `8,438` MP3 (`0` pendientes en `muse-entrega/`, `184` en revisión humana dirigida).
 - `documento-juego-de-aprendizaje.md`: documentación histórica de la versión original.
 
 ## Relevo vigente a Antigravity (18-12-2026)

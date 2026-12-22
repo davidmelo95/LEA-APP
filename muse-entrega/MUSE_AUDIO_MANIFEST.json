@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "standardLanguage": "es-MX",
-  "phase": "Fase 8 (F8.1-F8.5)",
+  "phase": "Fase 11 (Lote 3 Muse integrado)",
   "csvColumns": [
     "id",
     "archivo_mp3",
@@ -22,38 +22,39 @@
     "femenina-natural": {
       "museVoiceId": "avocado_v2:vdc_11859_es_mx",
       "diskDir": "public/audio/femenina-natural",
-      "onDiskFiles": 4097,
-      "totalBytes": 189484054,
-      "totalMB": 180.71,
+      "onDiskFiles": 4219,
+      "totalBytes": 193613995,
+      "totalMB": 184.64,
       "batches": {
         "nuevosCsv": "muse-entrega/lotes-femenina/MUSE_FEMENINA_NUEVOS.csv",
         "regenerarCsv": "muse-entrega/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv",
-        "nuevosCount": 114,
-        "regenerarCount": 8
+        "nuevosCount": 0,
+        "regenerarCount": 0
       }
     },
     "masculina": {
       "museVoiceId": "avocado_v2:vdc_NOID15_es_mx",
       "diskDir": "public/audio/masculina",
-      "onDiskFiles": 4097,
-      "totalBytes": 181533798,
-      "totalMB": 173.12,
+      "onDiskFiles": 4219,
+      "totalBytes": 185561759,
+      "totalMB": 176.97,
       "batches": {
         "nuevosCsv": "muse-entrega/lotes-masculina/MUSE_MASCULINA_NUEVOS.csv",
         "regenerarCsv": "muse-entrega/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv",
-        "nuevosCount": 114,
-        "regenerarCount": 8
+        "nuevosCount": 0,
+        "regenerarCount": 0
       }
     }
   },
   "inventoryOriginPerVoice": {
     "orig_630": 630,
     "lote2_3467": 3467,
-    "totalUniqueOnDisk": 4097
+    "lote3_122": 122,
+    "totalUniqueOnDisk": 4219
   },
   "catalogSnapshot": {
-    "totalCatalogEntries": 3852,
-    "uniqueCatalogFiles": 3851,
+    "totalCatalogEntries": 3967,
+    "uniqueCatalogFiles": 3966,
     "duplicateFileMappings": [
       {
         "fileName": "hello.mp3",
@@ -63,13 +64,10 @@
         ]
       }
     ],
-    "pendingCatalogFiles": [
-      "extra_37117591.mp3",
-      "extra_8817d11a.mp3"
-    ]
+    "pendingCatalogFiles": []
   },
   "binaryAudit": {
-    "totalMp3Checked": 8194,
+    "totalMp3Checked": 8438,
     "badHeadersCount": 0,
     "badHeaders": [],
     "tinyFilesCount": 0,
@@ -87,104 +85,97 @@
   "pendingAudioReportNote": "public/audio/pending-audio-report.json es un snapshot histórico del 2026-12-13 (630 archivos por voz / 631 entradas de catálogo porque hello.mp3 cubre hello + rg_1; incluía placeholders infantil-femenina/infantil-masculina descartados posteriormente). No se sobrescribe.",
   "runtimeGuards": {
     "blockedContradictoryClipFiles": [
+      "abc_y.mp3",
+      "extra_1ace3d02.mp3",
       "extra_27e23754.mp3",
+      "extra_79f90c81.mp3",
       "extra_9bb58024.mp3",
       "extra_d562f3f9.mp3",
       "extra_f9564f35.mp3",
       "phono_phoneme_l.mp3",
       "phono_phoneme_m.mp3",
       "phono_phoneme_p.mp3",
-      "phono_phoneme_s.mp3"
+      "phono_phoneme_s.mp3",
+      "phono_practice_count_oral_yoyo.mp3",
+      "sel_y.mp3",
+      "story_mono_mapa_p2.mp3"
     ],
-    "quarantinedClassifyGroupIds": [
-      "lugares_extra"
-    ]
+    "quarantinedClassifyGroupIds": []
   },
   "cacheMigrationPlan": {
     "currentCaches": {
-      "femenina-natural": "lea-voice-femenina-v3",
-      "masculina": "lea-voice-masculina-v3"
-    },
-    "nextCachesOnMuseDelivery": {
       "femenina-natural": "lea-voice-femenina-v4",
       "masculina": "lea-voice-masculina-v4"
     },
-    "originalPreservationRule": "Conservar byte a byte los 630 archivos por voz de manifest.json (1,260 totales) y los 3,467 de lote 2; toda regeneración usa nombre versionado (*_v2.mp3 o nuevo hash extra_*.mp3)."
+    "purgedLegacyCaches": [
+      "lea-voice-clips-v1",
+      "lea-voice-clips-v2",
+      "lea-voice-femenina-v3",
+      "lea-voice-masculina-v3"
+    ],
+    "nextCachesOnMuseDelivery": {
+      "femenina-natural": "lea-voice-femenina-v5",
+      "masculina": "lea-voice-masculina-v5"
+    },
+    "originalPreservationRule": "Conservar byte a byte los 630 archivos por voz de manifest.json (1,260 totales), los 3,467 de lote 2 y los 122 de lote 3 (4,219 por voz / 8,438 totales); toda regeneración usa nombre versionado (*_v2.mp3 o nuevo hash extra_*.mp3)."
   },
   "diskPartitionByState": {
-    "CONSERVAR": 3573,
+    "CONSERVAR": 3687,
     "REUTILIZAR": 10,
-    "REGENERAR_OLD_ON_DISK": 8,
-    "RETIRAR_ACTIVO": 331,
-    "REVISION_AUDITIVA_PENDIENTE": 175,
-    "totalUniqueOnDisk": 4097
+    "REGENERAR_OLD_ON_DISK": 0,
+    "RETIRAR_ACTIVO": 338,
+    "REVISION_AUDITIVA_PENDIENTE": 184,
+    "totalUniqueOnDisk": 4219
   },
   "deliverableCounts": {
-    "NUEVA": 114,
-    "REGENERAR": 8,
-    "CONSERVAR_CSV_ROWS": 3583,
-    "RETIRAR_CSV_ROWS": 331,
-    "REVISION_PENDIENTE_CSV_ROWS": 175,
-    "totalToRecordPerVoice": 122,
-    "totalToRecordBothVoices": 244
+    "NUEVA": 0,
+    "REGENERAR": 0,
+    "CONSERVAR_CSV_ROWS": 3697,
+    "RETIRAR_CSV_ROWS": 338,
+    "REVISION_PENDIENTE_CSV_ROWS": 184,
+    "totalToRecordPerVoice": 0,
+    "totalToRecordBothVoices": 0
   },
   "byPriority": {
-    "NUEVA": {
-      "P0_critica": 1,
-      "P1_alta": 42,
-      "P2_media": 65,
-      "P3_baja": 6
-    },
-    "REGENERAR": {
-      "P0_critica": 3,
-      "P1_alta": 5
-    },
+    "NUEVA": {},
+    "REGENERAR": {},
     "REVISION_AUDITIVA_PENDIENTE": {
-      "P1_alta": 26,
-      "P2_media": 149
+      "P1_alta": 33,
+      "P2_media": 151
     }
   },
   "byCategory": {
-    "NUEVA": {
-      "fonologia": 36,
-      "instrucciones": 12,
-      "letras": 27,
-      "palabras": 33,
-      "premios": 6
-    },
-    "REGENERAR": {
-      "cuentos": 2,
-      "fonologia": 1,
-      "instrucciones": 1,
-      "letras": 3,
-      "palabras": 1
-    },
+    "NUEVA": {},
+    "REGENERAR": {},
     "CONSERVAR_Y_REUTILIZAR": {
-      "cuentos": 82,
-      "fonologia": 979,
+      "cuentos": 84,
+      "fonologia": 1017,
       "frases_lectura": 412,
-      "instrucciones": 825,
-      "letras": 80,
-      "motivacion": 452,
+      "instrucciones": 838,
+      "letras": 103,
+      "motivacion": 458,
       "numeros": 94,
       "operaciones": 12,
-      "palabras": 647
+      "palabras": 679
     },
     "RETIRAR_ACTIVO": {
+      "cuentos": 2,
       "fonologia": 171,
       "frases_lectura": 1,
-      "instrucciones": 72,
+      "instrucciones": 73,
+      "letras": 3,
       "motivacion": 3,
-      "palabras": 84
+      "palabras": 85
     },
     "REVISION_AUDITIVA_PENDIENTE": {
-      "letras": 52,
+      "letras": 59,
       "numeros": 7,
-      "palabras": 16,
+      "palabras": 18,
       "silabas": 100
     }
   },
-  "regenerarReplacedDiskFiles": [
+  "regenerarReplacedDiskFiles": [],
+  "deliveredLote3ReplacedDiskFiles": [
     "abc_y.mp3",
     "extra_1ace3d02.mp3",
     "extra_79f90c81.mp3",

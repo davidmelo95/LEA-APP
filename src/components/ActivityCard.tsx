@@ -2,14 +2,14 @@ import React from 'react';
 import {EduIllustration} from '../art/EduIllustration';
 import {ListenSpeakerIcon} from '../art/CategoryIcons';
 import {audioEngine, type SpeechItem} from '../audio/audioEngine';
-import {RECORDED_CLIP_FILES} from '../audio/audioCatalog';
+import {RECORDED_CLIP_FILES, supplementalClipFile} from '../audio/audioCatalog';
 
 const ACTIVITY_CARD_SPEECH_MAP: Record<string, SpeechItem> = {
   // Categorías principales
   'reading:vocales': { clipFile: 'inst_phonological.mp3', text: 'Escucha con atención los sonidos de las palabras y elige el dibujo.' },
   abc: { clipFile: 'extra_dc7a0e3b.mp3', text: 'Abecedario. Explora y encuentra todas las letras y sonidos.' },
-  mono: { clipFile: 'inst_mono_choose.mp3', text: 'Elige la familia de sílabas que quieres practicar.' },
-  silabas: { clipFile: 'inst_word_build.mp3', text: 'Escucha la palabra y toca sus sílabas en orden.' },
+  mono: { clipFile: supplementalClipFile('Familias silábicas. Elige una familia de sílabas para practicar.'), text: 'Familias silábicas. Elige una familia de sílabas para practicar.' },
+  silabas: { clipFile: supplementalClipFile('Palabras y frases. Arma palabras y lee oraciones cortas.'), text: 'Palabras y frases. Arma palabras y lee oraciones cortas.' },
   frases: { clipFile: 'inst_phrase_read.mp3', text: 'Lee o toca cada palabra para escucharla y elige el dibujo correcto.' },
   cuentos: { clipFile: 'extra_888e24f9.mp3', text: 'Cuentos interactivos. Escucha, toca las palabras y decide la historia.' },
   'writing:trazos': { clipFile: 'extra_51794338.mp3', text: 'Escritura. Sigue el camino brillante con tu dedo.' },
@@ -18,9 +18,9 @@ const ACTIVITY_CARD_SPEECH_MAP: Record<string, SpeechItem> = {
   'writing:numeros': { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
   'writing:dosCifras': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
   'writing:numerosDos': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
-  'writing:writeWord': { clipFile: 'inst_word_build.mp3', text: 'Escucha la palabra y toca sus sílabas en orden.' },
-  'writing:writeBlank': { clipFile: 'inst_mono_complete.mp3', text: 'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?' },
-  'writing:writeSentence': { clipFile: 'extra_aa78cbdf.mp3', text: 'Ahora toca las palabras en orden para armar la frase.' },
+  'writing:writeWord': { clipFile: supplementalClipFile('Escucha y escribe la palabra.'), text: 'Escucha y escribe la palabra.' },
+  'writing:writeBlank': { clipFile: supplementalClipFile('Completa los espacios de la oración.'), text: 'Completa los espacios de la oración.' },
+  'writing:writeSentence': { clipFile: supplementalClipFile('Escucha y escribe toda la oración.'), text: 'Escucha y escribe toda la oración.' },
   'writing:silabas': { clipFile: 'extra_7d289a98.mp3', text: 'Escritura. Elige qué quieres trazar hoy.' },
   conteo: { clipFile: 'inst_count.mp3', text: 'Toca cada dibujo uno por uno y cuenta en voz alta conmigo.' },
   sumas: { clipFile: 'extra_b03f1ce4.mp3', text: 'Sumas. Vamos a juntar objetos y descubrir el total.' },
@@ -79,7 +79,7 @@ const ACTIVITY_CARD_SPEECH_MAP: Record<string, SpeechItem> = {
   hidden: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
   shadows: { clipFile: 'extra_9dcff8a7.mp3', text: '¿De qué dibujo es esta sombra mágica? Tócalo.' },
   shapes: { clipFile: 'inst_catch.mp3', text: 'Toca solamente el que te pido.' },
-  maze: { clipFile: 'inst_writing.mp3', text: 'Sigue el camino azul con tu dedo empezando en el número uno.' },
+  maze: { clipFile: supplementalClipFile('Recorre el laberinto hasta llegar al tesoro.'), text: 'Recorre el laberinto hasta llegar al tesoro.' },
   soundSeq: { clipFile: 'extra_1d0abf2a.mp3', text: 'Escucha el orden.' },
 };
 

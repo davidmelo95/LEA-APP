@@ -14,7 +14,7 @@ export type AudioAuditState =
 
 export type AudioPriority = 'P0_critica' | 'P1_alta' | 'P2_media' | 'P3_baja' | 'N/A';
 
-export type AudioOriginTag = 'orig_630' | 'lote2_3467' | 'pendiente_nuevo' | 'versionado_nuevo';
+export type AudioOriginTag = 'orig_630' | 'lote2_3467' | 'lote3_122' | 'pendiente_nuevo' | 'versionado_nuevo';
 
 export interface AudioGovernanceEntry {
   id: string;
@@ -38,8 +38,9 @@ export const BOTH_OFFICIAL_VOICES = 'ambas (femenina-natural, masculina)';
 
 /**
  * Clips existentes en disco cuyo contenido contradice textos corregidos o fue
- * sustituido históricamente. Nunca deben resolverse en runtime (§40), pero se
- * preservan byte a byte en public/audio/* como respaldo histórico (§38).
+ * sustituido históricamente (incluidos los 6 archivos reemplazados por Lote 3).
+ * Nunca deben resolverse en runtime (§40), pero se preservan byte a byte en
+ * public/audio/* como respaldo histórico (§38).
  */
 export const BLOCKED_CONTRADICTORY_CLIP_FILES: ReadonlySet<string> = new Set([
   'extra_f9564f35.mp3', // "¿Qué planeta visita primero el gato astronauta?" (error astronómico)
@@ -50,39 +51,64 @@ export const BLOCKED_CONTRADICTORY_CLIP_FILES: ReadonlySet<string> = new Set([
   'phono_phoneme_m.mp3', // sustituido por phono_phoneme_m_letra.mp3
   'phono_phoneme_p.mp3', // sustituido por phono_phoneme_p_letra.mp3
   'phono_phoneme_s.mp3', // sustituido por phono_phoneme_s_letra.mp3
+  // Sustituidos por Lote 3 (1a8c318), preservados intactos en disco:
+  'story_mono_mapa_p2.mp3', // sustituido por story_mono_mapa_p2_v2.mp3 ("melón")
+  'abc_y.mp3', // sustituido por abc_y_v2.mp3 ("Yoyo" llana es-MX)
+  'sel_y.mp3', // sustituido por sel_y_v2.mp3 ("Yoyo" llana es-MX)
+  'extra_79f90c81.mp3', // sustituido por extra_e5f9b685.mp3 ("Yoyo")
+  'extra_1ace3d02.mp3', // sustituido por extra_8ecef39e.mp3 ("Y de Yoyo")
+  'phono_practice_count_oral_yoyo.mp3', // sustituido por phono_practice_count_oral_yoyo_v2.mp3
 ]);
 
 /**
- * Grupos de clasificación puestos en cuarentena §40 en generateLogicRound hasta
- * contar con grabación Muse dedicada (sin caer al genérico inst_catch.mp3).
+ * Grupos de clasificación puestos en cuarentena §40 en generateLogicRound.
+ * Vacío desde Lote 3 (1a8c318): lugares_extra ya cuenta con extra_a173f550.mp3.
  */
-export const PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS: ReadonlySet<string> = new Set([
-  'lugares_extra',
+export const PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS: ReadonlySet<string> = new Set([]);
+
+/**
+ * 7 clips cortos de Lote 3 señalados en public/audio/informe-audios.md por haber
+ * requerido puntuación auxiliar ante la detección de idioma del motor.
+ */
+export const LOTE3_SHORT_CLIP_REVIEW_FILES: ReadonlySet<string> = new Set([
+  'letter_name_b.mp3',
+  'letter_name_c.mp3',
+  'letter_name_j.mp3',
+  'letter_name_n.mp3',
+  'letter_name_q.mp3',
+  'word_bicho.mp3',
+  'word_enojo.mp3',
 ]);
 
 /**
- * Plan de caché PWA y versionado para integrar futuros audios de Muse sin
+ * Plan de caché PWA y versionado tras integrar Lote 3 de Muse (v3 -> v4) sin
  * sobrescribir los 1,260 MP3 originales ni servir audios obsoletos desde caché.
  */
 export const VOICE_CACHE_MIGRATION_PLAN = {
   currentCaches: {
-    'femenina-natural': 'lea-voice-femenina-v3',
-    masculina: 'lea-voice-masculina-v3',
-  },
-  nextCachesOnMuseDelivery: {
     'femenina-natural': 'lea-voice-femenina-v4',
     masculina: 'lea-voice-masculina-v4',
   },
+  purgedLegacyCaches: [
+    'lea-voice-clips-v1',
+    'lea-voice-clips-v2',
+    'lea-voice-femenina-v3',
+    'lea-voice-masculina-v3',
+  ],
+  nextCachesOnMuseDelivery: {
+    'femenina-natural': 'lea-voice-femenina-v5',
+    masculina: 'lea-voice-masculina-v5',
+  },
   originalPreservationRule:
-    'Conservar byte a byte los 630 archivos por voz de manifest.json (1,260 totales) y los 3,467 de lote 2; toda regeneración usa nombre versionado (*_v2.mp3 o nuevo hash extra_*.mp3).',
+    'Conservar byte a byte los 630 archivos por voz de manifest.json (1,260 totales), los 3,467 de lote 2 y los 122 de lote 3 (4,219 por voz / 8,438 totales); toda regeneración usa nombre versionado (*_v2.mp3 o nuevo hash extra_*.mp3).',
 } as const;
 
 /**
- * Exactamente 8 clips clasificados REGENERAR. Los archivos reemplazados que
- * pertenecen a orig_630 se preservan intactos en disco y las nuevas grabaciones
- * usan nombres versionados (*_v2.mp3) o hashes extra_*.mp3 nuevos.
+ * Exactamente 8 clips clasificados REGENERAR y ya entregados en Lote 3 (`1a8c318`).
+ * Los archivos reemplazados que pertenecen a orig_630 se preservan intactos en disco
+ * y las nuevas grabaciones usan nombres versionados (*_v2.mp3) o hashes extra_*.mp3 nuevos.
  */
-export const AUDIO_REGENERATION_SPECS: readonly AudioGovernanceEntry[] = [
+export const LOTE3_DELIVERED_REGENERATION_SPECS: readonly AudioGovernanceEntry[] = [
   {
     id: 'story_mono_mapa_p2_v2',
     fileName: 'story_mono_mapa_p2_v2.mp3',
@@ -560,13 +586,21 @@ function buildNewAudioSpecs(): AudioGovernanceEntry[] {
     });
   }
 
-  // P3 (6): Anuncios opcionales de premios cubiertos hoy por phrase_pr_2.mp3
+  // P3 (6): Anuncios específicos de premios entregados en Lote 3 (`1a8c318`).
+  // Lista explícita para no perderlos al sincronizar recordedFiles.ts.
+  const LOTE3_DELIVERED_REWARD_IDS = new Set([
+    'hielo_r4',
+    'reinoDragones_r1',
+    'reinoDragones_r2',
+    'reinoDragones_r3',
+    'reinoDragones_r4',
+    'reinoDragones_r5',
+  ]);
   for (const reward of ALL_REWARDS) {
-    if (reward.worldId !== 'reinoDragones' && reward.objectKind !== 'munecoNieve') continue;
+    if (!LOTE3_DELIVERED_REWARD_IDS.has(reward.id)) continue;
     const lowerName = reward.name.charAt(0).toLowerCase() + reward.name.slice(1);
     const text = `¡Conseguiste ${reward.article} ${lowerName}!`;
     const file = supplementalClipFile(text);
-    if (MUSE_RECORDED_FILES.has(file)) continue;
     out.push({
       id: file.replace('.mp3', ''),
       fileName: file,
@@ -575,20 +609,24 @@ function buildNewAudioSpecs(): AudioGovernanceEntry[] {
       newText: text,
       expectedPronunciation: text.toLowerCase(),
       syllableSeparation: '',
-      usageContext: `Celebración específica de premio ${reward.id} (hoy cubierto con phrase_pr_2.mp3).`,
+      usageContext: `Celebración específica de premio ${reward.id} (entregada en Lote 3).`,
       museInstructions: 'Tono alegre y festivo es-MX.',
-      changeReason: 'Opcional de personalización; no bloquea ninguna actividad ni premio.',
+      changeReason: 'Opcional de personalización ya integrada con Lote 3.',
       requiredVoice: BOTH_OFFICIAL_VOICES,
       state: 'NUEVA',
       priority: 'P3_baja',
-      origin: 'pendiente_nuevo',
+      origin: 'lote3_122',
     });
   }
 
   return out;
 }
 
-export const AUDIO_NEW_SPECS: readonly AudioGovernanceEntry[] = buildNewAudioSpecs();
+export const LOTE3_DELIVERED_NEW_SPECS: readonly AudioGovernanceEntry[] = buildNewAudioSpecs();
+export const AUDIO_REGENERATION_SPECS: readonly AudioGovernanceEntry[] =
+  LOTE3_DELIVERED_REGENERATION_SPECS.filter((e) => !MUSE_RECORDED_FILES.has(e.fileName));
+export const AUDIO_NEW_SPECS: readonly AudioGovernanceEntry[] =
+  LOTE3_DELIVERED_NEW_SPECS.filter((e) => !MUSE_RECORDED_FILES.has(e.fileName));
 
 /** Archivos con bandera específica de escucha humana prioritaria. */
 export const HIGH_RISK_WORD_STEMS: ReadonlySet<string> = new Set([
@@ -631,6 +669,13 @@ export function assessHumanAudioReview(
   category: string,
   sizeRatio: number,
 ): HumanReviewAssessment {
+  if (LOTE3_SHORT_CLIP_REVIEW_FILES.has(fileName)) {
+    return {
+      needsReview: true,
+      priority: 'P1_alta',
+      reason: 'Clip corto de Lote 3 generado con puntuación auxiliar (informe-audios.md): verificar pronunciación natural es-MX sin corte.',
+    };
+  }
   if (fileName === 'word_masa.mp3' || sizeRatio > 2.5) {
     return {
       needsReview: true,

@@ -25,10 +25,10 @@ test('Regresión visual: fija los escenarios actuales y conserva arte no modific
 });
 test('Preguntas de conteo silábico naturales, sin separar sílabas ni revelar el resultado',()=>{
  const counts=PHONOLOGICAL_EXERCISES.filter(p=>p.kind==='syllableCount');
- assert.equal(counts.length,536);
+ assert.equal(counts.length,570);
  for(const p of counts)assert.equal(p.promptSpoken,'¿Cuántas sílabas tiene la palabra '+p.promptWord.toLowerCase()+'?',p.id);
  assert.equal(DECODABLE_WORDS.length,500);
- assert.equal(ACTIVE_DECODABLE_WORDS.length,420);
+ assert.equal(ACTIVE_DECODABLE_WORDS.length,431);
 });
 test('Redibujos orgánicos mantienen las claves del banco y producen formas reales',()=>{
  assert.ok(ORGANIC_ART_KEYS.size>=25);

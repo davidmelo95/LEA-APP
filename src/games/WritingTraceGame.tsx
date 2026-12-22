@@ -223,7 +223,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     let idx=Math.min(cursor.point,pts.length-1);setDemoDot(pts[idx]);
     demoTimer.current=window.setInterval(()=>{idx++;if(idx>=pts.length){stopDemo();return}setDemoDot(pts[idx])},65);
   };
-  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids)){assistedRef.current=true;playStrokeDemo();if(learningAids.audio!=='independent')void audioEngine.playSequence([{text:'Toca el punto verde. Sigue el camino.'}])}
+  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids)){assistedRef.current=true;playStrokeDemo();if(learningAids.audio!=='independent')void audioEngine.playSequence([{text:'Toca el punto verde y sigue el camino.'}])}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[hintSignal]);
 

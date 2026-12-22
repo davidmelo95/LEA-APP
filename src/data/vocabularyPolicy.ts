@@ -6,8 +6,8 @@
  * excluyen las 85 entradas retiradas, relegadas o pendientes de sustitución.
  *
  * Cumplimiento §40: los 34 reemplazos/refuerzos es-MX viven tipados en
- * PENDING_ES_MX_REPLACEMENTS con audioStatus: 'pendiente_muse' y NO se inyectan
- * al banco activo hasta contar con su SVG definitivo (Fase 6) y su MP3 de Muse (Fase 8).
+ * PENDING_ES_MX_REPLACEMENTS (alias PROMOTED_ES_MX_REPLACEMENTS) con
+ * audioStatus: 'integrado_muse' tras recibir sus MP3 de Muse (Lote 3 `1a8c318`).
  */
 
 export type LexicalAuditAction =
@@ -37,7 +37,7 @@ export interface PendingEsMxWordSpec {
   category: string;
   replacesLegacyId?: string;
   artStrategy: PendingEsMxArtStrategy;
-  audioStatus: 'pendiente_muse';
+  audioStatus: 'pendiente_muse' | 'integrado_muse';
 }
 
 /** 15 entradas retiradas del banco activo infantil (IDs históricos conservados). */
@@ -104,7 +104,7 @@ export const RELEGATED_EXPANSION_WORD_IDS: ReadonlySet<string> = new Set([
   'fusible',
 ]);
 
-/** 29 sustituciones es-MX aprobadas (ID histórico -> nuevo ID pendiente de Fase 6/8). */
+/** 29 sustituciones es-MX aprobadas (ID histórico -> nuevo ID ya integrado con Lote 3 de Muse). */
 export const LEGACY_TO_ES_MX_REPLACEMENT: Readonly<Record<string, string>> = {
   sesamo: 'ajonjoli',
   soda: 'refresco',
@@ -155,10 +155,8 @@ export const EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS: ReadonlySet<string> = new
 );
 
 /**
- * Fase 6 (§40): 10 claves de arte nuevas creadas para PENDING_ES_MX_REPLACEMENTS
- * (`kind: 'new_art_fase6'`). Se registran en ILLUSTRATION_CATALOG y
- * RENDERED_ILLUSTRATION_KEYS para validación SVG, pero permanecen en cuarentena
- * fuera de UNIQUE_IMAGE_GALLERY y EXPANDED_CLASSIFY_GROUPS hasta Fase 8 (Muse MP3).
+ * Fase 6 (§40) -> integradas en Fase 11 (Lote 3 Muse `1a8c318`): 10 claves de arte nuevas
+ * creadas para las sustituciones/refuerzos es-MX. Ya activas con audio Muse verificado.
  */
 export const PENDING_ES_MX_NEW_ART_KEYS: ReadonlySet<string> = new Set([
   'ruleta',
@@ -173,15 +171,45 @@ export const PENDING_ES_MX_NEW_ART_KEYS: ReadonlySet<string> = new Set([
   'feliz',
 ]);
 
+/** 24 claves de arte reutilizadas por reemplazos es-MX promovidos en Fase 11 (Lote 3 Muse). */
+export const PROMOTED_ES_MX_REUSED_ART_KEYS: ReadonlySet<string> = new Set([
+  'sesamo',
+  'soda',
+  'nevera',
+  'chupete',
+  'enchufe',
+  'coche',
+  'chaqueta',
+  'mopa',
+  'pote',
+  'nata',
+  'batido',
+  'babucha',
+  'seta',
+  'tiza',
+  'guisante',
+  'pomo',
+  'polo',
+  'saco',
+  'quema',
+  'púa',
+  'pito',
+  'enfado',
+  'botica',
+  'tobogan',
+]);
+
+/** 61 claves de arte que permanecen excluidas del flujo activo (85 excluidas - 24 reutilizadas). */
+export const EXCLUDED_ART_KEYS_WITHOUT_PROMOTED_REUSE: ReadonlySet<string> = new Set(
+  [...EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS].filter((k) => !PROMOTED_ES_MX_REUSED_ART_KEYS.has(k)),
+);
+
 export function isWordActiveForChild(id: string): boolean {
   return !EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(id);
 }
 
 export function isArtKeyActiveForChild(artKey: string): boolean {
-  return (
-    !EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS.has(artKey) &&
-    !PENDING_ES_MX_NEW_ART_KEYS.has(artKey)
-  );
+  return !EXCLUDED_ART_KEYS_WITHOUT_PROMOTED_REUSE.has(artKey);
 }
 
 /** 6 entradas clasificadas CORREGIR en la auditoría léxica, trazadas a su fase exacta. */
@@ -190,13 +218,13 @@ export const LEXICAL_CORRECTION_NOTES: readonly LexicalCorrectionNote[] = [
     id: 'abc_waffle',
     currentWord: 'Waffle',
     targetPhase: 'Fase 4.2',
-    reason: 'Revisar préstamo en ALPHABET (W) y su guía fonética/ejemplo es-MX sin romper abc_w.mp3 antes de Fase 8.',
+    reason: 'Revisar préstamo en ALPHABET (W) y su guía fonética/ejemplo es-MX sin romper abc_w.mp3 antes de revisión auditiva.',
   },
   {
     id: 'oral_yoyo',
     currentWord: 'yoyó',
     targetPhase: 'Fase 4.2/8',
-    reason: 'ALPHABET ya declara preferredSpellingEsMx: "Yoyo" y la bandera revisar_fase8_oxitona_yoyo; la conmutación visible y regeneración de los 5 clips (abc_y.mp3, sel_y.mp3, extra_79f90c81.mp3, extra_1ace3d02.mp3, phono_practice_count_oral_yoyo.mp3) queda bloqueada a Fase 8 conforme a §40.',
+    reason: 'Integrado en Fase 11 (Lote 3 Muse 1a8c318): ALPHABET y oral_yoyo usan "Yoyo"/"yoyo" con los 5 clips versionados (abc_y_v2.mp3, sel_y_v2.mp3, extra_e5f9b685.mp3, extra_8ecef39e.mp3, phono_practice_count_oral_yoyo_v2.mp3). Los 5 clips previos permanecen bloqueados y preservados en disco.',
   },
   {
     id: 'cometa',
@@ -226,7 +254,7 @@ export const LEXICAL_CORRECTION_NOTES: readonly LexicalCorrectionNote[] = [
 
 /**
  * 34 reemplazos y refuerzos es-MX aprobados (29 sustituciones directas + 5 refuerzos decodificables/orales).
- * Permanecen en cuarentena fuera del banco jugable hasta Fase 6 (arte) y Fase 8 (Muse MP3), conforme a §40.
+ * Integrados en Fase 11 tras recibir los 244 MP3 de Lote 3 de Muse (`1a8c318`).
  */
 export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
   {
@@ -238,7 +266,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Alimentos cotidianos',
     replacesLegacyId: 'sesamo',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'sesamo' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'refresco',
@@ -249,7 +277,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Alimentos cotidianos',
     replacesLegacyId: 'soda',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'soda' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'refrigerador',
@@ -260,7 +288,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Casa y habitaciones',
     replacesLegacyId: 'nevera',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'nevera' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'ruleta',
@@ -275,7 +303,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'ruleta',
       visualBrief: 'Ruleta infantil giratoria de colores pastel con flecha indicadora y base estable.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'ocho_vocab',
@@ -290,7 +318,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'ocho_vocab',
       visualBrief: 'Número 8 grande redondeado en estilo pastel con ocho puntitos suaves contables.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'chupon',
@@ -301,7 +329,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Objetos de uso diario',
     replacesLegacyId: 'chupete',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'chupete' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'clavija',
@@ -312,7 +340,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Casa y habitaciones',
     replacesLegacyId: 'enchufe',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'enchufe' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'carro',
@@ -323,7 +351,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Transporte',
     replacesLegacyId: 'coche',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'coche' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'chamarra',
@@ -334,7 +362,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Ropa',
     replacesLegacyId: 'chaqueta',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'chaqueta' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'trapeador',
@@ -345,7 +373,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Casa y habitaciones',
     replacesLegacyId: 'mopa',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'mopa' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'frasco',
@@ -356,7 +384,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Casa y habitaciones',
     replacesLegacyId: 'pote',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'pote', refineInFase6: true },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'crema',
@@ -367,7 +395,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Alimentos cotidianos',
     replacesLegacyId: 'nata',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'nata' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'licuado',
@@ -378,7 +406,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Alimentos cotidianos',
     replacesLegacyId: 'batido',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'batido' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'pavo',
@@ -393,7 +421,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'pavo',
       visualBrief: 'Pavo (guajolote) amigable de plumaje café y abanico pastel con moco rojo suave.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'guerrero',
@@ -408,7 +436,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'guerrero',
       visualBrief: 'Guerrero infantil de cuento con casco redondeado y escudo de estrella, sin violencia.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'pantufla',
@@ -419,7 +447,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Ropa',
     replacesLegacyId: 'babucha',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'babucha' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'hongo',
@@ -430,7 +458,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Naturaleza',
     replacesLegacyId: 'seta',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'seta' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'gis',
@@ -441,7 +469,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Útiles escolares',
     replacesLegacyId: 'tiza',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'tiza' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'chicharo',
@@ -452,7 +480,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Frutas y verduras',
     replacesLegacyId: 'guisante',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'guisante' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'perilla',
@@ -463,7 +491,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Casa y habitaciones',
     replacesLegacyId: 'pomo',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'pomo' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'playera',
@@ -474,7 +502,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Ropa',
     replacesLegacyId: 'polo',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'polo', refineInFase6: true },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'costal',
@@ -485,7 +513,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Objetos de uso diario',
     replacesLegacyId: 'saco',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'saco' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'fogata',
@@ -496,7 +524,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Naturaleza',
     replacesLegacyId: 'quema',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'quema', refineInFase6: true },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'plumilla',
@@ -507,7 +535,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Objetos de uso diario',
     replacesLegacyId: 'púa',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'púa' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'silbato',
@@ -518,7 +546,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Deportes',
     replacesLegacyId: 'pito',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'pito' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'enojo',
@@ -529,7 +557,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Emociones',
     replacesLegacyId: 'enfado',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'enfado' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'farmacia',
@@ -540,7 +568,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Objetos de uso diario',
     replacesLegacyId: 'botica',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'botica' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'menique',
@@ -555,7 +583,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'menique',
       visualBrief: 'Mano infantil abierta con el dedo meñique destacado suavemente con flecha o brillo pastel.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'resbaladilla',
@@ -566,7 +594,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
     category: 'Juguetes',
     replacesLegacyId: 'tobogan',
     artStrategy: { kind: 'reuse_existing_art', artKey: 'tobogan' },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'lechuga',
@@ -580,7 +608,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'lechuga',
       visualBrief: 'Lechuga fresca verde claro con hojas rizadas redondeadas en capas.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'ninera',
@@ -594,7 +622,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'ninera',
       visualBrief: 'Persona joven sonriente cuidando y leyendo un cuento a una niña o bebé.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'noche',
@@ -608,7 +636,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'noche',
       visualBrief: 'Escena suave de cielo nocturno azul índigo pastel con luna creciente, nubes y estrellitas.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'bicho',
@@ -622,7 +650,7 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'bicho',
       visualBrief: 'Insecto pequeño simpático tipo catarina o escarabajo pastel con antenitas sobre una hoja.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
   {
     id: 'feliz',
@@ -636,9 +664,15 @@ export const PENDING_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = [
       artKey: 'feliz',
       visualBrief: 'Carita infantil sonriente con mejillas rosadas y ojitos alegres en estilo pastel.',
     },
-    audioStatus: 'pendiente_muse',
+    audioStatus: 'integrado_muse',
   },
 ];
+
+/** 34 reemplazos/refuerzos es-MX ya promovidos al banco activo tras integrar Lote 3 de Muse. */
+export const PROMOTED_ES_MX_REPLACEMENTS: readonly PendingEsMxWordSpec[] = PENDING_ES_MX_REPLACEMENTS;
+export const PROMOTED_ES_MX_WORD_IDS: ReadonlySet<string> = new Set(
+  PROMOTED_ES_MX_REPLACEMENTS.map((spec) => spec.id),
+);
 
 /**
  * Fase 5 (F5.5/F5.6): Frases históricas excluidas de los pools jugables activos
@@ -662,6 +696,7 @@ export function isPhraseActiveForChild(phraseId: string): boolean {
 export const NON_CONCRETE_IMAGE_ART_KEYS: ReadonlySet<string> = new Set([
   'plegable', 'dorado', 'morado', 'roto', 'cosido', 'plateado', 'plegado', 'duplica',
   'broma', 'futuro', 'envio', 'aseo', 'meta', 'vocales', 'uno', 'dos', 'trece', 'quince',
+  'ocho_vocab', 'feliz', 'enfado',
   'corazon', 'rápido', 'entero', 'cumple', 'traba', 'fuga', 'eco', 'subida', 'truco',
   'saludo', 'risa', 'beso', 'paso', 'soplo', 'guiño', 'judo', 'sube', 'nada', 'toma',
   'trepa', 'trota', 'ensena', 'aplica', 'amasa', 'apaga', 'apila', 'cose', 'decora',

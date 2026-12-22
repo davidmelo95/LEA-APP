@@ -808,7 +808,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
     highlightTimersRef.current.push(clearT);
 
     // Speak BOTH the story text AND any choice or comprehension question prompt aloud!
-    const storyClipFile = selectedStory ? `story_${selectedStory.id}_p${pageIdx + 1}.mp3` : undefined;
+    const storyClipFile = page.clipFile ?? (selectedStory ? `story_${selectedStory.id}_p${pageIdx + 1}.mp3` : undefined);
     const items: { clipFile?: string; text: string; contentType?: 'story' | 'instruction'; rateOverride?: number }[] = [
       { clipFile: storyClipFile, text: page.fullText, contentType: 'story', rateOverride: rate },
     ];

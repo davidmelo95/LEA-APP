@@ -107,8 +107,7 @@ export const CORE_AREAS: AdventureArea[] = [
     colorTo: '#7c3aed',
     group: 'core',
     skillId: 'read_syllables',
-    spokenIntro: 'Elige la familia de sílabas que quieres practicar.',
-    clipFile: 'inst_mono_choose.mp3',
+    spokenIntro: 'Familias silábicas. Elige una familia de sílabas para practicar.',
   },
   {
     id: 'silabas',
@@ -119,8 +118,7 @@ export const CORE_AREAS: AdventureArea[] = [
     colorTo: '#0d9488',
     group: 'core',
     skillId: 'read_words',
-    spokenIntro: 'Escucha la palabra y toca sus sílabas en orden.',
-    clipFile: 'inst_word_build.mp3',
+    spokenIntro: 'Palabras y frases. Arma palabras y lee oraciones cortas.',
   },
   {
     id: 'abc',

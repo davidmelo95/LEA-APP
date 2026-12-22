@@ -14,7 +14,7 @@ import { ACTIVE_PRACTICE_WORDS } from '../data/practiceVocabulary';
 import {
   EXCLUDED_ACTIVE_PHRASE_IDS,
   EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS,
-  PENDING_ES_MX_NEW_ART_KEYS,
+  PROMOTED_ES_MX_WORD_IDS,
 } from '../data/vocabularyPolicy';
 import { WRITING_EXERCISES } from '../data/writingPractice';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
@@ -69,8 +69,7 @@ test('Bloque A (exhaustivo): bancos finitos activos sin exclusiones, sin cuarent
 
   for (const w of ACTIVE_WORDS) {
     assert.equal(EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(w.id), false, w.id);
-    assert.equal(PENDING_ES_MX_NEW_ART_KEYS.has(w.artKey), false, w.artKey);
-    assert.ok(auditedIds.has(w.id), `Palabra sin auditar en CSV: ${w.id}`);
+    assert.ok(auditedIds.has(w.id) || PROMOTED_ES_MX_WORD_IDS.has(w.id), `Palabra sin auditar ni promoción es-MX: ${w.id}`);
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(w.artKey), `Sin SVG: ${w.artKey}`);
     const clip = audioEngine.resolveRecordedClip({ clipFile: w.clipFile, text: w.word.toLowerCase(), contentType: 'word' });
     assert.ok(clip && existsInBothVoices(clip), `Sin clip en ambas voces para palabra activa ${w.id}`);
@@ -78,8 +77,7 @@ test('Bloque A (exhaustivo): bancos finitos activos sin exclusiones, sin cuarent
 
   for (const pw of ACTIVE_PRACTICE_WORDS) {
     assert.equal(EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(pw.id), false, pw.id);
-    assert.equal(PENDING_ES_MX_NEW_ART_KEYS.has(pw.artKey), false, pw.artKey);
-    assert.ok(auditedIds.has(pw.id), `PracticeWord sin auditar en CSV: ${pw.id}`);
+    assert.ok(auditedIds.has(pw.id) || PROMOTED_ES_MX_WORD_IDS.has(pw.id), `PracticeWord sin auditar ni promoción es-MX: ${pw.id}`);
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(pw.artKey), `Sin SVG: ${pw.artKey}`);
     const clip = audioEngine.resolveRecordedClip({ text: pw.word, contentType: 'word' });
     assert.ok(clip && existsInBothVoices(clip), `Sin clip en ambas voces para practiceWord ${pw.id}`);
@@ -87,7 +85,6 @@ test('Bloque A (exhaustivo): bancos finitos activos sin exclusiones, sin cuarent
 
   for (const p of ACTIVE_DECODABLE_PHRASES) {
     assert.equal(EXCLUDED_ACTIVE_PHRASE_IDS.has(p.id), false, p.id);
-    assert.equal(PENDING_ES_MX_NEW_ART_KEYS.has(p.correctArt), false, p.correctArt);
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(p.correctArt), p.id);
     assert.ok(p.questionPrompt.length > 0, p.id);
     for (const tok of p.phrase.split(/\s+/)) {
@@ -99,7 +96,6 @@ test('Bloque A (exhaustivo): bancos finitos activos sin exclusiones, sin cuarent
 
   for (const ex of WRITING_EXERCISES) {
     if (ex.art) {
-      assert.equal(PENDING_ES_MX_NEW_ART_KEYS.has(ex.art), false, ex.id);
       assert.ok(RENDERED_ILLUSTRATION_KEYS.has(ex.art), ex.id);
     }
     const exp = audioEngine.expandRecordedSpeech({ text: ex.spoken, contentType: ex.mode === 'word' ? 'word' : 'phrase' });
@@ -112,19 +108,23 @@ test('Bloque A (exhaustivo): bancos finitos activos sin exclusiones, sin cuarent
     );
   }
 
-  assert.equal(PHONOLOGICAL_EXERCISES.length, 980);
+  assert.equal(PHONOLOGICAL_EXERCISES.length, 1015);
   for (const ex of PHONOLOGICAL_EXERCISES) {
     assert.equal(ex.options.filter((o) => o.id === ex.correctId).length, 1, ex.id);
     assert.equal(new Set(ex.options.map((o) => o.id)).size, ex.options.length, ex.id);
-    const clip = audioEngine.resolveRecordedClip({ text: ex.promptSpoken, contentType: 'phonological' });
+    const clip = audioEngine.resolveRecordedClip({ clipFile: ex.clipFile, text: ex.promptSpoken, contentType: 'phonological' });
     assert.ok(clip && existsInBothVoices(clip), ex.id);
   }
 
   for (const g of UNIQUE_IMAGE_GALLERY) {
-    assert.equal(PENDING_ES_MX_NEW_ART_KEYS.has(g.artKey), false, g.artKey);
+    assert.notEqual(g.artKey, 'ocho_vocab', 'ocho_vocab no debe estar en UNIQUE_IMAGE_GALLERY');
+    assert.notEqual(g.artKey, 'feliz', 'feliz no debe estar en UNIQUE_IMAGE_GALLERY');
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(g.artKey), g.artKey);
   }
-  assert.equal(ACTIVE_CLASSIFY_GROUPS.some((g) => g.id === 'lugares_extra'), false);
+  for (const promotedConcrete of ['ruleta', 'pavo', 'lechuga', 'bicho']) {
+    assert.ok(UNIQUE_IMAGE_GALLERY.some((g) => g.artKey === promotedConcrete), `Falta en galería: ${promotedConcrete}`);
+  }
+  assert.equal(ACTIVE_CLASSIFY_GROUPS.some((g) => g.id === 'lugares_extra'), true);
 });
 
 test('Bloque B (multi-semilla): generadores dinámicos con dificultades, familias, perfiles previos y ayudas', () => {
@@ -218,7 +218,12 @@ test('Bloque B (multi-semilla): generadores dinámicos con dificultades, familia
       const round = generateLogicRound(diff, SAMPLE_OBJECTS, kind, rng, seed);
       assert.equal(round.kind, kind);
       if (kind === 'classify') {
-        assert.ok(!round.itemId.startsWith('logic_classify_lugares_extra_'));
+        const parts = audioEngine.expandRecordedSpeech({ text: round.promptText, contentType: 'instruction' });
+        assert.ok(parts.length > 0, `Sin expansión para classify: ${round.promptText}`);
+        for (const part of parts) {
+          const clip = audioEngine.resolveRecordedClip(part);
+          assert.ok(clip && existsInBothVoices(clip) && clip !== 'inst_catch.mp3', `Classify sin clip real: ${round.promptText}`);
+        }
         assert.equal(round.classifyOptions!.filter((o) => o.belongs).length, 1);
       }
       if (kind === 'oddOne') {

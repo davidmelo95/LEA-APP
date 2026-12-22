@@ -11,6 +11,8 @@ import {
   AUDIO_REGENERATION_SPECS,
   BLOCKED_CONTRADICTORY_CLIP_FILES,
   BOTH_OFFICIAL_VOICES,
+  LOTE3_DELIVERED_NEW_SPECS,
+  LOTE3_DELIVERED_REGENERATION_SPECS,
   VOICE_CACHE_MIGRATION_PLAN,
   assessHumanAudioReview,
   type AudioGovernanceEntry,
@@ -18,7 +20,7 @@ import {
 } from '../src/audio/audioGovernance';
 import { MUSE_RECORDED_FILES } from '../src/audio/recordedFiles';
 import { ALPHABET, DECODABLE_PHRASES, SYLLABLE_FAMILIES, WORDS } from '../src/data/curriculum';
-import { PRACTICE_WORDS } from '../src/data/practiceVocabulary';
+import { PRACTICE_WORDS, PROMOTED_ES_MX_PRACTICE_WORDS } from '../src/data/practiceVocabulary';
 import { INTERACTIVE_STORIES } from '../src/data/stories';
 import {
   EXCLUDED_ACTIVE_PHRASE_IDS,
@@ -190,8 +192,18 @@ function main() {
     fs.readFileSync('Muse Audios/LEA-audios-pendientes-Muse.json', 'utf8'),
   ) as { fileName: string; category: string; text: string }[];
   const batch2Map = new Map(batch2List.map((r) => [r.fileName, r]));
+  const lote3Set = new Set([
+    ...LOTE3_DELIVERED_NEW_SPECS.map((s) => s.fileName),
+    ...LOTE3_DELIVERED_REGENERATION_SPECS.map((s) => s.fileName),
+  ]);
+  if (lote3Set.size !== 122) {
+    throw new Error(`Esperaba 122 archivos únicos en Lote 3, encontré ${lote3Set.size}`);
+  }
+  for (const f of lote3Set) {
+    if (!femFiles.includes(f)) throw new Error(`Falta archivo de Lote 3 en disco: ${f}`);
+  }
 
-  // Binary audit across all 8,194 MP3s
+  // Binary audit across all 8,438 MP3s (4,219 por voz)
   let femTotalBytes = 0;
   let mascTotalBytes = 0;
   const badHeaders: { voice: string; fileName: string }[] = [];
@@ -238,6 +250,7 @@ function main() {
   const activeWordTexts = new Set<string>([
     ...WORDS.filter((w) => !EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(w.id)).map((w) => normalizeClipText(w.word)),
     ...PRACTICE_WORDS.filter((w) => !EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS.has(w.id)).map((w) => normalizeClipText(w.word)),
+    ...PROMOTED_ES_MX_PRACTICE_WORDS.map((w) => normalizeClipText(w.word)),
     ...ALPHABET.map((a) => normalizeClipText(a.word)),
     ...Object.values(SYLLABLE_FAMILIES).flat().map((s) => normalizeClipText(s.word)),
     ...DECODABLE_PHRASES.filter((p) => !EXCLUDED_ACTIVE_PHRASE_IDS.has(p.id)).flatMap((p) =>
@@ -247,7 +260,7 @@ function main() {
   ]);
   const retiredOnlyTexts = new Set([...excludedWordTexts].filter((t) => !activeWordTexts.has(t)));
 
-  // Exact set of disk files replaced logically by REGENERAR
+  // Exact set of disk files still pending replacement by active REGENERAR specs (0 after Lote 3)
   const regenSourceFiles = new Set<string>();
   for (const spec of AUDIO_REGENERATION_SPECS) {
     if (spec.replacesFileName) regenSourceFiles.add(spec.replacesFileName);
@@ -255,6 +268,9 @@ function main() {
   for (const f of regenSourceFiles) {
     if (!femFiles.includes(f)) throw new Error(`replacesFileName no existe en disco: ${f}`);
   }
+  const deliveredRegenByReplacedFile = new Map(
+    LOTE3_DELIVERED_REGENERATION_SPECS.filter((s) => s.replacesFileName).map((s) => [s.replacesFileName!, s]),
+  );
 
   const conservarRows: AudioGovernanceEntry[] = [];
   const retirarRows: AudioGovernanceEntry[] = [];
@@ -268,12 +284,22 @@ function main() {
   };
 
   for (const f of femFiles) {
-    const origin: AudioOriginTag = origSet.has(f) ? 'orig_630' : 'lote2_3467';
+    const origin: AudioOriginTag = lote3Set.has(f)
+      ? 'lote3_122'
+      : origSet.has(f)
+        ? 'orig_630'
+        : 'lote2_3467';
     const catEntries = catalogByFile.get(f) ?? [];
     const primary = catEntries[0];
     const b2 = batch2Map.get(f);
-    const spokenText = primary?.spokenText ?? b2?.text ?? f.replace('.mp3', '');
-    const category = (primary?.category ?? (b2?.category as AudioCatalogEntry['category']) ?? 'fonologia');
+    const replacedSpec = deliveredRegenByReplacedFile.get(f);
+    const spokenText = primary?.spokenText ?? replacedSpec?.previousText ?? b2?.text ?? f.replace('.mp3', '');
+    const category = (
+      primary?.category ??
+      (replacedSpec?.category === 'premios' ? 'motivacion' : replacedSpec?.category) ??
+      (b2?.category as AudioCatalogEntry['category']) ??
+      'fonologia'
+    );
     const ratio = sizeRatioByFile.get(f) ?? 1;
 
     // 1. REGENERAR (old file preserved on disk, logical replacement listed in MUSE_AUDIO_REGENERAR.csv)
@@ -296,8 +322,10 @@ function main() {
       let reason = '';
       if (isBlocked && f.startsWith('phono_phoneme_')) {
         reason = 'Sustituido históricamente por phono_phoneme_*_letra.mp3; bloqueado en runtime §40 y preservado en disco.';
+      } else if (isBlocked && replacedSpec) {
+        reason = `Sustituido por ${replacedSpec.fileName} en Lote 3 de Muse (1a8c318); bloqueado en runtime §40 y preservado intacto en disco.`;
       } else if (isBlocked) {
-        reason = 'Nombre de sección obsoleto (Monosílabos/Sílabas) reemplazado en Fase 4; bloqueado en runtime §40.';
+        reason = 'Clip histórico obsoleto (ver BLOCKED_CONTRADICTORY_CLIP_FILES); bloqueado en runtime §40 y preservado en disco.';
       } else if (isExcludedPhrase) {
         reason = 'Frase excluida en Fase 5 (EXCLUDED_ACTIVE_PHRASE_IDS: contiene "pomo").';
       } else if (isExcludedWordFile || isExcludedExtraWord) {
@@ -443,7 +471,7 @@ function main() {
   const manifest = {
     schemaVersion: 1,
     standardLanguage: 'es-MX',
-    phase: 'Fase 8 (F8.1-F8.5)',
+    phase: 'Fase 11 (Lote 3 Muse integrado)',
     csvColumns: CSV_HEADER,
     voices: {
       'femenina-natural': {
@@ -476,6 +504,7 @@ function main() {
     inventoryOriginPerVoice: {
       orig_630: origSet.size,
       lote2_3467: batch2List.length,
+      lote3_122: lote3Set.size,
       totalUniqueOnDisk,
     },
     catalogSnapshot: {
@@ -497,7 +526,7 @@ function main() {
       'public/audio/pending-audio-report.json es un snapshot histórico del 2026-12-13 (630 archivos por voz / 631 entradas de catálogo porque hello.mp3 cubre hello + rg_1; incluía placeholders infantil-femenina/infantil-masculina descartados posteriormente). No se sobrescribe.',
     runtimeGuards: {
       blockedContradictoryClipFiles: [...BLOCKED_CONTRADICTORY_CLIP_FILES].sort(),
-      quarantinedClassifyGroupIds: ['lugares_extra'],
+      quarantinedClassifyGroupIds: [],
     },
     cacheMigrationPlan: VOICE_CACHE_MIGRATION_PLAN,
     diskPartitionByState: {
@@ -526,6 +555,9 @@ function main() {
       REVISION_AUDITIVA_PENDIENTE: countBy(sortedRevision, (r) => r.category),
     },
     regenerarReplacedDiskFiles: [...regenSourceFiles].sort(),
+    deliveredLote3ReplacedDiskFiles: LOTE3_DELIVERED_REGENERATION_SPECS.map((s) => s.replacesFileName)
+      .filter((f): f is string => Boolean(f))
+      .sort(),
   };
 
   fs.writeFileSync(path.join(OUT_DIR, 'MUSE_AUDIO_MANIFEST.json'), `${JSON.stringify(manifest, null, 2)}\n`);

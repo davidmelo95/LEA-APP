@@ -1,5 +1,6 @@
 import type { PhonologicalEntry, WordEntry } from './curriculum';
 import type { PracticeWord } from './practiceVocabulary';
+import { PROMOTED_ES_MX_WORD_IDS } from './vocabularyPolicy';
 import {
   analyzeRhyme,
   checkAmbiguousDistractors,
@@ -27,7 +28,7 @@ export function buildPracticePhonology(words:WordEntry[],examples:PracticeWord[]
     const n=w.syllables.length;
     if(n<1||n>5)continue;
     const options=n<=2?[1,2,3]:n===3?[2,3,4]:[3,4,5];
-    result.push({id:'practice_count_'+w.id,kind:'syllableCount',promptWord:w.word,promptArt:w.artKey,promptSpoken:'¿Cuántas sílabas tiene la palabra '+w.word+'?',correctId:String(n),options:options.map(v=>({id:String(v),label:String(v),spoken:spokenCounts[v]})),tier:n<=2?2:n===3?3:4});
+    result.push({id:'practice_count_'+w.id,kind:'syllableCount',promptWord:w.word,promptArt:w.artKey,promptSpoken:'¿Cuántas sílabas tiene la palabra '+w.word+'?',...(w.id==='oral_yoyo'?{clipFile:'phono_practice_count_oral_yoyo_v2.mp3'}:{}),correctId:String(n),options:options.map(v=>({id:String(v),label:String(v),spoken:spokenCounts[v]})),tier:n<=2?2:n===3?3:4});
   }
   // Group strictly by written initial syllable (no B/V, S/Z, C/K mixing) and
   // guard distractors against oral homophone collisions in es-MX.
@@ -41,6 +42,7 @@ export function buildPracticePhonology(words:WordEntry[],examples:PracticeWord[]
     if(group.length<2)continue;
     for(let i=0;i<group.length;i++){
       const w=group[i];
+      if(PROMOTED_ES_MX_WORD_IDS.has(w.id))continue;
       const targetOral=getInitialOralSyllable(w.syllables);
       const correct=group.slice(i+1).concat(group.slice(0,i)).find(v=>v.artKey!==w.artKey&&getInitialWrittenSyllable(v.syllables)===writtenInitial);
       if(!correct)continue;

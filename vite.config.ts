@@ -77,7 +77,7 @@ export default defineConfig({
             urlPattern: /\/audio\/femenina-natural\/.+\.mp3$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'lea-voice-femenina-v3',
+              cacheName: 'lea-voice-femenina-v4',
               rangeRequests: true,
               expiration: {
                 maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),
@@ -92,7 +92,7 @@ export default defineConfig({
             urlPattern: /\/audio\/masculina\/.+\.mp3$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'lea-voice-masculina-v3',
+              cacheName: 'lea-voice-masculina-v4',
               rangeRequests: true,
               expiration: {
                 maxEntries: Math.max(750,MUSE_RECORDED_FILES.size+100),

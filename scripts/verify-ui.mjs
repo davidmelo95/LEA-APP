@@ -1606,8 +1606,17 @@ try{
     assert.equal(keys.length,27,`Abecedario ${vp.width}x${vp.height}: se esperaban 27 letras, got ${keys.length}`);
     assert.ok(keys.includes('nn'),'Abecedario debe incluir nn (Ñ)');
     assert.ok(!keys.includes('ch')&&!keys.includes('ll'),'Abecedario no debe incluir dígrafos ch/ll');
+    const yTile=page.locator('[data-game-stage="abcExplore"] [data-answer-option="y"]');
+    const yText=await yTile.innerText();
+    assert.ok(/Yoyo/.test(yText)&&!/Yoyó/.test(yText),`Letra Y debe mostrar Yoyo, got: ${yText}`);
+    if(vp.width===640){
+     await yTile.click();
+     await page.waitForTimeout(150);
+     const afterY=await page.locator('body').innerText();
+     assert.ok(!/Audio no disponible|audio faltante/i.test(afterY),'Letra Y reportó audio faltante');
+     await page.screenshot({path:'ui-audit/fase9-abc-640.png'});
+    }
     await noOverflow(`Abecedario ${vp.width}x${vp.height}`);
-    if(vp.width===640)await page.screenshot({path:'ui-audit/fase9-abc-640.png'});
     if(vp.width===1024)await page.screenshot({path:'ui-audit/fase9-abc-1024.png'});
    }
 
@@ -1638,15 +1647,15 @@ try{
     await page.screenshot({path:`ui-audit/fase9-escritura-${vp.width}.png`});
    }
 
-   // 6. Lógica -> Clasificar: sin grupo en cuarentena §40 ("Lugares")
+   // 6. Lógica -> Clasificar: cuarentena §40 levantada tras Lote 3 ("Lugares" con extra_a173f550.mp3)
    await page.setViewportSize({width:844,height:390});
    await home();
    await page.locator('[data-home-category="games"]').click();
    await page.locator('[data-category-item="logica"]').click();
    await page.locator('[data-activity-card="classify"] .lea-activity-launch').click();
    await page.locator('[data-game-stage="logica"][data-logic-layout="classify"]').waitFor();
-   const classifyText=await page.locator('[data-game-stage="logica"][data-logic-layout="classify"]').innerText();
-   assert.ok(!/\bLugares\b/i.test(classifyText),'Clasificar mostró grupo Lugares en cuarentena §40');
+   const classifyText=await page.locator('body').innerText();
+   assert.ok(!/Audio no disponible|audio faltante/i.test(classifyText),'Clasificar reportó audio faltante');
    await noOverflow('Clasificar 844x390');
   }finally{await page.setViewportSize({width:844,height:390});await home();}
  });

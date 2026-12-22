@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
+  EXCLUDED_ART_KEYS_WITHOUT_PROMOTED_REUSE,
   EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS,
   EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS,
   LEGACY_TO_ES_MX_REPLACEMENT,
   LEXICAL_CORRECTION_NOTES,
   PENDING_ES_MX_REPLACEMENTS,
+  PROMOTED_ES_MX_REUSED_ART_KEYS,
   RELEGATED_EXPANSION_WORD_IDS,
   RETIRED_HISTORICAL_WORD_IDS,
   SUBSTITUTED_LEGACY_WORD_IDS,
@@ -116,22 +118,25 @@ test('vocabularyPolicy coincide 1:1 con LEA_AUDITORIA_VOCABULARIO.csv (618/618 r
   for (const id of EXCLUDED_FROM_ACTIVE_CHILD_DECK_IDS) {
     assert.equal(isWordActiveForChild(id), false, id);
   }
-  for (const key of EXCLUDED_FROM_ACTIVE_CHILD_DECK_ART_KEYS) {
+  for (const key of EXCLUDED_ART_KEYS_WITHOUT_PROMOTED_REUSE) {
     assert.equal(isArtKeyActiveForChild(key), false, key);
+  }
+  for (const key of PROMOTED_ES_MX_REUSED_ART_KEYS) {
+    assert.equal(isArtKeyActiveForChild(key), true, `artKey reutilizado debe estar activo: ${key}`);
   }
 });
 
-test('IDs históricos se preservan mientras los bancos ACTIVE_* excluyen las 85 entradas', () => {
+test('IDs históricos se preservan mientras los bancos ACTIVE_* excluyen las 85 entradas e incluyen las 34 promociones es-MX', () => {
   assert.equal(WORDS.length, 501);
   assert.equal(DECODABLE_WORDS.length, 500);
   assert.equal(PRACTICE_WORDS.length, 467);
   assert.equal(PRACTICE_DECODABLE_WORDS.length, 351);
 
-  assert.equal(ACTIVE_WORDS.length, 421);
-  assert.equal(ACTIVE_DECODABLE_WORDS.length, 420);
-  assert.equal(ACTIVE_PRACTICE_WORDS.length, 386);
-  assert.equal(ACTIVE_PRACTICE_DECODABLE_WORDS.length, 275);
-  assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length, 420);
+  assert.equal(ACTIVE_WORDS.length, 432);
+  assert.equal(ACTIVE_DECODABLE_WORDS.length, 431);
+  assert.equal(ACTIVE_PRACTICE_WORDS.length, 420);
+  assert.equal(ACTIVE_PRACTICE_DECODABLE_WORDS.length, 286);
+  assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length, 431);
 
   // ELEFANTE se conserva solo oral en histórico y activo
   assert.ok(WORDS.some((w) => w.id === 'elefante'));
@@ -200,14 +205,15 @@ test('IDs históricos se preservan mientras los bancos ACTIVE_* excluyen las 85 
   }
 });
 
-test('Las 34 especificaciones PENDING_ES_MX_REPLACEMENTS son válidas y no se inyectan antes de Muse (§40)', () => {
+test('Las 34 especificaciones PROMOTED_ES_MX_REPLACEMENTS son válidas y están integradas tras Lote 3 de Muse', () => {
   assert.equal(PENDING_ES_MX_REPLACEMENTS.length, 34);
   const historicalIds = new Set([...WORDS.map((w) => w.id), ...PRACTICE_WORDS.map((w) => w.id)]);
   const historicalWords = new Set([
     ...WORDS.map((w) => w.word.toLowerCase()),
     ...PRACTICE_WORDS.map((w) => w.word.toLowerCase()),
   ]);
-  const activeIds = new Set([...ACTIVE_WORDS.map((w) => w.id), ...ACTIVE_PRACTICE_WORDS.map((w) => w.id)]);
+  const activeWordIds = new Set(ACTIVE_WORDS.map((w) => w.id));
+  const activePracticeIds = new Set(ACTIVE_PRACTICE_WORDS.map((w) => w.id));
   const pendingIds = new Set<string>();
 
   for (const spec of PENDING_ES_MX_REPLACEMENTS) {
@@ -215,8 +221,13 @@ test('Las 34 especificaciones PENDING_ES_MX_REPLACEMENTS son válidas y no se in
     pendingIds.add(spec.id);
     assert.ok(!historicalIds.has(spec.id), `Reutiliza ID histórico: ${spec.id}`);
     assert.ok(!historicalWords.has(spec.word.toLowerCase()), `Colisión de palabra histórica: ${spec.word}`);
-    assert.ok(!activeIds.has(spec.id), `Inyectado prematuramente antes de Fase 6/8: ${spec.id}`);
-    assert.equal(spec.audioStatus, 'pendiente_muse', spec.id);
+    assert.ok(activePracticeIds.has(spec.id), `Falta en ACTIVE_PRACTICE_WORDS tras Lote 3: ${spec.id}`);
+    if (spec.mode === 'decodificable') {
+      assert.ok(activeWordIds.has(spec.id), `Falta decodificable en ACTIVE_WORDS tras Lote 3: ${spec.id}`);
+    } else {
+      assert.ok(!activeWordIds.has(spec.id), `Oral no debe entrar a ACTIVE_WORDS: ${spec.id}`);
+    }
+    assert.equal(spec.audioStatus, 'integrado_muse', spec.id);
     assert.equal(
       spec.syllables.join('').toLowerCase(),
       spec.word.toLowerCase(),

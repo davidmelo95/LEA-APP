@@ -203,20 +203,12 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   assert.ok(summary.recordedToAuditCount > 0);
   const pending = catalog.filter(c=>c.status==='pendiente');
   assert.equal(summary.pendingCount,pending.length);
-  const expectedPendingFase8 = ['extra_37117591.mp3', 'extra_8817d11a.mp3'];
   assert.deepEqual(
     pending.map((c) => c.fileName).sort(),
-    expectedPendingFase8,
-    'Solo se permiten los 2 pendientes temporales §40 registrados para Fase 8',
+    [],
+    'Cero pendientes de catálogo tras integrar Lote 3 de Muse',
   );
-  for (const p of pending) {
-    const expanded = audioEngine.expandRecordedSpeech({ text: p.spokenText });
-    assert.ok(
-      expanded.length > 0 && expanded.every((part) => Boolean(audioEngine.resolveRecordedClip(part))),
-      `Pendiente temporal §40 sin respaldo grabado válido: ${p.fileName} (${p.spokenText})`,
-    );
-  }
-  assert.ok(pending.every(c=>c.status==='pendiente'));
+  assert.equal(summary.pendingCount, 0);
 });
 
 test('generateCountRound, generateMathOpRound, phonological and phrase rounds stay valid across difficulties', () => {
@@ -309,7 +301,7 @@ test('Respaldo español distingue el nombre de letra de la palabra y evita locuc
 test('Muse cubre el catálogo completo y las operaciones dinámicas hasta cien con MP3',async()=>{
  const {numberToSpanish,numberClip}=await import('../data/curriculum');
  const {MUSE_RECORDED_FILES}=await import('../audio/recordedFiles');
- assert.equal(MUSE_RECORDED_FILES.size,4097);
+ assert.equal(MUSE_RECORDED_FILES.size,4219);
  const missing:string[]=[];
  const check=(text:string,contentType?:import('../audio/audioEngine').SpeechContentType,clipFile?:string)=>{
   const parts=audioEngine.expandRecordedSpeech({text,contentType,clipFile});

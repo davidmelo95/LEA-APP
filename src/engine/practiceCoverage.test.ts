@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WORDS, DECODABLE_WORDS, ACTIVE_DECODABLE_WORDS, getWordsForFamilies, SYLLABLE_FAMILIES, PHONOLOGICAL_EXERCISES } from '../data/curriculum';
-import { PRACTICE_WORDS, PRACTICE_DECODABLE_WORDS, normalizeSyllable } from '../data/practiceVocabulary';
+import { PRACTICE_WORDS, PRACTICE_DECODABLE_WORDS, PROMOTED_ES_MX_PRACTICE_WORDS, normalizeSyllable } from '../data/practiceVocabulary';
 import { PRACTICE_ILLUSTRATIONS } from '../art/PracticeVocabularyArt';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
 import { getSyllableExamples,getSyllableCoverage,makeSyllablePractice,isDecodableContext,practiceStyleForRound } from './syllablePractice';
@@ -18,7 +18,7 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   assert.equal(PRACTICE_DECODABLE_WORDS.length,351);
   assert.equal(WORDS.length,501);
   assert.equal(DECODABLE_WORDS.length,500);
-  assert.equal(ACTIVE_DECODABLE_WORDS.length,420);
+  assert.equal(ACTIVE_DECODABLE_WORDS.length,431);
   assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length,ACTIVE_DECODABLE_WORDS.length);
   assert.ok(WORDS.some(w=>w.id==='elefante'));
   assert.ok(!DECODABLE_WORDS.some(w=>w.id==='elefante'));
@@ -88,7 +88,7 @@ test('Conciencia fonológica ofrece cientos de preguntas con respuesta única y 
     assert.equal(p.options.filter(o=>o.id===p.correctId).length,1,p.id);
     assert.equal(new Set(p.options.map(o=>o.id)).size,p.options.length,p.id);
     if(p.kind==='syllableCount'){
-      const w=[...WORDS,...PRACTICE_WORDS].find(w=>w.word.toLowerCase()===p.promptWord);
+      const w=[...WORDS,...PRACTICE_WORDS,...PROMOTED_ES_MX_PRACTICE_WORDS].find(w=>w.word.toLowerCase()===p.promptWord);
       assert.equal(p.correctId,String(w?.syllables.length),p.id);
     }
   }

@@ -20,6 +20,7 @@ export interface StoryPage {
   artKeys: string[];
   words: string[];
   fullText: string;
+  clipFile?: string;
   choice?: {
     prompt: string;
     options: StoryChoice[];
@@ -110,9 +111,10 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       },
       {
         id: 'm2',
-        artKeys: ['tomate', 'melon', 'pina'],
-        words: ['En', 'la', 'isla', 'encuentra', 'un', 'tomate', 'y', 'una', 'piña.'],
-        fullText: 'En la isla encuentra un tomate y una piña.',
+        artKeys: ['melon', 'pina'],
+        words: ['En', 'la', 'isla', 'encuentra', 'un', 'melón', 'y', 'una', 'piña.'],
+        fullText: 'En la isla encuentra un melón y una piña.',
+        clipFile: 'story_mono_mapa_p2_v2.mp3',
         choice: {
           prompt: '¿Qué fruta guarda en su mochila?',
           options: [
@@ -130,8 +132,6 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
             },
           ],
         },
-        audioReviewFlag: 'revisar_fase8_mono_mapa_m2_melon',
-        pendingAudioClipsFase8: ['story_mono_mapa_p2.mp3'],
       },
       {
         id: 'm3',
@@ -387,8 +387,6 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
             },
           ],
         },
-        audioReviewFlag: 'regenerar_fase8_cohete_e2_prompt',
-        pendingAudioClipsFase8: ['¿A dónde viaja primero el gato astronauta?'],
       },
       {
         id: 'e3',

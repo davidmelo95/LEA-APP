@@ -293,7 +293,7 @@ export const LiteracyGames: React.FC<Props> = ({
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phonological') {
       onPromptChange(roundData.entry.promptSpoken);
-      const items = [{ text: roundData.entry.promptSpoken, contentType: 'phonological' as const }];
+      const items = [{ clipFile: roundData.entry.clipFile, text: roundData.entry.promptSpoken, contentType: 'phonological' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phraseRead') {

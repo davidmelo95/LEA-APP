@@ -1,6 +1,6 @@
 import { ConcreteDifficulty } from '../types/lea';
 import { EXPANDED_WORDS } from './vocabularyExpansion';
-import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS, ACTIVE_PRACTICE_WORDS } from './practiceVocabulary';
+import { PRACTICE_DECODABLE_WORDS, PRACTICE_WORDS, ACTIVE_PRACTICE_WORDS, PROMOTED_ES_MX_DECODABLE_WORDS } from './practiceVocabulary';
 import { isPhraseActiveForChild, isWordActiveForChild } from './vocabularyPolicy';
 import { buildPracticePhonology } from './practicePhonology';
 import { EXPANDED_SENTENCES, EXPANDED_SENTENCE_SYLLABLES } from './sentenceExpansion';
@@ -73,6 +73,7 @@ export interface PhonologicalEntry {
   promptWord: string;
   promptArt: string;
   promptSpoken: string;
+  clipFile?: string;
   correctId: string;
   options: { id: string; label: string; artKey?: string; spoken: string }[];
   tier: ConcreteDifficulty;
@@ -149,7 +150,7 @@ export const ALPHABET: AlphabetEntry[] = [
   { letter: 'V', lower: 'v', key: 'v', word: 'Vaca', officialName: 'uve', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/b/'], phonemeHint: 'se llama uve y suena /b/, igual que B, como en vaca', orthographicNote: 'En español mexicano V y B representan el mismo sonido /b/. Distinguir su escritura solo con apoyo visual.', artKey: 'vaca', clipAbc: 'abc_v.mp3', clipSelect: 'sel_v.mp3', tier: 3 },
   { letter: 'W', lower: 'w', key: 'w', word: 'Waffle', officialName: 'doble u', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/w/', '/gw/', '/b/'], phonemeHint: 'se llama doble u y en préstamos cotidianos como waffle suena /w/ o /gw/', orthographicNote: 'Usada casi exclusivamente en préstamos lingüísticos. Se conserva "Waffle" mientras abc_w.mp3 esté vigente.', additionalExamplesEsMx: ['waffle', 'kiwi', 'wifi'], audioReviewFlag: 'revisar_fase8_waffle_prestamo', pendingAudioClipsFase8: ['abc_w.mp3', 'sel_w.mp3'], artKey: 'waffle', clipAbc: 'abc_w.mp3', clipSelect: 'sel_w.mp3', tier: 5 },
   { letter: 'X', lower: 'x', key: 'x', word: 'Xilófono', officialName: 'equis', soundKind: 'consonante_multiple', phonemesEsMx: ['/s/', '/ks/', '/x/'], phonemeHint: 'se llama equis; suena /s/ en xilófono, /ks/ en taxi y /x/ en México', orthographicNote: 'Conserva la grafía histórica en nombres mexicanos como México (/x/), además de /ks/ intervocálica y /s/ inicial.', additionalExamplesEsMx: ['xilófono', 'taxi', 'México'], artKey: 'xilofono', clipAbc: 'abc_x.mp3', clipSelect: 'sel_x.mp3', tier: 5 },
-  { letter: 'Y', lower: 'y', key: 'y', word: 'Yoyó', preferredSpellingEsMx: 'Yoyo', officialName: 'ye', soundKind: 'consonante_multiple', phonemesEsMx: ['/ʝ/', '/i/'], phonemeHint: 'se llama ye; suena /ʝ/ antes de vocal (yoyo, yema) e /i/ al final o sola (rey, y)', orthographicNote: 'En México hay yeísmo: LL y Y consonántica comparten sonido /ʝ/. Grafía preferida es-MX: "Yoyo" (sin tilde); texto visible sincronizado con MP3 hasta Fase 8.', additionalExamplesEsMx: ['yoyo', 'yema', 'rey'], audioReviewFlag: 'revisar_fase8_oxitona_yoyo', pendingAudioClipsFase8: ['abc_y.mp3', 'sel_y.mp3', 'extra_79f90c81.mp3', 'extra_1ace3d02.mp3', 'phono_practice_count_oral_yoyo.mp3'], artKey: 'yoyo', clipAbc: 'abc_y.mp3', clipSelect: 'sel_y.mp3', tier: 4 },
+  { letter: 'Y', lower: 'y', key: 'y', word: 'Yoyo', officialName: 'ye', soundKind: 'consonante_multiple', phonemesEsMx: ['/ʝ/', '/i/'], phonemeHint: 'se llama ye; suena /ʝ/ antes de vocal (yoyo, yema) e /i/ al final o sola (rey, y)', orthographicNote: 'En México hay yeísmo: LL y Y consonántica comparten sonido /ʝ/. Grafía estándar es-MX: "Yoyo" (llana, sin tilde), sincronizada con abc_y_v2.mp3 y sel_y_v2.mp3.', additionalExamplesEsMx: ['yoyo', 'yema', 'rey'], artKey: 'yoyo', clipAbc: 'abc_y_v2.mp3', clipSelect: 'sel_y_v2.mp3', tier: 4 },
   { letter: 'Z', lower: 'z', key: 'z', word: 'Zapato', officialName: 'zeta', soundKind: 'equivalente_es_mx', phonemesEsMx: ['/s/'], phonemeHint: 'se llama zeta y en México suena /s/, igual que S, como en zapato', orthographicNote: 'Por seseo mexicano suena /s/ igual que S y CE/CI. No enseñar distinción artificial solo por oído.', artKey: 'zapato', clipAbc: 'abc_z.mp3', clipSelect: 'sel_z.mp3', tier: 4 },
 ];
 
@@ -434,9 +435,15 @@ export const DECODABLE_WORDS = WORDS.filter((w) =>
     return /^[aeiou]$/.test(s) || Object.hasOwn(TAUGHT_SYLLABLE_TO_FAMILY, s);
   }),
 );
-/** Active child-facing vocabulary (es-MX policy), excluding retired/relegated/substituted legacy IDs. */
-export const ACTIVE_WORDS: WordEntry[] = WORDS.filter((w) => isWordActiveForChild(w.id));
-export const ACTIVE_DECODABLE_WORDS: WordEntry[] = DECODABLE_WORDS.filter((w) => isWordActiveForChild(w.id));
+/** Active child-facing vocabulary (es-MX policy), excluding retired/relegated/substituted legacy IDs and including the 11 decodable Lote 3 promotions. */
+export const ACTIVE_WORDS: WordEntry[] = [
+  ...WORDS.filter((w) => isWordActiveForChild(w.id)),
+  ...PROMOTED_ES_MX_DECODABLE_WORDS,
+];
+export const ACTIVE_DECODABLE_WORDS: WordEntry[] = [
+  ...DECODABLE_WORDS.filter((w) => isWordActiveForChild(w.id)),
+  ...PROMOTED_ES_MX_DECODABLE_WORDS,
+];
 export function getWordsForFamilies(allowedFamilies: string[]): WordEntry[] {
   const allowed = new Set(allowedFamilies);
   const exact = ACTIVE_DECODABLE_WORDS.filter((w) => w.requiredFamilies.every((f) => allowed.has(f)));

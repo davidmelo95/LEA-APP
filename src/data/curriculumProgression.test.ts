@@ -40,8 +40,10 @@ test('F4.1: áreas conservan sus 11 IDs históricos, renombran Monosílabos y re
   const silabas = ALL_AREAS.find((a) => a.id === 'silabas')!;
   assert.equal(mono.title, 'Familias silábicas');
   assert.equal(silabas.title, 'Palabras y frases');
-  assert.equal(mono.clipFile, 'inst_mono_choose.mp3');
-  assert.equal(silabas.clipFile, 'inst_word_build.mp3');
+  assert.equal(mono.clipFile, undefined);
+  assert.equal(silabas.clipFile, undefined);
+  assert.equal(mono.spokenIntro, 'Familias silábicas. Elige una familia de sílabas para practicar.');
+  assert.equal(silabas.spokenIntro, 'Palabras y frases. Arma palabras y lee oraciones cortas.');
 
   for (const area of ALL_AREAS) {
     assert.ok(!/monos[ií]lab/i.test(area.title), `Título impreciso en ${area.id}: ${area.title}`);
@@ -97,19 +99,14 @@ test('F4.2: ALPHABET conserva las 27 letras oficiales (sin CH/LL), separa nombre
   assert.ok(byKey.x.phonemesEsMx.length >= 3);
   assert.ok(byKey.y.phonemesEsMx.length >= 2);
 
-  // Opción A §40: mantener grafía sincronizada con MP3 grabados hasta Fase 8 y documentar banderas exactas.
-  assert.equal(byKey.y.word, 'Yoyó');
-  assert.equal(byKey.y.preferredSpellingEsMx, 'Yoyo');
-  assert.equal(byKey.y.audioReviewFlag, 'revisar_fase8_oxitona_yoyo');
-  assert.deepEqual(byKey.y.pendingAudioClipsFase8, [
-    'abc_y.mp3',
-    'sel_y.mp3',
-    'extra_79f90c81.mp3',
-    'extra_1ace3d02.mp3',
-    'phono_practice_count_oral_yoyo.mp3',
-  ]);
-  for (const clip of byKey.y.pendingAudioClipsFase8!) {
-    assert.ok(existsInBothVoices(clip), `Clip pendiente de revisión no existe en disco: ${clip}`);
+  // Lote 3 (`1a8c318`): Y estandarizada a "Yoyo" (llana es-MX) con clips versionados v2 y previos preservados en disco.
+  assert.equal(byKey.y.word, 'Yoyo');
+  assert.equal(byKey.y.clipAbc, 'abc_y_v2.mp3');
+  assert.equal(byKey.y.clipSelect, 'sel_y_v2.mp3');
+  assert.equal(byKey.y.audioReviewFlag, undefined);
+  assert.equal(byKey.y.pendingAudioClipsFase8, undefined);
+  for (const clip of ['abc_y.mp3', 'sel_y.mp3', 'extra_79f90c81.mp3', 'extra_1ace3d02.mp3', 'phono_practice_count_oral_yoyo.mp3']) {
+    assert.ok(existsInBothVoices(clip), `Clip previo sustituido debe permanecer preservado en disco: ${clip}`);
   }
 
   assert.equal(byKey.nn.word, 'Ñandú');

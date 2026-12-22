@@ -233,7 +233,7 @@ test('F3.12: sílabas VC/CVC/CCV y getDecodingRequirements sin coincidencia por 
   assert.equal(getDecodingRequirements('brocha', sylMap).decodable, true);
 });
 
-test('F3.13: rimas reales es-MX y auditoría exhaustiva de los 980 PHONOLOGICAL_EXERCISES activos', () => {
+test('F3.13: rimas reales es-MX y auditoría exhaustiva de los 1,015 PHONOLOGICAL_EXERCISES activos', () => {
   assert.equal(getStressedSyllableIndex('camión'), 1);
   assert.equal(getStressedSyllableIndex('gato'), 0);
   assert.equal(getStressedSyllableIndex('árbol'), 0);
@@ -245,7 +245,7 @@ test('F3.13: rimas reales es-MX y auditoría exhaustiva de los 980 PHONOLOGICAL_
   assert.equal(analyzeRhyme('gato', 'luna').kind, 'ninguna');
   assert.equal(analyzeRhyme('gato', 'gato').kind, 'ninguna');
 
-  assert.equal(PHONOLOGICAL_EXERCISES.length, 980);
+  assert.equal(PHONOLOGICAL_EXERCISES.length, 1015);
 
   const allActive = Array.from(
     new Map([...ACTIVE_WORDS, ...ACTIVE_PRACTICE_WORDS].map((w) => [w.word.toLowerCase(), w])).values(),
@@ -253,7 +253,7 @@ test('F3.13: rimas reales es-MX y auditoría exhaustiva de los 980 PHONOLOGICAL_
   const byId = new Map(allActive.map((w) => [w.id, w]));
 
   const initialExercises = PHONOLOGICAL_EXERCISES.filter((e) => e.id.startsWith('practice_initial_'));
-  assert.equal(initialExercises.length, 367);
+  assert.equal(initialExercises.length, 368);
   for (const ex of initialExercises) {
     const promptWord = allActive.find((w) => w.word.toLowerCase() === ex.promptWord.toLowerCase())!;
     const correctWord = byId.get(ex.correctId)!;
@@ -293,7 +293,7 @@ test('F3.13: rimas reales es-MX y auditoría exhaustiva de los 980 PHONOLOGICAL_
   }
 
   const counts = PHONOLOGICAL_EXERCISES.filter((e) => e.kind === 'syllableCount');
-  assert.equal(counts.length, 536);
+  assert.equal(counts.length, 570);
   for (const c of counts) {
     assert.equal(c.correctId, String(syllabifyVerified(c.promptWord).length), c.id);
   }

@@ -454,9 +454,14 @@ test('M23 [23/36]: Correspondencia palabra↔ilustración y cuarentena §40 de a
   for (const spec of PENDING_ES_MX_REPLACEMENTS) {
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(spec.artStrategy.artKey), `Sin SVG: replacement ${spec.id}`);
   }
+  const nonConcreteNew = new Set(['ocho_vocab', 'feliz']);
   for (const k of PENDING_ES_MX_NEW_ART_KEYS) {
-    assert.ok(RENDERED_ILLUSTRATION_KEYS.has(k), `Cuarentena sin SVG: ${k}`);
-    assert.equal(UNIQUE_IMAGE_GALLERY.some((g) => g.artKey === k), false, `Fuga §40 en galería: ${k}`);
+    assert.ok(RENDERED_ILLUSTRATION_KEYS.has(k), `Sin SVG promovido: ${k}`);
+    if (nonConcreteNew.has(k)) {
+      assert.equal(UNIQUE_IMAGE_GALLERY.some((g) => g.artKey === k), false, `No concreto en galería: ${k}`);
+    } else {
+      assert.equal(UNIQUE_IMAGE_GALLERY.some((g) => g.artKey === k), true, `Falta concreto promovido en galería: ${k}`);
+    }
   }
   for (const key of ['cometa', 'copa', 'lima', 'limon']) {
     assert.ok(RENDERED_ILLUSTRATION_KEYS.has(key));
@@ -560,13 +565,18 @@ test('M29 [29/36]: Correspondencia audio↔contenido, bloqueos §40 y manifiesto
     assert.equal(audioEngine.resolveRecordedClip({ clipFile: b, text: 'fallback zzz' }), undefined, b);
   }
   const yEntry = ALPHABET.find((a) => a.key === 'y')!;
-  assert.equal(yEntry.word, 'Yoyó');
-  assert.equal(yEntry.preferredSpellingEsMx, 'Yoyo');
+  assert.equal(yEntry.word, 'Yoyo');
+  assert.equal(yEntry.clipAbc, 'abc_y_v2.mp3');
+  assert.equal(yEntry.clipSelect, 'sel_y_v2.mp3');
   const monoMapaP2 = INTERACTIVE_STORIES.find((s) => s.id === 'mono_mapa')!.pages[1];
-  assert.equal(monoMapaP2.audioReviewFlag, 'revisar_fase8_mono_mapa_m2_melon');
+  assert.equal(monoMapaP2.clipFile, 'story_mono_mapa_p2_v2.mp3');
+  assert.ok(monoMapaP2.fullText.includes('melón'));
   const manifest = JSON.parse(fs.readFileSync(path.resolve('muse-entrega/MUSE_AUDIO_MANIFEST.json'), 'utf8'));
   assert.equal(manifest.inventoryOriginPerVoice.orig_630, 630);
   assert.equal(manifest.inventoryOriginPerVoice.lote2_3467, 3467);
+  assert.equal(manifest.inventoryOriginPerVoice.lote3_122, 122);
+  assert.equal(manifest.deliverableCounts.totalToRecordPerVoice, 0);
+  assert.equal(manifest.catalogSnapshot.pendingCatalogFiles.length, 0);
   assert.equal(manifest.binaryAudit.badHeadersCount, 0);
 });
 
@@ -659,7 +669,7 @@ test('M33 [33/36]: Conservación de datos históricos y migración idempotente v
   assert.equal(DECODABLE_PHRASES.length, 311);
   assert.equal(ALL_REWARDS.length, 320);
   assert.equal(Object.keys(WORLDS).length, 32);
-  assert.equal(RECORDED_CLIP_FILES.size, 4097);
+  assert.equal(RECORDED_CLIP_FILES.size, 4219);
 
   const legacy = createDefaultProfile();
   legacy.updatedAt = 123456789;
@@ -706,16 +716,18 @@ test('M34 [34/36]: Compatibilidad con respaldos y nube Firebase (sin tocar fires
   assert.equal(parsed.data.profiles[0].evidenceByDimension?.syllable_recognition?.attempts, 1);
 });
 
-test('M35 [35/36]: Funcionamiento offline y plan de caché v3→v4 para dos voces oficiales', () => {
+test('M35 [35/36]: Funcionamiento offline y plan de caché v4→v5 para dos voces oficiales', () => {
   assert.deepEqual(Object.keys(VOICE_PACKS).sort(), ['femenina-natural', 'masculina']);
   assert.equal(normalizeVoiceId('infantil-femenina'), 'femenina-natural');
   assert.equal(normalizeVoiceId('infantil-masculina'), 'masculina');
   assert.equal(VOICE_PACKS['femenina-natural'].cacheName, VOICE_CACHE_MIGRATION_PLAN.currentCaches['femenina-natural']);
   assert.equal(VOICE_PACKS.masculina.cacheName, VOICE_CACHE_MIGRATION_PLAN.currentCaches.masculina);
-  assert.equal(VOICE_CACHE_MIGRATION_PLAN.nextCachesOnMuseDelivery['femenina-natural'], 'lea-voice-femenina-v4');
-  assert.equal(VOICE_CACHE_MIGRATION_PLAN.nextCachesOnMuseDelivery.masculina, 'lea-voice-masculina-v4');
-  assert.equal(VOICE_PACKS['femenina-natural'].recordedClipsCount, 4097);
-  assert.equal(VOICE_PACKS.masculina.recordedClipsCount, 4097);
+  assert.equal(VOICE_CACHE_MIGRATION_PLAN.currentCaches['femenina-natural'], 'lea-voice-femenina-v4');
+  assert.equal(VOICE_CACHE_MIGRATION_PLAN.currentCaches.masculina, 'lea-voice-masculina-v4');
+  assert.equal(VOICE_CACHE_MIGRATION_PLAN.nextCachesOnMuseDelivery['femenina-natural'], 'lea-voice-femenina-v5');
+  assert.equal(VOICE_CACHE_MIGRATION_PLAN.nextCachesOnMuseDelivery.masculina, 'lea-voice-masculina-v5');
+  assert.equal(VOICE_PACKS['femenina-natural'].recordedClipsCount, 4219);
+  assert.equal(VOICE_PACKS.masculina.recordedClipsCount, 4219);
 });
 
 test('M36 [36/36]: Integridad del modelo adaptativo (13 dimensiones, ayudas, ambigüedad y antimemorización)', () => {

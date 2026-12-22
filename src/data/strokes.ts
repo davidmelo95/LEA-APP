@@ -1,4 +1,5 @@
 import { ALL_SYLLABLES, ACTIVE_WORDS, numberToSpanish } from './curriculum';
+import { PROMOTED_ES_MX_WORD_IDS } from './vocabularyPolicy';
 
 export interface TracePoint {
   x: number; // normalized 0..100
@@ -425,7 +426,7 @@ const BASE_TRACE_GUIDES: TraceGuide[] = [
     ],
   },
   {
-    id: 'letra_Y', label: 'Y', spokenText: 'Traza la letra Y de Yoyo', clipFile: 'abc_y.mp3', category: 'letras', difficulty: 4,
+    id: 'letra_Y', label: 'Y', spokenText: 'Traza la letra Y de Yoyo', clipFile: 'abc_y_v2.mp3', category: 'letras', difficulty: 4,
     strokes: [
       [{ x: 24, y: 20 }, { x: 50, y: 52 }],
       [{ x: 76, y: 20 }, { x: 50, y: 52 }],
@@ -466,7 +467,7 @@ const addedSyllables:TraceGuide[]=ALL_SYLLABLES.flatMap(s=>{
   const strokes=buildTextTrace(label);
   return strokes?[{id,label,spokenText:'Traza la sílaba '+s.syllable,category:'silabas',difficulty:s.tier<=2?3:4,strokes}]:[];
 });
-const addedWords:TraceGuide[]=ACTIVE_WORDS.filter(w=>w.word.length<=5&&w.word.length>=2).flatMap(w=>{
+const addedWords:TraceGuide[]=ACTIVE_WORDS.filter(w=>w.word.length<=5&&w.word.length>=2&&!PROMOTED_ES_MX_WORD_IDS.has(w.id)).flatMap(w=>{
   const label=w.word.toUpperCase(),id='pal_'+label;
   if(existingIds.has(id))return [];
   const strokes=buildTextTrace(label);

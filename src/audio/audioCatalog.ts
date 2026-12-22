@@ -1,4 +1,4 @@
-import { PRACTICE_WORDS } from '../data/practiceVocabulary';
+import { PRACTICE_WORDS, PROMOTED_ES_MX_PRACTICE_WORDS } from '../data/practiceVocabulary';
 import { TRACE_GUIDES } from '../data/strokes';
 import { ALL_AREAS } from '../data/levels';
 import { ALL_REWARDS } from '../data/rewardsCatalog';
@@ -116,6 +116,15 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
       phoneticGuide: `Pronunciación natural mexicana de la letra ${entry.letter} (${entry.phonemeHint}).`,
       status: statusFor(entry.clipSelect),
     });
+    entries.push({
+      id: `letter_name_${entry.key}`,
+      fileName: `letter_name_${entry.key}.mp3`,
+      category: 'letras',
+      visibleText: entry.officialName,
+      spokenText: entry.officialName,
+      phoneticGuide: `Nombre oficial aislado de la letra ${entry.letter}: "${entry.officialName}" (${entry.phonemeHint}).`,
+      status: statusFor(`letter_name_${entry.key}.mp3`),
+    });
   }
 
   // 3. Syllables across all 20 families
@@ -151,7 +160,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
 
   // 5. Phonological awareness prompts
   for (const ph of PHONOLOGICAL_EXERCISES) {
-    const fileName = ph.kind === 'initialSound' && !ph.id.startsWith('practice_') ? `phono_${ph.id}_letra.mp3` : `phono_${ph.id}.mp3`;
+    const fileName = ph.clipFile ?? (ph.kind === 'initialSound' && !ph.id.startsWith('practice_') ? `phono_${ph.id}_letra.mp3` : `phono_${ph.id}.mp3`);
     entries.push({
       id: `phono_${ph.id}`,
       fileName,
@@ -227,7 +236,7 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   // 10. All 5 interactive stories (page narrations)
   for (const st of INTERACTIVE_STORIES) {
     st.pages.forEach((pg, idx) => {
-      const fileName = `story_${st.id}_p${idx + 1}.mp3`;
+      const fileName = pg.clipFile ?? `story_${st.id}_p${idx + 1}.mp3`;
       entries.push({
         id: `story_${st.id}_p${idx + 1}`,
         fileName,
@@ -241,7 +250,8 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   }
 
   // Additional finite game vocabulary. Unique stable filenames; never overwrite Muse's original clips.
-  const known = new Set(entries.map(e=>normalizeClipText(e.spokenText)));
+  // Exclude isolated letter names so word clips "a" (extra_e40c292c.mp3) and "Ese" (extra_6799a9e4.mp3) stay in 'palabras'.
+  const known = new Set(entries.filter(e=>!e.id.startsWith('letter_name_')).map(e=>normalizeClipText(e.spokenText)));
   const add=(text:string,category:AudioCatalogEntry['category']='instrucciones',file?:string)=>{
     const key=normalizeClipText(text);
     if(!key||known.has(key))return;
@@ -249,7 +259,8 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
     const fileName=file??supplementalClipFile(text);
     entries.push({id:fileName.replace('.mp3',''),fileName,category,visibleText:text,spokenText:text,phoneticGuide:'Español mexicano natural, cálido y claro. Leer el texto exacto.',status:statusFor(fileName)});
   };
-  for(const text of ["Lectura. Elige tu aventura de letras, sílabas o cuentos.","Escritura. Elige qué quieres trazar hoy.","Matemáticas. Elige números, sumas o restas.","Juegos. Elige memorama, rompecabezas o lógica.","Mi aventura. Elige tu siguiente nivel.","Tus tesoros, estrellas y amigos.","¿Quieres salir del juego o seguimos jugando?","¡Hola! Bienvenida a LEA. Vamos a preparar tu aventura mágica.","Elige los mundos mágicos que más te gusten para jugar.","Conoce a Luna y elige la voz que te guiará.","Ajusta el ritmo de aprendizaje. Todo puede cambiarse después en el Panel de Padres.","Ahora toca las palabras en orden para armar la frase.","¡Buen intento! Vamos al siguiente trazo para seguir practicando.","Mira con calma la opción que brilla de color dorado.","¿En qué caja hay MÁS dibujos? Toca la que tiene más.","¿En qué caja hay MENOS dibujos? Toca la que tiene menos.","Observa el orden. ¿Qué dibujo sigue en el patrón?","Mira bien todos los dibujos y toca el que es DIFERENTE.","Toca los grupos del más pequeño al más grande.","Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!","¿De qué dibujo es esta sombra mágica? Tócalo.","¡Encuentra su pareja!","¿Cuánto es?","más","menos","Tienes","Quita","¿Cuántos quedan?","Escucha el orden.","Toca la tarjeta con ese mismo orden.","¡Felicidades!","¡Ganaste una estrella!","¡Ganaste dos estrellas!","¡Ganaste tres estrellas!","Voltea dos tarjetas y encuentra los dibujos iguales.","Encuentra las parejas de letras iguales.","Une cada letra MAYÚSCULA con su minúscula.","Une cada letra con el dibujo que empieza con ella.","Encuentra las parejas de sílabas iguales.","Une cada sílaba con su dibujo.","Une cada número con la cantidad exacta de dibujos.","Lee la palabra y únela con su dibujo.","Une cada suma con su resultado correcto.","Une cada resta con su resultado correcto.","Escucha el sonido y únelo con su dibujo.","Escucha la letra y únela con su tarjeta."])add(text);
+  for(const text of ["Lectura. Elige tu aventura de letras, sílabas o cuentos.","Escritura. Elige qué quieres trazar hoy.","Matemáticas. Elige números, sumas o restas.","Juegos. Elige memorama, rompecabezas o lógica.","Mi aventura. Elige tu siguiente nivel.","Tus tesoros, estrellas y amigos.","¿Quieres salir del juego o seguimos jugando?","¡Hola! Bienvenida a LEA. Vamos a preparar tu aventura mágica.","Elige los mundos mágicos que más te gusten para jugar.","Conoce a Luna y elige la voz que te guiará.","Ajusta el ritmo de aprendizaje. Todo puede cambiarse después en el Panel de Padres.","Ahora toca las palabras en orden para armar la frase.","¡Buen intento! Vamos al siguiente trazo para seguir practicando.","Mira con calma la opción que brilla de color dorado.","¿En qué caja hay MÁS dibujos? Toca la que tiene más.","¿En qué caja hay MENOS dibujos? Toca la que tiene menos.","Observa el orden. ¿Qué dibujo sigue en el patrón?","Mira bien todos los dibujos y toca el que es DIFERENTE.","Toca los grupos del más pequeño al más grande.","Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!","¿De qué dibujo es esta sombra mágica? Tócalo.","¡Encuentra su pareja!","¿Cuánto es?","más","menos","Tienes","Quita","¿Cuántos quedan?","Escucha el orden.","Toca la tarjeta con ese mismo orden.","¡Felicidades!","¡Ganaste una estrella!","¡Ganaste dos estrellas!","¡Ganaste tres estrellas!","Voltea dos tarjetas y encuentra los dibujos iguales.","Encuentra las parejas de letras iguales.","Une cada letra MAYÚSCULA con su minúscula.","Une cada letra con el dibujo que empieza con ella.","Encuentra las parejas de sílabas iguales.","Une cada sílaba con su dibujo.","Une cada número con la cantidad exacta de dibujos.","Lee la palabra y únela con su dibujo.","Une cada suma con su resultado correcto.","Une cada resta con su resultado correcto.","Escucha el sonido y únelo con su dibujo.","Escucha la letra y únela con su tarjeta.","Toca el punto verde y sigue el camino.","Recorre el laberinto hasta llegar al tesoro.","Crea tu propia oración. Elige quién, qué hace y con qué objeto.","Elige quién hace algo.","Elige qué hace.","Elige el objeto.","Escucha y escribe la palabra.","Completa los espacios de la oración.","Escucha y escribe toda la oración."])add(text);
+  for(const text of ["¿Qué palabra empieza con estas letras?","¿Cuál empieza con el mismo sonido?"])add(text,'fonologia');
   for(const area of ALL_AREAS)add(area.spokenIntro);
   // Two-digit guides speak the number with its existing num_N MP3; no obsolete yellow-circle instruction.
   for(const t of TRACE_GUIDES.filter(t=>t.category!=='numeros'||t.label.length===1)){add(t.spokenText);add(`Empieza en el círculo amarillo número uno para trazar ${t.label}.`);}
@@ -262,9 +273,10 @@ export function buildFullAudioCatalog(): AudioCatalogEntry[] {
   for(const a of ALPHABET){add(a.word,'palabras');add(`${a.letter} mayúscula`,'letras');add(`${a.letter} minúscula`,'letras');add(`Encuentra la minúscula de ${a.letter} de ${a.word}`,'letras');}
   for(const list of Object.values(SYLLABLE_FAMILIES))for(const s of list)add(s.word,'palabras');
   for(const w of PRACTICE_WORDS)add(w.word,'palabras');
-  for(const reward of ALL_REWARDS)if(reward.worldId!=='reinoDragones'&&reward.objectKind!=='munecoNieve')add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
+  for(const w of PROMOTED_ES_MX_PRACTICE_WORDS)add(w.word,'palabras',w.id==='ocho_vocab'?'num_8.mp3':`word_${w.id}.mp3`);
+  for(const reward of ALL_REWARDS)add(`¡Conseguiste ${reward.article} ${reward.name.charAt(0).toLowerCase()+reward.name.slice(1)}!`,'motivacion');
   for(const label of ['círculo','cuadrado','triángulo','estrella','rombo','hexágono'])add(`Toca la figura que es ${label==='estrella'?'una':'un'} ${label}.`);
-  for(const label of ['Animales','Frutas y comida','Vehículos','Naturaleza y cielo'])add(`¿Cuál de estos pertenece al grupo de ${label}?`);
+  for(const label of ['Animales','Frutas y comida','Vehículos','Naturaleza y cielo','Lugares'])add(`¿Cuál de estos pertenece al grupo de ${label}?`);
   return entries.map((e) => ({
     ...e,
     voiceId: 'femenina-natural' as const,

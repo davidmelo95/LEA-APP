@@ -146,7 +146,7 @@ test('F5.5/F5.6 frases y escritura: excluyen phrase_exp_dame_pomo preservando 31
     assert.ok(!/\bpomo\b/i.test(r.entry.phrase));
   }
 
-  assert.equal(WRITING_EXERCISES.length, 1024);
+  assert.equal(WRITING_EXERCISES.length, 1034);
   assert.ok(!WRITING_EXERCISES.some((ex) => ex.id.includes('phrase_exp_dame_pomo')));
   assert.ok(!WRITING_EXERCISES.some((ex) => /\bpomo\b/i.test(ex.spoken)));
 });
@@ -203,18 +203,23 @@ test('F5.8 cuentos: título real en cuentos_lv_6, rigor astronómico en cohete_e
   const e2 = cohete.pages.find((p) => p.id === 'e2');
   assert.ok(e2?.choice);
   assert.ok(!/planeta/i.test(e2.choice.prompt));
-  assert.equal(e2.audioReviewFlag, 'regenerar_fase8_cohete_e2_prompt');
+  assert.equal(e2.audioReviewFlag, undefined);
+  assert.equal(
+    audioEngine.resolveRecordedClip({ text: e2.choice.prompt, contentType: 'story' }),
+    'extra_37117591.mp3',
+  );
   const e2Parts = audioEngine.expandRecordedSpeech({ text: e2.choice.prompt, contentType: 'story' });
   assert.ok(e2Parts.length > 0);
   for (const part of e2Parts) {
     const clip = audioEngine.resolveRecordedClip(part);
-    assert.ok(clip && existsInBothVoices(clip), `Audio temporal faltante para cohete e2: ${part.text}`);
+    assert.ok(clip && existsInBothVoices(clip), `Audio faltante para cohete e2: ${part.text}`);
   }
 
   const monoMapa = INTERACTIVE_STORIES.find((s) => s.id === 'mono_mapa');
   const m2 = monoMapa?.pages.find((p) => p.id === 'm2');
-  assert.equal(m2?.audioReviewFlag, 'revisar_fase8_mono_mapa_m2_melon');
-  assert.ok(m2?.fullText.includes('tomate y una piña'));
+  assert.equal(m2?.clipFile, 'story_mono_mapa_p2_v2.mp3');
+  assert.equal(m2?.audioReviewFlag, undefined);
+  assert.ok(m2?.fullText.includes('melón y una piña'));
 
   for (const st of INTERACTIVE_STORIES) {
     assert.ok(!/lectura\s+(aut[oó]noma|avanzada|comprensiva)/i.test(st.subtitle), `${st.id}: ${st.subtitle}`);
