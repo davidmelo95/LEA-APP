@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {PHONOLOGICAL_EXERCISES,DECODABLE_WORDS} from '../data/curriculum';
+import {PHONOLOGICAL_EXERCISES,DECODABLE_WORDS,ACTIVE_DECODABLE_WORDS} from '../data/curriculum';
 import {ORGANIC_ART_KEYS} from '../art/OrganicCardArt';
 import {RENDERED_ILLUSTRATION_KEYS} from '../art/EduIllustration';
 import {eduMarkup} from '../art/visualAudit';
@@ -25,9 +25,10 @@ test('Regresión visual: fija los escenarios actuales y conserva arte no modific
 });
 test('Preguntas de conteo silábico naturales, sin separar sílabas ni revelar el resultado',()=>{
  const counts=PHONOLOGICAL_EXERCISES.filter(p=>p.kind==='syllableCount');
- assert.ok(counts.length>600);
+ assert.equal(counts.length,570);
  for(const p of counts)assert.equal(p.promptSpoken,'¿Cuántas sílabas tiene la palabra '+p.promptWord.toLowerCase()+'?',p.id);
  assert.equal(DECODABLE_WORDS.length,500);
+ assert.equal(ACTIVE_DECODABLE_WORDS.length,431);
 });
 test('Redibujos orgánicos mantienen las claves del banco y producen formas reales',()=>{
  assert.ok(ORGANIC_ART_KEYS.size>=25);

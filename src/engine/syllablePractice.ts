@@ -1,5 +1,5 @@
-import { WORDS, SYLLABLE_FAMILIES, type SyllableEntry } from '../data/curriculum';
-import { PRACTICE_WORDS, normalizeSyllable, type PracticeWord } from '../data/practiceVocabulary';
+import { ACTIVE_WORDS, SYLLABLE_FAMILIES, type SyllableEntry } from '../data/curriculum';
+import { ACTIVE_PRACTICE_WORDS, normalizeSyllable, type PracticeWord } from '../data/practiceVocabulary';
 import type { ItemMastery } from '../types/lea';
 
 export interface SyllableExample extends PracticeWord { position:number; }
@@ -10,7 +10,7 @@ export interface PracticeRound {
   imageOptions?:{syllable:SyllableEntry;example:SyllableExample}[];
   exampleIds:string[];
 }
-const allWords:PracticeWord[]=Array.from(new Map([...WORDS,...PRACTICE_WORDS].map(w=>[w.word.toLowerCase(),{id:w.id,word:w.word.toLowerCase(),syllables:w.syllables,artKey:w.artKey}])).values());
+const allWords:PracticeWord[]=Array.from(new Map([...ACTIVE_WORDS,...ACTIVE_PRACTICE_WORDS].map(w=>[w.word.toLowerCase(),{id:w.id,word:w.word.toLowerCase(),syllables:w.syllables,artKey:w.artKey}])).values());
 const bank=new Map<string,SyllableExample[]>();
 for(const w of allWords){
   w.syllables.forEach((syllable,position)=>{

@@ -8,16 +8,19 @@ import {
   ALPHABET,
   AlphabetEntry,
   DecodablePhraseEntry,
+  isPhraseAutonomousDecodable,
   PhonologicalEntry,
   SYLLABLE_FAMILIES,
   SyllableEntry,
   WordEntry,
   DECODABLE_PHRASES,
 } from '../data/curriculum';
+import { resolvePhraseReadingMode } from '../data/curriculumProgression';
 import { LevelParams } from '../data/levels';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { WORLDS } from '../data/worlds';
 import { audioEngine } from '../audio/audioEngine';
+import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
 import { getErrorScaffolding } from '../engine/adaptive';
 import { makeSyllablePractice, practiceStyleForRound, describePosition, type PracticeRound } from '../engine/syllablePractice';
 import { emitEffectFromEvent } from '../engine/effectsBus';
@@ -204,9 +207,10 @@ export const LiteracyGames: React.FC<Props> = ({
     } else if (kind === 'phraseRead') {
       const data = generatePhraseRound(difficulty, Math.random, ctx);
       if(!levelParams?.phraseCompose)recordSessionSignature(sessionHistoryRef.current, data.entry.id);
-      // Cycle cleanly across all 3 pedagogical phrase modes (§21)
+      // Cycle cleanly across all 3 pedagogical phrase modes (§21), never requiring silent autonomous reading for untaught syllables.
       const modes: PhraseMode[] = ['listen_comprehend', 'read_comprehend', 'read_with_me'];
-      const mode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : levelParams?.targetItemIds?.length ? (roundNumber===1?'listen_comprehend':'read_comprehend') : modes[(roundNumber - 1) % modes.length];
+      const rawMode: PhraseMode = levelParams?.phraseOrderOnly ? 'read_with_me' : levelParams?.targetItemIds?.length ? (roundNumber===1?'listen_comprehend':'read_comprehend') : modes[(roundNumber - 1) % modes.length];
+      const mode: PhraseMode = resolvePhraseReadingMode(rawMode, isPhraseAutonomousDecodable(data.entry));
       roundData = {
         type: 'phraseRead',
         mode,
@@ -289,7 +293,7 @@ export const LiteracyGames: React.FC<Props> = ({
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phonological') {
       onPromptChange(roundData.entry.promptSpoken);
-      const items = [{ text: roundData.entry.promptSpoken, contentType: 'phonological' as const }];
+      const items = [{ clipFile: roundData.entry.clipFile, text: roundData.entry.promptSpoken, contentType: 'phonological' as const }];
       audioEngine.setLastPrompt(items);
       void audioEngine.playSequence(items);
     } else if (roundData.type === 'phraseRead') {
@@ -796,7 +800,7 @@ export const LiteracyGames: React.FC<Props> = ({
 
     const handleTileTap = (tile: { s: string; id: number }, e: React.MouseEvent<HTMLButtonElement>) => {
       if (locked || usedTileIds.includes(tile.id)) return;
-      const cleanSil = tile.s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+      const cleanSil = getWrittenSyllableKey(tile.s);
       const clipFile = cleanSil.includes('ñ') ? `sil_${cleanSil.replace('ñ', 'nn')}.mp3` : `sil_${cleanSil}.mp3`;
       const wasFirstTry = errors === 0;
       const wasAssisted = assisted || scaffolding.showHint;

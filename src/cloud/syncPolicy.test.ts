@@ -83,3 +83,46 @@ test('dispenser state participates in progressHash, blocks silent join, detects 
   assert.equal(duplicated.rewardProgress!.earnedIds.filter((id) => id === 'wear_hadas_0').length, 1);
   assert.deepEqual(duplicated.rewardProgress!.dispenser?.pendingMeritIds, ['trophy_first']);
 });
+
+import { encodeCloudBackup } from './backupPolicy';
+import { joinSnapshot, splitSnapshot } from './snapshotParts';
+
+test('F7.4: evidenceByDimension participa en progressHash, bloquea join silencioso y pasa encode/split/join', async () => {
+  const fresh = createInitialDatabase();
+  const p = normalizeProfile(fresh.profiles[0]);
+  const withDims = {
+    ...fresh,
+    updatedAt: 1700000001000,
+    profiles: [
+      {
+        ...p,
+        evidenceByDimension: {
+          oral_comprehension: {
+            dimension: 'oral_comprehension' as const,
+            attempts: 2,
+            autonomousAttempts: 2,
+            autonomousCorrect: 2,
+            assistedCorrect: 0,
+            recentAutonomous: [true, true],
+            mastery: 50,
+            lastPracticedAt: 1700000001000,
+          },
+        },
+      },
+    ],
+  };
+
+  assert.notEqual(await progressHash(fresh), await progressHash(withDims));
+  assert.equal(canJoinSharedAutomatically(withDims), false);
+
+  const encoded = encodeCloudBackup(withDims);
+  const parts = splitSnapshot(encoded.payload);
+  const rebuilt = joinSnapshot(parts, parts.length);
+  const parsed = parseBackupJson(rebuilt);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.data.profiles[0].evidenceByDimension?.oral_comprehension?.mastery, 50);
+    assert.equal(await progressHash(withDims), await progressHash(parsed.data));
+  }
+});
+

@@ -440,6 +440,39 @@ export interface WorldTheme {
     | 'adventure';
 }
 
+/** 13 dimensiones educativas independientes para registro de evidencia (§30). */
+export type EvidenceDimension =
+  | 'auditory_recognition'
+  | 'visual_recognition'
+  | 'letter_identification'
+  | 'grapheme_phoneme'
+  | 'syllable_recognition'
+  | 'segmentation'
+  | 'decoding'
+  | 'autonomous_reading'
+  | 'oral_comprehension'
+  | 'reading_comprehension'
+  | 'writing'
+  | 'orthography'
+  | 'vocabulary';
+
+export type EvidenceQuality =
+  | 'valid'
+  | 'ambiguous_discarded'
+  | 'inconclusive_legacy'
+  | 'historical_retired';
+
+export interface DimensionEvidence {
+  dimension: EvidenceDimension;
+  attempts: number;
+  autonomousAttempts: number;
+  autonomousCorrect: number;
+  assistedCorrect: number;
+  recentAutonomous: boolean[];
+  mastery: number;
+  lastPracticedAt: number;
+}
+
 /**
  * Granular per-item tracking (letters, phonemes, vowels, syllables, families, words,
  * numbers, math operations, writing traces, comprehension, etc.) distinguishing
@@ -461,6 +494,14 @@ export interface ItemMastery {
   confusions: Record<string, number>;
   lastPracticedAt: number;
   nextReviewAt: number;
+  /** Hasta 8 contextos únicos con acierto autónomo (antimemorización repetitiva §31). */
+  distinctContextKeys?: string[];
+  /** Hasta 6 sesiones únicas con acierto autónomo (§31). */
+  distinctSessionIds?: string[];
+  lastContextKey?: string;
+  sameContextStreak?: number;
+  evidenceQuality?: EvidenceQuality;
+  evidenceQualityReason?: string;
 }
 
 export interface SkillProgress {
@@ -488,6 +529,8 @@ export interface AttemptRecord {
   skillId: string;
   itemId: string;
   category?: ItemCategory;
+  dimension?: EvidenceDimension;
+  evidenceQuality?: EvidenceQuality;
   correct: boolean;
   firstTry: boolean;
   assisted: boolean;
@@ -654,6 +697,8 @@ export interface Profile {
   recentAttempts: AttemptRecord[];
   sessions: SessionRecord[];
   topicStudy?: Record<string,TopicStudyProgress>;
+  evidenceByDimension?: Partial<Record<EvidenceDimension, DimensionEvidence>>;
+  pedagogicalMigrationVersion?: number;
   createdAt: number;
   updatedAt: number;
 }

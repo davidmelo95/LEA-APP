@@ -64,8 +64,10 @@ import {
   createInitialSkillProgress,
   evaluateLevelContentEvidence,
   getAdaptiveReviewItems,
+  inferEvidenceDimensions,
   inferItemCategory,
   masteryEvidenceId,
+  recordAttemptOnDimensions,
   recordAttemptOnItem,
   recordAttemptOnSkill,
   resolveEffectiveDifficulty,
@@ -938,11 +940,26 @@ export function App() {
       firstTry: boolean,
       confusedWith?: string,
       assisted?: boolean,
+      meta?: {
+        mechanic?: string;
+        memoryVariant?: MemoryVariant;
+        writingMode?: WritingMode;
+        sessionId?: string;
+        ambiguous?: boolean;
+      },
     ) => {
       if(!canAcceptGameEvent())return;
       hasActiveProgressRef.current = true;
       const now = Date.now();
       const effectiveFirstTry = correct && firstTry && !assisted;
+      const dims = inferEvidenceDimensions({
+        area,
+        mechanic: meta?.mechanic,
+        itemId,
+        skillId,
+        memoryVariant: meta?.memoryVariant,
+        writingMode: meta?.writingMode,
+      });
 
       updateActiveProfile((p) => {
         const currentSkill = p.skills[skillId] ?? createInitialSkillProgress(skillId, area, now);
@@ -953,6 +970,7 @@ export function App() {
           confusedWith,
           itemId,
           timestamp: now,
+          ambiguous: meta?.ambiguous,
         });
 
         // Number tracing must not teach the recognition engine that a numeral has been identified.
@@ -971,7 +989,20 @@ export function App() {
           assisted: Boolean(assisted),
           confusedWith,
           timestamp: now,
+          contextKey: `${meta?.mechanic ?? skillId}:${evidenceId}`,
+          sessionId: meta?.sessionId,
+          ambiguous: meta?.ambiguous,
         });
+
+        const nextDimensions = dims.primary
+          ? recordAttemptOnDimensions(p.evidenceByDimension, dims, {
+              correct,
+              firstTry: effectiveFirstTry,
+              assisted: Boolean(assisted),
+              timestamp: now,
+              ambiguous: meta?.ambiguous,
+            })
+          : p.evidenceByDimension;
 
         const nextAttempts = [
           ...p.recentAttempts,
@@ -981,6 +1012,8 @@ export function App() {
             area,
             skillId,
             itemId,
+            ...(dims.primary ? { dimension: dims.primary } : {}),
+            evidenceQuality: (meta?.ambiguous ? 'ambiguous_discarded' : 'valid') as 'ambiguous_discarded' | 'valid',
             correct,
             firstTry: effectiveFirstTry,
             assisted: Boolean(assisted),
@@ -993,6 +1026,7 @@ export function App() {
           ...p,
           skills: { ...p.skills, [skillId]: updatedSkill },
           itemMastery: { ...(p.itemMastery ?? {}), ...preservedTrace, [evidenceId]: updatedItem },
+          ...(nextDimensions ? { evidenceByDimension: nextDimensions } : {}),
           recentAttempts: nextAttempts,
           updatedAt: now,
         };
@@ -1039,6 +1073,7 @@ export function App() {
       : 1;
 
   const numericParams=activePlayMeta?.area==='numeros'&&!activePlayMeta.levelParams?.numberRange?{...activePlayMeta.levelParams,targetItemIds:activePlayMeta.levelParams?.targetItemIds??[],numberRange:[1,activePlayMeta.primaryMechanic==='count'?(currentDifficulty<=1?5:currentDifficulty<=2?8:10):([5,10,20,50,100][currentDifficulty-1])] as [number,number]}:activePlayMeta?.levelParams;
+  const areaSessionIndex = activePlayMeta ? (activeProfile.rewardProgress?.sessionsByArea?.[activePlayMeta.area] ?? 0) : 0;
   const roundPlans = useMemo(() => {
     if (router.view.kind !== 'play' || !activePlayMeta) return [];
     const isFixed =
@@ -1055,9 +1090,10 @@ export function App() {
       difficulty: currentDifficulty,
       hasAllowedFamilies: Boolean(activePlayMeta.levelParams?.allowedFamilies?.length),
       numericMax:numericParams?.numberRange?.[1],
+      sessionIndex: areaSessionIndex,
       concreteMathOnly: !activePlayMeta.levelParams?.mathMax && (activePlayMeta.primaryMechanic==='sumVisual'||activePlayMeta.primaryMechanic==='subVisual') && !Array.from({length:5},(_,i)=>i+1).every(n=>{const m=activeProfile.itemMastery?.[`count_${n}`];return !!m&&m.recentMastery>=70&&m.firstTryCorrect>=2;}),
     });
-  }, [activePlayMeta, activeProfile.fixedMechanicMode, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1],activeProfile.itemMastery]);
+  }, [activePlayMeta, activeProfile.fixedMechanicMode, areaSessionIndex, currentDifficulty, router.view.kind, totalRoundsForBar,numericParams?.numberRange?.[1],activeProfile.itemMastery]);
 
   const activeRoundPlan = roundPlans[Math.max(0, Math.min(round - 1, roundPlans.length - 1))];
 
@@ -1273,14 +1309,14 @@ export function App() {
           },
           {
             id: 'mono',
-            title: 'Monosílabos',
-            sub: 'Familias silábicas: ma, pa, sa, la y más',
+            title: 'Familias silábicas',
+            sub: 'ma, me, mi, mo, mu y todas las familias',
             art: 'syllables',
             onClick: () => openArea('mono'),
           },
           {
             id: 'silabas',
-            title: 'Sílabas y palabras',
+            title: 'Formar palabras',
             sub: 'Construye palabras ordenando sílabas',
             art: 'words',
             onClick: () =>
@@ -1596,7 +1632,7 @@ export function App() {
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold leading-tight">Continuar jugando</b>
                   <small className="mt-1 block truncate text-xs font-semibold text-[#595665]">
-                    {resumeMono ? 'Monosílabos · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
+                    {resumeMono ? 'Familias silábicas · '+lastMonoMode?.value : (recommendedPlan.returnToLevelId?'Preparar lectura · ':'')+recommendedAreaInfo.title+' · Nivel '+recommendedLevel.stageNumber}
                   </small>
                 </span>
                 <span className="ml-auto text-2xl font-bold leading-none opacity-80" aria-hidden="true">
@@ -1723,7 +1759,7 @@ export function App() {
       {router.view.kind === 'monoHub' && (
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
           <ChildTopBar
-            title="Monosílabos"
+            title="Familias silábicas"
             worldId={activeWorldId}
             onBack={() => handleGoBack()}
             onHome={() => handleGoHome()}
@@ -1754,7 +1790,7 @@ export function App() {
                 skillId: 'read_syllables',
                 title:
                   sel.type === 'random'
-                    ? 'Monosílabos · Mezclados'
+                    ? 'Familias silábicas · Mezcladas'
                     : sel.type === 'family'
                       ? `Familia de la ${sel.value}`
                       : `Sílaba ${sel.value}`,
@@ -2171,6 +2207,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
               />
@@ -2204,6 +2246,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
               />
@@ -2211,7 +2259,7 @@ export function App() {
 
             {activePlayMeta.gameFamily === 'writing' && activePlayMeta.levelParams?.writingMode && (
               <WritingWordsGame key={sessionKeyRef.current} mode={activePlayMeta.levelParams.writingMode} roundNumber={round} difficulty={currentDifficulty} learningAids={getLearningAids(activeProfile,activePlayMeta.area)} hintSignal={hintSignal} itemMastery={activeProfile.itemMastery} levelParams={activePlayMeta.levelParams}
-                onPromptChange={text=>{if(canAcceptGameEvent())setPromptText(text)}} onCompanionMood={mood=>{if(canAcceptGameEvent())setCompanionMood(mood)}} onRoundComplete={handleRoundComplete} onAttemptLog={(ok,id,first,confused,assisted)=>handleAttemptLog(activePlayMeta.area,activePlayMeta.skillId,ok,id,first,confused,assisted)}/>
+                onPromptChange={text=>{if(canAcceptGameEvent())setPromptText(text)}} onCompanionMood={mood=>{if(canAcceptGameEvent())setCompanionMood(mood)}} onRoundComplete={handleRoundComplete} onAttemptLog={(ok,id,first,confused,assisted)=>handleAttemptLog(activePlayMeta.area,activePlayMeta.skillId,ok,id,first,confused,assisted,{mechanic:activeRoundPlan?.mechanic??activePlayMeta.primaryMechanic,memoryVariant:activePlayMeta.memoryVariant,writingMode:activePlayMeta.levelParams?.writingMode,sessionId:`sess_live_${sessionKeyRef.current}`})}/>
             )}
             {activePlayMeta.gameFamily === 'writing' && activePlayMeta.writingCategory && (
               <WritingTraceGame
@@ -2236,6 +2284,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
               />
@@ -2261,6 +2315,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
                 onGameComplete={(stars, accuracy, totalItems) =>
@@ -2288,6 +2348,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
                 onGameComplete={(stars, accuracy, totalItems) =>
@@ -2317,6 +2383,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.logicKind ?? activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
               />
@@ -2340,6 +2412,12 @@ export function App() {
                     firstTry,
                     confused,
                     assisted,
+                    {
+                      mechanic: activeRoundPlan?.mechanic ?? activePlayMeta.primaryMechanic,
+                      memoryVariant: activePlayMeta.memoryVariant,
+                      writingMode: activePlayMeta.levelParams?.writingMode,
+                      sessionId: `sess_live_${sessionKeyRef.current}`,
+                    },
                   )
                 }
                 onStoryComplete={(stars, accuracy, totalQuestions) =>

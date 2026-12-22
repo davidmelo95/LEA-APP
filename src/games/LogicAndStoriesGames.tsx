@@ -6,7 +6,7 @@ import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { EduIllustration } from '../art/EduIllustration';
 import { WorldObjectArt } from '../art/WorldObjectArt';
 import { WORLDS } from '../data/worlds';
-import { INTERACTIVE_STORIES, InteractiveStory } from '../data/stories';
+import { INTERACTIVE_STORIES, InteractiveStory, STORY_READING_INFO } from '../data/stories';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { audioEngine } from '../audio/audioEngine';
 import { emitEffectFromEvent } from '../engine/effectsBus';
@@ -808,7 +808,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
     highlightTimersRef.current.push(clearT);
 
     // Speak BOTH the story text AND any choice or comprehension question prompt aloud!
-    const storyClipFile = selectedStory ? `story_${selectedStory.id}_p${pageIdx + 1}.mp3` : undefined;
+    const storyClipFile = page.clipFile ?? (selectedStory ? `story_${selectedStory.id}_p${pageIdx + 1}.mp3` : undefined);
     const items: { clipFile?: string; text: string; contentType?: 'story' | 'instruction'; rateOverride?: number }[] = [
       { clipFile: storyClipFile, text: page.fullText, contentType: 'story', rateOverride: rate },
     ];
@@ -863,6 +863,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           <button
             key={st.id}
             type="button"
+            data-reading-modality={STORY_READING_INFO.get(st.id)?.readingModality ?? 'comprension_oral'}
             onClick={(e) => {
               audioEngine.playSfx('pop');
               emitEffectFromEvent(e, 'tap', WORLDS[st.worldId].particleType);
@@ -900,6 +901,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
           : 'flex-col items-center justify-between gap-2'
       }`}
       data-game-stage="cuentos"
+      data-reading-modality={STORY_READING_INFO.get(selectedStory.id)?.readingModality ?? 'comprension_oral'}
     >
       {/* Story Illustration & Word-by-Word Interactive Text */}
       <div className="lea-story-page lea-podium flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-3xl p-3 sm:p-4">
@@ -921,7 +923,7 @@ export const InteractiveStoriesGame: React.FC<StoryProps> = ({
                 audioEngine.playSfx('pop');
                 emitEffectFromEvent(e, 'tap', worldParticle);
                 audioEngine.playImmediateClip({
-                  text: w.replace(/[.,]/g, ''),
+                  text: w.replace(/[.,¡!¿?:;«»"]/g, ''),
                   contentType: 'word',
                   rateOverride: slowMode ? 0.78 : 1.0,
                 });

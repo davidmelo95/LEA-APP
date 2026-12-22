@@ -22,6 +22,10 @@ export function StudyHub({profile,group,onGroup,onStart}:{profile:Profile;group?
  const recent=STUDY_TOPICS.filter(t=>profile.topicStudy?.[t.id]?.sessions).sort((a,b)=>(profile.topicStudy?.[b.id]?.updatedAt??0)-(profile.topicStudy?.[a.id]?.updatedAt??0))[0];
  const speakTopic=(t:StudyTopic)=>{
   const sampleType=t.id.startsWith('syllable:')?'syllable':t.id.startsWith('number:')?'number':t.id.startsWith('word:')?'word':undefined;
+  if(sampleType==='word'){
+   const wordClip=audioEngine.resolveRecordedClip({text:t.title,contentType:'word'});
+   if(wordClip){void audioEngine.playSequence([{clipFile:wordClip,text:t.title,contentType:'word'}]);return;}
+  }
   const titleClip=audioEngine.resolveRecordedClip({text:t.title,contentType:'instruction'});
   if(titleClip){void audioEngine.playSequence([{clipFile:titleClip,text:t.title,contentType:'instruction'}]);return;}
   if(sampleType&&audioEngine.resolveRecordedClip({text:t.sample,contentType:sampleType})){void audioEngine.playSequence([{text:t.sample,contentType:sampleType}]);return;}

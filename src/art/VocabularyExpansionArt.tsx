@@ -145,8 +145,8 @@ export const EXPANSION_ILLUSTRATIONS: Record<string, IllustrationCatalogEntry> =
   "cometa": {
     "id": "cometa",
     "word": "cometa",
-    "meaning": "Cometa de cuatro colores con cola",
-    "category": "objeto",
+    "meaning": "Cometa celeste luminoso con cola de estrellas",
+    "category": "naturaleza",
     "available": true
   },
   "canica": {

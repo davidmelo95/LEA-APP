@@ -203,8 +203,12 @@ test('Spanish speech normalizer and audio catalog cover math symbols and full ed
   assert.ok(summary.recordedToAuditCount > 0);
   const pending = catalog.filter(c=>c.status==='pendiente');
   assert.equal(summary.pendingCount,pending.length);
-  assert.equal(pending.length,0,'El catálogo completo de Muse debe estar cubierto');
-  assert.ok(pending.every(c=>c.status==='pendiente'));
+  assert.deepEqual(
+    pending.map((c) => c.fileName).sort(),
+    [],
+    'Cero pendientes de catálogo tras integrar Lote 3 de Muse',
+  );
+  assert.equal(summary.pendingCount, 0);
 });
 
 test('generateCountRound, generateMathOpRound, phonological and phrase rounds stay valid across difficulties', () => {
@@ -297,7 +301,7 @@ test('Respaldo español distingue el nombre de letra de la palabra y evita locuc
 test('Muse cubre el catálogo completo y las operaciones dinámicas hasta cien con MP3',async()=>{
  const {numberToSpanish,numberClip}=await import('../data/curriculum');
  const {MUSE_RECORDED_FILES}=await import('../audio/recordedFiles');
- assert.equal(MUSE_RECORDED_FILES.size,4097);
+ assert.equal(MUSE_RECORDED_FILES.size,4219);
  const missing:string[]=[];
  const check=(text:string,contentType?:import('../audio/audioEngine').SpeechContentType,clipFile?:string)=>{
   const parts=audioEngine.expandRecordedSpeech({text,contentType,clipFile});

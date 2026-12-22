@@ -1,4 +1,6 @@
 import type {WordEntry} from './curriculum';
+import { isWordActiveForChild, PROMOTED_ES_MX_REPLACEMENTS } from './vocabularyPolicy';
+import { getWrittenSyllableKey } from '../engine/linguisticsEsMx';
 export interface PracticeWord {id:string;word:string;syllables:string[];artKey:string}
 /** Exact syllable boundaries; oral vocabulary is not automatically assigned to decoding. */
 export const PRACTICE_WORDS:PracticeWord[]=[
@@ -1714,10 +1716,10 @@ export const PRACTICE_WORDS:PracticeWord[]=[
   },
   {
     "id": "oral_yoyo",
-    "word": "yoyó",
+    "word": "yoyo",
     "syllables": [
       "yo",
-      "yó"
+      "yo"
     ],
     "artKey": "yoyo"
   },
@@ -4513,10 +4515,46 @@ export const PRACTICE_WORDS:PracticeWord[]=[
     "artKey": "palomita_maiz"
   }
 ];
-export const normalizeSyllable=(s:string)=>s.toLowerCase().replace(/[áéíóú]/g,c=>c.normalize('NFD')[0]);
+export const normalizeSyllable = getWrittenSyllableKey;
 const basicFamilies=['M','P','S','L','T','N','D','F','B','V','R','J','Ñ','CH'];
 const familyMap:Record<string,string>=Object.fromEntries(basicFamilies.flatMap(f=>[...'aeiou'].map(v=>[f.toLowerCase()+v,f])));
 for(const [family,values] of Object.entries({C:['ca','co','cu','que','qui'],G:['ga','go','gu','gue','gui'],INV:['al','el','es','en','un'],PL:['pla','ple','pli','plo','plu'],TR:['tra','tre','tri','tro','tru'],BR:['bra','bre','bri','bro','bru']}))for(const value of values)familyMap[value]=family;
 const familyTier=(f:string)=>['M','P','S'].includes(f)?1:['L','T','N'].includes(f)?2:['D','F','B','V'].includes(f)?3:['PL','TR','BR'].includes(f)?5:4;
+function toDecodableEntry(w: PracticeWord, clipFile?: string): WordEntry | null {
+  const normalized = w.syllables.map(normalizeSyllable);
+  if (normalized.some((s) => !familyMap[s] && !/^[aeiou]$/.test(s))) return null;
+  const requiredFamilies = [...new Set(normalized.map((s) => familyMap[s]).filter(Boolean))];
+  if (!requiredFamilies.length) return null;
+  const tier = Math.max(...requiredFamilies.map(familyTier), w.syllables.length >= 4 ? 3 : 1) as WordEntry['tier'];
+  return { ...w, word: w.word.toUpperCase(), requiredFamilies, tier, ...(clipFile ? { clipFile } : {}) };
+}
 /** Only fully decodable entries enter the word-building bank. No closed or complex syllables are silently simplified. */
-export const PRACTICE_DECODABLE_WORDS:WordEntry[]=PRACTICE_WORDS.flatMap(w=>{const normalized=w.syllables.map(normalizeSyllable);if(normalized.some(s=>!familyMap[s]&&!/^[aeiou]$/.test(s)))return [];const requiredFamilies=[...new Set(normalized.map(s=>familyMap[s]).filter(Boolean))];if(!requiredFamilies.length)return [];const tier=Math.max(...requiredFamilies.map(familyTier),w.syllables.length>=4?3:1) as WordEntry['tier'];return [{...w,word:w.word.toUpperCase(),requiredFamilies,tier}];});
+export const PRACTICE_DECODABLE_WORDS: WordEntry[] = PRACTICE_WORDS.flatMap((w) => {
+  const entry = toDecodableEntry(w);
+  return entry ? [entry] : [];
+});
+/** 34 reemplazos/refuerzos es-MX integrados en Fase 11 tras Lote 3 de Muse (`1a8c318`). */
+export const PROMOTED_ES_MX_PRACTICE_WORDS: PracticeWord[] = PROMOTED_ES_MX_REPLACEMENTS.map((spec) => ({
+  id: spec.id,
+  word: spec.word,
+  syllables: spec.syllables,
+  artKey: spec.artStrategy.artKey,
+}));
+export const PROMOTED_ES_MX_DECODABLE_WORDS: WordEntry[] = PROMOTED_ES_MX_REPLACEMENTS.flatMap((spec) => {
+  if (spec.mode !== 'decodificable') return [];
+  const clipFile = spec.id === 'ocho_vocab' ? 'num_8.mp3' : `word_${spec.id}.mp3`;
+  const entry = toDecodableEntry(
+    { id: spec.id, word: spec.word, syllables: spec.syllables, artKey: spec.artStrategy.artKey },
+    clipFile,
+  );
+  if (!entry) throw new Error(`Reemplazo decodificable inválido en PROMOTED_ES_MX_DECODABLE_WORDS: ${spec.id}`);
+  return [entry];
+});
+export const ACTIVE_PRACTICE_WORDS: PracticeWord[] = [
+  ...PRACTICE_WORDS.filter((w) => isWordActiveForChild(w.id)),
+  ...PROMOTED_ES_MX_PRACTICE_WORDS,
+];
+export const ACTIVE_PRACTICE_DECODABLE_WORDS: WordEntry[] = [
+  ...PRACTICE_DECODABLE_WORDS.filter((w) => isWordActiveForChild(w.id)),
+  ...PROMOTED_ES_MX_DECODABLE_WORDS,
+];

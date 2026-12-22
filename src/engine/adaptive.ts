@@ -3,11 +3,30 @@ import {
   AttemptRecord,
   ConcreteDifficulty,
   DifficultyMode,
+  DimensionEvidence,
+  EvidenceDimension,
   ItemCategory,
   ItemMastery,
+  MemoryVariant,
   Profile,
   SkillProgress,
 } from '../types/lea';
+
+export const ALL_EVIDENCE_DIMENSIONS: readonly EvidenceDimension[] = [
+  'auditory_recognition',
+  'visual_recognition',
+  'letter_identification',
+  'grapheme_phoneme',
+  'syllable_recognition',
+  'segmentation',
+  'decoding',
+  'autonomous_reading',
+  'oral_comprehension',
+  'reading_comprehension',
+  'writing',
+  'orthography',
+  'vocabulary',
+];
 
 export interface AdaptiveGuidance {
   showHint: boolean;
@@ -95,7 +114,14 @@ export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'escritura') return 'writing';
   if (area === 'memorama') return 'memory';
   if (area === 'cuentos') return 'story';
-  if (itemId.startsWith('phoneme_') || itemId.startsWith('rhyme_') || itemId.startsWith('sylcount_')) return 'phoneme';
+  if (
+    itemId.startsWith('phoneme_') ||
+    itemId.startsWith('rhyme_') ||
+    itemId.startsWith('sylcount_') ||
+    itemId.startsWith('practice_initial_') ||
+    itemId.startsWith('practice_rhyme_') ||
+    itemId.startsWith('practice_count_')
+  ) return 'phoneme';
   if (itemId.startsWith('phrase_')||itemId.startsWith('listen_phrase_')||itemId.startsWith('order_phrase_')) return 'phrase';
   if (itemId.startsWith('fam_')) return 'syllableFamily';
   if (itemId.startsWith('add_')) return 'mathAdd';
@@ -112,6 +138,215 @@ export function inferItemCategory(area: AreaId, itemId: string): ItemCategory {
   if (area === 'restas') return 'mathSub';
   if (area === 'rompecabezas') return 'puzzle';
   return 'logic';
+}
+
+/**
+ * Clasifica cada actividad en una dimensión primaria y dimensiones secundarias
+ * sin confundir reconocimiento auditivo/comprensión oral con lectura autónoma (§30).
+ */
+export function inferEvidenceDimensions(context: {
+  area: AreaId;
+  mechanic?: string;
+  itemId: string;
+  skillId?: string;
+  memoryVariant?: MemoryVariant;
+  writingMode?: 'word' | 'blank' | 'sentence';
+  strictOrthography?: boolean;
+}): { primary: EvidenceDimension | null; secondary: EvidenceDimension[] } {
+  const { area, mechanic, itemId, skillId, memoryVariant, strictOrthography } = context;
+
+  if (area === 'abc') {
+    if (itemId.startsWith('sylcount_') || itemId.startsWith('practice_count_')) {
+      return { primary: 'segmentation', secondary: ['auditory_recognition'] };
+    }
+    if (itemId.startsWith('rhyme_') || itemId.startsWith('practice_rhyme_')) {
+      return { primary: 'auditory_recognition', secondary: ['vocabulary'] };
+    }
+    if (itemId.startsWith('phoneme_') || itemId.startsWith('practice_initial_')) {
+      return { primary: 'auditory_recognition', secondary: ['grapheme_phoneme'] };
+    }
+    if (mechanic === 'abcPicture') {
+      return { primary: 'grapheme_phoneme', secondary: ['letter_identification', 'vocabulary'] };
+    }
+    if (mechanic === 'abcCase' || mechanic === 'abcFind' || mechanic === 'abcBubbles') {
+      return { primary: 'letter_identification', secondary: ['visual_recognition'] };
+    }
+    return { primary: 'letter_identification', secondary: ['visual_recognition'] };
+  }
+
+  if (area === 'mono') {
+    if (mechanic === 'monoListen') {
+      return { primary: 'auditory_recognition', secondary: ['syllable_recognition'] };
+    }
+    if (mechanic === 'monoBubbles') {
+      return { primary: 'syllable_recognition', secondary: ['visual_recognition'] };
+    }
+    if (mechanic === 'monoComplete') {
+      return { primary: 'syllable_recognition', secondary: ['decoding', 'vocabulary'] };
+    }
+    return { primary: 'syllable_recognition', secondary: [] };
+  }
+
+  if (area === 'silabas') {
+    if (mechanic === 'phraseRead' || /^(listen_|order_|phrase_)/.test(itemId)) {
+      if (itemId.startsWith('listen_')) {
+        return { primary: 'oral_comprehension', secondary: ['auditory_recognition'] };
+      }
+      if (itemId.startsWith('order_')) {
+        return { primary: 'reading_comprehension', secondary: ['decoding'] };
+      }
+      return { primary: 'autonomous_reading', secondary: ['reading_comprehension', 'decoding'] };
+    }
+    return { primary: 'decoding', secondary: ['segmentation', 'vocabulary'] };
+  }
+
+  if (area === 'cuentos') {
+    if (itemId.startsWith('story_phrase_') || itemId.startsWith('phrase_')) {
+      return { primary: 'autonomous_reading', secondary: ['reading_comprehension'] };
+    }
+    return { primary: 'oral_comprehension', secondary: ['vocabulary'] };
+  }
+
+  if (area === 'escritura') {
+    if (strictOrthography) {
+      return { primary: 'orthography', secondary: ['writing'] };
+    }
+    if (mechanic === 'writeText' || skillId?.startsWith('write_text_')) {
+      return { primary: 'writing', secondary: ['orthography', 'decoding'] };
+    }
+    return { primary: 'writing', secondary: ['visual_recognition'] };
+  }
+
+  if (area === 'memorama') {
+    if (memoryVariant === 'sonido_imagen' || memoryVariant === 'sonido_letra') {
+      return { primary: 'auditory_recognition', secondary: ['grapheme_phoneme'] };
+    }
+    if (memoryVariant === 'letra_letra' || memoryVariant === 'mayus_minus') {
+      return { primary: 'letter_identification', secondary: ['visual_recognition'] };
+    }
+    if (memoryVariant === 'letra_dibujo') {
+      return { primary: 'grapheme_phoneme', secondary: ['vocabulary'] };
+    }
+    if (memoryVariant === 'silaba_silaba' || memoryVariant === 'silaba_imagen') {
+      return { primary: 'syllable_recognition', secondary: ['vocabulary'] };
+    }
+    if (memoryVariant === 'palabra_imagen') {
+      return { primary: 'decoding', secondary: ['vocabulary'] };
+    }
+    if (memoryVariant === 'imagen_imagen') {
+      return { primary: 'visual_recognition', secondary: [] };
+    }
+    return { primary: null, secondary: [] };
+  }
+
+  if (area === 'logica') {
+    if (mechanic === 'soundSeq') {
+      return { primary: 'auditory_recognition', secondary: [] };
+    }
+    if (mechanic === 'classify') {
+      return { primary: 'vocabulary', secondary: ['visual_recognition'] };
+    }
+    if (
+      mechanic === 'differences' ||
+      mechanic === 'hidden' ||
+      mechanic === 'shadows' ||
+      mechanic === 'oddOne' ||
+      mechanic === 'shapes'
+    ) {
+      return { primary: 'visual_recognition', secondary: [] };
+    }
+    return { primary: null, secondary: [] };
+  }
+
+  return { primary: null, secondary: [] };
+}
+
+export function createInitialDimensionEvidence(
+  dimension: EvidenceDimension,
+  now = Date.now(),
+): DimensionEvidence {
+  return {
+    dimension,
+    attempts: 0,
+    autonomousAttempts: 0,
+    autonomousCorrect: 0,
+    assistedCorrect: 0,
+    recentAutonomous: [],
+    mastery: 0,
+    lastPracticedAt: now,
+  };
+}
+
+/**
+ * Actualiza una dimensión individual. Las ayudas NUNCA incrementan mastery ni dominio
+ * autónomo, y los intentos ambiguos se descartan sin contaminar métricas (§31).
+ */
+export function recordAttemptOnDimension(
+  current: DimensionEvidence,
+  attempt: {
+    correct: boolean;
+    firstTry: boolean;
+    assisted: boolean;
+    timestamp: number;
+    ambiguous?: boolean;
+  },
+): DimensionEvidence {
+  if (attempt.ambiguous) return current;
+
+  const isAssisted = Boolean(attempt.assisted);
+  const isAutonomousFirstTry = attempt.correct && attempt.firstTry && !isAssisted;
+  const attempts = current.attempts + 1;
+  const autonomousAttempts = current.autonomousAttempts + (isAssisted ? 0 : 1);
+  const autonomousCorrect = current.autonomousCorrect + (isAutonomousFirstTry ? 1 : 0);
+  const assistedCorrect = current.assistedCorrect + (attempt.correct && isAssisted ? 1 : 0);
+  const recentAutonomous = [
+    ...(current.recentAutonomous ?? []),
+    isAutonomousFirstTry,
+  ].slice(-RECENT_SKILL_WINDOW);
+
+  const recentHits = recentAutonomous.filter(Boolean).length;
+  const evidenceFactor = Math.min(1, autonomousAttempts / 4);
+  const mastery =
+    autonomousAttempts === 0
+      ? 0
+      : Math.round(Math.min(100, (recentHits / recentAutonomous.length) * 100 * evidenceFactor));
+
+  return {
+    ...current,
+    attempts,
+    autonomousAttempts,
+    autonomousCorrect,
+    assistedCorrect,
+    recentAutonomous,
+    mastery,
+    lastPracticedAt: attempt.timestamp,
+  };
+}
+
+export function recordAttemptOnDimensions(
+  map: Partial<Record<EvidenceDimension, DimensionEvidence>> | undefined,
+  dims: { primary: EvidenceDimension | null; secondary: EvidenceDimension[] },
+  attempt: {
+    correct: boolean;
+    firstTry: boolean;
+    assisted: boolean;
+    timestamp: number;
+    ambiguous?: boolean;
+  },
+  includeSecondary = true,
+): Partial<Record<EvidenceDimension, DimensionEvidence>> {
+  const base = map ? { ...map } : {};
+  if (attempt.ambiguous || !dims.primary) return base;
+
+  const targets = includeSecondary
+    ? [...new Set([dims.primary, ...dims.secondary])]
+    : [dims.primary];
+
+  for (const dim of targets) {
+    const prev = base[dim] ?? createInitialDimensionEvidence(dim, attempt.timestamp);
+    base[dim] = recordAttemptOnDimension(prev, attempt);
+  }
+  return base;
 }
 
 /**
@@ -174,8 +409,12 @@ function computeBlendedMastery(
  */
 export function recordAttemptOnSkill(
   current: SkillProgress,
-  attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'itemId' | 'timestamp'>,
+  attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'itemId' | 'timestamp'> & {
+    ambiguous?: boolean;
+  },
 ): SkillProgress {
+  if (attempt.ambiguous) return current;
+
   const attempts = current.attempts + 1;
   const isAutonomousFirstTry = attempt.correct && attempt.firstTry && !attempt.assisted;
   const correct = current.correct + (attempt.correct ? 1 : 0);
@@ -223,8 +462,14 @@ export function recordAttemptOnSkill(
  */
 export function recordAttemptOnItem(
   current: ItemMastery,
-  attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'timestamp'>,
+  attempt: Pick<AttemptRecord, 'correct' | 'firstTry' | 'assisted' | 'confusedWith' | 'timestamp'> & {
+    contextKey?: string;
+    sessionId?: string;
+    ambiguous?: boolean;
+  },
 ): ItemMastery {
+  if (attempt.ambiguous) return current;
+
   const attempts = current.attempts + 1;
   const isAutonomousFirstTry = attempt.correct && attempt.firstTry && !attempt.assisted;
   const correct = current.correct + (attempt.correct ? 1 : 0);
@@ -251,6 +496,29 @@ export function recordAttemptOnItem(
     }
   }
 
+  let distinctContextKeys = current.distinctContextKeys;
+  let distinctSessionIds = current.distinctSessionIds;
+  let lastContextKey = current.lastContextKey;
+  let sameContextStreak = current.sameContextStreak;
+
+  if (isAutonomousFirstTry && attempt.contextKey) {
+    const prevCtx = current.distinctContextKeys ?? [];
+    distinctContextKeys = prevCtx.includes(attempt.contextKey)
+      ? prevCtx
+      : [...prevCtx, attempt.contextKey].slice(-8);
+    sameContextStreak =
+      current.lastContextKey === attempt.contextKey
+        ? (current.sameContextStreak ?? 1) + 1
+        : 1;
+    lastContextKey = attempt.contextKey;
+  }
+  if (isAutonomousFirstTry && attempt.sessionId) {
+    const prevSess = current.distinctSessionIds ?? [];
+    distinctSessionIds = prevSess.includes(attempt.sessionId)
+      ? prevSess
+      : [...prevSess, attempt.sessionId].slice(-6);
+  }
+
   const { historicalMastery, recentMastery, mastery } = computeBlendedMastery(
     attempts,
     firstTryCorrect,
@@ -271,6 +539,20 @@ export function recordAttemptOnItem(
     reviewHours = 4; // Retry or assisted hit -> revisit soon
   }
 
+  // Antimemorización repetitiva (§31): no consolidar a largo plazo si todo proviene del mismo contexto/sesión.
+  if (
+    (sameContextStreak ?? 0) >= 2 &&
+    (distinctContextKeys?.length ?? 0) < 2 &&
+    (distinctSessionIds?.length ?? 0) < 2
+  ) {
+    reviewHours = Math.min(reviewHours, 24);
+  }
+
+  const recoveredQuality =
+    current.evidenceQuality === 'inconclusive_legacy'
+      ? { evidenceQuality: 'valid' as const, evidenceQualityReason: undefined }
+      : {};
+
   return {
     ...current,
     attempts,
@@ -284,7 +566,38 @@ export function recordAttemptOnItem(
     confusions,
     lastPracticedAt: attempt.timestamp,
     nextReviewAt: attempt.timestamp + reviewHours * 3600 * 1000,
+    ...(distinctContextKeys ? { distinctContextKeys } : {}),
+    ...(distinctSessionIds ? { distinctSessionIds } : {}),
+    ...(lastContextKey ? { lastContextKey } : {}),
+    ...(sameContextStreak !== undefined ? { sameContextStreak } : {}),
+    ...recoveredQuality,
   };
+}
+
+/**
+ * Evalúa si un ítem cuenta con dominio consolidado y no solo repetición idéntica (§31).
+ * Mantiene retrocompatibilidad para registros heredados sin telemetría de contexto/sesión.
+ */
+export function isConsolidatedMastery(item: ItemMastery): boolean {
+  if (
+    item.evidenceQuality === 'inconclusive_legacy' ||
+    item.evidenceQuality === 'historical_retired'
+  ) {
+    return false;
+  }
+  if (item.recentMastery < 70 || item.firstTryCorrect < 2) {
+    return false;
+  }
+  const hasTelemetry =
+    (item.distinctContextKeys?.length ?? 0) > 0 ||
+    (item.distinctSessionIds?.length ?? 0) > 0;
+  if (hasTelemetry) {
+    return (
+      (item.distinctContextKeys?.length ?? 0) >= 2 ||
+      (item.distinctSessionIds?.length ?? 0) >= 2
+    );
+  }
+  return true;
 }
 
 /**
@@ -333,7 +646,7 @@ export function selectAdaptiveItem<T>(
     const id = getItemId(item);
     const rec = itemMasteryMap[id];
 
-    if (!rec || rec.attempts === 0) {
+    if (!rec || rec.attempts === 0 || rec.evidenceQuality === 'inconclusive_legacy') {
       return {
         item,
         weight: 2.2,
@@ -407,7 +720,7 @@ export function evaluateLevelContentEvidence(
     const rec = itemMasteryMap[id];
     if (rec && rec.attempts > 0 && (!expectedArea||rec.area===expectedArea)) {
       coveredCount++;
-      if (rec.recentMastery >= 70 && rec.firstTryCorrect >= 2) {
+      if (isConsolidatedMastery(rec)) {
         masteredCount++;
       }
     }
@@ -434,6 +747,7 @@ export function applySessionOutcomeToSkill(
   sessionAutonomousAccuracy: number,
   now = Date.now(),
   contentEvidenceReady = true,
+  options?: { distinctContextCount?: number },
 ): { updated: SkillProgress; guidance: AdaptiveGuidance } {
   const sessionsCompleted = current.sessionsCompleted + 1;
   let level = current.level;
@@ -455,11 +769,16 @@ export function applySessionOutcomeToSkill(
     current.attempts >= 8 &&
     contentEvidenceReady
   ) {
-    if (level < 5) {
-      level = (level + 1) as ConcreteDifficulty;
+    if (options?.distinctContextCount !== undefined && options.distinctContextCount < 2) {
+      recommendation = 'maintain';
+      reason = 'Buen acierto repetido: practiquemos contextos variados antes de avanzar.';
+    } else {
+      if (level < 5) {
+        level = (level + 1) as ConcreteDifficulty;
+      }
+      recommendation = 'advance';
+      reason = 'Dominio autónomo sólido en desempeño reciente y varias sesiones: listo para avanzar.';
     }
-    recommendation = 'advance';
-    reason = 'Dominio autónomo sólido en desempeño reciente y varias sesiones: listo para avanzar.';
   } else if (sessionAutonomousAccuracy < 60) {
     if (level > 1 && effectiveMastery < 55) {
       level = (level - 1) as ConcreteDifficulty;
@@ -521,7 +840,11 @@ export function getPracticeSuggestions(
   now = Date.now(),
 ): { skillId: string; area: AreaId; reason: string; focusItems?: string[] }[] {
   const entries = Object.values(profile.skills);
-  const itemEntries = Object.values(profile.itemMastery ?? {});
+  const itemEntries = Object.values(profile.itemMastery ?? {}).filter(
+    (it) =>
+      it.evidenceQuality !== 'inconclusive_legacy' &&
+      it.evidenceQuality !== 'historical_retired',
+  );
 
   if (entries.length === 0 && itemEntries.length === 0) {
     return [
@@ -600,9 +923,11 @@ export function getAdaptiveReviewItems(
   return items
     .filter(
       (it) =>
-        Object.keys(it.confusions).length > 0 ||
-        (it.attempts >= 2 && it.recentMastery < 70) ||
-        (it.attempts >= 1 && it.nextReviewAt <= now),
+        it.evidenceQuality !== 'inconclusive_legacy' &&
+        it.evidenceQuality !== 'historical_retired' &&
+        (Object.keys(it.confusions).length > 0 ||
+          (it.attempts >= 2 && it.recentMastery < 70) ||
+          (it.attempts >= 1 && it.nextReviewAt <= now)),
     )
     .sort((a, b) => {
       const confA = Object.values(a.confusions).reduce((s, n) => s + n, 0);

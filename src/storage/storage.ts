@@ -1,4 +1,8 @@
 import { normalizeLearningAids } from '../engine/learningAids';
+import {
+  PEDAGOGICAL_MIGRATION_VERSION,
+  migrateProfilePedagogicalEvidence,
+} from '../engine/pedagogicalMigration';
 import { normalizeRewardProgress,isLearningRewardArea } from '../data/motivation';
 import { getLevelsForArea } from '../data/levels';
 import { normalizePet, canEquipOutfit } from '../data/pets';
@@ -102,6 +106,27 @@ export function normalizeProfile(raw: Profile): Profile {
   const onboardingCompleted =
     typeof raw.onboardingCompleted === 'boolean' ? raw.onboardingCompleted : hasExistingProgress;
 
+  const rawDims = raw.evidenceByDimension;
+  let evidenceByDimension: Profile['evidenceByDimension'];
+  if (rawDims && typeof rawDims === 'object') {
+    const cleaned: NonNullable<Profile['evidenceByDimension']> = {};
+    for (const [dim, entry] of Object.entries(rawDims)) {
+      if (entry && typeof entry === 'object' && typeof entry.attempts === 'number') {
+        cleaned[dim as keyof NonNullable<Profile['evidenceByDimension']>] = {
+          dimension: entry.dimension ?? (dim as keyof NonNullable<Profile['evidenceByDimension']>),
+          attempts: Math.max(0, Number(entry.attempts) || 0),
+          autonomousAttempts: Math.max(0, Number(entry.autonomousAttempts) || 0),
+          autonomousCorrect: Math.max(0, Number(entry.autonomousCorrect) || 0),
+          assistedCorrect: Math.max(0, Number(entry.assistedCorrect) || 0),
+          recentAutonomous: Array.isArray(entry.recentAutonomous) ? entry.recentAutonomous.slice(-12) : [],
+          mastery: Math.max(0, Math.min(100, Number(entry.mastery) || 0)),
+          lastPracticedAt: Number(entry.lastPracticedAt) || 0,
+        };
+      }
+    }
+    if (Object.keys(cleaned).length > 0) evidenceByDimension = cleaned;
+  }
+
   const normalized:Profile = {
     ...raw,
     companionId: normalizePet(raw.companionId,raw.genderPref),
@@ -132,9 +157,10 @@ export function normalizeProfile(raw: Profile): Profile {
       : deriveInitialUnlockedRewards(collectibles),
     recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
     sessions,
+    ...(evidenceByDimension ? { evidenceByDimension } : {}),
   };
   normalized.rewardProgress=normalizeRewardProgress(normalized);
-  return normalized;
+  return migrateProfilePedagogicalEvidence(normalized);
 }
 
 export function createDefaultProfile(options?: {
@@ -206,6 +232,7 @@ export function createDefaultProfile(options?: {
     unlockedRewardIds: [],
     recentAttempts: [],
     sessions: [],
+    pedagogicalMigrationVersion: PEDAGOGICAL_MIGRATION_VERSION,
     createdAt: now,
     updatedAt: now,
   };

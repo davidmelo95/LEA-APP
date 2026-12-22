@@ -1,20 +1,21 @@
 # LEA 2.0 — Aprender a leer, escribir y contar jugando
 
-Aplicación web educativa progresiva (PWA) diseñada para niños de 4 a 8 años que aún no saben leer, optimizada para tablets Android de 11", móviles y escritorio, con dos paquetes de voz natural en español latinoamericano y respaldo TTS para textos pendientes, motor de aprendizaje adaptativo local y mundos temáticos que rotan automáticamente entre sesiones.
+Aplicación web educativa progresiva (PWA) diseñada en **español mexicano (`es-MX`)** para niños de 4 a 8 años (foco principal: niña mexicana de 6 años) que aún no saben leer, optimizada en orientación horizontal para tablets Android de 11", móviles y escritorio, con dos voces oficiales naturales de Muse, motor de aprendizaje adaptativo local y mundos temáticos que rotan automáticamente entre sesiones.
 
 > La versión clásica original se conserva intacta en `juego-de-aprendizaje-exportable.html` y sigue accesible en `/juego-de-aprendizaje-exportable.html` (o `/legacy`).
 
 ## Características principales
 
 - **11 áreas educativas**:
-  - **5 áreas originales en su orden exacto**: Números, Sumas, Monosílabos, Sílabas y Abecedario (27 letras con **Ñ**).
-  - **6 nuevas aventuras**: Restas, Escritura con dedo, Memorama (12 variantes), Rompecabezas (2 a 36 piezas), Lógica y Cuentos interactivos decodificables.
+  - **5 áreas originales en su orden exacto**: Números, Sumas, **Familias silábicas** (`id: 'mono'`), **Palabras y frases** (`id: 'silabas'`, *"Formar palabras"*) y Abecedario (27 letras oficiales RAE/ASALE con **Ñ**).
+  - **6 aventuras adicionales**: Restas, Escritura con dedo (tolerancia de tilde en escritura inicial con `Ñ ≠ N` y `Ü ≠ U`), Memorama (12 variantes), Rompecabezas (2 a 36 piezas), Lógica y Cuentos interactivos (`16` cuentos clasificados como comprensión oral).
+- **Motor lingüístico `es-MX` centralizado**: distingue letra, nombre, grafema, fonema, dígrafo, sílaba oral/escrita, acento, rima tónica y decodificabilidad real sin subcadenas (`src/engine/linguisticsEsMx.ts`, `src/data/vocabularyPolicy.ts`, `src/data/curriculumProgression.ts`).
 - **Navegación sin necesidad de leer**: instrucciones habladas al entrar, botón grande para repetir audio, pista visual amable y acompañante animado.
-- **Motor adaptativo local sin frustración**: distingue aciertos autónomos de asistidos, detecta confusiones frecuentes, ofrece pista al 2.º error y demostración al 3.º, siempre recompensa con 1 a 3 estrellas.
-- **Rotación dinámica de mundos**: 32 mundos (15 grupo Niña y 17 grupo Niño), con 25 ambientes renovados y 50 motivos compartidos; 320 asignaciones de objetos y 320 tesoros con identificadores preservados.
-- **Voz en español latinoamericano**: 1,260 MP3 originales de Muse (630 `femenina-natural` y 630 `masculina`), descarga offline y dos voces oficiales; respaldo en español para textos no grabados.
-- **Panel de Padres protegido**: puerta de adultos, múltiples perfiles, métricas de dominio, configuración de voces/mundos/accesibilidad y respaldo JSON; respaldo y sincronización opcionales con Google/Firebase (prueba multidispositivo pendiente).
-- **PWA instalable y offline**: Service Worker, manifest y caché local en IndexedDB + `localStorage`.
+- **Motor adaptativo local sin frustración**: **13 dimensiones** de evidencia independientes (oralidad separada de lectura autónoma), ayudas ≠ dominio autónomo, descartado de intentos ambiguos y antimemorización repetitiva, conservando la ronda 1 elegida al rotar sesiones.
+- **Rotación dinámica de mundos**: 32 mundos (15 grupo Niña y 17 grupo Niño), 320 asignaciones de objetos y 320 tesoros con identificadores preservados, además de 34 SVGs `es-MX` en estilo pastel orgánico (`src/art/EsMxVisualArt.tsx`).
+- **Voz en español mexicano (Muse)**: **`4,219` MP3 por voz** (`8,438` totales: `630` `orig_630` + `3,467` `lote2_3467` + `122` `lote3_122` integrados en Fase 11 desde `1a8c318`, preservando intactos los **1,260 MP3 originales**), **`0` pendientes de catálogo**, descarga offline (`lea-voice-*-v4`) y escucha humana dirigida pendiente sobre `184` clips en `muse-entrega/MUSE_AUDIO_REVISION_PENDIENTE.csv`.
+- **Panel de Padres protegido**: puerta de adultos, múltiples perfiles, métricas de dominio, configuración de voces/mundos/accesibilidad y respaldo JSON; respaldo y sincronización opcionales con Google/Firebase (`evidenceByDimension` protegido; prueba física multidispositivo pendiente).
+- **PWA instalable y offline**: Service Worker (`lea-voice-*-v4`), manifest y caché local en IndexedDB (`DB_VERSION = 4`) + `localStorage`.
 
 ## Comandos de desarrollo
 
@@ -29,12 +30,20 @@ npm start        # Servir dist/ en producción con Express (puerto 3000)
 
 ## Continuidad del proyecto
 
-**Empieza por [AGENTS.md](AGENTS.md) y [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md)** si eres un desarrollador o una IA que retoma LEA. Consulta [LEA_PENDIENTES.md](LEA_PENDIENTES.md) para próximos pasos y [CHANGELOG.md](CHANGELOG.md) para el historial. Las pruebas de la versión funcional y las limitaciones están en [LEA_CUMPLIMIENTO.md](LEA_CUMPLIMIENTO.md) y [LEA_AUDITORIA_CIERRE.md](LEA_AUDITORIA_CIERRE.md). Los anexos recientes de la especificación prevalecen ante contradicciones históricas.
+**Empieza por [AGENTS.md](AGENTS.md), [LEA_ESTADO_ACTUAL.md](LEA_ESTADO_ACTUAL.md) y [LEA_AUDITORIA_LINGUISTICA.md](LEA_AUDITORIA_LINGUISTICA.md)** si eres un desarrollador o una IA que retoma LEA. Consulta [LEA_PENDIENTES.md](LEA_PENDIENTES.md) para próximos pasos y [CHANGELOG.md](CHANGELOG.md) para el historial. Las pruebas y limitaciones están en [LEA_CUMPLIMIENTO.md](LEA_CUMPLIMIENTO.md) y [LEA_AUDITORIA_CIERRE.md](LEA_AUDITORIA_CIERRE.md). Los anexos recientes de [LEA_ESPECIFICACION.md](LEA_ESPECIFICACION.md) prevalecen ante contradicciones históricas.
 
-## Documentación técnica
+## Documentación técnica y auditoría `es-MX`
 
-- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística.
+- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística (incluye **Anexo AF** + **AF.9 Fase 11**).
 - `LEA_DESARROLLO.md`: registro detallado de lo implementado, arquitectura, pruebas, limitaciones honestas y siguientes pasos.
+- `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md`: plan rector por fases y checkpoint operativo.
+- `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`: estándar léxico, fonológico y ortográfico mexicano.
+- `LEA_MODELO_PEDAGOGICO.md` y `LEA_MATRIZ_CURRICULAR.md`: progresión flexible de 18 habilidades y matriz curricular.
+- `LEA_CATALOGO_DE_ACTIVIDADES.md`: ficha de las 12 familias de actividades (14 atributos).
+- `LEA_AUDITORIA_LINGUISTICA.md`: informe consolidado de hallazgos, métricas §47 y evidencias CI.
+- `LEA_AUDITORIA_VOCABULARIO.csv`: auditoría fila por fila de las `618` entradas.
+- `LEA_AUDITORIA_ILUSTRACIONES.md`: auditoría semántica visual y `34` SVGs `es-MX`.
+- `LEA_AUDITORIA_AUDIO.md` y `muse-entrega/`: auditoría binaria de `8,438` MP3 (`0` pendientes en `muse-entrega/`, `184` en revisión humana dirigida).
 - `documento-juego-de-aprendizaje.md`: documentación histórica de la versión original.
 
 ## Relevo vigente a Antigravity (18-12-2026)

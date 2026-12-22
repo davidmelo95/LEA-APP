@@ -1,7 +1,10 @@
 import { ILLUSTRATION_CATALOG } from '../art/illustrationCatalog';
 import { getSyllableExamples } from './syllablePractice';
-import { PRACTICE_WORDS } from '../data/practiceVocabulary';
+import { comparePhonological, getInitialPhoneme, getWrittenSyllableKey, toPhonologicalEsMx } from './linguisticsEsMx';
+import { isConcreteImageArtKey, NON_CLASSIFY_MEMBER_ART_KEYS } from '../data/vocabularyPolicy';
+import { PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS } from '../audio/audioGovernance';
 import {
+  ACTIVE_DECODABLE_PHRASES,
   ALPHABET,
   AlphabetEntry,
   CORE_SYLLABLES,
@@ -18,8 +21,8 @@ import {
   SyllableEntry,
   VOWELS,
   WordEntry,
-  WORDS,
-  DECODABLE_WORDS,
+  ACTIVE_WORDS,
+  ACTIVE_DECODABLE_WORDS,
 } from '../data/curriculum';
 import { LevelParams } from '../data/levels';
 import { selectAdaptiveItem } from './adaptive';
@@ -283,8 +286,8 @@ export function generateSyllableChoices(
   rng: () => number = Math.random,
   confusedIds: string[] = [],
 ): SyllableEntry[] {
-  // In Latin American Spanish B and V are homophones; never put identical spoken syllables in competition.
-  const equivalent=(s:SyllableEntry)=>s.syllable!==target.syllable&&s.syllable.replace(/^v/,'b')===target.syllable.replace(/^v/,'b');
+  // In Mexican Spanish B/V, S/C/Z, C/Q/K and G/J share pronunciations; never put spoken homophones in competition.
+  const equivalent=(s:SyllableEntry)=>s.syllable!==target.syllable&&comparePhonological(s.syllable,target.syllable);
   const safePool=pool.filter(s=>!equivalent(s));
   const fullPool = safePool.length >= optionCount ? safePool : (SYLLABLE_FAMILIES[target.family] ?? safePool).filter(s=>!equivalent(s));
   const distractors: SyllableEntry[] = [];
@@ -345,12 +348,12 @@ export function generateWordRound(
       if (tiered.length > 0) pool = tiered;
     }
   } else {
-    pool = DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
+    pool = ACTIVE_DECODABLE_WORDS.filter((w) => w.tier <= difficulty);
   }
   if(!pool.length && ctx?.levelParams?.allowedFamilies?.length) throw new Error('No hay palabras decodificables para las familias seleccionadas');
   const strictTargets=new Set(ctx?.levelParams?.strictStudyTargets?ctx.levelParams.targetItemIds:[]);
   if(strictTargets.size){const filtered=pool.filter(w=>strictTargets.has(w.id));if(filtered.length)pool=filtered;}
-  const activePool = pool.length > 0 ? pool : DECODABLE_WORDS.slice(0, 10);
+  const activePool = pool.length > 0 ? pool : ACTIVE_DECODABLE_WORDS.slice(0, 10);
 
   const selection = selectAdaptiveItem(
     activePool,
@@ -365,12 +368,36 @@ export function generateWordRound(
     ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0
       ? ctx.levelParams.allowedFamilies.flatMap((f) => SYLLABLE_FAMILIES[f] ?? [])
       : CORE_SYLLABLES;
-  const extra = sampleUnique(
-    distractorSource.length > 0 ? distractorSource : CORE_SYLLABLES,
-    extraDistractors,
-    (s) => chosen.syllables.includes(s.syllable),
-    rng,
-  ).map((s) => s.syllable);
+  const distractorPool = (distractorSource.length > 0 ? distractorSource : CORE_SYLLABLES).filter(
+    (s) => !chosen.syllables.some(
+      (ts) =>
+        getWrittenSyllableKey(ts) === getWrittenSyllableKey(s.syllable) ||
+        comparePhonological(ts, s.syllable),
+    ),
+  );
+  const extra: string[] = [];
+  const usedWritten = new Set<string>(chosen.syllables.map((ts) => getWrittenSyllableKey(ts)));
+  const usedPhonological = new Set<string>(chosen.syllables.map((ts) => toPhonologicalEsMx(ts)));
+  for (const candidate of shuffle(distractorPool, rng)) {
+    if (extra.length >= extraDistractors) break;
+    const wk = getWrittenSyllableKey(candidate.syllable);
+    const pk = toPhonologicalEsMx(candidate.syllable);
+    if (usedWritten.has(wk) || usedPhonological.has(pk)) continue;
+    usedWritten.add(wk);
+    usedPhonological.add(pk);
+    extra.push(candidate.syllable);
+  }
+  if (extra.length < extraDistractors) {
+    for (const candidate of shuffle(CORE_SYLLABLES, rng)) {
+      if (extra.length >= extraDistractors) break;
+      const wk = getWrittenSyllableKey(candidate.syllable);
+      const pk = toPhonologicalEsMx(candidate.syllable);
+      if (usedWritten.has(wk) || usedPhonological.has(pk)) continue;
+      usedWritten.add(wk);
+      usedPhonological.add(pk);
+      extra.push(candidate.syllable);
+    }
+  }
 
   return {
     word: chosen,
@@ -457,10 +484,11 @@ export function generatePhraseRound(
   rng: () => number = Math.random,
   ctx?: AdaptiveGenContext,
 ): { entry: DecodablePhraseEntry; options: { label: string; artKey: string; correct: boolean }[] } {
-  let pool = DECODABLE_PHRASES;
+  let pool = ACTIVE_DECODABLE_PHRASES;
   if (ctx?.levelParams?.allowedPhraseIds?.length) {
     const ids = new Set(ctx.levelParams.allowedPhraseIds);
-    const filtered = DECODABLE_PHRASES.filter(p=>ids.has(p.id));
+    const activeFiltered = ACTIVE_DECODABLE_PHRASES.filter((p) => ids.has(p.id));
+    const filtered = activeFiltered.length > 0 ? activeFiltered : DECODABLE_PHRASES.filter((p) => ids.has(p.id));
     if(!filtered.length) throw new Error('No hay oraciones disponibles en el alcance elegido');
     pool=filtered;
   } else if (ctx?.levelParams?.allowedFamilies && ctx.levelParams.allowedFamilies.length > 0) {
@@ -468,7 +496,7 @@ export function generatePhraseRound(
     if(!filtered.length) throw new Error('No hay oraciones decodificables para las familias seleccionadas');
     pool=filtered;
   } else {
-    const filtered = DECODABLE_PHRASES.filter((p) => p.tier <= difficulty);
+    const filtered = ACTIVE_DECODABLE_PHRASES.filter((p) => p.tier <= difficulty);
     if (filtered.length > 0) pool = filtered;
   }
 
@@ -558,7 +586,7 @@ const BASE_IMAGE_GALLERY: { artKey: string; word: string }[] = [
   { artKey: 'tren', word: 'tren' },
 ];
 
-export const UNIQUE_IMAGE_GALLERY=Array.from(new Map([...BASE_IMAGE_GALLERY,...Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!=='area').map(e=>({artKey:e.id,word:e.word}))].map(e=>[e.artKey,e])).values());
+export const UNIQUE_IMAGE_GALLERY=Array.from(new Map([...BASE_IMAGE_GALLERY,...Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!=='area'&&isConcreteImageArtKey(e.id)).map(e=>({artKey:e.id,word:e.word}))].map(e=>[e.artKey,e])).values());
 
 export function generateMemoryDeck(
   rawVariant: LegacyMemoryVariant,
@@ -651,7 +679,15 @@ export function generateMemoryDeck(
       );
     }
   } else if (variant === 'letra_dibujo') {
-    const picked = sampleUnique(ALPHABET, pairCount, undefined, rng);
+    const seenPhonemes = new Set<string>();
+    const picked: AlphabetEntry[] = [];
+    for (const a of shuffle(ALPHABET, rng)) {
+      const ph = getInitialPhoneme(a.word);
+      if (seenPhonemes.has(ph)) continue;
+      seenPhonemes.add(ph);
+      picked.push(a);
+      if (picked.length === pairCount) break;
+    }
     for (const a of picked) {
       const pairId = `ld_${a.key}`;
       cards.push(
@@ -677,7 +713,15 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'silaba_silaba') {
     const allSyl = Object.values(SYLLABLE_FAMILIES).flat();
-    const picked = sampleUnique(allSyl, pairCount, undefined, rng);
+    const seenSounds = new Set<string>();
+    const picked: SyllableEntry[] = [];
+    for (const s of shuffle(allSyl, rng)) {
+      const sound = toPhonologicalEsMx(s.syllable);
+      if (seenSounds.has(sound)) continue;
+      seenSounds.add(sound);
+      picked.push(s);
+      if (picked.length === pairCount) break;
+    }
     for (const s of picked) {
       const pairId = `ss_${s.syllable}`;
       const base: Omit<MemoryCardData, 'uid'> = {
@@ -696,7 +740,7 @@ export function generateMemoryDeck(
     const picked:{s:SyllableEntry;example:ReturnType<typeof getSyllableExamples>[number]}[]=[];
     const syllables=shuffle(Object.values(SYLLABLE_FAMILIES).flat().filter(s=>s.tier<=difficulty),rng);
     for(const s of syllables){
-      const sound=s.syllable.replace(/^v/,'b');
+      const sound=toPhonologicalEsMx(s.syllable);
       if(seenSound.has(sound))continue;
       const example=shuffle(getSyllableExamples(s.syllable).filter(w=>w.position===0&&!seenArt.has(w.artKey)),rng)[0];
       if(!example)continue;
@@ -710,7 +754,7 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'palabra_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = DECODABLE_WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
+    const uniqueWords = ACTIVE_DECODABLE_WORDS.filter((w) => w.tier<=difficulty).filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
@@ -828,7 +872,7 @@ export function generateMemoryDeck(
     }
   } else if (variant === 'sonido_imagen') {
     const seenArt = new Set<string>();
-    const uniqueWords = WORDS.filter((w) => {
+    const uniqueWords = ACTIVE_WORDS.filter((w) => {
       if (seenArt.has(w.artKey)) return false;
       seenArt.add(w.artKey);
       return true;
@@ -1041,7 +1085,7 @@ const CLASSIFY_GROUPS: {
   {
     id: 'frutas',
     label: 'Frutas y comida',
-    examples: ['pina', 'banana'],
+    examples: ['pina', 'platano'],
     matches: [
       { artKey: 'naranja', label: 'naranja' },
       { artKey: 'uva', label: 'uva' },
@@ -1091,20 +1135,35 @@ const CLASSIFY_GROUPS: {
 /** Explicit catalog categories, with no ambiguous "not in category" labels. */
 export const EXPANDED_CLASSIFY_GROUPS=[
   ...CLASSIFY_GROUPS,
-  ...([{id:'animales_extra',label:'animales',category:'animal'},{id:'comida_extra',label:'alimentos',category:'comida'},{id:'vehiculos_extra',label:'vehículos',category:'transporte'},{id:'lugares_extra',label:'lugares',category:'lugar'}] as const).map(group=>{
-    const matches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category===group.category).map(e=>({artKey:e.id,label:e.word}));
-    const nonMatches=Object.values(ILLUSTRATION_CATALOG).filter(e=>e.category!==group.category&&e.category!=='area'&&e.category!=='fantasia'&&e.category!=='persona').map(e=>({artKey:e.id,label:e.word}));
+  ...([
+    {id:'animales_extra',label:'Animales',category:'animal'},
+    {id:'comida_extra',label:'Alimentos',category:'comida'},
+    {id:'vehiculos_extra',label:'Vehículos',category:'transporte'},
+    {id:'lugares_extra',label:'Lugares',category:'lugar'},
+  ] as const).map(group=>{
+    const excludedMembers=NON_CLASSIFY_MEMBER_ART_KEYS[group.category];
+    const matches=Object.values(ILLUSTRATION_CATALOG)
+      .filter(e=>e.category===group.category&&isConcreteImageArtKey(e.id)&&!excludedMembers?.has(e.id))
+      .map(e=>({artKey:e.id,label:e.word}));
+    const nonMatches=Object.values(ILLUSTRATION_CATALOG)
+      .filter(e=>e.category!==group.category&&e.category!=='area'&&e.category!=='fantasia'&&e.category!=='persona'&&isConcreteImageArtKey(e.id))
+      .map(e=>({artKey:e.id,label:e.word}));
     return {id:group.id,label:group.label,examples:matches.slice(0,2).map(e=>e.artKey),matches:matches.slice(2),nonMatches};
   })
 ].filter(g=>g.matches.length>0&&g.nonMatches.length>=3);
 
-const SHAPE_BANK: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string }[] = [
-  { id: 'circle', label: 'círculo' },
-  { id: 'square', label: 'cuadrado' },
-  { id: 'triangle', label: 'triángulo' },
-  { id: 'star', label: 'estrella' },
-  { id: 'diamond', label: 'rombo' },
-  { id: 'hexagon', label: 'hexágono' },
+/** Grupos activos en runtime: excluye cuarentena §40 (lugares_extra) hasta recibir clip Muse dedicado. */
+export const ACTIVE_CLASSIFY_GROUPS = EXPANDED_CLASSIFY_GROUPS.filter(
+  (g) => !PENDING_AUDIO_QUARANTINED_CLASSIFY_GROUP_IDS.has(g.id),
+);
+
+const SHAPE_BANK: { id: 'circle' | 'square' | 'triangle' | 'star' | 'diamond' | 'hexagon'; label: string; article: 'un' | 'una' }[] = [
+  { id: 'circle', label: 'círculo', article: 'un' },
+  { id: 'square', label: 'cuadrado', article: 'un' },
+  { id: 'triangle', label: 'triángulo', article: 'un' },
+  { id: 'star', label: 'estrella', article: 'una' },
+  { id: 'diamond', label: 'rombo', article: 'un' },
+  { id: 'hexagon', label: 'hexágono', article: 'un' },
 ];
 
 export const ALL_LOGIC_KINDS: LogicKind[] = [
@@ -1238,12 +1297,17 @@ export function generateLogicRound(
     }
     const largeCats = [...galleryByCat.entries()].filter(([, list]) => list.length >= total);
 
+    const usedBaseOdd = new Set((sessionHistory?.oddKeys ?? []).map((x) => x.split(':')[0]));
+    const usedBaseMain = new Set((sessionHistory?.mainKeys ?? []).map((x) => x.split(':').at(-1) ?? x));
+    const lastBaseOdd = lastOddKey?.split(':')[0];
+    const lastBaseMain = lastMainKey?.split(':').at(-1);
+
     const pickUnusedArt = (pool: string[], excludeKey?: string): string => {
-      const fresh = pool.filter((k) => !usedOdd.has(k) && !usedMain.has(k) && k !== excludeKey && k !== lastOddKey && k !== lastMainKey);
+      const fresh = pool.filter((k) => !usedBaseOdd.has(k) && !usedBaseMain.has(k) && k !== excludeKey && k !== lastBaseOdd && k !== lastBaseMain);
       if (fresh.length) return pickRandom(fresh, rng);
-      const nonLast = pool.filter((k) => !usedOdd.has(k) && k !== excludeKey && k !== lastOddKey);
+      const nonLast = pool.filter((k) => !usedBaseOdd.has(k) && k !== excludeKey && k !== lastBaseOdd);
       if (nonLast.length) return pickRandom(nonLast, rng);
-      return pickRandom(pool.filter((k) => k !== excludeKey && k !== lastOddKey), rng);
+      return pickRandom(pool.filter((k) => k !== excludeKey && k !== lastBaseOdd), rng);
     };
 
     if (trait === 'category' && largeCats.length >= 2) {
@@ -1440,7 +1504,7 @@ export function generateLogicRound(
   }
 
   if (kind === 'classify') {
-    const grp = pickRandom(EXPANDED_CLASSIFY_GROUPS, rng);
+    const grp = pickRandom(ACTIVE_CLASSIFY_GROUPS, rng);
     const good = pickRandom(grp.matches, rng);
     const bads = sampleUnique(grp.nonMatches, difficulty <= 2 ? 2 : 3, undefined, rng);
     return {
@@ -1520,7 +1584,7 @@ export function generateLogicRound(
     return {
       kind: 'shapes',
       itemId: `logic_shape_${target.id}`,
-      promptText: `Toca la figura que es un ${target.label}.`,
+      promptText: `Toca la figura que es ${target.article} ${target.label}.`,
       shapeTarget: target,
       shapeOptions: shuffle(
         picked.map((s, idx) => ({

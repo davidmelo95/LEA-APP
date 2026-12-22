@@ -183,3 +183,199 @@ test('manual difficulty overrides adaptive skill level cleanly', () => {
   profile.areaDifficulty.sumas = 'principiante';
   assert.equal(resolveEffectiveDifficulty(profile, 'sumas', 'math_add'), 1);
 });
+
+import {
+  ALL_EVIDENCE_DIMENSIONS,
+  createInitialDimensionEvidence,
+  inferEvidenceDimensions,
+  inferItemCategory,
+  isConsolidatedMastery,
+  recordAttemptOnDimension,
+  recordAttemptOnDimensions,
+  selectAdaptiveItem,
+  getPracticeSuggestions,
+} from './adaptive';
+
+test('F7.1: separa las 13 dimensiones sin confundir comprensión oral con lectura autónoma', () => {
+  assert.equal(ALL_EVIDENCE_DIMENSIONS.length, 13);
+  assert.equal(new Set(ALL_EVIDENCE_DIMENSIONS).size, 13);
+
+  const storyDims = inferEvidenceDimensions({ area: 'cuentos', mechanic: 'story', itemId: 'story_cohete_e2' });
+  assert.equal(storyDims.primary, 'oral_comprehension');
+  assert.ok(!storyDims.secondary.includes('autonomous_reading'));
+
+  const listenPhraseDims = inferEvidenceDimensions({ area: 'silabas', mechanic: 'phraseRead', itemId: 'listen_phrase_mi_mama' });
+  assert.equal(listenPhraseDims.primary, 'oral_comprehension');
+  assert.ok(!listenPhraseDims.secondary.includes('autonomous_reading'));
+
+  const monoListenDims = inferEvidenceDimensions({ area: 'mono', mechanic: 'monoListen', itemId: 'ma' });
+  assert.equal(monoListenDims.primary, 'auditory_recognition');
+  assert.ok(monoListenDims.secondary.includes('syllable_recognition'));
+
+  const abcPicDims = inferEvidenceDimensions({ area: 'abc', mechanic: 'abcPicture', itemId: 'abc_m' });
+  assert.equal(abcPicDims.primary, 'grapheme_phoneme');
+
+  const buildWordDims = inferEvidenceDimensions({ area: 'silabas', mechanic: 'buildWord', itemId: 'mesa' });
+  assert.equal(buildWordDims.primary, 'decoding');
+  assert.ok(buildWordDims.secondary.includes('segmentation'));
+
+  const traceDims = inferEvidenceDimensions({ area: 'escritura', mechanic: 'trace', itemId: 'let_A' });
+  assert.equal(traceDims.primary, 'writing');
+
+  const writeTextDims = inferEvidenceDimensions({ area: 'escritura', mechanic: 'writeText', skillId: 'write_text_word', itemId: 'write_word_mesa' });
+  assert.equal(writeTextDims.primary, 'writing');
+  assert.ok(writeTextDims.secondary.includes('orthography'));
+
+  const strictOrtho = inferEvidenceDimensions({ area: 'escritura', mechanic: 'writeText', itemId: 'write_word_pinguino', strictOrthography: true });
+  assert.equal(strictOrtho.primary, 'orthography');
+
+  const memMath = inferEvidenceDimensions({ area: 'memorama', memoryVariant: 'suma_resultado', itemId: 'memory_add_2_3' });
+  assert.equal(memMath.primary, null);
+
+  // Actualizar comprensión oral nunca incrementa autonomous_reading
+  const map = recordAttemptOnDimensions(undefined, listenPhraseDims, {
+    correct: true,
+    firstTry: true,
+    assisted: false,
+    timestamp: 1000,
+  });
+  assert.equal(map.oral_comprehension?.autonomousCorrect, 1);
+  assert.equal(map.autonomous_reading, undefined);
+});
+
+test('F7.1 §31: ayudas nunca suman dominio autónomo e intentos ambiguos no contaminan métricas', () => {
+  let dim = createInitialDimensionEvidence('decoding', 1000);
+  for (let i = 0; i < 6; i++) {
+    dim = recordAttemptOnDimension(dim, {
+      correct: true,
+      firstTry: true,
+      assisted: true,
+      timestamp: 2000 + i * 100,
+    });
+  }
+  assert.equal(dim.attempts, 6);
+  assert.equal(dim.assistedCorrect, 6);
+  assert.equal(dim.autonomousAttempts, 0);
+  assert.equal(dim.autonomousCorrect, 0);
+  assert.equal(dim.mastery, 0);
+
+  // Intento ambiguo no cambia skill, item ni dimension
+  const cleanDim = recordAttemptOnDimension(dim, {
+    correct: false,
+    firstTry: true,
+    assisted: false,
+    timestamp: 9000,
+    ambiguous: true,
+  });
+  assert.deepEqual(cleanDim, dim);
+
+  const sk = createInitialSkillProgress('read_mono', 'mono', 1000);
+  const skAfterAmbig = recordAttemptOnSkill(sk, {
+    correct: false,
+    firstTry: true,
+    assisted: false,
+    itemId: 'ma',
+    confusedWith: 'me',
+    timestamp: 5000,
+    ambiguous: true,
+  });
+  assert.deepEqual(skAfterAmbig, sk);
+
+  const it = createInitialItemMastery('ma', 'syllable', 'mono', 'read_mono', 1000);
+  const itAfterAmbig = recordAttemptOnItem(it, {
+    correct: false,
+    firstTry: true,
+    assisted: false,
+    confusedWith: 'me',
+    timestamp: 5000,
+    ambiguous: true,
+  });
+  assert.deepEqual(itAfterAmbig, it);
+});
+
+test('F7.1 §31: antimemorización repetitiva exige variedad de contexto o sesión para consolidar', () => {
+  let item = createInitialItemMastery('ma', 'syllable', 'mono', 'read_mono', 1000);
+  for (let i = 0; i < 3; i++) {
+    item = recordAttemptOnItem(item, {
+      correct: true,
+      firstTry: true,
+      assisted: false,
+      contextKey: 'monoListen:ma',
+      sessionId: 'sess_1',
+      timestamp: 10_000 + i * 1000,
+    });
+  }
+  assert.equal(item.firstTryCorrect, 3);
+  assert.equal(item.sameContextStreak, 3);
+  assert.ok(item.nextReviewAt - item.lastPracticedAt <= 24 * 3600 * 1000);
+  assert.equal(isConsolidatedMastery(item), false);
+
+  // Un segundo contexto distinto consolida el dominio
+  const varied = recordAttemptOnItem(item, {
+    correct: true,
+    firstTry: true,
+    assisted: false,
+    contextKey: 'monoComplete:ma',
+    sessionId: 'sess_1',
+    timestamp: 20_000,
+  });
+  assert.equal(isConsolidatedMastery(varied), true);
+
+  // applySessionOutcomeToSkill bloquea avance si distinctContextCount < 2
+  let sk = createInitialSkillProgress('read_mono', 'mono', 1000);
+  for (let i = 0; i < 10; i++) {
+    sk = recordAttemptOnSkill(sk, { correct: true, firstTry: true, assisted: false, itemId: 'ma', timestamp: 2000 + i });
+  }
+  const s1 = applySessionOutcomeToSkill(sk, 100, 3000, true, { distinctContextCount: 1 });
+  const s2 = applySessionOutcomeToSkill(s1.updated, 100, 4000, true, { distinctContextCount: 1 });
+  assert.equal(s2.updated.level, 1);
+  assert.equal(s2.guidance.recommendation, 'maintain');
+  const s3 = applySessionOutcomeToSkill(s2.updated, 100, 5000, true, { distinctContextCount: 2 });
+  assert.equal(s3.updated.level, 2);
+  assert.equal(s3.guidance.recommendation, 'advance');
+});
+
+test('F7.1/F7.3: inferItemCategory corrige practice_* y excluye evidencia legacy inconclusa de falsas debilidades', () => {
+  assert.equal(inferItemCategory('abc', 'practice_initial_vela'), 'phoneme');
+  assert.equal(inferItemCategory('abc', 'practice_rhyme_gato'), 'phoneme');
+  assert.equal(inferItemCategory('abc', 'practice_count_sol'), 'phoneme');
+
+  const now = 50_000;
+  const legacyItem: ReturnType<typeof createInitialItemMastery> = {
+    ...createInitialItemMastery('practice_initial_vela', 'phoneme', 'abc', 'read_abc', now - 5000),
+    attempts: 3,
+    recentMastery: 33,
+    mastery: 33,
+    confusions: { bebe: 2 },
+    evidenceQuality: 'inconclusive_legacy',
+    evidenceQualityReason: 'ambiguous_initial_sound_pre_fase3',
+  };
+  const retiredItem: ReturnType<typeof createInitialItemMastery> = {
+    ...createInitialItemMastery('banana', 'word', 'silabas', 'read_words', now - 5000),
+    attempts: 2,
+    recentMastery: 0,
+    confusions: { manzana: 1 },
+    evidenceQuality: 'historical_retired',
+  };
+  const profile = createDefaultProfile();
+  profile.skills = { read_abc: { ...createInitialSkillProgress('read_abc', 'abc', now - 5000), attempts: 3, nextReviewAt: now + 99_999 } };
+  profile.itemMastery = { practice_initial_vela: legacyItem, banana: retiredItem };
+
+  assert.equal(getAdaptiveReviewItems(profile, now).length, 0);
+  assert.equal(getPracticeSuggestions(profile, now).length, 0);
+
+  const sel = selectAdaptiveItem(['practice_initial_vela'], (x) => x, profile.itemMastery, { now, rng: () => 0 });
+  assert.equal(sel.reason, 'new_content');
+  assert.deepEqual(sel.confusedDistractorIds, []);
+
+  // Recuperación natural tras un nuevo intento limpio
+  const recovered = recordAttemptOnItem(legacyItem, {
+    correct: true,
+    firstTry: true,
+    assisted: false,
+    timestamp: now,
+  });
+  assert.equal(recovered.evidenceQuality, 'valid');
+  assert.equal(recovered.evidenceQualityReason, undefined);
+});
+

@@ -37,7 +37,7 @@ export function canJoinSharedAutomatically(db:LeaDatabase):boolean {
   const nonempty=(v:object|undefined)=>Object.keys(v??{}).length>0;
   const positive=(v:object|undefined)=>Object.values(v??{}).some(n=>n!==0);
   return !p.sessions?.length&&!p.recentAttempts?.length&&!p.completedLevels?.length&&!p.practicedLevels?.length
-    &&!nonempty(p.skills)&&!nonempty(p.itemMastery)&&!nonempty(p.topicStudy)
+    &&!nonempty(p.skills)&&!nonempty(p.itemMastery)&&!nonempty(p.topicStudy)&&!nonempty(p.evidenceByDimension)
     &&!nonempty(p.areaStars)&&!nonempty(p.levelStars)&&!nonempty(p.levelBestAccuracy)
     &&!nonempty(p.advancedMathSuccesses)&&!(p.totalStarsEarned??0)&&!positive(p.collectibles)
     &&!p.unlockedRewardIds?.length&&!(p.unlockedAccessories??[]).some(id=>id!=='none')

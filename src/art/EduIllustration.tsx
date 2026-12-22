@@ -1,4 +1,5 @@
 import React from 'react';
+import { EsMxVisualArt, ES_MX_NEW_ART_CATALOG, ES_MX_VISUAL_ART_KEYS } from './EsMxVisualArt';
 import { OrganicCardArt, ORGANIC_ART_KEYS } from './OrganicCardArt';
 import { PRACTICE_ILLUSTRATIONS, PracticeVocabularyArt } from './PracticeVocabularyArt';
 import { EXPANSION_ILLUSTRATIONS, VocabularyExpansionArt } from './VocabularyExpansionArt';
@@ -16,6 +17,7 @@ interface Props {
  * with ZERO silent fallback stars.
  */
 export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
+  ...Object.keys(ES_MX_NEW_ART_CATALOG),
   ...Object.keys(EXPANSION_ILLUSTRATIONS),
   ...Object.keys(PRACTICE_ILLUSTRATIONS),
   'numeros', 'sumas', 'restas', 'mono_sil', 'silabas', 'abc', 'escritura', 'memorama', 'rompecabezas', 'logica', 'cuentos',
@@ -43,6 +45,7 @@ export const RENDERED_ILLUSTRATION_KEYS = new Set<string>([
  */
 export const EduIllustration: React.FC<Props> = ({ artKey, size = 56, className = '' }) => {
   const render = () => {
+    if (ES_MX_VISUAL_ART_KEYS.has(artKey)) return <EsMxVisualArt artKey={artKey} />;
     if(ORGANIC_ART_KEYS.has(artKey))return <OrganicCardArt artKey={artKey}/>;
     if (Object.hasOwn(PRACTICE_ILLUSTRATIONS,artKey)) return <PracticeVocabularyArt artKey={artKey}/>;
     if (Object.hasOwn(EXPANSION_ILLUSTRATIONS,artKey)) return <VocabularyExpansionArt artKey={artKey}/>;

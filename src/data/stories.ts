@@ -1,4 +1,6 @@
 import { WorldId } from '../types/lea';
+import { TAUGHT_SYLLABLE_TO_FAMILY } from './curriculum';
+import { classifyStoryReadingModality, type StoryReadingClassification } from './curriculumProgression';
 
 export interface StoryChoice {
   label: string;
@@ -18,11 +20,14 @@ export interface StoryPage {
   artKeys: string[];
   words: string[];
   fullText: string;
+  clipFile?: string;
   choice?: {
     prompt: string;
     options: StoryChoice[];
   };
   question?: StoryQuestion;
+  audioReviewFlag?: string;
+  pendingAudioClipsFase8?: readonly string[];
 }
 
 export interface InteractiveStory {
@@ -106,9 +111,10 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       },
       {
         id: 'm2',
-        artKeys: ['tomate', 'melon', 'pina'],
-        words: ['En', 'la', 'isla', 'encuentra', 'un', 'tomate', 'y', 'una', 'piña.'],
-        fullText: 'En la isla encuentra un tomate y una piña.',
+        artKeys: ['melon', 'pina'],
+        words: ['En', 'la', 'isla', 'encuentra', 'un', 'melón', 'y', 'una', 'piña.'],
+        fullText: 'En la isla encuentra un melón y una piña.',
+        clipFile: 'story_mono_mapa_p2_v2.mp3',
         choice: {
           prompt: '¿Qué fruta guarda en su mochila?',
           options: [
@@ -209,7 +215,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   {
     id: 'mariposa_faro',
     title: 'La mariposa y el faro',
-    subtitle: 'Lectura avanzada con R, F y C',
+    subtitle: 'Cuento acompañado con R, F y C',
     worldId: 'biblioteca',
     coverArt: 'mariposa',
     tier: 3,
@@ -348,7 +354,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   {
     id: 'cohete_estrellas',
     title: 'Viaje a las estrellas',
-    subtitle: 'Lectura comprensiva en el espacio',
+    subtitle: 'Comprensión y aventura en el espacio',
     worldId: 'espacio',
     coverArt: 'estrella',
     tier: 3,
@@ -365,7 +371,7 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
         words: ['El', 'gato', 'astronauta', 'usa', 'su', 'brújula', 'para', 'no', 'perderse.'],
         fullText: 'El gato astronauta usa su brújula para no perderse.',
         choice: {
-          prompt: '¿Qué planeta visita primero el gato astronauta?',
+          prompt: '¿A dónde viaja primero el gato astronauta?',
           options: [
             {
               label: 'La luna brillante',
@@ -1337,3 +1343,21 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
   }
 ] as InteractiveStory[],
 ];
+
+/**
+ * Clasificación real de modalidad lectora para los 16 cuentos a partir de todas sus páginas.
+ * Ningún cuento con sílabas fuera del catálogo enseñado se clasifica como lectura autónoma.
+ */
+export const STORY_READING_INFO: ReadonlyMap<string, StoryReadingClassification> = new Map(
+  INTERACTIVE_STORIES.map((story) => [
+    story.id,
+    classifyStoryReadingModality(
+      story.pages.map((p) => p.fullText),
+      TAUGHT_SYLLABLE_TO_FAMILY,
+    ),
+  ]),
+);
+
+export function getStoryReadingInfo(storyId: string): StoryReadingClassification | undefined {
+  return STORY_READING_INFO.get(storyId);
+}

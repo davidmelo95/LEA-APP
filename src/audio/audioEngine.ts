@@ -6,6 +6,7 @@ import {
   VOICE_PACKS,
 } from './voiceCatalog';
 import { buildFullAudioCatalog, findRecordedText, normalizeClipText, supplementalClipFile, RECORDED_CLIP_FILES } from './audioCatalog';
+import { BLOCKED_CONTRADICTORY_CLIP_FILES } from './audioGovernance';
 import { musicEngine } from './musicEngine';
 import { numberToSpanish } from '../data/curriculum';
 
@@ -73,14 +74,8 @@ const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries(
  ['Cuenta los objetos y elige cuántos hay.',{text:'¿Cuántos contaste en total? Toca el número correcto.',clipFile:'count_q.mp3'}],
  ['Escucha otra vez el orden de la frase.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
  ['Observa los bordes y los colores de la pieza.',{text:'Toca una pieza y luego toca su lugar en el tablero para armar el rompecabezas.',clipFile:'inst_puzzle.mp3'}],
- ['Crea tu propia oración. Elige quién, qué hace y con qué objeto.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
- ['Elige quién hace algo.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
- ['Elige qué hace.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
- ['Elige el objeto.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
  ['¿Cuál de estos pertenece al grupo de alimentos?',{text:'¿Cuál de estos pertenece al grupo de Frutas y comida?',clipFile:'extra_dce8548e.mp3'}],
- ['¿Cuál de estos pertenece al grupo de lugares?',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
  ['Encuentra las diferencias entre las dos escenas.',{text:'Mira con atención: una tarjeta tiene un detalle diferente. ¡Tócala!',clipFile:'extra_e079764f.mp3'}],
- ['Recorre el laberinto hasta llegar al tesoro.',{text:'Sigue el camino azul con tu dedo empezando en el número uno.',clipFile:'inst_writing.mp3'}],
  ['Elige un tema para practicar.',{text:'¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3'}],
  ['Mi aventura. Elige un nivel desbloqueado o toca jugar para continuar.',{text:'¡Hola! Elige un juego para aprender y divertirte.',clipFile:'hello.mp3'}],
  ['¡Muy bien!',{text:'¡Muy bien! Lo lograste.',clipFile:'praise1.mp3'}],
@@ -89,12 +84,10 @@ const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries(
  ['Atrapa la sílaba',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
  ['Atrapa burbujas',{text:'Toca solamente el que te pido.',clipFile:'inst_catch.mp3'}],
  ['Completa la palabra',{text:'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?',clipFile:'inst_mono_complete.mp3'}],
- ['Escucha y escribe la palabra.',{text:'Escucha la palabra y toca sus sílabas en orden.',clipFile:'inst_word_build.mp3'}],
- ['Completa los espacios de la oración.',{text:'Mira el dibujo. ¿Qué sílaba falta para completar la palabra?',clipFile:'inst_mono_complete.mp3'}],
- ['Escucha y escribe toda la oración.',{text:'Ahora toca las palabras en orden para armar la frase.',clipFile:'extra_aa78cbdf.mp3'}],
- ['Familias de sílabas',{text:'Elige la familia de sílabas que quieres practicar.',clipFile:'inst_mono_choose.mp3'}],
+ ['Familias de sílabas',{text:'Familias silábicas. Elige una familia de sílabas para practicar.',clipFile:supplementalClipFile('Familias silábicas. Elige una familia de sílabas para practicar.')}],
+ ['Familias silábicas',{text:'Familias silábicas. Elige una familia de sílabas para practicar.',clipFile:supplementalClipFile('Familias silábicas. Elige una familia de sílabas para practicar.')}],
  ['Letras y vocales',{text:'Toca cualquier letra para escuchar su nombre y su palabra.',clipFile:'inst_abc_explore.mp3'}],
- ['Palabras y frases',{text:'Sílabas. Escucha la palabra y ármala en orden.',clipFile:'extra_9bb58024.mp3'}],
+ ['Palabras y frases',{text:'Palabras y frases. Arma palabras y lee oraciones cortas.',clipFile:supplementalClipFile('Palabras y frases. Arma palabras y lee oraciones cortas.')}],
  ['Números',{text:'Números. Vamos a contar y encontrar números.',clipFile:'extra_7264ef8e.mp3'}],
  ['Sumas',{text:'Sumas. Vamos a juntar objetos y descubrir el total.',clipFile:'extra_b03f1ce4.mp3'}],
  ['Restas',{text:'Restas. Vamos a quitar objetos y ver cuántos quedan.',clipFile:'extra_777e5677.mp3'}],
@@ -104,6 +97,8 @@ const RECORDED_INSTRUCTION_ALIASES:Record<string,SpeechItem>=Object.fromEntries(
  ['Rompecabezas',{text:'Rompecabezas. Coloca cada pieza en su lugar.',clipFile:'extra_6c32ce60.mp3'}],
  ['Lógica',{text:'Lógica. Descubre patrones y dónde hay más.',clipFile:'extra_391d3a09.mp3'}],
  ['Cuentos',{text:'Cuentos interactivos. Escucha, toca las palabras y decide la historia.',clipFile:'extra_888e24f9.mp3'}],
+ ['Toca el punto verde. Sigue el camino.',{text:'Toca el punto verde y sigue el camino.',clipFile:supplementalClipFile('Toca el punto verde y sigue el camino.')}],
+ ['Vamos a seguir practicando.',{text:'¡Buen intento! Vamos al siguiente trazo para seguir practicando.',clipFile:supplementalClipFile('¡Buen intento! Vamos al siguiente trazo para seguir practicando.')}],
 ].map(([key,value])=>[normalizeClipText(key as string),value as SpeechItem]));
 
 
@@ -182,10 +177,6 @@ export function buildStarRewardAnnouncement(
   const countPhrase = formatSpanishStarsCount(stars);
   const starHeadline = `¡Ganaste ${countPhrase}!`;
 
-  if(reward&&(reward.worldId==='reinoDragones'||reward.objectKind==='munecoNieve')&&isNewReward){
-    const celebration='¡Mira qué premio tan especial desbloqueaste!';
-    return {starHeadline,fullSpokenText:`¡Felicidades! ${starHeadline} ${celebration}`,items:[{text:'¡Felicidades!'},{text:starHeadline},{clipFile:'phrase_pr_2.mp3',text:celebration}]};
-  }
   if (reward && isNewReward) {
     const lowerName = reward.name.charAt(0).toLowerCase() + reward.name.slice(1);
     const fullSpokenText = `¡Felicidades! ¡Ganaste ${countPhrase} y conseguiste ${reward.article} ${lowerName}!`;
@@ -550,19 +541,27 @@ class LeaAudioEngine {
   public resolveRecordedClip(item: SpeechItem): string | undefined {
     const voiceId = normalizeVoiceId(this.settings.voiceId);
     if (!RECORDED_VOICE_IDS.has(voiceId)) return undefined;
+    const allowed = (clip: string | undefined): string | undefined =>
+      clip && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(clip) ? clip : undefined;
     const categories = {instruction:'instrucciones',letter:'letras',syllable:'silabas',word:'palabras',number:'numeros',math:'operaciones',phrase:'frases_lectura',story:'cuentos',phonological:'fonologia'} as const;
-    const exact = findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined);
+    const exact = allowed(findRecordedText(item.text,item.contentType?categories[item.contentType]:undefined));
     // If clipFile is absent or is a syllable whose exact text maps to another syllable (e.g. "ña" -> sil_nna.mp3),
     // exact spoken text wins.
     if (exact) {
       return exact;
     }
-    if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile)) return item.clipFile;
-    const supplemental=supplementalClipFile(item.text);
-    if(RECORDED_CLIP_FILES.has(supplemental))return supplemental;
-    // An isolated syllable pronounced as a word is acoustically identical (e.g. la); never use a letter name.
-    if(item.contentType==='word')return findRecordedText(item.text,'silabas');
-    if(item.contentType==='syllable')return findRecordedText(item.text,'palabras');
+    if (item.clipFile && RECORDED_CLIP_FILES.has(item.clipFile) && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(item.clipFile)) return item.clipFile;
+    if (item.contentType === 'letter') {
+      const letterName = SPANISH_LETTER_NAMES[item.text.trim().toLowerCase()];
+      const named = letterName ? allowed(findRecordedText(letterName, 'letras')) : undefined;
+      if (named) return named;
+    } else {
+      const supplemental=supplementalClipFile(item.text);
+      if(RECORDED_CLIP_FILES.has(supplemental) && !BLOCKED_CONTRADICTORY_CLIP_FILES.has(supplemental))return supplemental;
+    }
+    // An isolated syllable or number word is acoustically identical (e.g. la, dos, ocho); never use a letter name.
+    if(item.contentType==='word')return allowed(findRecordedText(item.text,'silabas')??findRecordedText(item.text,'numeros'));
+    if(item.contentType==='syllable')return allowed(findRecordedText(item.text,'palabras'));
     return undefined;
   }
 

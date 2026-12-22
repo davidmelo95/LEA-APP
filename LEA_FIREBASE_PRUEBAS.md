@@ -31,3 +31,11 @@ No fusionar main ni desplegar a producción hasta verificar las pruebas, revisar
 
 ## Actualización 18-12-2026
 El propietario confirmó que publicó las reglas Firestore y que Google login y respaldo automático funcionan. El segundo dispositivo no mostraba avances/premios; 54f4e13c implementa correcciones con CI aprobada, pero falta prueba real. El dispositivo sin avances puede incorporarse automáticamente previa copia; conflictos divergentes conservan elección adulta. El propietario solicitó integración excepcional a main para continuar en Antigravity; no equivale a prueba de aceptación ni autoriza cambiar reglas o facturación. Prioridad actual UX; después repetir matriz de aceptación. Ver LEA_RELEVO_ANTIGRAVITY.md. No borrar datos locales.
+
+## Actualización 21-12-2026 (Auditoría lingüística y pedagógica `es-MX`)
+- **`firestore.rules` y configuración de producción sin cambios.** `DB_VERSION = 4` conservado.
+- Se agregaron campos opcionales compatibles hacia atrás en `Profile` (`evidenceByDimension`, `pedagogicalMigrationVersion`) y telemetría opcional en `ItemMastery` (`distinctContextKeys`, `distinctSessionIds`, `sameContextStreak`, `evidenceQuality`).
+- `canJoinSharedAutomatically` en `src/cloud/syncPolicy.ts` protege explícitamente `evidenceByDimension` (solo lo trata como vacío cuando está ausente o sin entradas).
+- **Verificación automatizada en `e9f2a97`:** `src/cloud/*.test.ts` **`14/14` pass** local y `Seguridad Firebase LEA` ([50914626640](https://github.com/davidmelo95/LEA-APP/actions/runs/50914626640), emulador aislado `demo-lea-rules`) **`success`** (`53 s`).
+- **Pendiente físico:** la matriz de aceptación real multidispositivo de esta guía (incluyendo `evidenceByDimension`, `dispenser` y `petPosition`) **no** se ha ejecutado todavía en hardware real.
+

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, DECODABLE_WORDS, getWordsForFamilies, SYLLABLE_FAMILIES, PHONOLOGICAL_EXERCISES } from '../data/curriculum';
-import { PRACTICE_WORDS, PRACTICE_DECODABLE_WORDS, normalizeSyllable } from '../data/practiceVocabulary';
+import { WORDS, DECODABLE_WORDS, ACTIVE_DECODABLE_WORDS, getWordsForFamilies, SYLLABLE_FAMILIES, PHONOLOGICAL_EXERCISES } from '../data/curriculum';
+import { PRACTICE_WORDS, PRACTICE_DECODABLE_WORDS, PROMOTED_ES_MX_PRACTICE_WORDS, normalizeSyllable } from '../data/practiceVocabulary';
 import { PRACTICE_ILLUSTRATIONS } from '../art/PracticeVocabularyArt';
 import { RENDERED_ILLUSTRATION_KEYS } from '../art/EduIllustration';
 import { getSyllableExamples,getSyllableCoverage,makeSyllablePractice,isDecodableContext,practiceStyleForRound } from './syllablePractice';
@@ -18,7 +18,8 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   assert.equal(PRACTICE_DECODABLE_WORDS.length,351);
   assert.equal(WORDS.length,501);
   assert.equal(DECODABLE_WORDS.length,500);
-  assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length,500);
+  assert.equal(ACTIVE_DECODABLE_WORDS.length,431);
+  assert.equal(getWordsForFamilies(Object.keys(SYLLABLE_FAMILIES)).length,ACTIVE_DECODABLE_WORDS.length);
   assert.ok(WORDS.some(w=>w.id==='elefante'));
   assert.ok(!DECODABLE_WORDS.some(w=>w.id==='elefante'));
   assert.equal(new Set(DECODABLE_WORDS.map(w=>w.word.toLowerCase())).size,500);
@@ -42,7 +43,7 @@ test('Cobertura por sílaba: cada familia inicial tiene ejemplos reales y ningú
   for(const w of PRACTICE_WORDS.slice(220))assert.equal(w.syllables.join(''),w.word,w.id);
   for(const w of PRACTICE_DECODABLE_WORDS.slice(106))assert.ok(w.syllables.map(normalizeSyllable).every(s=>Object.hasOwn(counts,s)||/^[aeiou]$/.test(s)),w.id);
 });
-test('Se repasa el mismo monosílabo con otras palabras, evitando ejemplos ya mostrados si hay alternativas',()=>{
+test('Se repasa la misma sílaba con otras palabras, evitando ejemplos ya mostrados si hay alternativas',()=>{
   const target=SYLLABLE_FAMILIES.M[0], choices=SYLLABLE_FAMILIES.M.slice(0,3);
   const first=makeSyllablePractice(target,choices,'wordSound',[],[],{},()=>0);
   const next=makeSyllablePractice(target,choices,'wordSound',first.exampleIds,[],{},()=>0);
@@ -87,7 +88,7 @@ test('Conciencia fonológica ofrece cientos de preguntas con respuesta única y 
     assert.equal(p.options.filter(o=>o.id===p.correctId).length,1,p.id);
     assert.equal(new Set(p.options.map(o=>o.id)).size,p.options.length,p.id);
     if(p.kind==='syllableCount'){
-      const w=[...WORDS,...PRACTICE_WORDS].find(w=>w.word.toLowerCase()===p.promptWord);
+      const w=[...WORDS,...PRACTICE_WORDS,...PROMOTED_ES_MX_PRACTICE_WORDS].find(w=>w.word.toLowerCase()===p.promptWord);
       assert.equal(p.correctId,String(w?.syllables.length),p.id);
     }
   }

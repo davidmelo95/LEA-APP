@@ -223,7 +223,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     let idx=Math.min(cursor.point,pts.length-1);setDemoDot(pts[idx]);
     demoTimer.current=window.setInterval(()=>{idx++;if(idx>=pts.length){stopDemo();return}setDemoDot(pts[idx])},65);
   };
-  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids)){assistedRef.current=true;playStrokeDemo();if(learningAids.audio!=='independent')void audioEngine.playSequence([{text:'Toca el punto verde. Sigue el camino.'}])}
+  useEffect(()=>{if(hintSignal>0&&canRequestAid(learningAids)){assistedRef.current=true;playStrokeDemo();if(learningAids.audio!=='independent')void audioEngine.playSequence([{text:'Toca el punto verde y sigue el camino.'}])}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[hintSignal]);
 
@@ -244,7 +244,7 @@ export const WritingTraceGame: React.FC<Props> = ({
     // releases missing or stalled clips. Ignore completion after leaving this round.
     const epoch=feedbackEpoch.current,responseMs=Date.now()-startTimeRef.current;
     const advance=()=>{if(epoch!==feedbackEpoch.current)return;advanceTimer.current=window.setTimeout(()=>{advanceTimer.current=null;if(epoch===feedbackEpoch.current)onRoundComplete({itemId:trace!.id,firstTry:!helped,assisted:helped,responseMs})},250)};
-    void audioEngine.playFeedbackSequence(manual?[{text:'Vamos a seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
+    void audioEngine.playFeedbackSequence(manual?[{text:'¡Buen intento! Vamos al siguiente trazo para seguir practicando.'}]:[{clipFile:praise.clipFile,text:praise.text}]).then(advance,advance);
   };
   const position=(e:{clientX:number;clientY:number},element:HTMLCanvasElement):TracePoint=>{
     const b=element.getBoundingClientRect();return {x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.height};
