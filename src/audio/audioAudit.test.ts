@@ -16,7 +16,13 @@ import { STUDY_GROUPS } from '../engine/topicStudy';
 import { pickMotivationalPhrase } from '../data/phrases';
 import { ALL_AREAS } from '../data/levels';
 import { numberToSpanish } from '../data/curriculum';
-import { BLOCKED_CONTRADICTORY_CLIP_FILES, LOTE3_SHORT_CLIP_REVIEW_FILES } from './audioGovernance';
+import {
+  AUDIO_REGENERATION_SPECS,
+  BLOCKED_CONTRADICTORY_CLIP_FILES,
+  LOTE3_SHORT_CLIP_REVIEW_FILES,
+  LOTE4_HUMAN_REVIEW_REGENERATION_SPECS,
+  entryRequiresVoice,
+} from './audioGovernance';
 import { resolveActivityCardSpeech } from '../components/ActivityCard';
 import type { WorldObjectKind } from '../types/lea';
 
@@ -363,7 +369,7 @@ test('Fase 11: UI (ActivityCard, AdventureMap, StudyHub y WritingTraceGame) sin 
   }
 });
 
-test('Fase 11: integridad de los 8 entregables oficiales para Muse (0 pendientes, 7 clips cortos P1_alta)', () => {
+test('Fase 11: integridad de los 8 entregables oficiales para Muse (Micro-lote 4: 6 *_v2.mp3 / 7 grabaciones)', () => {
   const requiredFiles = [
     'muse-entrega/MUSE_AUDIO_NUEVOS.csv',
     'muse-entrega/MUSE_AUDIO_REGENERAR.csv',
@@ -399,30 +405,79 @@ test('Fase 11: integridad de los 8 entregables oficiales para Muse (0 pendientes
     countRows('muse-entrega/MUSE_AUDIO_REVISION_PENDIENTE.csv'),
     manifest.deliverableCounts.REVISION_PENDIENTE_CSV_ROWS,
   );
-  assert.equal(countRows('muse-entrega/lotes-femenina/MUSE_FEMENINA_NUEVOS.csv'), manifest.deliverableCounts.NUEVA);
-  assert.equal(countRows('muse-entrega/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv'), manifest.deliverableCounts.REGENERAR);
-  assert.equal(countRows('muse-entrega/lotes-masculina/MUSE_MASCULINA_NUEVOS.csv'), manifest.deliverableCounts.NUEVA);
-  assert.equal(countRows('muse-entrega/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv'), manifest.deliverableCounts.REGENERAR);
+  assert.equal(
+    countRows('muse-entrega/lotes-femenina/MUSE_FEMENINA_NUEVOS.csv'),
+    manifest.voices['femenina-natural'].batches.nuevosCount,
+  );
+  assert.equal(
+    countRows('muse-entrega/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv'),
+    manifest.voices['femenina-natural'].batches.regenerarCount,
+  );
+  assert.equal(
+    countRows('muse-entrega/lotes-masculina/MUSE_MASCULINA_NUEVOS.csv'),
+    manifest.voices.masculina.batches.nuevosCount,
+  );
+  assert.equal(
+    countRows('muse-entrega/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv'),
+    manifest.voices.masculina.batches.regenerarCount,
+  );
 
   const p = manifest.diskPartitionByState;
   assert.equal(
     p.CONSERVAR + p.REUTILIZAR + p.REGENERAR_OLD_ON_DISK + p.RETIRAR_ACTIVO + p.REVISION_AUDITIVA_PENDIENTE,
     4219,
   );
+  assert.equal(p.REGENERAR_OLD_ON_DISK, 6);
   assert.equal(manifest.binaryAudit.badHeadersCount, 0);
   assert.equal(manifest.binaryAudit.tinyFilesCount, 0);
   assert.equal(manifest.inventoryOriginPerVoice.orig_630, 630);
   assert.equal(manifest.inventoryOriginPerVoice.lote2_3467, 3467);
   assert.equal(manifest.inventoryOriginPerVoice.lote3_122, 122);
-  assert.equal(manifest.deliverableCounts.REGENERAR, 0);
+  assert.equal(manifest.deliverableCounts.REGENERAR, 6);
   assert.equal(manifest.deliverableCounts.NUEVA, 0);
+  assert.equal(manifest.deliverableCounts.totalToRecordFemenina, 3);
+  assert.equal(manifest.deliverableCounts.totalToRecordMasculina, 4);
+  assert.equal(manifest.deliverableCounts.totalToRecordBothVoices, 7);
+  assert.equal(manifest.deliverableCounts.parityCopyCleanVoiceCount, 5);
+  assert.equal(manifest.deliverableCounts.REVISION_PENDIENTE_CSV_ROWS, 178);
   assert.equal(manifest.catalogSnapshot.pendingCatalogFiles.length, 0);
+  assert.equal(AUDIO_REGENERATION_SPECS.length, 6);
+
+  const regCsv = fs.readFileSync(path.resolve('muse-entrega/MUSE_AUDIO_REGENERAR.csv'), 'utf8');
+  const femRegCsv = fs.readFileSync(path.resolve('muse-entrega/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv'), 'utf8');
+  const mascRegCsv = fs.readFileSync(path.resolve('muse-entrega/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv'), 'utf8');
+  for (const spec of LOTE4_HUMAN_REVIEW_REGENERATION_SPECS) {
+    assert.ok(spec.fileName.endsWith('_v2.mp3'), `Target debe estar versionado (*_v2.mp3): ${spec.fileName}`);
+    assert.ok(!existsInBothVoices(spec.fileName), `Target no debe colisionar con MP3 existente: ${spec.fileName}`);
+    assert.ok(spec.replacesFileName && existsInBothVoices(spec.replacesFileName), `Original debe preservarse en disco: ${spec.replacesFileName}`);
+    assert.ok(AUDIO_REGENERATION_SPECS.some((s) => s.fileName === spec.fileName), `Falta en AUDIO_REGENERATION_SPECS: ${spec.fileName}`);
+    assert.ok(regCsv.includes(`"${spec.fileName}"`), `Falta en MUSE_AUDIO_REGENERAR.csv: ${spec.fileName}`);
+    assert.equal(
+      femRegCsv.includes(`"${spec.fileName}"`),
+      entryRequiresVoice(spec, 'femenina-natural'),
+      `Filtrado femenino incorrecto para ${spec.fileName}`,
+    );
+    assert.equal(
+      mascRegCsv.includes(`"${spec.fileName}"`),
+      entryRequiresVoice(spec, 'masculina'),
+      `Filtrado masculino incorrecto para ${spec.fileName}`,
+    );
+  }
 
   const revCsv = fs.readFileSync(path.resolve('muse-entrega/MUSE_AUDIO_REVISION_PENDIENTE.csv'), 'utf8');
+  const replacedSet = new Set<string>(manifest.regenerarReplacedDiskFiles);
   for (const shortFile of LOTE3_SHORT_CLIP_REVIEW_FILES) {
-    const row = revCsv.split('\n').find((line) => line.includes(`"${shortFile}"`));
-    assert.ok(row, `Falta clip corto Lote 3 en revisión humana: ${shortFile}`);
-    assert.ok(row.includes('"P1_alta"'), `Clip corto Lote 3 debe tener prioridad P1_alta: ${shortFile}`);
+    if (replacedSet.has(shortFile)) {
+      const spec = LOTE4_HUMAN_REVIEW_REGENERATION_SPECS.find((s) => s.replacesFileName === shortFile);
+      assert.ok(spec, `Falta spec Micro-lote 4 para ${shortFile}`);
+      const regRow = regCsv.split('\n').find((line) => line.includes(`"${spec.fileName}"`));
+      assert.ok(regRow && regRow.includes('"P1_alta"'), `Reemplazo ${spec.fileName} debe estar en REGENERAR P1_alta`);
+      assert.ok(!revCsv.includes(`"${shortFile}"`), `${shortFile} no debe duplicarse en REVISION_PENDIENTE`);
+    } else {
+      const row = revCsv.split('\n').find((line) => line.includes(`"${shortFile}"`));
+      assert.ok(row, `Falta clip corto Lote 3 en revisión humana: ${shortFile}`);
+      assert.ok(row.includes('"P1_alta"'), `Clip corto Lote 3 debe tener prioridad P1_alta: ${shortFile}`);
+    }
   }
 });
 
