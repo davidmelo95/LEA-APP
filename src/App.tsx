@@ -564,6 +564,15 @@ export function App() {
     [router, sessionResult],
   );
 
+  const initialPromptForPlayMeta = (meta: ActivePlayMeta): string => {
+    if (meta.gameFamily === 'writing' && meta.levelParams?.writingMode) {
+      if (meta.levelParams.writingMode === 'word') return 'Escucha y escribe la palabra.';
+      if (meta.levelParams.writingMode === 'blank') return 'Completa los espacios de la oración.';
+      return 'Escucha y escribe toda la oración.';
+    }
+    return '';
+  };
+
   const launchPlayMeta = useCallback(
     (meta: ActivePlayMeta, shouldRotate = true) => {
       audioEngine.stopAll();
@@ -581,7 +590,7 @@ export function App() {
       setSessionOutcomes([]);
       setHintSignal(0);
       setCompanionMood('idle');
-      setPromptText('');
+      setPromptText(initialPromptForPlayMeta(meta));
       hasActiveProgressRef.current = false;
       sessionStartRef.current = Date.now();
       sessionKeyRef.current += 1;

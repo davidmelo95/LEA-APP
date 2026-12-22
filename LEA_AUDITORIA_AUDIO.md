@@ -81,3 +81,25 @@ Todos los CSV comparten las 14 columnas exactas: `id,archivo_mp3,categoria,texto
 
 - Esta auditoría verificó existencia, paridad, correspondencia texto↔archivo, cabeceras MP3/ID3, tamaños, ratios y resolución en runtime, **pero no sustituye la escucha humana** de los `8,438` archivos MP3 (especialmente los **`184`** listados en `MUSE_AUDIO_REVISION_PENDIENTE.csv`: los `7` clips cortos de Lote 3 y `word_masa.mp3` `2.61×` en `P1_alta`).
 - No se afirma `"100% correcto"`. No se comprobó reproducción física en Android ni modo offline con Service Worker instalado (`v4`) en dispositivo real.
+
+---
+
+## 6. Chequeo acústico PCM de los `33` clips `P1_alta` (`66` MP3, 22-12-2026)
+
+Decodificación real de los `66` archivos (`femenina-natural/` + `masculina/`) mediante Chromium `OfflineAudioContext.decodeAudioData` (sin modificar ni eliminar ningún MP3):
+
+- **Resumen global (`66/66` decodificados):** **`0` silencios totales**, **`0` muestras clipeadas (`>= 0.995`)** y **`0` cortes abruptos de inicio/fin** (`L: 65–137 ms`, `T: 33–388 ms`).
+- **`26/33` limpios y parejos entre ambas voces (`1.00×–1.49×`):** incluidos **`5/7` clips cortos del Lote 3** (`letter_name_b.mp3`, `letter_name_j.mp3`, `letter_name_n.mp3`, `word_bicho.mp3`, `word_enojo.mp3`: `532–836 ms`, ratio `1.00×–1.24×`, `-17.5` a `-20.5 dB`).
+- **`7` clips prioritarios para escucha humana dirigida** (ordenados por severidad acústica):
+
+| # | Archivo | Origen | Texto | Femenina (dur / act / L-T / RMS) | Masculina (dur / act / L-T / RMS) | Ratio dur. | Alerta acústica |
+|---|---|---|---|---|---|---|---|
+| 1 | `word_masa.mp3` | `orig_630` | `"masa"` | `836 ms` / `567 ms` / `L102 T166` / `-26.2 dB` | **`4,227 ms`** / `3,934 ms` / `L97 T196` / `-24.4 dB` | **`5.06×`** (`6.94×` act) | Muy larga en masculina (`2.61×` en bytes) |
+| 2 | `letter_name_c.mp3` | `lote3_122` | `"ce"` | **`1,401 ms`** / `1,161 ms` / `L97 T143` / `-20.9 dB` | `532 ms` / `303 ms` / `L97 T132` / `-21.0 dB` | **`2.63×`** (`3.83×` act) | Muy larga en femenina para una sílaba |
+| 3 | `letter_name_q.mp3` | `lote3_122` | `"cu"` | **`1,184 ms`** / `913 ms` / `L87 T184` / `-16.1 dB` | **`1,966 ms`** / `1,817 ms` / `L117 T33` / `-18.4 dB` | `1.66×` | Ambas muy largas (`T33 ms` en masculina) |
+| 4 | `sil_vi.mp3` | `orig_630` | `"vi"` | `705 ms` / `411 ms` / `L72 T223` / `-26.2 dB` | **`1,532 ms`** / `1,275 ms` / `L88 T169` / `-23.1 dB` | **`2.17×`** (`3.10×` act) | Muy larga en masculina |
+| 5 | `sil_gue.mp3` | `orig_630` | `"gue"` | `705 ms` / `446 ms` / `L95 T164` / `-22.1 dB` | **`1,271 ms`** / `1,067 ms` / `L79 T125` / `-20.4 dB` | `1.80×` (`2.39×` act) | Larga en masculina |
+| 6 | `sil_qui.mp3` | `orig_630` | `"qui"` | **`1,184 ms`** / `811 ms` / `L104 T269` / `-27.2 dB` | `618 ms` / `477 ms` / `L83 T58` / `-22.3 dB` | `1.92×` | Larga y RMS bajo (`-27.2 dB`) en femenina |
+| 7 | `sil_re.mp3` | `orig_630` | `"re"` | `1,401 ms` / `900 ms` / `L113 T388` / `-20.5 dB` | `1,184 ms` / `948 ms` / `L88 T147` / `-22.9 dB` | `1.18×` | Ambas largas para sílaba aislada (`T388 ms` fem) |
+
+- **Límite honesto:** este análisis PCM acota la prioridad de revisión, **no** sustituye la escucha humana de pronunciación, naturalidad y prosodia. **Cero MP3 modificados ni eliminados.**
