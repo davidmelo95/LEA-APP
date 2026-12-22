@@ -27,7 +27,8 @@
   - `9b0ba32` — Fase 9 (`F9.1`–`F9.5`): matriz de 36 pruebas independientes, auditoría generativa y verificación Chromium (`firebase-rules.yml` `50904777632` verde `1m04s`; `lea-ci.yml` `50904772733` halló rotación errónea en ronda 1 y timeout `15m0s`)
   - `b771ae8` — Fix `sessionPlanner.ts` ronda 1 + timeout `25 m` (`firebase-rules.yml` `50909047776` verde `51s`; `lea-ci.yml` `50909043636` tuvo **`0` `FAIL`**, incl. `OK Atrás en actividad con progreso`, `32/32` mundos y `990/990` casos, pero agotó `25m0s` en ejecución serial)
   - **`e9f2a97` (`e9f2a978789c45801bd1529d732aa76fc9fcdd79`)** — **SHA de código certificado:** matriz Chromium paralela 3× (`core` ⊔ `worlds` ⊔ `levels`) en `scripts/verify-ui.mjs` + `.github/workflows/lea-ci.yml`
-  - **Commit documental de Fase 10 (en curso):** cierre puramente Markdown (`LEA_AUDITORIA_LINGUISTICA.md` + 12 `.md` de continuidad, **0 cambios en `src/`, `scripts/`, `public/`, `Muse Audios/`, `firestore.rules`, `muse-entrega/` o CSV léxico**).
+  - **`7caa47b` (`7caa47b5cbe7e0844503ce7805d9efe6565d10ec`)** — cierre documental puramente Markdown (`LEA_AUDITORIA_LINGUISTICA.md` + 12 `.md` de continuidad, **0 cambios en `src/`, `scripts/`, `public/`, `Muse Audios/`, `firestore.rules`, `muse-entrega/` o CSV léxico**); `Seguridad Firebase LEA` `50974075615` **`success`**.
+  - **PR abierto hacia `main` (sin fusionar):** [PR #29](https://github.com/davidmelo95/LEA-APP/pull/29) (`https://deploy-preview-29--leajdrm.netlify.app` en reintento tras carrera transitoria `pull/29/head`).
 - **PRs abiertos previos (no tocados):** PR #26 `fix/lea-responsive-system` (`74b03b6`).
 - **No rastreados ignorables (no stagear):** `dist/`, `node_modules/`, `package-lock.json`, `ui-audit/`.
 
