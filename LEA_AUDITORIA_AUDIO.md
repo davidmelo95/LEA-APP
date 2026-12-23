@@ -1,6 +1,6 @@
 # LEA — Auditoría Integral del Catálogo de Audio (`Fase 8` + integración `Fase 11` Lote 3)
 
-> **Fecha:** 2026-12-22 · **Rama:** `feat/auditoria-linguistica-pedagogica` (PR #29, sin fusionar)  
+> **Fecha:** 2026-12-22 · **Rama:** `main` (`e94cb4d`: PR #29 `5f6c42d` y PR #30 `e94cb4d` fusionados)  
 > **Estándar:** Español mexicano (`es-MX`) · **Voces oficiales:** `femenina-natural` y `masculina` (Muse)  
 > **Alcance cumplido:** Integración verificada del **Lote 3 de Muse (`1a8c318`: `122` MP3/voz = `244` totales)** sobre los `8,194` MP3 existentes → **`8,438` MP3 en disco (`4,219`/voz)**, **`0` pendientes de catálogo**, cuarentena §40 de `lugares_extra` levantada y caché PWA migrada **`v3 → v4`**. **Cero MP3 generados, regenerados ni eliminados por el asistente.**
 
