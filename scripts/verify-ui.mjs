@@ -1641,6 +1641,9 @@ try{
     await page.locator('[data-home-category="writing"]').click();
     await page.locator('[data-activity-card="writing:writeWord"] .lea-activity-launch').click();
     await page.locator('[data-game-stage="writing-text"]').waitFor();
+    const banner=(await page.locator('[data-hud-instruction="true"] .lea-question-card').innerText()).trim();
+    assert.equal(banner,'Escucha y escribe la palabra.',`Banner inicial Escritura ${vp.width}x${vp.height}: ${banner}`);
+    assert.ok(!banner.includes('¡Listos para jugar!'),`Destello de banner en Escritura ${vp.width}x${vp.height}`);
     const tip=await page.locator('.lea-writing-tip').innerText();
     assert.ok(tip.includes('Una letra por cuadro. Tildes opcionales.'),`Tip inesperado: ${tip}`);
     await noOverflow(`Escritura ${vp.width}x${vp.height}`);

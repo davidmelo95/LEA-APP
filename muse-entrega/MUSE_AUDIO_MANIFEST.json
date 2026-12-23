@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "standardLanguage": "es-MX",
-  "phase": "Fase 11 (Lote 3 Muse integrado)",
+  "phase": "Fase 11 (Lote 3 integrado + Micro-lote 4 correctivo pendiente)",
   "csvColumns": [
     "id",
     "archivo_mp3",
@@ -29,7 +29,7 @@
         "nuevosCsv": "muse-entrega/lotes-femenina/MUSE_FEMENINA_NUEVOS.csv",
         "regenerarCsv": "muse-entrega/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv",
         "nuevosCount": 0,
-        "regenerarCount": 0
+        "regenerarCount": 3
       }
     },
     "masculina": {
@@ -42,7 +42,7 @@
         "nuevosCsv": "muse-entrega/lotes-masculina/MUSE_MASCULINA_NUEVOS.csv",
         "regenerarCsv": "muse-entrega/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv",
         "nuevosCount": 0,
-        "regenerarCount": 0
+        "regenerarCount": 4
       }
     }
   },
@@ -122,31 +122,72 @@
   "diskPartitionByState": {
     "CONSERVAR": 3687,
     "REUTILIZAR": 10,
-    "REGENERAR_OLD_ON_DISK": 0,
+    "REGENERAR_OLD_ON_DISK": 6,
     "RETIRAR_ACTIVO": 338,
-    "REVISION_AUDITIVA_PENDIENTE": 184,
+    "REVISION_AUDITIVA_PENDIENTE": 178,
     "totalUniqueOnDisk": 4219
   },
   "deliverableCounts": {
     "NUEVA": 0,
-    "REGENERAR": 0,
+    "REGENERAR": 6,
     "CONSERVAR_CSV_ROWS": 3697,
     "RETIRAR_CSV_ROWS": 338,
-    "REVISION_PENDIENTE_CSV_ROWS": 184,
-    "totalToRecordPerVoice": 0,
-    "totalToRecordBothVoices": 0
+    "REVISION_PENDIENTE_CSV_ROWS": 178,
+    "totalToRecordPerVoice": 6,
+    "totalToRecordFemenina": 3,
+    "totalToRecordMasculina": 4,
+    "parityCopyCleanVoiceCount": 5,
+    "totalToRecordBothVoices": 7
   },
+  "parityCopyCleanVoiceSpecs": [
+    {
+      "voice": "femenina-natural",
+      "sourceFileName": "sil_gue.mp3",
+      "targetFileName": "sil_gue_v2.mp3",
+      "note": "Copiar contraparte limpia existente (femenina-natural/sil_gue.mp3) a sil_gue_v2.mp3 al integrar para mantener paridad 1:1 sin sobrescribir originales."
+    },
+    {
+      "voice": "femenina-natural",
+      "sourceFileName": "sil_vi.mp3",
+      "targetFileName": "sil_vi_v2.mp3",
+      "note": "Copiar contraparte limpia existente (femenina-natural/sil_vi.mp3) a sil_vi_v2.mp3 al integrar para mantener paridad 1:1 sin sobrescribir originales."
+    },
+    {
+      "voice": "femenina-natural",
+      "sourceFileName": "word_masa.mp3",
+      "targetFileName": "word_masa_v2.mp3",
+      "note": "Copiar contraparte limpia existente (femenina-natural/word_masa.mp3) a word_masa_v2.mp3 al integrar para mantener paridad 1:1 sin sobrescribir originales."
+    },
+    {
+      "voice": "masculina",
+      "sourceFileName": "letter_name_c.mp3",
+      "targetFileName": "letter_name_c_v2.mp3",
+      "note": "Copiar contraparte limpia existente (masculina/letter_name_c.mp3) a letter_name_c_v2.mp3 al integrar para mantener paridad 1:1 sin sobrescribir originales."
+    },
+    {
+      "voice": "masculina",
+      "sourceFileName": "sil_qui.mp3",
+      "targetFileName": "sil_qui_v2.mp3",
+      "note": "Copiar contraparte limpia existente (masculina/sil_qui.mp3) a sil_qui_v2.mp3 al integrar para mantener paridad 1:1 sin sobrescribir originales."
+    }
+  ],
   "byPriority": {
     "NUEVA": {},
-    "REGENERAR": {},
+    "REGENERAR": {
+      "P1_alta": 6
+    },
     "REVISION_AUDITIVA_PENDIENTE": {
-      "P1_alta": 33,
+      "P1_alta": 27,
       "P2_media": 151
     }
   },
   "byCategory": {
     "NUEVA": {},
-    "REGENERAR": {},
+    "REGENERAR": {
+      "letras": 2,
+      "palabras": 1,
+      "silabas": 3
+    },
     "CONSERVAR_Y_REUTILIZAR": {
       "cuentos": 84,
       "fonologia": 1017,
@@ -168,13 +209,20 @@
       "palabras": 85
     },
     "REVISION_AUDITIVA_PENDIENTE": {
-      "letras": 59,
+      "letras": 57,
       "numeros": 7,
-      "palabras": 18,
-      "silabas": 100
+      "palabras": 17,
+      "silabas": 97
     }
   },
-  "regenerarReplacedDiskFiles": [],
+  "regenerarReplacedDiskFiles": [
+    "letter_name_c.mp3",
+    "letter_name_q.mp3",
+    "sil_gue.mp3",
+    "sil_qui.mp3",
+    "sil_vi.mp3",
+    "word_masa.mp3"
+  ],
   "deliveredLote3ReplacedDiskFiles": [
     "abc_y.mp3",
     "extra_1ace3d02.mp3",

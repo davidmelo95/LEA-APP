@@ -35,6 +35,15 @@ export interface AudioGovernanceEntry {
 }
 
 export const BOTH_OFFICIAL_VOICES = 'ambas (femenina-natural, masculina)';
+export const FEMENINA_ONLY_VOICE = 'femenina-natural';
+export const MASCULINA_ONLY_VOICE = 'masculina';
+
+export function entryRequiresVoice(
+  entry: Pick<AudioGovernanceEntry, 'requiredVoice'>,
+  voice: 'femenina-natural' | 'masculina',
+): boolean {
+  return entry.requiredVoice === BOTH_OFFICIAL_VOICES || entry.requiredVoice === voice;
+}
 
 /**
  * Clips existentes en disco cuyo contenido contradice textos corregidos o fue
@@ -241,6 +250,119 @@ export const LOTE3_DELIVERED_REGENERATION_SPECS: readonly AudioGovernanceEntry[]
     museInstructions: 'Ritmo lento y claro; pronunciar "YO-yo" llana es-MX sin silabear artificialmente.',
     changeReason: 'Alinear pregunta de conteo silábico con grafía y acentuación es-MX "yoyo".',
     requiredVoice: BOTH_OFFICIAL_VOICES,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+];
+
+/**
+ * Exactamente 6 reemplazos versionados (*_v2.mp3) confirmados por escucha humana
+ * del propietario el 22-12-2026 (Micro-lote 4: 7 grabaciones efectivas en Muse:
+ * 3 femenina-natural + 4 masculina). Los archivos originales se preservan byte a
+ * byte en disco y siguen activos hasta integrar Micro-lote 4 para no dejar mudas
+ * las actividades (§40). Las 5 contrapartes limpias se copiarán para paridad 1:1
+ * al momento de la integración.
+ */
+export const LOTE4_HUMAN_REVIEW_REGENERATION_SPECS: readonly AudioGovernanceEntry[] = [
+  {
+    id: 'word_masa_v2',
+    fileName: 'word_masa_v2.mp3',
+    replacesFileName: 'word_masa.mp3',
+    category: 'palabras',
+    previousText: 'masa',
+    newText: 'masa',
+    expectedPronunciation: 'MA-sa (palabra completa es-MX única, ~0.7–0.9 s)',
+    syllableSeparation: 'ma-sa',
+    usageContext: 'Palabra decodificable y vocabulario ilustrado "masa" (orig_630 preservado en disco).',
+    museInstructions: 'Grabar SOLO voz masculina. Una sola emisión natural y nítida en es-MX: "masa" (~0.7–0.9 s), sin repetir ni alargar. La voz femenina original (0.84 s) está limpia y se copiará para paridad al integrar.',
+    changeReason: 'Escucha humana (22-12-2026): word_masa.mp3 masculina dura 4.23 s y se duplica; femenina está limpia.',
+    requiredVoice: MASCULINA_ONLY_VOICE,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+  {
+    id: 'letter_name_c_v2',
+    fileName: 'letter_name_c_v2.mp3',
+    replacesFileName: 'letter_name_c.mp3',
+    category: 'letras',
+    previousText: 'ce',
+    newText: 'ce',
+    expectedPronunciation: 'Nombre oficial aislado "ce" (/se/, ~0.5–0.7 s)',
+    syllableSeparation: 'ce',
+    usageContext: 'Abecedario y Memorama de letras: nombre oficial aislado de la letra C (lote3_122 preservado en disco).',
+    museInstructions: 'Grabar SOLO voz femenina-natural. Pronunciar únicamente el nombre de la letra C en español mexicano: "ce" (/se/, ~0.5–0.7 s), SIN etiquetas de pausa ni palabras extra. Si el motor necesita ancla de idioma, usar frase portadora breve es-MX y recortar limpiamente dejando solo "ce". La voz masculina original (0.53 s) está limpia y se copiará para paridad al integrar.',
+    changeReason: 'Escucha humana (22-12-2026): letter_name_c.mp3 femenina dice "ce-puase" (1.40 s); masculina está limpia.',
+    requiredVoice: FEMENINA_ONLY_VOICE,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+  {
+    id: 'letter_name_q_v2',
+    fileName: 'letter_name_q_v2.mp3',
+    replacesFileName: 'letter_name_q.mp3',
+    category: 'letras',
+    previousText: 'cu',
+    newText: 'cu',
+    expectedPronunciation: 'Nombre oficial aislado "cu" (/ku/, ~0.5–0.7 s)',
+    syllableSeparation: 'cu',
+    usageContext: 'Abecedario y Memorama de letras: nombre oficial aislado de la letra Q (lote3_122 preservado en disco).',
+    museInstructions: 'Grabar AMBAS voces. Pronunciar únicamente el nombre de la letra Q en español mexicano: "cu" (/ku/, una sola sílaba clara, ~0.5–0.7 s), NUNCA "kyu" en inglés ni texto extra. Si el motor requiere ancla de idioma, usar frase portadora breve es-MX (p. ej. "La letra es cu.") y recortar limpiamente dejando solo "cu".',
+    changeReason: 'Escucha humana (22-12-2026): letter_name_q.mp3 presenta defecto en ambas voces (1.18 s fem / 1.97 s masc).',
+    requiredVoice: BOTH_OFFICIAL_VOICES,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+  {
+    id: 'sil_vi_v2',
+    fileName: 'sil_vi_v2.mp3',
+    replacesFileName: 'sil_vi.mp3',
+    category: 'silabas',
+    previousText: 'vi',
+    newText: 'vi',
+    expectedPronunciation: 'Sílaba aislada es-MX "vi" (/bi/, idéntica a "bi", ~0.5–0.7 s)',
+    syllableSeparation: 'vi',
+    usageContext: 'Familias silábicas (familia V): sílaba aislada "vi" (orig_630 preservado en disco).',
+    museInstructions: 'Grabar SOLO voz masculina. Pronunciar la sílaba española "vi" (/bi/, mismo sonido bilabial que "bi" en español mexicano, ~0.5–0.7 s), NUNCA en inglés ("vee"/"six"). Si el motor detecta inglés, usar frase portadora breve es-MX y recortar limpiamente dejando solo "vi". La voz femenina original (0.71 s) está limpia y se copiará para paridad al integrar.',
+    changeReason: 'Escucha humana (22-12-2026): sil_vi.mp3 masculina se pronuncia en inglés (1.53 s); femenina está limpia.',
+    requiredVoice: MASCULINA_ONLY_VOICE,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+  {
+    id: 'sil_gue_v2',
+    fileName: 'sil_gue_v2.mp3',
+    replacesFileName: 'sil_gue.mp3',
+    category: 'silabas',
+    previousText: 'gue',
+    newText: 'gue',
+    expectedPronunciation: 'Sílaba aislada es-MX "gue" (/ge/, u muda como en "guerrero", ~0.5–0.7 s)',
+    syllableSeparation: 'gue',
+    usageContext: 'Familias silábicas (familia G/GU): sílaba aislada "gue" (orig_630 preservado en disco).',
+    museInstructions: 'Grabar SOLO voz masculina. Una sola emisión corta y limpia de la sílaba española "gue" (/ge/, u muda como en "guerrero", ~0.5–0.7 s), sin alargar ni duplicar la vocal ("gue-e"). La voz femenina original (0.71 s) está limpia y se copiará para paridad al integrar.',
+    changeReason: 'Escucha humana (22-12-2026): sil_gue.mp3 masculina pronuncia "gue-e" (1.27 s); femenina está limpia.',
+    requiredVoice: MASCULINA_ONLY_VOICE,
+    state: 'REGENERAR',
+    priority: 'P1_alta',
+    origin: 'versionado_nuevo',
+  },
+  {
+    id: 'sil_qui_v2',
+    fileName: 'sil_qui_v2.mp3',
+    replacesFileName: 'sil_qui.mp3',
+    category: 'silabas',
+    previousText: 'qui',
+    newText: 'qui',
+    expectedPronunciation: 'Sílaba abierta es-MX "qui" (/ki/, u muda como en "quince", sin consonante final, ~0.5–0.7 s)',
+    syllableSeparation: 'qui',
+    usageContext: 'Familias silábicas (familia QU): sílaba aislada "qui" (orig_630 preservado en disco).',
+    museInstructions: 'Grabar SOLO voz femenina-natural. Pronunciar la sílaba abierta española "qui" (/ki/, u muda como en "queso"/"quince", SIN consonante "m" o "n" al final, ~0.5–0.7 s), normalizada a -16 LUFS. La voz masculina original (0.62 s) está limpia y se copiará para paridad al integrar.',
+    changeReason: 'Escucha humana (22-12-2026): sil_qui.mp3 femenina pronuncia "quim" (1.18 s, RMS -27.2 dB); masculina está limpia.',
+    requiredVoice: FEMENINA_ONLY_VOICE,
     state: 'REGENERAR',
     priority: 'P1_alta',
     origin: 'versionado_nuevo',
@@ -623,8 +745,10 @@ function buildNewAudioSpecs(): AudioGovernanceEntry[] {
 }
 
 export const LOTE3_DELIVERED_NEW_SPECS: readonly AudioGovernanceEntry[] = buildNewAudioSpecs();
-export const AUDIO_REGENERATION_SPECS: readonly AudioGovernanceEntry[] =
-  LOTE3_DELIVERED_REGENERATION_SPECS.filter((e) => !MUSE_RECORDED_FILES.has(e.fileName));
+export const AUDIO_REGENERATION_SPECS: readonly AudioGovernanceEntry[] = [
+  ...LOTE3_DELIVERED_REGENERATION_SPECS,
+  ...LOTE4_HUMAN_REVIEW_REGENERATION_SPECS,
+].filter((e) => !MUSE_RECORDED_FILES.has(e.fileName));
 export const AUDIO_NEW_SPECS: readonly AudioGovernanceEntry[] =
   LOTE3_DELIVERED_NEW_SPECS.filter((e) => !MUSE_RECORDED_FILES.has(e.fileName));
 

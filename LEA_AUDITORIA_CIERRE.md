@@ -252,3 +252,8 @@ CI del diseño global rechazado 30138c7b falló en navegador (50433440804); fue 
 - **Resultados locales (`Node v22.23.5`):** `lint` (`0`), `npm test` (`272/272`, `pipefail`), `src/cloud/*.test.ts` (`14/14`), `build` (`20.61 s`, `49` precache / `13,280.67 KiB`, `v4` OK), `export-muse-package.ts` idempotente SHA-256 (`3,687+10+0+338+184=4,219`, `0` pendientes).
 - **Brechas residuales honestas:** escucha humana de los `184` clips (`7` cortos de Lote 3 + `word_masa.mp3` `2.61×`), `actorGaps: ["pez"]` y 4 etiquetas dentro de SHA-1, pruebas físicas Android/offline (`v4`) y sincronización física Firebase. Sin fusión a `main`.
 
+
+## Auditoría de cierre PR #29 (`5f6c42d`) y Firebase Fase 3 (`feat/firebase-fase3-reconcile-retention`, 22-12-2026)
+- **PR #29 fusionado en `main` (`5f6c42d`):** `Validación LEA` ([51084504181](https://github.com/davidmelo95/LEA-APP/actions/runs/51084504181)) **`4/4 success`** (`4,219` + `4,219` = `8,438` MP3).
+- **Bug real detectado y corregido durante Firebase Fase 3:** `mergeDispenser` concatenaba `recentCategories` consigo mismo al conciliar dos instantáneas idénticas (detectado por la prueba de idempotencia en `reconcileProgress.test.ts`); corregido verificando igualdad estructural antes de fusionar.
+- **Evidencia local (`Node v22.23.5`):** `lint` `0`, `npm test` `283/283`, `src/cloud/*.test.ts` `25/25`, `npm run build` `19.26 s` (`49` precache / `13,313.43 KiB`, `v4` OK), Chromium `3/3` `OK` (`errors: []`, `missing: []`). Sin cambios en `firestore.rules`, `public/audio/*`, `Muse Audios/`, `package-lock.json` ni los 7 SHA-1. Pendientes CI/emulador/Netlify del PR nuevo y validación física 2 dispositivos/Android/audio humano.

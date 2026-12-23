@@ -15,6 +15,7 @@ import {
   LOTE3_DELIVERED_REGENERATION_SPECS,
   VOICE_CACHE_MIGRATION_PLAN,
   assessHumanAudioReview,
+  entryRequiresVoice,
   type AudioGovernanceEntry,
   type AudioOriginTag,
 } from '../src/audio/audioGovernance';
@@ -462,16 +463,49 @@ function main() {
   fs.writeFileSync(path.join(OUT_DIR, 'MUSE_AUDIO_RETIRAR.csv'), toCsv(sortedRetirar));
   fs.writeFileSync(path.join(OUT_DIR, 'MUSE_AUDIO_REVISION_PENDIENTE.csv'), toCsv(sortedRevision));
 
-  // Separated voice batches (only actionable recording work: NUEVA and REGENERAR)
-  fs.writeFileSync(path.join(OUT_DIR, 'lotes-femenina', 'MUSE_FEMENINA_NUEVOS.csv'), toCsv(nuevosRows, 'femenina-natural'));
-  fs.writeFileSync(path.join(OUT_DIR, 'lotes-femenina', 'MUSE_FEMENINA_REGENERAR.csv'), toCsv(regenerarRows, 'femenina-natural'));
-  fs.writeFileSync(path.join(OUT_DIR, 'lotes-masculina', 'MUSE_MASCULINA_NUEVOS.csv'), toCsv(nuevosRows, 'masculina'));
-  fs.writeFileSync(path.join(OUT_DIR, 'lotes-masculina', 'MUSE_MASCULINA_REGENERAR.csv'), toCsv(regenerarRows, 'masculina'));
+  // Separated voice batches (only actionable recording work required for each voice)
+  const femNuevosRows = nuevosRows.filter((r) => entryRequiresVoice(r, 'femenina-natural'));
+  const femRegenerarRows = regenerarRows.filter((r) => entryRequiresVoice(r, 'femenina-natural'));
+  const mascNuevosRows = nuevosRows.filter((r) => entryRequiresVoice(r, 'masculina'));
+  const mascRegenerarRows = regenerarRows.filter((r) => entryRequiresVoice(r, 'masculina'));
+
+  const parityCopyCleanVoiceSpecs: {
+    voice: 'femenina-natural' | 'masculina';
+    sourceFileName: string;
+    targetFileName: string;
+    note: string;
+  }[] = [];
+  for (const voice of ['femenina-natural', 'masculina'] as const) {
+    for (const r of regenerarRows) {
+      if (r.replacesFileName && !entryRequiresVoice(r, voice)) {
+        parityCopyCleanVoiceSpecs.push({
+          voice,
+          sourceFileName: r.replacesFileName,
+          targetFileName: r.fileName,
+          note: `Copiar contraparte limpia existente (${voice}/${r.replacesFileName}) a ${r.fileName} al integrar para mantener paridad 1:1 sin sobrescribir originales.`,
+        });
+      }
+    }
+  }
+  parityCopyCleanVoiceSpecs.sort(
+    (a, b) => a.voice.localeCompare(b.voice) || a.targetFileName.localeCompare(b.targetFileName),
+  );
+
+  fs.writeFileSync(path.join(OUT_DIR, 'lotes-femenina', 'MUSE_FEMENINA_NUEVOS.csv'), toCsv(femNuevosRows, 'femenina-natural'));
+  fs.writeFileSync(path.join(OUT_DIR, 'lotes-femenina', 'MUSE_FEMENINA_REGENERAR.csv'), toCsv(femRegenerarRows, 'femenina-natural'));
+  fs.writeFileSync(path.join(OUT_DIR, 'lotes-masculina', 'MUSE_MASCULINA_NUEVOS.csv'), toCsv(mascNuevosRows, 'masculina'));
+  fs.writeFileSync(path.join(OUT_DIR, 'lotes-masculina', 'MUSE_MASCULINA_REGENERAR.csv'), toCsv(mascRegenerarRows, 'masculina'));
+
+  const totalToRecordFemenina = femNuevosRows.length + femRegenerarRows.length;
+  const totalToRecordMasculina = mascNuevosRows.length + mascRegenerarRows.length;
 
   const manifest = {
     schemaVersion: 1,
     standardLanguage: 'es-MX',
-    phase: 'Fase 11 (Lote 3 Muse integrado)',
+    phase:
+      AUDIO_REGENERATION_SPECS.length > 0
+        ? 'Fase 11 (Lote 3 integrado + Micro-lote 4 correctivo pendiente)'
+        : 'Fase 11 (Lote 3 Muse integrado)',
     csvColumns: CSV_HEADER,
     voices: {
       'femenina-natural': {
@@ -483,8 +517,8 @@ function main() {
         batches: {
           nuevosCsv: `${OUT_DIR}/lotes-femenina/MUSE_FEMENINA_NUEVOS.csv`,
           regenerarCsv: `${OUT_DIR}/lotes-femenina/MUSE_FEMENINA_REGENERAR.csv`,
-          nuevosCount: nuevosRows.length,
-          regenerarCount: regenerarRows.length,
+          nuevosCount: femNuevosRows.length,
+          regenerarCount: femRegenerarRows.length,
         },
       },
       masculina: {
@@ -496,8 +530,8 @@ function main() {
         batches: {
           nuevosCsv: `${OUT_DIR}/lotes-masculina/MUSE_MASCULINA_NUEVOS.csv`,
           regenerarCsv: `${OUT_DIR}/lotes-masculina/MUSE_MASCULINA_REGENERAR.csv`,
-          nuevosCount: nuevosRows.length,
-          regenerarCount: regenerarRows.length,
+          nuevosCount: mascNuevosRows.length,
+          regenerarCount: mascRegenerarRows.length,
         },
       },
     },
@@ -540,8 +574,12 @@ function main() {
       RETIRAR_CSV_ROWS: sortedRetirar.length,
       REVISION_PENDIENTE_CSV_ROWS: sortedRevision.length,
       totalToRecordPerVoice: nuevosRows.length + regenerarRows.length,
-      totalToRecordBothVoices: (nuevosRows.length + regenerarRows.length) * 2,
+      totalToRecordFemenina,
+      totalToRecordMasculina,
+      parityCopyCleanVoiceCount: parityCopyCleanVoiceSpecs.length,
+      totalToRecordBothVoices: totalToRecordFemenina + totalToRecordMasculina,
     },
+    parityCopyCleanVoiceSpecs,
     byPriority: {
       NUEVA: countBy(nuevosRows, (r) => r.priority),
       REGENERAR: countBy(regenerarRows, (r) => r.priority),

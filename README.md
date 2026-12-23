@@ -34,7 +34,7 @@ npm start        # Servir dist/ en producción con Express (puerto 3000)
 
 ## Documentación técnica y auditoría `es-MX`
 
-- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística (incluye **Anexo AF** + **AF.9 Fase 11**).
+- `LEA_ESPECIFICACION.md`: especificación maestra funcional, pedagógica y artística (incluye **Anexo AF** + **AF.9 Fase 11** + **Anexo AG Firebase Fase 3**).
 - `LEA_DESARROLLO.md`: registro detallado de lo implementado, arquitectura, pruebas, limitaciones honestas y siguientes pasos.
 - `LEA_PLAN_MAESTRO_PEDAGOGICO.md` y `LEA_CHECKPOINT_PEDAGOGICO.md`: plan rector por fases y checkpoint operativo.
 - `LEA_ESTANDAR_LINGUISTICO_ES_MX.md`: estándar léxico, fonológico y ortográfico mexicano.
@@ -46,5 +46,5 @@ npm start        # Servir dist/ en producción con Express (puerto 3000)
 - `LEA_AUDITORIA_AUDIO.md` y `muse-entrega/`: auditoría binaria de `8,438` MP3 (`0` pendientes en `muse-entrega/`, `184` en revisión humana dirigida).
 - `documento-juego-de-aprendizaje.md`: documentación histórica de la versión original.
 
-## Relevo vigente a Antigravity (18-12-2026)
-Empezar por [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md), además de AGENTS.md. La prioridad es corregir la responsividad real sin degradar tablet/PC. Firebase es opcional y ya está integrado en código; login y respaldo confirmados por el propietario, sincronización real pendiente. No considerar main una versión visualmente aprobada por el hecho de integrarla para el relevo.
+## Relevo vigente y estado actual (22-12-2026)
+Empezar por [LEA_RELEVO_ANTIGRAVITY.md](LEA_RELEVO_ANTIGRAVITY.md), además de [AGENTS.md](AGENTS.md). Responsividad (PR #28) y auditoría lingüística `es-MX` + Lote 3 de Muse (PR #29, `5f6c42d`, CI `51084504181` 4/4 `success`) ya están fusionados en `main`. **Firebase Fase 3** (conciliación 3 vías/2 vías, retención Spark y preferencias locales por dispositivo, **Anexo AG**) está en PR separado pendiente de revisión y prueba física en 2 dispositivos.

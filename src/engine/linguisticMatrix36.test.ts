@@ -575,7 +575,11 @@ test('M29 [29/36]: Correspondencia audio↔contenido, bloqueos §40 y manifiesto
   assert.equal(manifest.inventoryOriginPerVoice.orig_630, 630);
   assert.equal(manifest.inventoryOriginPerVoice.lote2_3467, 3467);
   assert.equal(manifest.inventoryOriginPerVoice.lote3_122, 122);
-  assert.equal(manifest.deliverableCounts.totalToRecordPerVoice, 0);
+  assert.equal(manifest.deliverableCounts.NUEVA, 0);
+  assert.equal(manifest.deliverableCounts.REGENERAR, 6);
+  assert.equal(manifest.deliverableCounts.totalToRecordFemenina, 3);
+  assert.equal(manifest.deliverableCounts.totalToRecordMasculina, 4);
+  assert.equal(manifest.deliverableCounts.totalToRecordBothVoices, 7);
   assert.equal(manifest.catalogSnapshot.pendingCatalogFiles.length, 0);
   assert.equal(manifest.binaryAudit.badHeadersCount, 0);
 });
